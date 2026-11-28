@@ -15,15 +15,17 @@ const mime = {
 };
 
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
-const archiveFunctionSource = await readFile(resolve(ROOT, "supabase/functions/archive-customer/index.ts"), "utf8");
+const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
 for (const required of [
-  'action: "CUSTOMER_ARCHIVE_AUTH_DELETION_RETRY"',
-  'action: "CUSTOMER_ARCHIVE_AUTH_CLEANUP_CONFIRMED"',
-  'from("audit_log").insert',
-  'changed_by: userData.user.id'
+  "CREATE OR REPLACE FUNCTION private.log_customer_archive_job_changes()",
+  "SECURITY DEFINER",
+  "INSERT INTO public.audit_log",
+  "CREATE TRIGGER customer_archive_jobs_audit_update",
+  "EXECUTE FUNCTION private.log_customer_archive_job_changes()",
+  "REVOKE ALL ON FUNCTION private.log_customer_archive_job_changes()"
 ]) {
-  if (!archiveFunctionSource.includes(required)) {
-    throw new Error("Customer archive authentication transitions must be written to the audit log: " + required);
+  if (!archiveAuditMigrationSource.includes(required)) {
+    throw new Error("Customer archive job updates must be audited by a protected database trigger: " + required);
   }
 }
 if (appSource.includes("updateUnassigned19lLabor") ||
