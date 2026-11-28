@@ -15,6 +15,17 @@ const mime = {
 };
 
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
+const archiveFunctionSource = await readFile(resolve(ROOT, "supabase/functions/archive-customer/index.ts"), "utf8");
+for (const required of [
+  'action: "CUSTOMER_ARCHIVE_AUTH_DELETION_RETRY"',
+  'action: "CUSTOMER_ARCHIVE_AUTH_CLEANUP_CONFIRMED"',
+  'from("audit_log").insert',
+  'changed_by: userData.user.id'
+]) {
+  if (!archiveFunctionSource.includes(required)) {
+    throw new Error("Customer archive authentication transitions must be written to the audit log: " + required);
+  }
+}
 if (appSource.includes("updateUnassigned19lLabor") ||
     appSource.includes("مالک کی بچائی گئی مزدوری") ||
     !appSource.includes('id="u19SaveButton" onclick="saveUnassigned19lDelivery()">سپلائی محفوظ کریں</button>')) {
