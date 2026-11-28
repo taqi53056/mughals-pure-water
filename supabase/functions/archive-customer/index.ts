@@ -78,24 +78,10 @@ Deno.serve(async (req: Request) => {
   if (authUserId) {
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(authUserId);
     if (deleteError && !/user.*not found|not found/i.test(deleteError.message)) {
-      const { error: retryUpdateError } = await adminClient.from("customer_archive_jobs").update({
+      await adminClient.from("customer_archive_jobs").update({
         status: "pending_auth_deletion",
         last_error: deleteError.message
       }).eq("id", jobId);
-      if (retryUpdateError) {
-        return response(500, { error: "Could not save the archive retry status.", job_id: jobId });
-      }
-      const { error: retryAuditError } = await adminClient.from("audit_log").insert({
-        table_name: "customer_archive_jobs",
-        record_id: String(jobId),
-        action: "CUSTOMER_ARCHIVE_AUTH_DELETION_RETRY",
-        old_data: { status: "pending_auth_deletion" },
-        new_data: { status: "pending_auth_deletion", auth_deleted: false, error: deleteError.message },
-        changed_by: userData.user.id
-      });
-      if (retryAuditError) {
-        return response(500, { error: "Archive retry status saved, but its audit event could not be recorded.", job_id: jobId });
-      }
       return response(200, {
         status: "pending_auth_deletion",
         auth_deleted: false,
@@ -104,26 +90,6 @@ Deno.serve(async (req: Request) => {
         error: "Personal records were archived, but authentication cleanup needs retry."
       });
     }
-  }
-
-  const { error: authAuditError } = await adminClient.from("audit_log").insert({
-    table_name: "customer_archive_jobs",
-    record_id: String(jobId),
-    action: "CUSTOMER_ARCHIVE_AUTH_CLEANUP_CONFIRMED",
-    old_data: { status: "pending_auth_deletion" },
-    new_data: {
-      status: "pending_auth_deletion",
-      auth_deleted: true,
-      auth_user_reference_cleared_on_completion: Boolean(authUserId)
-    },
-    changed_by: userData.user.id
-  });
-  if (authAuditError) {
-    return response(500, {
-      error: "Authentication cleanup completed, but its audit event could not be recorded. Archive remains pending for reconciliation.",
-      job_id: jobId,
-      archive_id: archiveId
-    });
   }
 
   const { error: finishError } = await adminClient
