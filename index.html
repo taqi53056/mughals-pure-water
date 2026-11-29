@@ -1078,6 +1078,7 @@ function setPortalMode(mode){
 }
 
 let adminCustomerRealtimeChannel=null;
+let customerNotificationRealtimeChannel=null;
 function setBillSavedState(saved){currentBillSaved=!!saved;const a=document.getElementById("billWhatsAppButton"),b=document.getElementById("billSMSButton");if(a)a.disabled=!currentBillSaved;if(b)b.disabled=!currentBillSaved;}
 function markBillDirty(){setBillSavedState(false);}
 function setDeliverySavedState(saved){currentDeliverySaved=!!saved;const a=document.getElementById("deliveryWhatsAppButton"),b=document.getElementById("deliverySMSButton");if(a)a.disabled=!currentDeliverySaved;if(b)b.disabled=!currentDeliverySaved;}
@@ -1132,6 +1133,29 @@ async function stopAdminCustomerRealtime(){
  if(!db||!adminCustomerRealtimeChannel)return;
  try{await db.removeChannel(adminCustomerRealtimeChannel);}catch(e){console.warn("Admin realtime cleanup failed",e);}
  adminCustomerRealtimeChannel=null;
+}
+
+async function startCustomerNotificationRealtime(){
+ if(!db||!myCustomer||!user)return;
+ await stopCustomerNotificationRealtime();
+ const customerId=Number(myCustomer.id);
+ if(!Number.isSafeInteger(customerId)||customerId<=0)return;
+ customerNotificationRealtimeChannel=db.channel("mpw-customer-notifications-"+customerId+"-"+user.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"customer_notifications",filter:"customer_id=eq."+customerId},payload=>{
+   const row=payload?.new||payload?.old;
+   if(Number(row?.customer_id)!==customerId)return;
+   void loadCustomerNotifications();
+  })
+  .subscribe((status,error)=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Customer notification realtime unavailable",error||status);
+   if(status==="SUBSCRIBED")void loadCustomerNotifications();
+  });
+}
+async function stopCustomerNotificationRealtime(){
+ if(!db||!customerNotificationRealtimeChannel)return;
+ const channel=customerNotificationRealtimeChannel;
+ customerNotificationRealtimeChannel=null;
+ try{await db.removeChannel(channel);}catch(e){console.warn("Customer notification realtime cleanup failed",e);}
 }
 // بڑی مقدار یا رقم پر آخری تصدیق: عام اندراجات بلا رکاوٹ رہتے ہیں۔
 function confirmLargeEntry(label,value,threshold){
@@ -1334,6 +1358,7 @@ async function login(){
 async function loadApp(){
  const {data,error}=await db.auth.getUser();
  if(error||!data.user)return;
+ await stopCustomerNotificationRealtime();
  user=data.user;
  myCustomer=null;
  // ہر سیشن کی ابتدا مکمل بند حالت سے؛ پچھلے صارف کا کوئی پینل ظاہر نہیں ہوگا۔
@@ -1378,6 +1403,7 @@ async function loadApp(){
   $("welcome").textContent="السلام علیکم، "+myCustomer.name+" صاحب";
   $("role").textContent=" | گاہک";
   setPortalMode("customer");
+  await startCustomerNotificationRealtime();
   await loadCustomerPanel();
  }else{
   $("welcome").textContent="السلام علیکم، "+(p.data?.full_name||"ایڈمن")+" صاحب";
@@ -1423,6 +1449,7 @@ async function clearCurrentDevicePushSubscription(){
 
 async function logout(){
  if(!db)return;
+ await stopCustomerNotificationRealtime();
  await stopAdminCustomerRealtime();
  try{await clearCurrentDevicePushSubscription();}
  catch(e){msg("محفوظ لاگ آؤٹ مکمل نہیں ہوا؛ اس ڈیوائس کی Push رکنیت ختم نہیں ہوسکی: "+(e?.message||String(e)));return;}

@@ -1051,6 +1051,8 @@ try {
       const originals = {
         loadCustomerPanel: window.loadCustomerPanel,
         startAdminCustomerRealtime: window.startAdminCustomerRealtime,
+        startCustomerNotificationRealtime: window.startCustomerNotificationRealtime,
+        stopCustomerNotificationRealtime: window.stopCustomerNotificationRealtime,
         loadTodaySummary: window.loadTodaySummary,
         loadExecutiveDashboard: window.loadExecutiveDashboard,
         refreshAdminSignupNotice: window.refreshAdminSignupNotice
@@ -1093,6 +1095,8 @@ try {
       try {
         window.loadCustomerPanel = async () => {};
         window.startAdminCustomerRealtime = () => {};
+        window.startCustomerNotificationRealtime = async () => {};
+        window.stopCustomerNotificationRealtime = async () => {};
         window.loadTodaySummary = async () => {};
         window.loadExecutiveDashboard = async () => {};
         window.refreshAdminSignupNotice = async () => {};
@@ -1110,6 +1114,8 @@ try {
         window.db = originalDb;
         window.loadCustomerPanel = originals.loadCustomerPanel;
         window.startAdminCustomerRealtime = originals.startAdminCustomerRealtime;
+        window.startCustomerNotificationRealtime = originals.startCustomerNotificationRealtime;
+        window.stopCustomerNotificationRealtime = originals.stopCustomerNotificationRealtime;
         window.loadTodaySummary = originals.loadTodaySummary;
         window.loadExecutiveDashboard = originals.loadExecutiveDashboard;
         window.refreshAdminSignupNotice = originals.refreshAdminSignupNotice;
@@ -1131,6 +1137,65 @@ try {
     if (customerAuthRouting.unlinkedUser.loginHidden || customerAuthRouting.unlinkedUser.adminVisible ||
         customerAuthRouting.unlinkedUser.customerVisible || customerAuthRouting.signOutCount < 2) {
       failures.push("Unlinked or unapproved authentication is not signed out and blocked");
+    }
+
+    const customerNotificationRealtime = await page.evaluate(async () => {
+      const originalDb = window.db, originalLoad = window.loadCustomerNotifications;
+      const originalCustomer = myCustomer, originalUser = user;
+      let channelName = "", subscription = null, removed = false, loadCount = 0;
+      const mockChannel = {
+        on(event, filter, callback) {
+          subscription = { event, filter, callback };
+          return this;
+        },
+        subscribe(callback) {
+          callback("SUBSCRIBED");
+          return this;
+        }
+      };
+      try {
+        myCustomer = { id: 7 };
+        user = { id: "smoke-test-customer" };
+        window.db = {
+          channel(name) { channelName = name; return mockChannel; },
+          removeChannel: async channel => { removed = channel === mockChannel; return "ok"; }
+        };
+        window.loadCustomerNotifications = async () => { loadCount++; };
+        await startCustomerNotificationRealtime();
+        const afterSubscribe = loadCount;
+        subscription.callback({ new: { customer_id: 8 } });
+        const afterForeignEvent = loadCount;
+        subscription.callback({ new: { customer_id: 7 } });
+        const afterOwnEvent = loadCount;
+        await stopCustomerNotificationRealtime();
+        return {
+          channelName,
+          event: subscription?.event,
+          eventFilter: subscription?.filter?.event,
+          table: subscription?.filter?.table,
+          filter: subscription?.filter?.filter,
+          subscribedRefresh: afterSubscribe > 0,
+          foreignEventIgnored: afterForeignEvent === afterSubscribe,
+          ownEventRefresh: afterOwnEvent > afterForeignEvent,
+          removed
+        };
+      } finally {
+        window.db = originalDb;
+        window.loadCustomerNotifications = originalLoad;
+        myCustomer = originalCustomer;
+        user = originalUser;
+      }
+    });
+    if (!customerNotificationRealtime.channelName.includes("7") ||
+        customerNotificationRealtime.event !== "postgres_changes" ||
+        customerNotificationRealtime.eventFilter !== "*" ||
+        customerNotificationRealtime.table !== "customer_notifications" ||
+        customerNotificationRealtime.filter !== "customer_id=eq.7" ||
+        !customerNotificationRealtime.subscribedRefresh ||
+        !customerNotificationRealtime.foreignEventIgnored ||
+        !customerNotificationRealtime.ownEventRefresh ||
+        !customerNotificationRealtime.removed) {
+      failures.push("Customer notification Realtime must refresh only the signed-in customer's notification list and clean up its channel: " + JSON.stringify(customerNotificationRealtime));
     }
 
     const customerSignupRealtimeSafety = await page.evaluate(() => {
