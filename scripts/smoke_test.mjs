@@ -1171,6 +1171,7 @@ try {
         return {
           channelName,
           event: subscription?.event,
+          eventFilter: subscription?.filter?.event,
           table: subscription?.filter?.table,
           filter: subscription?.filter?.filter,
           subscribedRefresh: afterSubscribe > 0,
@@ -1186,7 +1187,8 @@ try {
       }
     });
     if (!customerNotificationRealtime.channelName.includes("7") ||
-        customerNotificationRealtime.event !== "*" ||
+        customerNotificationRealtime.event !== "postgres_changes" ||
+        customerNotificationRealtime.eventFilter !== "*" ||
         customerNotificationRealtime.table !== "customer_notifications" ||
         customerNotificationRealtime.filter !== "customer_id=eq.7" ||
         !customerNotificationRealtime.subscribedRefresh ||
