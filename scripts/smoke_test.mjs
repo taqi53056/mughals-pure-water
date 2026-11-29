@@ -1193,7 +1193,7 @@ try {
         !customerNotificationRealtime.foreignEventIgnored ||
         !customerNotificationRealtime.ownEventRefresh ||
         !customerNotificationRealtime.removed) {
-      failures.push("Customer notification Realtime must refresh only the signed-in customer's notification list and clean up its channel.");
+      failures.push("Customer notification Realtime must refresh only the signed-in customer's notification list and clean up its channel: " + JSON.stringify(customerNotificationRealtime));
     }
 
     const customerSignupRealtimeSafety = await page.evaluate(() => {
