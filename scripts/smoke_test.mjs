@@ -1405,6 +1405,7 @@ try {
     const monthlyAccountResult = await page.evaluate(async () => {
       const originalDb = window.db, originalConfirm = window.confirm;
       const originalLoadTodaySummary = window.loadTodaySummary, originalRunReport = window.runReport;
+      const originalMonthlySelectedMonth = monthlyUnregisteredSelectedMonth;
       const tables = {
         unregistered_monthly_customers: [
           { id: 5, name: "Monthly Account Test", mobile: "03001234567", address: "Test address", start_date: "2026-11-01", is_active: true, created_at: "2026-11-01T00:00:00Z" }
@@ -1459,6 +1460,7 @@ try {
       };
       window.confirm = () => true; window.loadTodaySummary = async () => {}; window.runReport = async () => {};
       try {
+        monthlyUnregisteredSelectedMonth = "2026-11";
         document.querySelector("#moduleBody").insertAdjacentHTML("beforeend",
           '<select id="customerAccountType"><option value="registered">رجسٹرڈ</option><option value="monthly">ماہانہ</option></select>' +
           '<div id="registeredAccountInfo"></div><div id="monthlyAccountCreateFields" class="hidden">' +
@@ -1536,6 +1538,7 @@ try {
       } finally {
         window.db = originalDb; window.confirm = originalConfirm;
         window.loadTodaySummary = originalLoadTodaySummary; window.runReport = originalRunReport;
+        monthlyUnregisteredSelectedMonth = originalMonthlySelectedMonth;
       }
     });
     console.log("Monthly total-receipt test details: " + JSON.stringify(monthlyAccountResult));
