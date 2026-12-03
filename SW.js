@@ -1,4 +1,4 @@
-const CACHE_NAME = "mughals-pure-water-v173-tape-ratio-aligned-with-database";
+const CACHE_NAME = "mughals-pure-water-v174-two-tank-physical-measurements";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./logo.svg"];
 const APP_SHELL_PATHS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).pathname));
 
