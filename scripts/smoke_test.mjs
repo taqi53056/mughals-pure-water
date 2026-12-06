@@ -89,7 +89,7 @@ if (!pendingReviewSource.includes('unassigned_19l_delivery_collections') ||
   throw new Error("Pending monthly deliveries with prior receipts must not expose the unsafe partial-split action");
 }
 const adminHomeStart = appSource.indexOf('<div id="homeTiles"');
-const adminHomeEnd = appSource.indexOf('<div id="execDashboard">', adminHomeStart);
+const adminHomeEnd = appSource.indexOf('<div id="dashboard"', adminHomeStart);
 if (adminHomeStart < 0 || adminHomeEnd < 0) {
   throw new Error("Admin home navigation or executive dashboard is missing");
 }
