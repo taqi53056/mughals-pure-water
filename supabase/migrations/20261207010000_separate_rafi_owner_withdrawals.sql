@@ -319,7 +319,12 @@ begin
   left join lateral (
     select sum(r.total_amount)/nullif(sum(r.quantity),0) as unit_cost
     from public.raw_material_purchases r
-    where r.material_type='cap_19l' and r.purchase_date<=q.usage_date
+    where r.material_type='cap_19l'
+      and (r.purchase_date<=q.usage_date
+        or (r.record_type='opening_stock' and r.purchase_date=v_cap19_cutover))
+      and not (r.record_type='purchase' and coalesce(r.total_amount,0)=0
+        and (coalesce(r.details,'') ilike '%not an additional purchase%'
+          or coalesce(r.details,'') like '%یہ اضافی خریداری نہیں%'))
   ) r on true;
   v_revenue19:=v_bottles*100+v_unassigned_successful*100+(v_caps+v_unassigned_caps)*10+v_counter_amount;
   v_profit19:=v_revenue19-v_water_cost-v_cap_cost-v_delivery_labor-v_unassigned_labor-v_exp19-v_counter_litres*coalesce(v_shop_water_rate,0);
