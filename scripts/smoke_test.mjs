@@ -89,9 +89,31 @@ if (!pendingReviewSource.includes('unassigned_19l_delivery_collections') ||
   throw new Error("Pending monthly deliveries with prior receipts must not expose the unsafe partial-split action");
 }
 const adminHomeStart = appSource.indexOf('<div id="homeTiles"');
-const adminHomeEnd = appSource.indexOf('<div id="dashboard"', adminHomeStart);
+const adminHomeEnd = appSource.indexOf('<div id="execDashboard">', adminHomeStart);
 if (adminHomeStart < 0 || adminHomeEnd < 0) {
-  throw new Error("Admin home navigation or dashboard is missing");
+  throw new Error("Admin home navigation or executive dashboard is missing");
+}
+for (const forbidden of [
+  '<option value="credit">',
+  'onclick="storeCreditModule()"',
+  '<option value="loan_received">',
+  '<option value="loan_repaid">',
+  '<option value="loan_given">',
+  '<option value="loan_collected">',
+  '<option value="fixed_asset_purchase">',
+  '<option value="depreciation_expense">',
+  '<option value="interest_expense">',
+  '<option value="بجلی کا بل">',
+  '<option value="پانی کا بل">',
+  '<option value="مزدوری">'
+]) {
+  if (appSource.includes(forbidden)) {
+    throw new Error("An unused or disallowed business entry path is still exposed: " + forbidden);
+  }
+}
+if (!appSource.includes('ALLOWED_FINANCE_ENTRY_TYPES=new Set(["capital_in","inventory_loss"])') ||
+    !appSource.includes('"مزدوری","اجرت","صفائی مزدوری","دھلائی مزدوری","بجلی","electricity","پانی","water"')) {
+  throw new Error("Finance and expense safeguards do not match the approved business rules");
 }
 const adminHome = appSource.slice(adminHomeStart, adminHomeEnd);
 const adminQuickSearchChecks = [
