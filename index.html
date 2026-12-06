@@ -3638,17 +3638,15 @@ async function salesModule(){
  <select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
  <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false)">
  <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
- <select id="salePaymentMethod" onchange="toggleSaleCreditFields()"><option value="cash">نقد وصولی</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option><option value="credit">ادھار — منظور شدہ دکان</option></select><div id="saleCreditFields" class="hidden"><select id="saleCreditStore" required><option value="">منظور شدہ دکان منتخب کریں</option></select><p class="muted">ادھار صرف فعال اور ایڈمن سے منظور شدہ دکان کو دیا جا سکتا ہے؛ کوئی خودکار کریڈٹ حد نہیں۔ وصولی اسی سیل کے کھاتے میں درج ہوگی۔</p></div>
+ <select id="salePaymentMethod"><option value="cash">نقد وصولی</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select>
  <div class="stat">فی یونٹ قیمت: <b id="salePrice">—</b></div>
  <div class="stat" id="saleSpecialNote">ہر سیل کی اصل قیمت آپ خود درج کر سکتے ہیں؛ کم از کم Rs.280 فی کارٹن۔</div>
  <div class="total">کل رقم: <span id="saleTotal">Rs. 0</span></div>
  <p class="muted">500ml: 24 بوتلیں فی کارٹن؛ 1.5L: 12 بوتلیں فی کارٹن۔ دونوں کی کم از کم قیمت Rs.280 فی کارٹن ہے۔ ہر سیل میں Rs.280، Rs.290، Rs.300 یا اس سے زیادہ اصل قیمت درج کی جا سکتی ہے۔ 6L کے لیے صرف بوتلوں کی تعداد اور اصل فی بوتل قیمت درج کریں؛ کل رقم خودکار بنے گی۔</p>
  <button onclick="saveSale()">سیل محفوظ کریں</button>
- <button class="secondary" onclick="loadSales()">سیل ریکارڈ تازہ کریں</button><button class="secondary" onclick="storeCreditModule()">منظور شدہ دکانیں / ادھار وصولی</button>`;
+ <button class="secondary" onclick="loadSales()">سیل ریکارڈ تازہ کریں</button>`;
  salePricePreview(true);
  await loadSales();
- await loadApprovedCreditStores();
- toggleSaleCreditFields();
  const {data:workers,error:workerError}=await db.from("workers").select("id,full_name,is_owner,work_categories").eq("is_active",true).order("full_name");
  if(workerError){$("moduleMsg").textContent="ورکر فہرست لوڈ نہیں ہوئی: "+workerError.message;return;}
  const eligible=(workers||[]).filter(w=>w.is_owner||(w.work_categories||[]).includes("carton loading/unloading"));
@@ -3686,8 +3684,8 @@ async function saveSale(){
   const saleDate=$("saleDate").value;
   const saleWorkerId=c.type==="6L"?null:(Number($("saleWorker").value)||null);
   const salePaymentMethod=$("salePaymentMethod").value;
-  const creditStoreId=salePaymentMethod==="credit"?(Number($("saleCreditStore")?.value)||null):null;
-  if(salePaymentMethod==="credit"&&!creditStoreId){msg("ادھار سیل کے لیے منظور شدہ دکان منتخب کریں۔");return;}
+  if(salePaymentMethod==="credit"){msg("اس کاروبار میں دکانوں کو ادھار سیل کی اجازت نہیں ہے۔");return;}
+  const creditStoreId=null;
   const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,creditStoreId||""].join("|");
   const requestId=mpwPendingRequestId("product-sale",requestSignature);
   const {data,error}=await db.rpc("record_product_sale",{
@@ -3704,7 +3702,7 @@ async function saveSale(){
   if(!data||!data.sale_id)throw new Error("ڈیٹابیس سے سیل کی تصدیق موصول نہیں ہوئی۔");
   mpwClearPendingRequestId("product-sale");
   const ownerSelected=$("saleWorker")?.selectedOptions?.[0]?.dataset.owner==="true";
-  msg("سیل محفوظ ہوگئی: "+money(data.total_amount)+(salePaymentMethod==="credit"?"۔ ادھار بقایا: "+money(data.receivable_amount||data.total_amount):"")+(ownerSelected?"۔ مالک کی ممکنہ بچت: "+money(data.owner_saved_labor||0):(data.labor_amount?"۔ ورکر کی واجب الادا مزدوری: "+money(data.labor_amount):"۔ ورکر منتخب نہیں، اس لیے مزدوری درج نہیں ہوئی۔")),true);
+  msg("سیل محفوظ ہوگئی: "+money(data.total_amount)+(ownerSelected?"۔ مالک کی ممکنہ بچت: "+money(data.owner_saved_labor||0):(data.labor_amount?"۔ ورکر کی واجب الادا مزدوری: "+money(data.labor_amount):"۔ ورکر منتخب نہیں، اس لیے مزدوری درج نہیں ہوئی۔")),true);
   $("saleQty").value="";salePricePreview();
   await loadSales();await loadTodaySummary();
  }catch(e){msg("سیل محفوظ نہیں ہوئی: "+(e?.message||String(e)))}
@@ -3733,8 +3731,8 @@ async function moneyModule(type){
  $("moduleBody").innerHTML=`
  <p class="muted">${exp?"صرف روزمرہ کاروباری اخراجات درج کریں۔ ورکر کی کمائی ورکر لیجر سے خود شمار ہوتی ہے؛ وہی مزدوری یہاں دوبارہ درج نہ کریں۔ خام مال، ٹینکر، پروڈکشن اور مشینری کی خریداری اپنے مخصوص بٹن سے درج کریں۔ پیٹرول/مرمت اگر 19L ڈیلیوری موٹر سائیکل کا ہو تو سیکشن 19L منتخب کریں؛ اگر مشترکہ ہو تو عمومی خرچ، اور اگر تیار مال کی ترسیل کا ہو تو تیار مال منتخب کریں۔":"یہاں صرف دوسری غیر فروخت آمدن درج کریں۔ غیر منسلک 19L سپلائی کی وصولی مخصوص سپلائی ماڈیول سے خودکار طور پر درج ہوتی ہے؛ اسے یہاں دوبارہ درج نہ کریں۔ 19L ڈلیوری یا پروڈکٹ سیل کی اصل آمدن یہاں دوبارہ درج نہ کریں۔"}</p>
  <input id="mDate" type="date" value="${today()}">
- ${exp?'<input id="mCategory" list="expenseCategoryOptions" maxlength="100" placeholder="خرچ کی مد منتخب یا نئی مد لکھیں"><datalist id="expenseCategoryOptions"><option value="گھر کا سامان"><option value="پیٹرول / ٹرانسپورٹ"><option value="مزدوری"><option value="چائے / کھانا"><option value="بجلی کا بل"><option value="پانی کا بل"><option value="کرایہ"><option value="فون / انٹرنیٹ"><option value="مرمت / دیکھ بھال"><option value="دیگر عمومی خرچ"></datalist>':'<select id="mCategory"><option value="">آمدن کی مد منتخب کریں</option><option value="دیگر غیر فروخت آمدن">دیگر غیر فروخت آمدن (پروڈکٹ سیل / ڈلیوری کے علاوہ)</option></select>'}
- ${exp?'<select id="mSegment"><option value="general">مشترکہ خرچ — کرایہ / بجلی وغیرہ</option><option value="19L">19L گھریلو ڈیلیوری</option><option value="finished_goods">500ml / 1.5L / 6L ترسیل</option></select>':''}
+ ${exp?'<input id="mCategory" list="expenseCategoryOptions" maxlength="100" placeholder="خرچ کی مد منتخب یا نئی مد لکھیں"><datalist id="expenseCategoryOptions"><option value="گھر کا سامان"><option value="پیٹرول / ٹرانسپورٹ"><option value="چائے / کھانا"><option value="کرایہ"><option value="فون / انٹرنیٹ"><option value="مرمت / دیکھ بھال"><option value="دیگر عمومی خرچ"></datalist>':'<select id="mCategory"><option value="">آمدن کی مد منتخب کریں</option><option value="دیگر غیر فروخت آمدن">دیگر غیر فروخت آمدن (پروڈکٹ سیل / ڈلیوری کے علاوہ)</option></select>'}
+ ${exp?'<select id="mSegment"><option value="general">مشترکہ عمومی خرچ</option><option value="19L">19L گھریلو ڈیلیوری</option><option value="finished_goods">500ml / 1.5L / 6L ترسیل</option></select>':''}
  <label for="mMethod">رقم وصول / ادا کرنے کا طریقہ</label><select id="mMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select>
  <input id="mAmount" type="number" min="1" placeholder="رقم">
  <textarea id="mDetails" placeholder="تفصیل (اختیاری)"></textarea>
@@ -3746,11 +3744,11 @@ async function moneyModule(type){
 function cancelMoneyEdit(type){moneyEditingId=null;moneyEditingOriginalCategory=null;const legacyOption=$("mCategory").querySelector("option[data-legacy-income=\"true\"]");if(legacyOption)legacyOption.remove();$("mDate").value=today();$("mCategory").value="";$("mAmount").value="";$("mDetails").value="";if(type==="expenses")$("mSegment").value="general";$("mMethod").value="cash";$("moneySaveButton").textContent="محفوظ کریں";msg("نیا ریکارڈ درج کیا جا سکتا ہے۔",true);}
 async function saveMoney(type){
  const exp=type==="expenses",table=exp?"business_expenses":"business_income",amount=Number($("mAmount").value),category=$("mCategory").value.trim();
- const reservedExpenseCategories=["خام مال","ٹینکر","پروڈکشن","سیل","ڈلیوری","ورکر مزدوری"];
+ const reservedExpenseCategories=["خام مال","ٹینکر","پروڈکشن","سیل","ڈلیوری","ورکر مزدوری","مزدوری","اجرت","صفائی مزدوری","دھلائی مزدوری","بجلی","electricity","پانی","water","مشینری خرید","machine purchase"];
  const allowedIncomeCategories=["دیگر غیر فروخت آمدن"];
  const reservedMatch=exp&&reservedExpenseCategories.some(x=>category.toLowerCase().includes(x.toLowerCase()));
  if(!category||amount<=0||!$("mDate").value){msg("تاریخ، مد اور درست رقم درج کریں۔");return}
- if(reservedMatch){msg("خام مال، ٹینکر، پروڈکشن، سیل، ڈلیوری اور ورکر مزدوری اپنے مخصوص حصے میں درج کریں۔");return}
+ if(reservedMatch){msg("خام مال، ٹینکر، پروڈکشن، سیل، ڈلیوری اور مزدوری مخصوص ماڈیولز سے شمار ہوتی ہے؛ بجلی، پانی اور مشینری کی خرید اس کاروبار کے اخراجات میں درج نہ کریں۔");return}
  if(!exp&&!allowedIncomeCategories.includes(category)&&!(moneyEditingId&&category===moneyEditingOriginalCategory)){msg("یہاں صرف دوسری غیر فروخت آمدن درج کریں۔ پروڈکٹ سیل، 19L ڈلیوری اور کاؤنٹر فروخت اپنے مخصوص بٹن سے خود حساب ہوں گی۔");return}
  if(category==="دیگر عمومی خرچ"&&!$("mDetails").value.trim()){msg("دیگر عمومی خرچ کے لیے تفصیل لازمی لکھیں۔");return}
  if(!confirmLargeEntry("رقم (روپے)",amount,1000))return;
@@ -4010,8 +4008,8 @@ async function loadExecutiveDashboard(){
    ["کل فروخت / آمدن",fmt(revenue),"19L + تیار مال کی فروخت"],
    ["سیکشن کنٹریبیوشن",fmt(contribution),"براہِ راست سیکشن اخراجات کے بعد"],
    ["تخمینی خالص منافع / نقصان",fmt(net),report.net_profit_is_estimated?"کاؤنٹر پانی کے لیٹر کے تخمینے سمیت":"درج شدہ اعداد کے مطابق"],
-   ["کل قابلِ وصول",fmt(data.receivables),"گاہک بل، ایک وقتی و ماہانہ 19L کھاتے، پرانے غیر درجہ بند ریکارڈ، دکانوں کا ادھار اور دیے گئے قرض؛ بوتل ضمانت الگ"],
-   ["مدت کی وصولیاں",fmt(data.recorded_collections),"نقد فروخت، کسٹمر/دکان ادھار وصولی، بوتل ضمانت اور دیگر درج شدہ وصولیاں"],
+   ["کل قابلِ وصول",fmt(data.receivables),"گاہکوں کے بل اور 19L کے ایک وقتی و ماہانہ کھاتے؛ بوتل ضمانت الگ"],
+   ["مدت کی وصولیاں",fmt(data.recorded_collections),"نقد فروخت، کسٹمر وصولیاں، بوتل ضمانت اور دیگر درج شدہ وصولیاں"],
    ["مالکین کی نکاسی",fmt(data.owner_withdrawals),"منافع کے خرچ میں شامل نہیں"]
   ];
   const productRows=Object.entries(products).map(([name,r])=>`<tr><td>${esc(name)}</td><td>${Number(r.quantity)||0}</td><td>${fmt(r.revenue)}</td><td>${fmtNullable(r.unit_cost)}</td><td>${fmtNullable(r.direct_unit_cost)}</td><td>${fmtNullable(r.average_sale_price)}</td><td>${fmtNullable(r.unit_contribution)}</td><td>${fmt(r.material_cost)}</td><td>${fmt(r.production_labor)}</td></tr>`).join("");
@@ -4111,17 +4109,15 @@ async function loadExecutiveDashboard(){
      <div class="exec-line"><span>پرانے غیر درجہ بند 19L بقایا</span><b>${fmt(data.historical_pending_19l_receivables)}</b></div>
      <div class="exec-line"><span>کل 19L بقایا</span><b>${fmt(water.total_19l_receivable)}</b></div>
      <div class="exec-line"><span>کل 19L وصولی</span><b>${fmt(water.total_19l_cash_collected)}</b></div>
-     <div class="exec-line"><span>درج شدہ واجب الادا (ورکر + قرض)</span><b>${fmt(data.payables)}</b></div>
+     <div class="exec-line"><span>درج شدہ ورکر واجب الادا</span><b>${fmt(data.worker_payables)}</b></div>
      <div class="exec-line"><span>ورکر بقایا</span><b>${fmt(data.worker_payables)}</b></div>
      <div class="exec-line"><span>فعال گاہک</span><b>${Number(data.active_customers)||0}</b></div>
      <div class="exec-line"><span>اس مہینے کے بل باقی</span><b>${Number(data.unbilled_customers)||0}</b></div>
      <div class="exec-line"><span>بقایا رکھنے والے گاہک</span><b>${Number(data.customers_with_due)||0}</b></div>
-     <div class="exec-line"><span>منظور شدہ دکانوں کا ادھار</span><b>${fmt(data.store_credit_receivables||0)}</b></div>
-     <div class="exec-line"><span>اس مدت میں دکانوں سے وصولی</span><b>${fmt(data.store_credit_collections||0)}</b></div>
      <div class="exec-line"><span>کسٹمر کمپنی بوتل ضمانت (بل سے الگ)</span><b>${fmt(data.customer_bottle_deposit_held||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت وصول</span><b>${fmt(data.customer_bottle_deposit_received||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت ریفنڈ</span><b>${fmt(data.customer_bottle_deposit_refunded||0)}</b></div>
-     <p class="muted">قابل وصول میں کسٹمر بل، غیر منسلک 19L سپلائی، منظور شدہ دکانوں کا ادھار اور درج شدہ قرض شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے اور ماہانہ بل میں شامل نہیں۔ واجب الادا میں ورکر لیجر اور درج شدہ قرض شامل ہیں؛ سپلائر ادھار/کریڈٹ خریداری ابھی اس حساب میں شامل نہیں۔</p>
+     <p class="muted">قابلِ وصول میں کسٹمر بل، ایک وقتی 19L سپلائی اور ماہانہ کھاتے شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے اور ماہانہ بل میں شامل نہیں۔ واجب الادا میں ورکر لیجر کا بقایا دکھایا جاتا ہے۔</p>
      <p class="warning">${esc(data.cash_balance_note||"نقد بیلنس کی تصدیق دستیاب نہیں۔")}</p>
     </section>
    </div>
@@ -4215,8 +4211,8 @@ async function reportsModule(){
  $("moduleBody").innerHTML=
  '<div class="card"><h3>آپ کے کاروبار کا حساب</h3><p class="muted">مدت منتخب کریں، باقی حساب خود ہوگا۔</p><div class="grid"><button class="secondary" onclick="setReportPeriod(&quot;day&quot;)">آج</button><button class="secondary" onclick="setReportPeriod(&quot;month&quot;)">اس ماہ</button><button class="secondary" onclick="setReportPeriod(&quot;year&quot;)">اس سال</button></div><div class="grid"><input id="rStart" type="date" value="'+monthStart+'"><input id="rEnd" type="date" value="'+today()+'"></div><button onclick="runReport()">حساب دکھائیں</button></div>'+
  '<div id="reportResult"><div class="card muted">حساب تیار ہو رہا ہے...</div></div>'+
- '<details class="card"><summary><b>مزید مالی اختیارات</b></summary><p class="muted">یہ اندراجات صرف حقیقی سرمایہ، قرض، مالک کی نکاسی، اثاثوں اور مالی لاگت/آمدن کے لیے ہیں۔ خام مال اور پانی کی خرید اپنے مخصوص اسٹاک ماڈیول میں درج کریں، یہاں دوبارہ نہیں۔ نقد حرکت کے لیے اصل نقد/بینک طریقہ منتخب کریں؛ ادھار یہاں نقد وصولی یا ادائیگی نہیں سمجھا جائے گا۔ فرسودگی اور اسٹاک نقصان غیر نقد ایڈجسٹمنٹ ہیں۔</p>'+
- '<h3>سرمایہ، قرض اور دیگر مالی اندراجات</h3><input id="finDate" type="date" value="'+today()+'"><select id="finType"><option value="capital_in">مالک نے سرمایہ لگایا</option><option value="loan_received">کاروبار نے قرض لیا</option><option value="loan_repaid">قرض کی اصل رقم واپس کی</option><option value="loan_given">کسی کو قرض / ادھار دیا</option><option value="loan_collected">دوسروں سے قرض / ادھار وصول کیا</option><option value="inventory_loss">اسٹاک ضائع / خراب ہوا</option><option value="fixed_asset_purchase">مشینری / گاڑی / سامان خریدا</option><option value="fixed_asset_sale">مشینری / اثاثہ فروخت کیا</option><option value="depreciation_expense">مشینری / سامان کی فرسودگی</option><option value="interest_expense">قرض کی مالی لاگت</option><option value="interest_income">مالی آمدن</option></select>'+
+ '<details class="card"><summary><b>مزید مالی اختیارات</b></summary><p class="muted">یہاں صرف حقیقی کاروباری سرمایہ یا اسٹاک کے ضائع ہونے کا اندراج کریں۔ مالک کی ذاتی نکاسی الگ ماڈیول میں ہے؛ خام مال اور پانی کی خرید اپنے مخصوص اسٹاک ماڈیول میں درج کریں۔ اس کاروبار میں قرض، دکانوں کا ادھار، سود، مشینری کی خرید یا فرسودگی درج نہیں کی جاتی۔</p>'+
+ '<h3>سرمایہ اور اسٹاک نقصان</h3><input id="finDate" type="date" value="'+today()+'"><select id="finType"><option value="capital_in">مالک نے کاروبار میں سرمایہ لگایا</option><option value="inventory_loss">اسٹاک ضائع / خراب ہوا</option></select>'+
  '<input id="finAmount" type="number" min="0.01" step="0.01" placeholder="رقم روپے میں"><input id="finCategory" maxlength="100" placeholder="مختصر تفصیل"><input id="finItem" maxlength="120" placeholder="سامان کا نام (اختیاری)"><div class="grid"><input id="finQty" type="number" min="0" step="0.001" placeholder="مقدار (اختیاری)"><input id="finUnit" maxlength="30" placeholder="یونٹ"></div>'+
  '<input id="finParty" maxlength="120" placeholder="کس سے / کس کو"><select id="finMethod"><option value="">ادائیگی کا طریقہ</option><option>نقد</option><option>بینک</option><option>جاز کیش</option><option>ایزی پیسہ</option><option>دیگر</option></select><textarea id="finDetails" maxlength="500" placeholder="اضافی تفصیل (اختیاری)"></textarea><button id="finSaveButton" onclick="saveFinanceEntry()">محفوظ کریں</button></details>'+
  '<details class="card"><summary><b>محفوظ ماہانہ رپورٹس</b></summary><div id="monthlySnapshots" class="muted">رپورٹس لوڈ ہو رہی ہیں...</div><button class="secondary" onclick="loadMonthlySnapshots()">تازہ کریں</button></details>'+
@@ -4251,8 +4247,10 @@ function isValidFinanceEntryPaymentMethod(entryType,paymentMethod){
  if(FINANCE_CASHFLOW_TYPES.has(entryType))return FINANCE_PAYMENT_METHODS.has(paymentMethod);
  return !paymentMethod||FINANCE_PAYMENT_METHODS.has(paymentMethod);
 }
+const ALLOWED_FINANCE_ENTRY_TYPES=new Set(["capital_in","inventory_loss"]);
 async function saveFinanceEntry(){
  const entry_date=$("finDate").value,entry_type=$("finType").value,amount=Number($("finAmount").value),category=$("finCategory").value.trim(),item_name=$("finItem").value.trim(),quantity=$("finQty").value===""?null:Number($("finQty").value),unit=$("finUnit").value.trim(),counterparty=$("finParty").value.trim(),payment_method=$("finMethod").value,details=$("finDetails").value.trim();
+ if(!ALLOWED_FINANCE_ENTRY_TYPES.has(entry_type)){msg("صرف کاروباری سرمایہ یا اسٹاک نقصان درج کیا جا سکتا ہے۔");return;}
  if(!isValidFinanceEntryPaymentMethod(entry_type,payment_method)){msg("اس مالی اندراج کے لیے درست نقد/بینک طریقہ منتخب کریں۔ ادھار کو نقد حرکت کے طور پر درج نہیں کیا جا سکتا۔");return;}
  if(!entry_date||!Number.isFinite(amount)||amount<=0){msg("تاریخ اور درست رقم لازمی درج کریں۔");return}
  if(quantity!==null&&(!Number.isFinite(quantity)||quantity<=0)){msg("مقدار درست درج کریں یا خالی چھوڑ دیں۔");return}
@@ -4388,8 +4386,8 @@ async function runReport(){
     "</section></details>"+
    "<details class='card'><summary><b>پروڈکٹ وار فروخت اور لاگت</b></summary><div class='tablewrap'><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>فی یونٹ لاگت</th><th>مزدوری</th></tr>"+productRows+"</table></div></details>"+
    "<details class='card'><summary><b>مالکان کی ذاتی نکاسی</b></summary>"+(ownerRows||"کوئی نکاسی درج نہیں") +line("کل نکاسی",fmt(owners.total))+"</details>"+
-   "<details class='card'><summary><b>سرمایہ اور قرض</b></summary>"+
-    line("درج شدہ سرمایہ",fmt(loans.capital))+line("قرض وصول",fmt(loans.loan_received))+line("قرض واپس",fmt(loans.loan_repaid))+line("باقی قرض",fmt(loans.loan_balance))+line("دوسروں کو دیا قرض",fmt(loans.loan_given))+line("واپس وصول",fmt(loans.loan_collected))+line("قابل وصول باقی",fmt(loans.receivable_balance))+
+   "<details class='card'><summary><b>کاروباری سرمایہ</b></summary>"+
+    line("درج شدہ سرمایہ",fmt(loans.capital))+
    "</details>"+
    "<details class='card'><summary><b>پانی کی خریداری اور استعمال</b></summary><div class='exec-stock-grid'>"+waterUsageRows+"</div></details>"+
    "<details class='card'><summary><b>اسٹاک کی موجودہ مقدار</b></summary><div class='exec-stock-grid'>"+stockRows+"</div><p class='muted'>"+esc(r.notes||"")+"</p></details>";
