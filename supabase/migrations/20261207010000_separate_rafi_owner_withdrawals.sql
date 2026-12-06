@@ -604,6 +604,31 @@ begin
     'expense_entry_count',(select count(*) from public.business_expenses where expense_date between p_month_start and p_month_end),
      'expense_entry_confirmation_required',true,
      'purchases',jsonb_build_object('raw_material_period',v_raw_purchase_period,'water_tanker_period',v_tanker_purchase_period),
+    'water_usage',jsonb_build_object(
+      'shop_tanker_count',coalesce((select sum(tanker_count) from public.water_tanker_purchases
+        where water_use='shop_counter' and purchase_date between p_month_start and p_month_end),0),
+      'shop_tanker_litres',coalesce((select sum(tanker_count*1000) from public.water_tanker_purchases
+        where water_use='shop_counter' and purchase_date between p_month_start and p_month_end),0),
+      'product_filling_tanker_count',coalesce((select sum(tanker_count) from public.water_tanker_purchases
+        where water_use='product_filling' and purchase_date between p_month_start and p_month_end),0),
+      'product_filling_tanker_litres',coalesce((select sum(tanker_count*1000) from public.water_tanker_purchases
+        where water_use='product_filling' and purchase_date between p_month_start and p_month_end),0),
+      'total_tanker_count',coalesce((select sum(tanker_count) from public.water_tanker_purchases
+        where purchase_date between p_month_start and p_month_end),0),
+      'total_tanker_litres',coalesce((select sum(tanker_count*1000) from public.water_tanker_purchases
+        where purchase_date between p_month_start and p_month_end),0),
+      'shop_opening_stock_entries_litres',coalesce((select sum(litres) from public.water_opening_stock
+        where water_use='shop_counter' and as_of_date between p_month_start and p_month_end),0),
+      'product_filling_opening_stock_entries_litres',coalesce((select sum(litres) from public.water_opening_stock
+        where water_use='product_filling' and as_of_date between p_month_start and p_month_end),0),
+      'nineteen_litre_delivery_litres',v_used_water,
+      'counter_water_litres',v_counter_litres,
+      'counter_water_is_estimate',true,
+      'six_litre_production_litres',greatest(v_shop_water_used-v_used_water-v_counter_litres,0),
+      'shop_total_water_used_litres',v_shop_water_used,
+      'product_filling_used_litres',v_fill_water_used,
+      'total_water_used_litres',v_shop_water_used+v_fill_water_used
+    ),
     'stock_estimate',v_stock,
     'net_profit_is_estimated',(v_counter_litres>0 OR (v_sold500+v_sold15+v_return500+v_return15)>0),'counter_water_usage_is_estimated',true,'notes','یہ رپورٹ درج شدہ آمدن اور اخراجات پر مبنی ہے۔ پیکنگ ٹیپ کا حساب ایک بنڈل فی 70 عدد 500ml یا 1.5L کارٹن کے تناسب سے ہے؛ فی کارٹن ٹیپ لاگت اوسط درج شدہ بنڈل قیمت/70 ہے۔ نئے روزانہ اندراج میں تمام مصنوعات سمیت مجموعی کاؤنٹر وصولی درج ہوتی ہے؛ اسی دن موصول غیر منسلک سپلائی اور الگ درج نقد مصنوعات کی رقم منہا کرکے باقی رقم کو 50 روپے فی 19L بوتل کے حساب سے کاؤنٹر 19L پانی کا تخمینہ بنایا جاتا ہے۔ کاؤنٹر بوتلیں اور پانی 50 روپے فی 19L بوتل کے حساب سے تخمینی ہیں؛ کسٹمر اور غیر منسلک سپلائی کے لیٹر الگ بوتلوں کے اندراج سے شمار ہوتے ہیں۔ پرانے روزانہ ریکارڈ اپنے سابقہ لیٹر اندراج کے ساتھ محفوظ ہیں۔ پانی کے تخمینے سے پہلے نتیجے میں یہ تخمینی لاگت شامل نہیں۔ پیٹرول، مرمت یا کوئی دوسرا خرچ درج نہ ہو تو وہ منافع سے منہا نہیں ہوگا۔ سپلائر سے مفت کلیم میں آنے والی مقدار خام مال کے مفت کلیم اندراج سے درج کریں؛ جو کلیم درج نہیں ہوگا وہ خام مال کے اسٹاک کے اندازے میں شامل نہیں ہوگا۔'
   );
