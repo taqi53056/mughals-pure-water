@@ -4030,9 +4030,14 @@ async function loadExecutiveDashboard(){
    ["سرخ ٹیپ بنڈل",stock.tape_bundles],
    ["500ml اسٹیکر",stock.stickers_500ml],
    ["1.5L / 6L مشترکہ اسٹیکر",stock.stickers_1_5l_6l],
-   ["دکان والی ٹنکی — باقی پانی (اندازاً لیٹر)",stock.water_shop_pool_remaining_litres],
-   ["پروڈکشن والی ٹنکی — 500ml / 1.5L باقی پانی (لیٹر)",stock.water_product_filling_litres]
-  ].map(([label,value])=>`<div class="exec-stock-item"><span>${label}</span><b>${Number(value??0).toLocaleString("ur-PK",{maximumFractionDigits:2})}</b></div>`).join("");
+   ["دکان والی ٹنکی — فزیکل پیمائش کے بعد باقی پانی (لیٹر)",stock.water_shop_pool_remaining_litres],
+   ["دکان ٹنکی — لیجر سے پیمائش کا فرق (لیٹر)",stock.water_shop_pool_measurement_variance_litres],
+   ["پروڈکشن ٹنکی — فزیکل پیمائش کے بعد باقی پانی (لیٹر)",stock.water_product_filling_litres],
+   ["پروڈکشن ٹنکی — لیجر سے پیمائش کا فرق (لیٹر)",stock.water_product_filling_measurement_variance_litres],
+   ["دونوں ٹنکیوں کا مجموعی باقی پانی (لیٹر)",stock.water_litres],
+   ["تیار مال کی مجموعی تخمینی مالیت (روپے)",stock.finished_goods_value_estimate],
+   ["تیار مال میں شامل باقی مزدوری (روپے)",stock.finished_goods_labor_value]
+  ].map(([label,value])=>`<div class="exec-stock-item"><span>${label}</span><b>${value==null?"—":Number(value).toLocaleString("ur-PK",{maximumFractionDigits:2})}</b></div>`).join("");
   const productChartRows=Object.entries(products).map(([name,r])=>({name,revenue:Number(r.revenue)||0})).filter(x=>x.revenue>0);
    const productChartMax=Math.max(1,...productChartRows.map(x=>x.revenue));
    const productChart=productChartRows.map(x=>`<div class="exec-bar-row"><div class="exec-bar-label"><span>${esc(x.name)}</span><b>${fmt(x.revenue)}</b></div><div class="exec-bar-track"><i style="width:${Math.max(2,x.revenue/productChartMax*100)}%"></i></div></div>`).join("");
