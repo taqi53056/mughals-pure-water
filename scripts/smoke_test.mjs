@@ -604,11 +604,10 @@ if (monthlyRetryMigration.includes("extract(day from v_today)>3")) {
 for (const required of [
   "data.unassigned_receivables",
   "data.worker_payables",
-  "data.payables",
-  "درج شدہ واجب الادا (ورکر + قرض)"
+  "درج شدہ ورکر واجب الادا"
 ]) {
   if (!appSource.includes(required)) {
-    throw new Error("Executive cashflow dashboard is missing balance display: " + required);
+    throw new Error("Executive cashflow dashboard is missing the approved receivable/payable display: " + required);
   }
 }
 const cashflowReceivablesMigration = await readFile(
