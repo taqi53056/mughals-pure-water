@@ -3897,7 +3897,7 @@ async function loadTodaySummary(){
    '<div class="stat">کاؤنٹر پانی کی تخمینی لاگت: <b>'+money(water.estimated_counter_water_cost||0)+'</b></div>'+
    (dailyReport.missing_costs?.length?'<div class="warning">لاگت کی کمی: '+dailyReport.missing_costs.map(esc).join("، ")+'</div>':"")+
    (dailyReport.notes?'<div class="warning">'+esc(dailyReport.notes)+'</div>':"")+
-   (Number(water.one_time_delivery_receivable||0)>0?'<div class="warning">ایک وقتی سپلائی کا بقایا: <b>'+money(water.one_time_delivery_receivable)+' روپے</b>۔ وصولی ملنے پر مخصوص سپلائی ماڈیول میں اسی اندراج کے تحت رقم درج کریں؛ مالی وصولی خودکار شامل ہوگی اور منافع دوبارہ نہیں بڑھے گا۔</div>':"")+
+   (Number(water.unassigned_delivery_receivable||0)>0?'<div class="warning">ایک وقتی سپلائی کا بقایا: <b>'+money(water.one_time_delivery_receivable)+' روپے</b>۔ وصولی ملنے پر مخصوص سپلائی ماڈیول میں اسی اندراج کے تحت رقم درج کریں؛ مالی وصولی خودکار شامل ہوگی اور منافع دوبارہ نہیں بڑھے گا۔</div>':"")+
    (expensesR.rows.length===0&&!expensesR.error?'<div class="warning">آج اخراجات کی کوئی انٹری موجود نہیں۔ اگر پیٹرول، مرمت، کھانا یا کوئی اور خرچ ہوا ہے تو درج کریں؛ ورنہ تصدیق کریں کہ واقعی خرچ صفر تھا۔</div>':"");
  }
  const errorHtml=dailyErrors.length?'<div class="warning">کچھ معلومات لوڈ نہیں ہوئیں: '+dailyErrors.map(([name,error])=>esc(name)+': '+esc(error.message||"خرابی")).join("؛ ")+'۔ باقی دستیاب سرگرمی دکھائی جا رہی ہے۔</div>':"";
@@ -3910,10 +3910,10 @@ async function loadTodaySummary(){
   '<div class="stat">بوتلوں کا فرق: <b>'+shown(difference)+'</b></div>'+
   '<div class="stat">کسٹمر 19L ڈلیوری مزدوری: <b>'+shown(deliveryLabor,money)+'</b></div>'+
   '<div class="stat">بغیر گاہک سپلائی: <b>'+(unassignedBottles===null?"ریکارڈ دستیاب نہیں":unassignedBottles+" بوتلیں — مزدوری "+money(unassignedLabor))+'</b></div>'+
-  '<div class="stat">19L سپلائی سے وصولی: <b>'+shown(collectionTotal,money)+'</b></div>'+
+  '<div class="stat">غیر منسلک سپلائی کی وصولی (یہ رقم مجموعی کاؤنٹر وصولی میں شامل ہو سکتی ہے): <b>'+shown(collectionTotal,money)+'</b></div>'+
   '<div class="stat">500ml / 1.5L / 6L فروخت: <b>'+shown(sales,money)+'</b></div>'+
   '<div class="stat">19L کاؤنٹر فروخت: <b>'+(counterLitres===null?"ریکارڈ دستیاب نہیں":money(counterAmount)+" — "+counterBottles.toLocaleString("en-PK",{maximumFractionDigits:2})+" بوتلیں (تخمینہ)، "+counterLitres.toLocaleString("en-PK",{maximumFractionDigits:2})+" لیٹر پانی (تخمینہ)")+'</b></div>'+
-  '<div class="stat">آج کی مجموعی 19L وصولی (کاؤنٹر + غیر منسلک سپلائی): <b>'+(hasNewCounterEntry?money(counterGross):"نیا مجموعی ریکارڈ ابھی درج نہیں")+'</b></div>'+
+  '<div class="stat">آج کی مجموعی کاؤنٹر وصولی (غیر منسلک سپلائی سمیت): <b>'+(hasNewCounterEntry?money(counterGross):"نیا مجموعی ریکارڈ ابھی درج نہیں")+'</b></div>'+
   '<div class="stat">آج پانی کی خریداری: <b>'+(tankerQuantity===null?"ریکارڈ دستیاب نہیں":Number(tankerQuantity).toLocaleString("en-PK",{maximumFractionDigits:3})+" ٹینکر — "+(Number(tankerQuantity)*1000).toLocaleString("en-PK")+" لیٹر — "+money(tankerSpend))+'</b></div>'+
   '<div class="stat">پروڈکشن: <b>'+productionDisplay+'</b></div>'+
   '<div class="stat">خام مال کی خریداری: <b>'+(rawPurchaseAmount===null?"ریکارڈ دستیاب نہیں":money(rawPurchaseAmount)+" ("+rawPurchaseRows.length+" خریداری)")+'</b></div>'+
