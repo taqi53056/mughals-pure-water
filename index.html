@@ -4316,7 +4316,8 @@ async function runReport(){
    ["پروڈکشن والی ٹنکی — 500ml / 1.5L باقی پانی (پیمائش کے بعد تخمینہ)",stock.water_product_filling_litres,"لیٹر"],
    ["پروڈکشن ٹنکی — فزیکل پیمائش کی تاریخ",stock.water_product_filling_measurement_at,"تاریخ"],
    ["پروڈکشن ٹنکی — لیجر کے مطابق مہینے کے آخر کا بیلنس",stock.water_product_filling_ledger_litres,"لیٹر"],
-   ["پروڈکشن ٹنکی — پیمائش کے وقت فرق",stock.water_product_filling_measurement_variance_litres,"لیٹر"]
+   ["پروڈکشن ٹنکی — پیمائش کے وقت فرق",stock.water_product_filling_measurement_variance_litres,"لیٹر"],
+   ["دونوں ٹنکیوں میں مجموعی باقی پانی",stock.water_litres,"لیٹر"]
   ].filter(([label,value])=>value!==null&&value!==undefined).map(([label,value,unit])=>"<div class='exec-stock-item'><span>"+label+"</span><b>"+(value==null?"—":unit==="تاریخ"?new Date(value).toLocaleString("ur-PK"):Number(value).toLocaleString("ur-PK")+" "+unit)+"</b></div>").join("");
   const previous=Number(data.previous_period?.segments?.net_profit)||0;
   box.innerHTML=
