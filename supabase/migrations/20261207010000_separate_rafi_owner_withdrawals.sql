@@ -1,5 +1,4 @@
--- Clarify one-time supply receivable and separate M. Rafi Mughal withdrawals.
--- No historical financial rows are edited; this only corrects report output grouping.
+-- Correct monthly owner-withdrawal grouping and expose unassigned receivable.
 CREATE OR REPLACE FUNCTION public.build_business_monthly_report_legacy(p_month_start date, p_month_end date)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -37,10 +36,6 @@ declare
   v_missing text[]:=array[]::text[];
   v_has_activity boolean:=false; v_has_pnl_activity boolean:=false;
   v_stock jsonb;
-  v_shop_measurement_at timestamptz; v_shop_measurement_variance numeric;
-  v_shop_measurement_adjusted numeric;
-  v_fill_measurement_at timestamptz; v_fill_measurement_variance numeric;
-  v_fill_measurement_adjusted numeric;
 begin
   if p_month_start is null or p_month_end is null or p_month_start>p_month_end then
     raise exception 'درست ماہانہ تاریخ درکار ہے۔' using errcode='22023';
@@ -462,91 +457,6 @@ begin
       +coalesce((select sum(case when adjustment_type='increase' then quantity when adjustment_type='decrease' then -quantity else 0 end) from public.finished_stock_adjustments where product_type='6L' and adjustment_date<=p_month_end),0)
   ) into v_stock;
 
-  -- Reconcile each tank's month-end estimate from the latest physical measurement
-  -- within the reporting period, then apply only later-dated ledger movements.
-  with latest as (
-    select m.measured_at,m.measured_litres,m.variance_litres
-    from public.water_tank_measurements m
-    where m.tank_code='shop_counter'
-      and m.measured_at < ((p_month_end+1)::timestamp at time zone 'Asia/Karachi')
-    order by m.measured_at desc,m.id desc
-    limit 1
-  )
-  select m.measured_at,m.variance_litres,
-    m.measured_litres
-    +coalesce((select sum(t.tanker_count*1000) from public.water_tanker_purchases t
-      where t.water_use='shop_counter' and t.purchase_date<=p_month_end
-        and (t.purchase_date>(m.measured_at at time zone 'Asia/Karachi')::date
-          or (t.purchase_date=(m.measured_at at time zone 'Asia/Karachi')::date and t.created_at>m.measured_at))),0)
-    +coalesce((select sum(o.litres) from public.water_opening_stock o
-      where o.water_use='shop_counter' and o.as_of_date<=p_month_end
-        and (o.as_of_date>(m.measured_at at time zone 'Asia/Karachi')::date
-          or (o.as_of_date=(m.measured_at at time zone 'Asia/Karachi')::date and o.created_at>m.measured_at))),0)
-    -coalesce((select sum(d.bottles_delivered*19) from public.customer_19l_deliveries d
-      where d.delivery_date<=p_month_end
-        and (d.delivery_date>(m.measured_at at time zone 'Asia/Karachi')::date
-          or (d.delivery_date=(m.measured_at at time zone 'Asia/Karachi')::date and d.created_at>m.measured_at))),0)
-    -coalesce((select sum(d.bottles_delivered*19) from public.unassigned_19l_deliveries d
-      where d.delivery_date<=p_month_end
-        and (d.delivery_date>(m.measured_at at time zone 'Asia/Karachi')::date
-          or (d.delivery_date=(m.measured_at at time zone 'Asia/Karachi')::date and d.created_at>m.measured_at))),0)
-    -coalesce((select sum(private.mpw_counter_water_litres(s.sale_date,s.total_litres,s.counter_water_litres))
-      from public.counter_water_sales s
-      where s.sale_date<=p_month_end
-        and (s.sale_date>(m.measured_at at time zone 'Asia/Karachi')::date
-          or (s.sale_date=(m.measured_at at time zone 'Asia/Karachi')::date and s.created_at>m.measured_at))),0)
-    -coalesce((select sum(p.quantity*6) from public.production p
-      where p.product_type='6L' and p.production_date<=p_month_end
-        and (p.production_date>(m.measured_at at time zone 'Asia/Karachi')::date
-          or (p.production_date=(m.measured_at at time zone 'Asia/Karachi')::date and p.created_at>m.measured_at))),0)
-  into v_shop_measurement_at,v_shop_measurement_variance,v_shop_measurement_adjusted
-  from latest m;
-
-  with latest as (
-    select m.measured_at,m.measured_litres,m.variance_litres
-    from public.water_tank_measurements m
-    where m.tank_code='product_filling'
-      and m.measured_at < ((p_month_end+1)::timestamp at time zone 'Asia/Karachi')
-    order by m.measured_at desc,m.id desc
-    limit 1
-  )
-  select m.measured_at,m.variance_litres,
-    m.measured_litres
-    +coalesce((select sum(t.tanker_count*1000) from public.water_tanker_purchases t
-      where t.water_use='product_filling' and t.purchase_date<=p_month_end
-        and (t.purchase_date>(m.measured_at at time zone 'Asia/Karachi')::date
-          or (t.purchase_date=(m.measured_at at time zone 'Asia/Karachi')::date and t.created_at>m.measured_at))),0)
-    +coalesce((select sum(o.litres) from public.water_opening_stock o
-      where o.water_use='product_filling' and o.as_of_date<=p_month_end
-        and (o.as_of_date>(m.measured_at at time zone 'Asia/Karachi')::date
-          or (o.as_of_date=(m.measured_at at time zone 'Asia/Karachi')::date and o.created_at>m.measured_at))),0)
-    -coalesce((select sum(case p.product_type when '500ml' then p.quantity*12 when '1.5L' then p.quantity*18 else 0 end)
-      from public.production p
-      where p.product_type in ('500ml','1.5L') and p.production_date<=p_month_end
-        and (p.production_date>(m.measured_at at time zone 'Asia/Karachi')::date
-          or (p.production_date=(m.measured_at at time zone 'Asia/Karachi')::date and p.created_at>m.measured_at))),0)
-  into v_fill_measurement_at,v_fill_measurement_variance,v_fill_measurement_adjusted
-  from latest m;
-
-  v_stock:=v_stock||jsonb_build_object(
-    'water_shop_pool_ledger_remaining_litres',v_stock->'water_shop_pool_remaining_litres',
-    'water_shop_pool_measurement_adjusted_litres',v_shop_measurement_adjusted,
-    'water_shop_pool_measurement_variance_litres',v_shop_measurement_variance,
-    'water_shop_pool_measurement_at',v_shop_measurement_at,
-    'water_shop_pool_balance_basis',case when v_shop_measurement_adjusted is null then 'ledger_estimate' else 'physical_measurement_adjusted' end,
-    'water_shop_pool_litres',coalesce(v_shop_measurement_adjusted,(v_stock->>'water_shop_pool_litres')::numeric),
-    'water_shop_pool_remaining_litres',coalesce(v_shop_measurement_adjusted,(v_stock->>'water_shop_pool_remaining_litres')::numeric),
-    'water_product_filling_ledger_litres',v_stock->'water_product_filling_litres',
-    'water_product_filling_measurement_adjusted_litres',v_fill_measurement_adjusted,
-    'water_product_filling_measurement_variance_litres',v_fill_measurement_variance,
-    'water_product_filling_measurement_at',v_fill_measurement_at,
-    'water_product_filling_balance_basis',case when v_fill_measurement_adjusted is null then 'ledger_estimate' else 'physical_measurement_adjusted' end,
-    'water_product_filling_litres',coalesce(v_fill_measurement_adjusted,(v_stock->>'water_product_filling_litres')::numeric),
-    'water_litres',
-      coalesce(v_shop_measurement_adjusted,(v_stock->>'water_shop_pool_litres')::numeric)
-      +coalesce(v_fill_measurement_adjusted,(v_stock->>'water_product_filling_litres')::numeric)
-  );
-
   return jsonb_build_object(
     'month_start',p_month_start,'month_end',p_month_end,'generated_at',now(),
     'has_activity',v_has_activity,'has_pnl_activity',v_has_pnl_activity,'complete',cardinality(v_missing)=0,'missing_costs',to_jsonb(v_missing),
@@ -611,5 +521,195 @@ begin
     'net_profit_is_estimated',(v_counter_litres>0 OR (v_sold500+v_sold15+v_return500+v_return15)>0),'counter_water_usage_is_estimated',true,'notes','یہ رپورٹ درج شدہ آمدن اور اخراجات پر مبنی ہے۔ پیکنگ ٹیپ کا حساب ایک بنڈل فی 70 عدد 500ml یا 1.5L کارٹن کے تناسب سے ہے؛ فی کارٹن ٹیپ لاگت اوسط درج شدہ بنڈل قیمت/70 ہے۔ نئے روزانہ اندراج میں تمام مصنوعات سمیت مجموعی کاؤنٹر وصولی درج ہوتی ہے؛ اسی دن موصول غیر منسلک سپلائی اور الگ درج نقد مصنوعات کی رقم منہا کرکے باقی رقم کو 50 روپے فی 19L بوتل کے حساب سے کاؤنٹر 19L پانی کا تخمینہ بنایا جاتا ہے۔ کاؤنٹر بوتلیں اور پانی 50 روپے فی 19L بوتل کے حساب سے تخمینی ہیں؛ کسٹمر اور غیر منسلک سپلائی کے لیٹر الگ بوتلوں کے اندراج سے شمار ہوتے ہیں۔ پرانے روزانہ ریکارڈ اپنے سابقہ لیٹر اندراج کے ساتھ محفوظ ہیں۔ پانی کے تخمینے سے پہلے نتیجے میں یہ تخمینی لاگت شامل نہیں۔ پیٹرول، مرمت یا کوئی دوسرا خرچ درج نہ ہو تو وہ منافع سے منہا نہیں ہوگا۔ سپلائر سے مفت کلیم میں آنے والی مقدار خام مال کے مفت کلیم اندراج سے درج کریں؛ جو کلیم درج نہیں ہوگا وہ خام مال کے اسٹاک کے اندازے میں شامل نہیں ہوگا۔'
   );
 end;
+$function$
+;
+
+-- Reconcile both tanks against the latest physical measurement within the report period.
+CREATE OR REPLACE FUNCTION public.build_business_monthly_report(p_month_start date, p_month_end date)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_report jsonb;
+  v_shop_balance numeric;
+  v_fill_balance numeric;
+  v_fill_ledger_end numeric;
+  v_fill_measured_at timestamptz;
+  v_fill_measured_litres numeric;
+  v_fill_ledger_litres numeric;
+  v_fill_variance_litres numeric;
+  v_fill_variance_value numeric;
+  v_fill_measure_date date;
+  v_fill_rate numeric;
+  v_shop_ledger_end numeric;
+  v_total_water numeric;
+  v_measured_at timestamptz;
+  v_measured_litres numeric;
+  v_ledger_litres numeric;
+  v_variance_litres numeric;
+  v_water_rate numeric;
+  v_variance_value numeric;
+  v_notes text;
+BEGIN
+  IF p_month_start IS NULL OR p_month_end IS NULL OR p_month_start > p_month_end THEN
+    RAISE EXCEPTION 'درست ماہانہ تاریخ درکار ہے۔' USING ERRCODE='22023';
+  END IF;
+
+  v_report := public.build_business_monthly_report_legacy(p_month_start,p_month_end);
+  v_shop_ledger_end := coalesce((v_report #>> '{stock_estimate,water_shop_pool_remaining_litres}')::numeric,0);
+  v_fill_ledger_end := coalesce((v_report #>> '{stock_estimate,water_product_filling_litres}')::numeric,0);
+  v_shop_balance := private.mpw_shop_water_balance_as_of(p_month_end);
+  v_fill_balance := v_fill_ledger_end;
+
+  SELECT m.measured_at,m.measured_litres,m.ledger_litres,m.variance_litres
+    INTO v_fill_measured_at,v_fill_measured_litres,v_fill_ledger_litres,v_fill_variance_litres
+  FROM public.water_tank_measurements m
+  WHERE m.tank_code='product_filling'
+    AND (m.measured_at AT TIME ZONE 'Asia/Karachi')::date <= p_month_end
+  ORDER BY m.measured_at DESC,m.id DESC
+  LIMIT 1;
+
+  IF v_fill_measured_at IS NOT NULL THEN
+    v_fill_measure_date := (v_fill_measured_at AT TIME ZONE 'Asia/Karachi')::date;
+    v_fill_balance := v_fill_measured_litres
+      +coalesce((select sum(t.tanker_count*1000) from public.water_tanker_purchases t
+        where t.water_use='product_filling' and t.purchase_date<=p_month_end
+          and (t.purchase_date>v_fill_measure_date
+            or (t.purchase_date=v_fill_measure_date and t.created_at>v_fill_measured_at))),0)
+      +coalesce((select sum(o.litres) from public.water_opening_stock o
+        where o.water_use='product_filling' and o.as_of_date<=p_month_end
+          and (o.as_of_date>v_fill_measure_date
+            or (o.as_of_date=v_fill_measure_date and o.created_at>v_fill_measured_at))),0)
+      -coalesce((select sum(case p.product_type when '500ml' then p.quantity*12 when '1.5L' then p.quantity*18 else 0 end)
+        from public.production p
+        where p.product_type in ('500ml','1.5L') and p.production_date<=p_month_end
+          and (p.production_date>v_fill_measure_date
+            or (p.production_date=v_fill_measure_date and p.created_at>v_fill_measured_at))),0);
+    v_fill_variance_litres:=coalesce(v_fill_variance_litres,v_fill_measured_litres-v_fill_ledger_litres);
+    v_fill_rate:=nullif((v_report #>> '{segments,finished_goods,filling_water_rate_per_litre}')::numeric,0);
+    v_fill_variance_value:=case when v_fill_rate is null then null else round(abs(v_fill_variance_litres)*v_fill_rate,2) end;
+  END IF;
+
+  v_total_water := v_shop_balance + v_fill_balance;
+
+  v_report := jsonb_set(v_report,'{stock_estimate,water_shop_pool_litres}',to_jsonb(v_shop_balance),true);
+  v_report := jsonb_set(v_report,'{stock_estimate,water_shop_pool_remaining_litres}',to_jsonb(v_shop_balance),true);
+  v_report := jsonb_set(v_report,'{stock_estimate,water_litres}',to_jsonb(v_total_water),true);
+  v_report := jsonb_set(v_report,'{stock_estimate,water_shop_pool_remaining_litres_is_estimate}',to_jsonb(true),true);
+  v_report := jsonb_set(v_report,'{water_litres}',to_jsonb(v_total_water),true);
+
+  v_notes := coalesce(v_report->>'notes','');
+  v_notes := regexp_replace(
+    v_notes,
+    'نئے روزانہ اندراج میں.*?کاؤنٹر 19L پانی کا تخمینہ بنایا جاتا ہے۔',
+    'نئے روزانہ اندراج میں صرف 19L کاؤنٹر کی مجموعی وصولی درج کریں؛ اس مجموعی رقم میں اسی دن وصول شدہ ایک وقتی سپلائی کی رقم لازماً شامل کریں، نظام اسے خود منہا کرتا ہے۔ 500ml، 1.5L اور 6L کی الگ مصنوعات کی فروخت اس رقم میں شامل نہ کریں؛ اسے الگ درج کریں۔ باقی رقم کو 50 روپے فی 19L بوتل کے حساب سے کاؤنٹر 19L پانی کا تخمینہ بنایا جاتا ہے۔',
+    's'
+  );
+  v_notes := replace(
+    v_notes,
+    'پرانے روزانہ ریکارڈ اپنے سابقہ لیٹر اندراج کے ساتھ محفوظ ہیں۔',
+    'پرانے روزانہ ریکارڈ اپنے سابقہ لیٹر اندراج کے ساتھ محفوظ ہیں؛ ان کی رقم اور لیٹر 50 روپے فی 19L کے تناسب سے مختلف ہوسکتے ہیں، اس لیے ان کا پانی خرچ تخمینی ہے۔'
+  );
+  v_report := jsonb_set(v_report,'{notes}',to_jsonb(v_notes),true);
+
+  SELECT m.measured_at,m.measured_litres,m.ledger_litres,m.variance_litres
+    INTO v_measured_at,v_measured_litres,v_ledger_litres,v_variance_litres
+  FROM public.water_tank_measurements m
+  WHERE m.tank_code='shop_counter'
+    AND (m.measured_at AT TIME ZONE 'Asia/Karachi')::date <= p_month_end
+  ORDER BY m.measured_at DESC,m.id DESC
+  LIMIT 1;
+
+  IF v_measured_at IS NULL THEN
+    v_report := jsonb_set(
+      v_report,
+      '{water_reconciliation}',
+      jsonb_build_object('measurement_available',false),
+      true
+    );
+  ELSE
+    v_variance_litres := coalesce(v_variance_litres,v_measured_litres-v_ledger_litres);
+    v_water_rate := nullif((v_report #>> '{segments,19L,water_rate_per_litre}')::numeric,0);
+    v_variance_value := CASE
+      WHEN v_water_rate IS NULL THEN NULL
+      ELSE round(abs(coalesce(v_variance_litres,0))*v_water_rate,2)
+    END;
+
+    v_report := jsonb_set(
+      v_report,
+      '{water_reconciliation}',
+      jsonb_build_object(
+        'measurement_available',true,
+        'measurement_date',(v_measured_at AT TIME ZONE 'Asia/Karachi')::date,
+        'measured_at',v_measured_at,
+        'ledger_litres_at_measurement',v_ledger_litres,
+        'measured_litres',v_measured_litres,
+        'variance_litres',v_variance_litres,
+        'variance_value_estimate',v_variance_value,
+        'variance_is_confirmed_loss',false
+      ),
+      true
+    );
+
+    IF abs(coalesce(v_variance_litres,0)) > 0.01 THEN
+      v_notes := coalesce(v_report->>'notes','');
+      v_notes := concat_ws(
+        ' ',
+        nullif(v_notes,''),
+        'دکان کے پانی کی تازہ فزیکل پیمائش میں لیجر سے '
+          || round(abs(v_variance_litres),1)::text
+          || ' لیٹر فرق ہے'
+          || CASE WHEN v_variance_value IS NULL THEN ''
+             ELSE '؛ اس کی تخمینی مالیت Rs ' || v_variance_value::text || ' ہے'
+             END
+          || '۔ وجہ کی تصدیق نہیں، اس لیے اسے منافع میں نقصان شمار نہیں کیا گیا۔'
+      );
+      v_report := jsonb_set(v_report,'{notes}',to_jsonb(v_notes),true);
+    END IF;
+  END IF;
+
+  v_report := jsonb_set(
+    v_report,
+    '{stock_estimate}',
+    (v_report->'stock_estimate') || jsonb_build_object(
+      'water_shop_pool_ledger_remaining_litres',v_shop_ledger_end,
+      'water_shop_pool_measurement_adjusted_litres',v_shop_balance,
+      'water_shop_pool_measurement_variance_litres',v_variance_litres,
+      'water_shop_pool_measurement_at',v_measured_at,
+      'water_shop_pool_balance_basis',case when v_measured_at is null then 'ledger_estimate' else 'physical_measurement_adjusted' end,
+      'water_product_filling_ledger_litres',v_fill_ledger_end,
+      'water_product_filling_measurement_adjusted_litres',v_fill_balance,
+      'water_product_filling_measurement_variance_litres',v_fill_variance_litres,
+      'water_product_filling_measurement_at',v_fill_measured_at,
+      'water_product_filling_balance_basis',case when v_fill_measured_at is null then 'ledger_estimate' else 'physical_measurement_adjusted' end,
+      'water_product_filling_litres',v_fill_balance,
+      'water_litres',v_total_water
+    ),
+    true
+  );
+  v_report := jsonb_set(v_report,'{water_litres}',to_jsonb(v_total_water),true);
+  v_report := jsonb_set(
+    v_report,
+    '{water_reconciliation,product_filling}',
+    case when v_fill_measured_at is null
+      then jsonb_build_object('measurement_available',false)
+      else jsonb_build_object(
+        'measurement_available',true,
+        'measurement_date',v_fill_measure_date,
+        'measured_at',v_fill_measured_at,
+        'ledger_litres_at_measurement',v_fill_ledger_litres,
+        'measured_litres',v_fill_measured_litres,
+        'variance_litres',v_fill_variance_litres,
+        'variance_value_estimate',v_fill_variance_value,
+        'variance_is_confirmed_loss',false
+      )
+    end,
+    true
+  );
+
+  RETURN v_report;
+END;
 $function$
 ;
