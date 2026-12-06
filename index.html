@@ -4309,9 +4309,13 @@ async function runReport(){
    ["سرخ ٹیپ بنڈل",stock.tape_bundles,"بنڈل"],["500ml اسٹیکر",stock.stickers_500ml,"عدد"],["1.5L / 6L مشترکہ اسٹیکر",stock.stickers_1_5l_6l,"عدد"],
    ["تیار 500ml",stock.finished_500ml_cartons,"کارٹن"],["تیار 1.5L",stock.finished_1_5l_cartons,"کارٹن"],
    ["تیار 6L",stock.finished_6l_bottles,"بوتل"],
-   ["دکان والی ٹنکی — 19L / 6L باقی پانی",stock.water_shop_pool_remaining_litres,"لیٹر"],
-   ["پروڈکشن والی ٹنکی — 500ml / 1.5L باقی پانی",stock.water_product_filling_litres,"لیٹر"]
-  ].map(([label,value,unit])=>"<div class='exec-stock-item'><span>"+label+"</span><b>"+(value==null?"—":Number(value).toLocaleString("ur-PK")+" "+unit)+"</b></div>").join("");
+   ["دکان والی ٹنکی — 19L / 6L باقی پانی (پیمائش کے بعد تخمینہ)",stock.water_shop_pool_remaining_litres,"لیٹر"],
+   ["دکان ٹنکی — پرانا لیجر بیلنس",stock.water_shop_pool_ledger_remaining_litres,"لیٹر"],
+   ["دکان ٹنکی — پیمائش کے وقت فرق",stock.water_shop_pool_measurement_variance_litres,"لیٹر"],
+   ["پروڈکشن والی ٹنکی — 500ml / 1.5L باقی پانی (پیمائش کے بعد تخمینہ)",stock.water_product_filling_litres,"لیٹر"],
+   ["پروڈکشن ٹنکی — پرانا لیجر بیلنس",stock.water_product_filling_ledger_litres,"لیٹر"],
+   ["پروڈکشن ٹنکی — پیمائش کے وقت فرق",stock.water_product_filling_measurement_variance_litres,"لیٹر"]
+  ].filter(([label,value])=>value!==null&&value!==undefined).map(([label,value,unit])=>"<div class='exec-stock-item'><span>"+label+"</span><b>"+(value==null?"—":Number(value).toLocaleString("ur-PK")+" "+unit)+"</b></div>").join("");
   const previous=Number(data.previous_period?.segments?.net_profit)||0;
   box.innerHTML=
    "<div class='exec-kpi-grid'>"+
