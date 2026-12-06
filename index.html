@@ -3993,6 +3993,7 @@ async function loadExecutiveDashboard(){
   const margin=revenue>0?(net/revenue*100):null;
   const missing=Array.isArray(report.missing_costs)?report.missing_costs:[];
   const stock=report.stock_estimate||{};
+  const waterUsage=report.water_usage||{};
   const shopWaterRate=water.water_rate_per_litre==null?null:Number(water.water_rate_per_litre);
   const fillWaterRate=finished.filling_water_rate_per_litre==null?null:Number(finished.filling_water_rate_per_litre);
   const shopWaterRemainingValue=shopWaterRate===null?null:Number(stock.water_shop_pool_remaining_litres||0)*shopWaterRate;
@@ -4038,6 +4039,19 @@ async function loadExecutiveDashboard(){
    ["تیار مال کی مجموعی تخمینی مالیت (روپے)",stock.finished_goods_value_estimate],
    ["تیار مال میں شامل باقی مزدوری (روپے)",stock.finished_goods_labor_value]
   ].map(([label,value])=>`<div class="exec-stock-item"><span>${label}</span><b>${value==null?"—":Number(value).toLocaleString("ur-PK",{maximumFractionDigits:2})}</b></div>`).join("");
+  const waterUsageRows=[
+   ["دکان ٹنکی کے ٹینکر",waterUsage.shop_tanker_count,"ٹینکر"],
+   ["دکان ٹنکی میں ٹینکر پانی",waterUsage.shop_tanker_litres,"لیٹر"],
+   ["پروڈکشن ٹنکی کے ٹینکر",waterUsage.product_filling_tanker_count,"ٹینکر"],
+   ["پروڈکشن ٹنکی میں ٹینکر پانی",waterUsage.product_filling_tanker_litres,"لیٹر"],
+   ["کل ٹینکر",waterUsage.total_tanker_count,"ٹینکر"],
+   ["19L سپلائی میں استعمال",waterUsage.nineteen_litre_delivery_litres,"لیٹر"],
+   ["19L کاؤنٹر میں استعمال (تخمینہ)",waterUsage.counter_water_litres,"لیٹر"],
+   ["6L پیداوار میں استعمال",waterUsage.six_litre_production_litres,"لیٹر"],
+   ["دکان ٹنکی کا کل استعمال",waterUsage.shop_total_water_used_litres,"لیٹر"],
+   ["500ml / 1.5L فلنگ میں استعمال",waterUsage.product_filling_used_litres,"لیٹر"],
+   ["دونوں ٹنکیوں کا کل استعمال",waterUsage.total_water_used_litres,"لیٹر"]
+  ].map(([label,value,unit])=>`<div class="exec-stock-item"><span>${label}</span><b>${value==null?"—":Number(value).toLocaleString("ur-PK",{maximumFractionDigits:2})+" "+unit}</b></div>`).join("");
   const productChartRows=Object.entries(products).map(([name,r])=>({name,revenue:Number(r.revenue)||0})).filter(x=>x.revenue>0);
    const productChartMax=Math.max(1,...productChartRows.map(x=>x.revenue));
    const productChart=productChartRows.map(x=>`<div class="exec-bar-row"><div class="exec-bar-label"><span>${esc(x.name)}</span><b>${fmt(x.revenue)}</b></div><div class="exec-bar-track"><i style="width:${Math.max(2,x.revenue/productChartMax*100)}%"></i></div></div>`).join("");
@@ -4113,7 +4127,7 @@ async function loadExecutiveDashboard(){
    </div>
    <div class="exec-two-col">
     <section class="exec-panel"><h3>پروڈکٹ کارکردگی</h3><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>مواد/پیکنگ فی یونٹ</th><th>بنیادی براہ راست لاگت</th><th>اوسط فروخت قیمت</th><th>ابتدائی فی یونٹ بچت</th><th>کل مواد</th><th>مزدوری</th></tr>${productRows||"<tr><td colspan='9'>ابھی فروخت درج نہیں۔</td></tr>"}</table></div><p class="muted">بنیادی براہ راست لاگت میں خام مال/پیکنگ، پیداواری مزدوری اور پانی شامل ہیں۔ اس ابتدائی فی یونٹ بچت میں ریٹرن/متبادل نقصان، صفائی و لوڈنگ جیسی معاون مزدوری، سیکشن خرچ اور مشترکہ اخراجات (کرایہ، بجلی، پیٹرول) شامل نہیں؛ یہ سب مجموعی منافع و نقصان میں الگ منہا ہوتے ہیں۔ کسی بنیادی لاگت کا اندراج نہ ہو تو لاگت خالی رہے گی، صفر فرض نہیں ہوگی۔</p></section>
-    <section class="exec-panel"><h3>اسٹاک کا خلاصہ</h3><div class="exec-stock-grid">${stockRows}</div><div class="exec-line"><span>دکان والی ٹنکی کے باقی پانی کی مالیت (تخمینی)</span><b>${fmtNullable(shopWaterRemainingValue)}</b></div><div class="exec-line"><span>پروڈکشن ٹنکی کے باقی پانی کی مالیت</span><b>${fmtNullable(fillWaterRemainingValue)}</b></div><p class="muted">ٹنکی کی باقی مالیت = باقی لیٹر × اس ٹنکی کی اوسط فی لیٹر لاگت۔ دکان والی ٹنکی کے لیٹر آپ کے تخمینے کی وجہ سے اس کی مالیت بھی تخمینی ہے۔</p><p class="muted">اسٹاک کے اعداد موجودہ ماڈل کے تخمینے ہیں؛ مفت کلیم بوتلوں کی مکمل مقدار درج نہ ہونے پر کچھ خام مال کا تخمینہ محدود ہے۔</p></section>
+    <section class="exec-panel"><h3>اسٹاک کا خلاصہ</h3><div class="exec-stock-grid">${stockRows}</div><h4>پانی کی خریداری اور استعمال</h4><div class="exec-stock-grid">${waterUsageRows}</div><div class="exec-line"><span>دکان والی ٹنکی کے باقی پانی کی مالیت (تخمینی)</span><b>${fmtNullable(shopWaterRemainingValue)}</b></div><div class="exec-line"><span>پروڈکشن ٹنکی کے باقی پانی کی مالیت</span><b>${fmtNullable(fillWaterRemainingValue)}</b></div><p class="muted">ٹنکی کی باقی مالیت = باقی لیٹر × اس ٹنکی کی اوسط فی لیٹر لاگت۔ دکان والی ٹنکی کے لیٹر آپ کے تخمینے کی وجہ سے اس کی مالیت بھی تخمینی ہے۔</p><p class="muted">اسٹاک کے اعداد موجودہ ماڈل کے تخمینے ہیں؛ مفت کلیم بوتلوں کی مکمل مقدار درج نہ ہونے پر کچھ خام مال کا تخمینہ محدود ہے۔</p></section>
    </div>
    ${productCostGaps.length?'<div class="warning"><b>مصنوعات کی فی یونٹ لاگت ابھی دستیاب نہیں:</b> '+esc(productCostGaps.join("، "))+'۔ متعلقہ بوتل، ڈھکن، اسٹیکر اور پروڈکشن ٹنکی کے اصل ابتدائی اسٹاک/قیمت درج ہونے تک ان مصنوعات کی پیداوار یا فروخت کا منافع حتمی نہ سمجھیں۔</div>':""}
    ${report.notes?'<div class="warning"><b>حساب کی اہم حد:</b> '+esc(report.notes)+'</div>':""}
@@ -4294,6 +4308,7 @@ async function runReport(){
   if(!r)throw new Error("سرور سے مکمل رپورٹ موصول نہیں ہوئی۔");
   const seg=r.segments||{},water=seg["19L"]||{},products=seg.finished_goods||{},shared=seg.shared||{};
   const product=r.products||{},owners=r.owner_withdrawals||{},loans=r.capital_and_loans||{},stock=r.stock_estimate||{};
+  const waterUsage=r.water_usage||{};
   const fmt=v=>money(Number(v)||0),net=Number(seg.net_profit)||0;
   const revenue=(Number(water.revenue)||0)+(Number(products.revenue)||0);
   const estimated=Boolean(r.net_profit_is_estimated||r.counter_water_usage_is_estimated);
@@ -4331,6 +4346,19 @@ async function runReport(){
    ["تیار 1.5L کی تخمینی مالیت",stock.finished_1_5l_value_estimate,"روپے"],
    ["تیار 6L کی تخمینی مالیت",stock.finished_6l_value_estimate,"روپے"]
   ].filter(([label,value])=>value!==null&&value!==undefined).map(([label,value,unit])=>"<div class='exec-stock-item'><span>"+label+"</span><b>"+(value==null?"—":unit==="تاریخ"?new Date(value).toLocaleString("ur-PK"):Number(value).toLocaleString("ur-PK")+" "+unit)+"</b></div>").join("");
+  const waterUsageRows=[
+   ["دکان ٹنکی کے ٹینکر",waterUsage.shop_tanker_count,"ٹینکر"],
+   ["دکان ٹنکی میں ٹینکر پانی",waterUsage.shop_tanker_litres,"لیٹر"],
+   ["پروڈکشن ٹنکی کے ٹینکر",waterUsage.product_filling_tanker_count,"ٹینکر"],
+   ["پروڈکشن ٹنکی میں ٹینکر پانی",waterUsage.product_filling_tanker_litres,"لیٹر"],
+   ["کل ٹینکر",waterUsage.total_tanker_count,"ٹینکر"],
+   ["19L سپلائی میں استعمال",waterUsage.nineteen_litre_delivery_litres,"لیٹر"],
+   ["19L کاؤنٹر میں استعمال (تخمینہ)",waterUsage.counter_water_litres,"لیٹر"],
+   ["6L پیداوار میں استعمال",waterUsage.six_litre_production_litres,"لیٹر"],
+   ["دکان ٹنکی کا کل استعمال",waterUsage.shop_total_water_used_litres,"لیٹر"],
+   ["500ml / 1.5L فلنگ میں استعمال",waterUsage.product_filling_used_litres,"لیٹر"],
+   ["دونوں ٹنکیوں کا کل استعمال",waterUsage.total_water_used_litres,"لیٹر"]
+  ].map(([label,value,unit])=>`<div class="exec-stock-item"><span>${label}</span><b>${value==null?"—":Number(value).toLocaleString("ur-PK",{maximumFractionDigits:2})+" "+unit}</b></div>`).join("");
   const previous=Number(data.previous_period?.segments?.net_profit)||0;
   box.innerHTML=
    "<div class='exec-kpi-grid'>"+
@@ -4363,6 +4391,7 @@ async function runReport(){
    "<details class='card'><summary><b>سرمایہ اور قرض</b></summary>"+
     line("درج شدہ سرمایہ",fmt(loans.capital))+line("قرض وصول",fmt(loans.loan_received))+line("قرض واپس",fmt(loans.loan_repaid))+line("باقی قرض",fmt(loans.loan_balance))+line("دوسروں کو دیا قرض",fmt(loans.loan_given))+line("واپس وصول",fmt(loans.loan_collected))+line("قابل وصول باقی",fmt(loans.receivable_balance))+
    "</details>"+
+   "<details class='card'><summary><b>پانی کی خریداری اور استعمال</b></summary><div class='exec-stock-grid'>"+waterUsageRows+"</div></details>"+
    "<details class='card'><summary><b>اسٹاک کی موجودہ مقدار</b></summary><div class='exec-stock-grid'>"+stockRows+"</div><p class='muted'>"+esc(r.notes||"")+"</p></details>";
  }catch(e){
   box.innerHTML="<div class='warning'>رپورٹ تیار نہیں ہوئی: "+esc(e?.message||String(e))+"</div>";
