@@ -4317,7 +4317,12 @@ async function runReport(){
    ["پروڈکشن ٹنکی — فزیکل پیمائش کی تاریخ",stock.water_product_filling_measurement_at,"تاریخ"],
    ["پروڈکشن ٹنکی — لیجر کے مطابق مہینے کے آخر کا بیلنس",stock.water_product_filling_ledger_litres,"لیٹر"],
    ["پروڈکشن ٹنکی — پیمائش کے وقت فرق",stock.water_product_filling_measurement_variance_litres,"لیٹر"],
-   ["دونوں ٹنکیوں میں مجموعی باقی پانی",stock.water_litres,"لیٹر"]
+   ["دونوں ٹنکیوں میں مجموعی باقی پانی",stock.water_litres,"لیٹر"],
+   ["تیار مال کی مجموعی تخمینی مالیت",stock.finished_goods_value_estimate,"روپے"],
+   ["تیار مال میں شامل باقی مزدوری",stock.finished_goods_labor_value,"روپے"],
+   ["تیار 500ml کی تخمینی مالیت",stock.finished_500ml_value_estimate,"روپے"],
+   ["تیار 1.5L کی تخمینی مالیت",stock.finished_1_5l_value_estimate,"روپے"],
+   ["تیار 6L کی تخمینی مالیت",stock.finished_6l_value_estimate,"روپے"]
   ].filter(([label,value])=>value!==null&&value!==undefined).map(([label,value,unit])=>"<div class='exec-stock-item'><span>"+label+"</span><b>"+(value==null?"—":unit==="تاریخ"?new Date(value).toLocaleString("ur-PK"):Number(value).toLocaleString("ur-PK")+" "+unit)+"</b></div>").join("");
   const previous=Number(data.previous_period?.segments?.net_profit)||0;
   box.innerHTML=
