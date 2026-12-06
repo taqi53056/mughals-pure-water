@@ -4744,7 +4744,7 @@ function auditTableLabel(value){
 }
 function auditActionLabel(value){return ({INSERT:"نیا ریکارڈ بنایا",UPDATE:"ریکارڈ میں تبدیلی",DELETE:"ریکارڈ حذف کیا"})[value]||"ریکارڈ اپڈیٹ ہوا";}
 function auditFieldLabel(key){
- return ({default_rate:"مقررہ قیمت",special_100_rate:"خصوصی قیمت",labor_per_unit:"مزدوری",units_per_pack:"پیک میں تعداد",product_type:"پروڈکٹ",full_name:"نام",mobile:"موبائل نمبر",is_active:"فعال حیثیت",category:"مد",details:"تفصیل",work_categories:"کام کی اقسام",amount:"رقم",entry_type:"اندراج کی قسم",work_category:"کام",status:"حیثیت",admin_note:"ایڈمن کا جواب",bottles_delivered:"دی گئی بوتلیں",empty_bottles_returned:"واپس خالی بوتلیں",damaged_caps:"خراب ڈھکن"})[key]||key.replaceAll("_"," ");
+ return ({default_rate:"مقررہ قیمت",special_100_rate:"پرانا خصوصی نرخ (اب غیر فعال)",labor_per_unit:"مزدوری",units_per_pack:"پیک میں تعداد",product_type:"پروڈکٹ",full_name:"نام",mobile:"موبائل نمبر",is_active:"فعال حیثیت",category:"مد",details:"تفصیل",work_categories:"کام کی اقسام",amount:"رقم",entry_type:"اندراج کی قسم",work_category:"کام",status:"حیثیت",admin_note:"ایڈمن کا جواب",bottles_delivered:"دی گئی بوتلیں",empty_bottles_returned:"واپس خالی بوتلیں",damaged_caps:"خراب ڈھکن"})[key]||key.replaceAll("_"," ");
 }
 function auditValue(value){
  if(value===null||value===undefined)return "خالی";
