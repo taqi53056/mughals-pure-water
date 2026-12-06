@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - integration-access-check-20261109
+      - organize-accounting-dashboard-dec2026
   pull_request:
     branches:
       - main
