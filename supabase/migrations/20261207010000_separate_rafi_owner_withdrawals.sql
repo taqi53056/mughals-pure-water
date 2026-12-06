@@ -11,6 +11,7 @@ declare
   v_shop_water_litres numeric:=0; v_shop_water_amount numeric:=0; v_shop_water_rate numeric;
   v_fill_water_used numeric:=0; v_shop_water_used numeric:=0;
   v_delivered numeric:=0; v_unassigned_delivered numeric:=0; v_unassigned_successful numeric:=0; v_unassigned_labor numeric:=0;
+  v_owner_delivery_saving numeric:=0; v_worker_delivered_bottles numeric:=0;
   v_bottles numeric:=0; v_caps numeric:=0; v_unassigned_caps numeric:=0; v_delivery_labor numeric:=0;
   v_counter_litres numeric:=0; v_counter_amount numeric:=0;
   v_bottle500 numeric; v_bottle15 numeric; v_bottle6 numeric; v_cap500 numeric; v_cap15 numeric; v_cap6 numeric;
@@ -64,6 +65,18 @@ begin
   into v_unassigned_delivered,v_unassigned_successful,v_unassigned_labor,v_unassigned_caps
   from public.unassigned_19l_deliveries
   where delivery_date between p_month_start and p_month_end;
+  select
+    coalesce((select sum(owner_labor_saving) from public.customer_19l_deliveries
+      where delivery_date between p_month_start and p_month_end),0)
+    +coalesce((select sum(owner_labor_saving) from public.unassigned_19l_deliveries
+      where delivery_date between p_month_start and p_month_end),0),
+    coalesce((select sum(successful_bottles) from public.customer_19l_deliveries
+      where delivery_date between p_month_start and p_month_end and worker_id is not null),0)
+    +coalesce((select sum(bottles_delivered) from public.unassigned_19l_deliveries
+      where delivery_date between p_month_start and p_month_end
+        and worker_id is not null and coalesce(performed_by_owner,false)=false),0)
+  into v_owner_delivery_saving,v_worker_delivered_bottles;
+
 
   select
     coalesce(sum(private.mpw_counter_water_litres(c.sale_date,c.total_litres,c.counter_water_litres)),0),
@@ -525,6 +538,9 @@ begin
         'delivery_revenue_per_successful_bottle',(v_bottles*100+v_unassigned_successful*100+v_caps*10)/nullif(v_bottles+v_unassigned_successful,0),
         'delivery_water_cost_per_bottle_delivered',v_water_cost/nullif(v_delivered+v_unassigned_delivered,0),
         'delivery_labor_per_successful_bottle',(v_delivery_labor+v_unassigned_labor)/nullif(v_bottles+v_unassigned_successful,0),
+        'worker_delivered_bottles',v_worker_delivered_bottles,
+        'delivery_labor_per_worker_bottle',(v_delivery_labor+v_unassigned_labor)/nullif(v_worker_delivered_bottles,0),
+        'owner_labor_saving',v_owner_delivery_saving,
         'delivery_contribution_per_successful_bottle',(v_bottles*100+v_unassigned_successful*100+(v_caps+v_unassigned_caps)*10-v_water_cost-v_cap_cost-v_delivery_labor-v_unassigned_labor)/nullif(v_bottles+v_unassigned_successful,0),
         'counter_average_price_per_estimated_litre',v_counter_amount/nullif(v_counter_litres,0),
         'counter_contribution_per_estimated_litre',v_counter_amount/nullif(v_counter_litres,0)-v_shop_water_rate,
