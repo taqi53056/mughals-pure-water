@@ -660,6 +660,9 @@ DECLARE
   v_fill_variance_value numeric;
   v_fill_measure_date date;
   v_fill_rate numeric;
+  v_fill_purchased_after numeric:=0;
+  v_fill_opening_after numeric:=0;
+  v_fill_used_after numeric:=0;
   v_shop_legacy_estimate numeric;
   v_total_water numeric;
   v_measured_at timestamptz;
@@ -690,20 +693,29 @@ BEGIN
 
   IF v_fill_measured_at IS NOT NULL THEN
     v_fill_measure_date := (v_fill_measured_at AT TIME ZONE 'Asia/Karachi')::date;
+    select coalesce(sum(t.tanker_count*1000),0)
+      into v_fill_purchased_after
+    from public.water_tanker_purchases t
+    where t.water_use='product_filling' and t.purchase_date<=p_month_end
+      and (t.purchase_date>v_fill_measure_date
+        or (t.purchase_date=v_fill_measure_date and t.created_at>v_fill_measured_at));
+
+    select coalesce(sum(o.litres),0)
+      into v_fill_opening_after
+    from public.water_opening_stock o
+    where o.water_use='product_filling' and o.as_of_date<=p_month_end
+      and (o.as_of_date>v_fill_measure_date
+        or (o.as_of_date=v_fill_measure_date and o.created_at>v_fill_measured_at));
+
+    select coalesce(sum(case p.product_type when '500ml' then p.quantity*12 when '1.5L' then p.quantity*18 else 0 end),0)
+      into v_fill_used_after
+    from public.production p
+    where p.product_type in ('500ml','1.5L') and p.production_date<=p_month_end
+      and (p.production_date>v_fill_measure_date
+        or (p.production_date=v_fill_measure_date and p.created_at>v_fill_measured_at));
+
     v_fill_balance := v_fill_measured_litres
-      +coalesce((select sum(t.tanker_count*1000) from public.water_tanker_purchases t
-        where t.water_use='product_filling' and t.purchase_date<=p_month_end
-          and (t.purchase_date>v_fill_measure_date
-            or (t.purchase_date=v_fill_measure_date and t.created_at>v_fill_measured_at))),0)
-      +coalesce((select sum(o.litres) from public.water_opening_stock o
-        where o.water_use='product_filling' and o.as_of_date<=p_month_end
-          and (o.as_of_date>v_fill_measure_date
-            or (o.as_of_date=v_fill_measure_date and o.created_at>v_fill_measured_at))),0)
-      -coalesce((select sum(case p.product_type when '500ml' then p.quantity*12 when '1.5L' then p.quantity*18 else 0 end)
-        from public.production p
-        where p.product_type in ('500ml','1.5L') and p.production_date<=p_month_end
-          and (p.production_date>v_fill_measure_date
-            or (p.production_date=v_fill_measure_date and p.created_at>v_fill_measured_at))),0);
+      +v_fill_purchased_after+v_fill_opening_after-v_fill_used_after;
     v_fill_variance_litres:=coalesce(v_fill_variance_litres,v_fill_measured_litres-v_fill_ledger_litres);
     v_fill_rate:=nullif((v_report #>> '{segments,finished_goods,filling_water_rate_per_litre}')::numeric,0);
     v_fill_variance_value:=case when v_fill_rate is null then null else round(abs(v_fill_variance_litres)*v_fill_rate,2) end;
@@ -787,6 +799,24 @@ BEGIN
     END IF;
   END IF;
 
+  IF v_fill_measured_at IS NOT NULL AND abs(coalesce(v_fill_variance_litres,0)) > 0.01 THEN
+    v_notes := coalesce(v_report->>'notes','');
+    v_notes := concat_ws(
+      ' ',
+      nullif(v_notes,''),
+      'پروڈکشن ٹنکی کی فزیکل پیمائش میں لیجر سے '
+        || round(abs(v_fill_variance_litres),1)::text
+        || ' لیٹر فرق ہے'
+        || CASE WHEN v_fill_variance_value IS NULL THEN ''
+           ELSE '؛ اس کی تخمینی مالیت Rs ' || v_fill_variance_value::text || ' ہے'
+           END
+        || '۔ پیمائش کے بعد درج شدہ خریداری، ابتدائی اسٹاک اور پیداوار کے حساب سے موجودہ تخمینی پانی '
+        || round(v_fill_balance,1)::text
+        || ' لیٹر ہے۔ وجہ کی تصدیق نہیں، اس لیے اسے منافع میں نقصان شمار نہیں کیا گیا۔'
+    );
+    v_report := jsonb_set(v_report,'{notes}',to_jsonb(v_notes),true);
+  END IF;
+
   v_report := jsonb_set(
     v_report,
     '{stock_estimate}',
@@ -802,6 +832,7 @@ BEGIN
       'water_product_filling_measurement_at',v_fill_measured_at,
       'water_product_filling_balance_basis',case when v_fill_measured_at is null then 'ledger_estimate' else 'physical_measurement_adjusted' end,
       'water_product_filling_litres',v_fill_balance,
+      'water_product_filling_litres_is_estimate',to_jsonb(v_fill_measured_at IS NOT NULL),
       'water_litres',v_total_water
     ),
     true
@@ -820,7 +851,11 @@ BEGIN
         'measured_litres',v_fill_measured_litres,
         'variance_litres',v_fill_variance_litres,
         'variance_value_estimate',v_fill_variance_value,
-        'variance_is_confirmed_loss',false
+        'variance_is_confirmed_loss',false,
+        'water_purchased_after_measurement',v_fill_purchased_after,
+        'opening_stock_added_after_measurement',v_fill_opening_after,
+        'water_used_after_measurement',v_fill_used_after,
+        'current_measured_balance_litres',v_fill_balance
       )
     end,
     true
