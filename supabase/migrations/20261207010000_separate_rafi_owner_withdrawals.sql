@@ -475,6 +475,41 @@ begin
       +coalesce((select sum(case when adjustment_type='increase' then quantity when adjustment_type='decrease' then -quantity else 0 end) from public.finished_stock_adjustments where product_type='6L' and adjustment_date<=p_month_end),0)
   ) into v_stock;
 
+  -- Finished-goods valuation includes packaging materials, direct labor and water.
+  -- The remaining labor cost stays in inventory until the cartons/bottles are sold.
+  v_stock:=v_stock||jsonb_build_object(
+    'finished_500ml_value_estimate',
+      case when v_cost500 is not null and v_fill_water_rate is not null
+        then coalesce((v_stock->>'finished_500ml_cartons')::numeric,0)
+          *(v_cost500+coalesce(v_labor_rate500,0)+12*v_fill_water_rate)
+        else null end,
+    'finished_1_5l_value_estimate',
+      case when v_cost15 is not null and v_fill_water_rate is not null
+        then coalesce((v_stock->>'finished_1_5l_cartons')::numeric,0)
+          *(v_cost15+coalesce(v_labor_rate15,0)+18*v_fill_water_rate)
+        else null end,
+    'finished_6l_value_estimate',
+      case when v_cost6 is not null and v_shop_water_rate is not null
+        then coalesce((v_stock->>'finished_6l_bottles')::numeric,0)
+          *(v_cost6+coalesce(v_labor_rate6,0)+6*v_shop_water_rate)
+        else null end,
+    'finished_goods_labor_value',
+      coalesce((v_stock->>'finished_500ml_cartons')::numeric,0)*coalesce(v_labor_rate500,0)
+      +coalesce((v_stock->>'finished_1_5l_cartons')::numeric,0)*coalesce(v_labor_rate15,0)
+      +coalesce((v_stock->>'finished_6l_bottles')::numeric,0)*coalesce(v_labor_rate6,0),
+    'finished_goods_value_complete',
+      v_cost500 is not null and v_cost15 is not null and v_cost6 is not null
+      and v_fill_water_rate is not null and v_shop_water_rate is not null,
+    'finished_goods_value_estimate',
+      case when v_cost500 is not null and v_cost15 is not null and v_cost6 is not null
+        and v_fill_water_rate is not null and v_shop_water_rate is not null
+        then
+          coalesce((v_stock->>'finished_500ml_cartons')::numeric,0)*(v_cost500+coalesce(v_labor_rate500,0)+12*v_fill_water_rate)
+          +coalesce((v_stock->>'finished_1_5l_cartons')::numeric,0)*(v_cost15+coalesce(v_labor_rate15,0)+18*v_fill_water_rate)
+          +coalesce((v_stock->>'finished_6l_bottles')::numeric,0)*(v_cost6+coalesce(v_labor_rate6,0)+6*v_shop_water_rate)
+        else null end
+  );
+
   return jsonb_build_object(
     'month_start',p_month_start,'month_end',p_month_end,'generated_at',now(),
     'has_activity',v_has_activity,'has_pnl_activity',v_has_pnl_activity,'complete',cardinality(v_missing)=0,'missing_costs',to_jsonb(v_missing),
