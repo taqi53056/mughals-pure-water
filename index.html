@@ -1614,7 +1614,6 @@ function mpwFieldLabelText(field){
  if(/^cs\d+$/.test(id))return "شکایت کی موجودہ حیثیت";
  if(/^cn\d+$/.test(id))return "گاہک کے لیے جواب / نوٹ";
  if(/^psDefault_\d+$/.test(id))return "معمول کی فی یونٹ قیمت (روپے)";
- if(/^psSpecial_\d+$/.test(id))return "خصوصی فی یونٹ قیمت (روپے)";
  return field.getAttribute("placeholder")||field.getAttribute("aria-label")||"";
 }
 function enhanceModuleControls(root=$("moduleBody")){
@@ -3488,7 +3487,7 @@ async function salesModule(){
  setTitle("سیل / مال کا اخراج");
  $("moduleBody").innerHTML='<p class="muted">قیمتوں کی سیٹنگز لوڈ ہو رہی ہیں...</p>';
  const {data:settings,error:settingsError}=await db.from("product_settings")
-  .select("product_type,default_rate,special_100_rate,is_active").eq("is_active",true);
+  .select("product_type,default_rate,is_active").eq("is_active",true);
  if(settingsError){$("moduleBody").textContent="قیمتوں کی سیٹنگز لوڈ نہیں ہوئیں: "+settingsError.message;return;}
  saleSettings=Object.fromEntries((settings||[]).map(p=>[p.product_type,p]));
  if(!saleSettings["500ml"]||!saleSettings["1.5L"]||!saleSettings["6L"]){
@@ -4773,7 +4772,7 @@ async function settingsModule(){
  setTitle("ترتیبات / کنٹرول سینٹر");
  $("moduleBody").innerHTML='<p class="muted">کاروباری قواعد، قیمتوں اور نظامی اختیارات کا محفوظ کنٹرول سینٹر۔ ہر قیمت کی تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔</p><div id="settingsStatus">ترتیبات لوڈ ہو رہی ہیں...</div>';
  const [{data:products,error:pe},{data:admins,error:ae},{data:workers,error:we}]=await Promise.all([
-  db.from("product_settings").select("id,product_type,unit_type,units_per_pack,default_rate,special_100_rate,labor_per_unit,is_active").order("product_type"),
+  db.from("product_settings").select("id,product_type,unit_type,units_per_pack,default_rate,labor_per_unit,is_active").order("product_type"),
   db.from("profiles").select("id,full_name,role").eq("role","admin").order("full_name"),
   db.from("workers").select("id,full_name,is_active,is_owner").order("full_name")
  ]);
@@ -4784,35 +4783,25 @@ async function settingsModule(){
    <td>${esc(p.product_type)}</td>
    <td>${p.units_per_pack} ${esc(p.unit_type)}</td>
    <td>${carton?`<input type="number" min="280" step="1" id="psDefault_${Number(p.id)}" value="${Number(p.default_rate)}" style="max-width:110px">`:"ایڈمن فی سیل طے کرے گا"}</td>
-   <td>${carton?`<input type="number" min="280" step="1" id="psSpecial_${Number(p.id)}" value="${p.special_100_rate==null?"":Number(p.special_100_rate)}" style="max-width:110px">`:"لاگو نہیں"}</td>
    <td>${money(p.labor_per_unit)}</td>
    <td>${p.is_active?"ہاں":"نہیں"}</td>
    <td>${carton?`<button onclick="saveProductSettings(${Number(p.id)},'${esc(p.product_type)}')">قیمت محفوظ کریں</button>`:"مقررہ"}</td>
   </tr>`;
  }).join("");
- $("settingsStatus").innerHTML='<h3>مقررہ کاروباری قواعد</h3><div class="stat">19L کامیاب بوتل: <b>Rs. 100</b> + فی بوتل ڈلیوری مزدوری <b>Rs. 20</b></div><div class="stat">خراب ڈھکن: <b>Rs. 10</b> فی عدد</div><div class="stat">500ml اور 1.5L کارٹن کی کم از کم قیمت: <b>Rs. 280</b> فی کارٹن؛ ہر سیل میں زیادہ قیمت درج ہوسکتی ہے</div><h3>پروڈکٹ قیمتوں کا کنٹرول</h3><p class="muted">عمومی اور خصوصی دونوں کارٹن قیمتیں Rs.280 سے کم نہیں ہوسکتیں۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرسکتا ہے۔ 6L کی فروخت قیمت ہر سیل میں منتظم خود منتخب کرے گا؛ کوئی مقررہ کم از کم حد نہیں، صرف صفر سے زیادہ قیمت درج ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>پیک</th><th>قیمت کا طریقہ</th><th>خصوصی قیمت</th><th>مزدوری</th><th>فعال</th><th>عمل</th></tr>'+productRows+'</table></div><h3>ایڈمن اکاؤنٹس</h3><p>مستقل ایڈمن: <b>'+(admins||[]).length+'</b></p><ul>'+(admins||[]).map(a=>'<li>'+esc(a.full_name||a.id)+'</li>').join("")+'</ul><h3>ورکرز</h3><p>فعال ورکرز: <b>'+(workers||[]).filter(w=>w.is_active).length+'</b> — مالک: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p class="muted">غیر فعال ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی کے لیے محفوظ رہتے ہیں؛ نئی ڈلیوری یا سیل میں منتخب نہیں ہوتے۔</p><p class="muted">ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔</p>';
+ $("settingsStatus").innerHTML='<h3>مقررہ کاروباری قواعد</h3><div class="stat">19L کامیاب بوتل: <b>Rs. 100</b> + فی بوتل ڈلیوری مزدوری <b>Rs. 20</b></div><div class="stat">خراب ڈھکن: <b>Rs. 10</b> فی عدد</div><div class="stat">500ml اور 1.5L کارٹن کی کم از کم قیمت: <b>Rs. 280</b> فی کارٹن؛ ہر سیل میں زیادہ قیمت درج ہوسکتی ہے</div><h3>پروڈکٹ قیمتوں کا کنٹرول</h3><p class="muted">500ml اور 1.5L کے لیے ایک ہی فی کارٹن قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی فروخت قیمت ہر سیل میں منتظم خود منتخب کرے گا؛ کوئی مقررہ کم از کم حد نہیں، صرف صفر سے زیادہ قیمت درج ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>پیک</th><th>قیمت کا طریقہ</th><th>مزدوری</th><th>فعال</th><th>عمل</th></tr>'+productRows+'</table></div><h3>ایڈمن اکاؤنٹس</h3><p>مستقل ایڈمن: <b>'+(admins||[]).length+'</b></p><ul>'+(admins||[]).map(a=>'<li>'+esc(a.full_name||a.id)+'</li>').join("")+'</ul><h3>ورکرز</h3><p>فعال ورکرز: <b>'+(workers||[]).filter(w=>w.is_active).length+'</b> — مالک: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p class="muted">غیر فعال ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی کے لیے محفوظ رہتے ہیں؛ نئی ڈلیوری یا سیل میں منتخب نہیں ہوتے۔</p><p class="muted">ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔</p>';
 }
 
 async function saveProductSettings(id,productType){
  const defaultInput=$("psDefault_"+id);
- const specialInput=$("psSpecial_"+id);
  if(!defaultInput)return;
  const defaultRate=Number(defaultInput.value);
- const specialRate=specialInput&&specialInput.value.trim()!==""?Number(specialInput.value):null;
  if(productType==="6L"){msg("6L کی قیمت ہر فروخت کے وقت درج ہوتی ہے؛ اس عمومی ترتیبات سے تبدیل نہیں ہوتی۔");return;}
  const floor=280;
  if(!Number.isFinite(defaultRate)||defaultRate<floor){
   msg(productType+" کی قیمت کم از کم Rs."+floor+" ہونی چاہیے۔");return;
  }
- if(specialRate!==null&&(!Number.isFinite(specialRate)||specialRate<280)){
-  msg("500ml اور 1.5L کی خصوصی قیمت Rs.280 سے کم نہیں ہوسکتی۔");return;
- }
- if(specialRate!==null&&specialRate>defaultRate){
-  msg("100 یا زیادہ کارٹن کی خصوصی قیمت طے شدہ قیمت سے زیادہ نہیں ہوسکتی۔");return;
- }
- const changes={default_rate:defaultRate};
- if(productType!=="6L")changes.special_100_rate=specialRate;
- if(!confirm(productType+" کی نئی طے شدہ قیمت Rs."+defaultRate+(productType==="6L"?"":" اور خصوصی قیمت "+(specialRate===null?"ختم":("Rs."+specialRate)))+" محفوظ کریں؟"))return;
+ const changes={default_rate:defaultRate,special_100_rate:null};
+ if(!confirm(productType+" کی نئی طے شدہ قیمت Rs."+defaultRate+" محفوظ کریں؟"))return;
  const {error}=await db.from("product_settings").update(changes).eq("id",id).eq("product_type",productType);
  if(error){msg("قیمت محفوظ نہیں ہوئی: "+error.message);return;}
  msg("پروڈکٹ کی قیمت محفوظ ہوگئی اور آڈٹ لاگ میں درج ہوگئی۔",true);
