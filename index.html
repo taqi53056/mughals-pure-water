@@ -4369,7 +4369,7 @@ async function runReport(){
  }
 }
 /* مالک کی ذاتی نکاسی — کاروباری خرچ سے الگ */
-const OWNER_WITHDRAWAL_RECIPIENTS=Object.freeze(["M. Muzamil Mughal","M.Taqi Mughal","M.Usama Mughal","M. Rafi Mughal"]);
+const OWNER_WITHDRAWAL_RECIPIENTS=Object.freeze(["M. Muzamil Mughal","M. Taqi Mughal","M. Usama Mughal","M. Rafi Mughal"]);
 async function ownerWithdrawalsModule(){
  setTitle("مالکان کی ذاتی نکاسی");
  const opts=OWNER_WITHDRAWAL_RECIPIENTS.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");
