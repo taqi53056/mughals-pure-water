@@ -832,7 +832,7 @@ BEGIN
       'water_product_filling_measurement_at',v_fill_measured_at,
       'water_product_filling_balance_basis',case when v_fill_measured_at is null then 'ledger_estimate' else 'physical_measurement_adjusted' end,
       'water_product_filling_litres',v_fill_balance,
-      'water_product_filling_litres_is_estimate',to_jsonb(v_fill_measured_at IS NOT NULL),
+      'water_product_filling_litres_is_estimate',to_jsonb(true),
       'water_litres',v_total_water
     ),
     true
