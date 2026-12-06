@@ -1,5 +1,5 @@
--- Separate M. Rafi Mughal's owner withdrawals from unrecognized legacy recipients.
--- Historical ledger rows remain unchanged; this only corrects report categorization.
+-- Clarify one-time supply receivable and separate M. Rafi Mughal withdrawals.
+-- No historical financial rows are edited; this only corrects report output grouping.
 CREATE OR REPLACE FUNCTION public.build_business_monthly_report_legacy(p_month_start date, p_month_end date)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -465,7 +465,7 @@ begin
       '19L',jsonb_build_object('revenue',v_revenue19,'customer_delivery_revenue',v_bottles*100,'unassigned_delivery_revenue',v_unassigned_successful*100+v_unassigned_caps*10,
         'unassigned_delivery_damaged_cap_revenue',v_unassigned_caps*10,
         'unassigned_delivery_cash_collected',v_unassigned_receipts,
-        'unassigned_delivery_cash_unclassified',v_unassigned_unclassified,'registered_customer_cash_collected',v_registered_customer_receipts,'registered_customer_receivable',v_registered_customer_receivable,'monthly_account_cash_collected',v_monthly_account_receipts,'monthly_account_receivable',v_monthly_account_receivable,'pending_review_delivery_cash_collected',v_pending_review_receipts,'pending_review_delivery_receivable',v_pending_review_receivable,'total_19l_cash_collected',v_registered_customer_receipts+v_monthly_account_receipts+v_pending_review_receipts+v_unassigned_receipts,'total_19l_receivable',v_registered_customer_receivable+v_monthly_account_receivable+v_pending_review_receivable+v_unassigned_unclassified,'damaged_cap_revenue',(v_caps+v_unassigned_caps)*10,
+        'unassigned_delivery_receivable',v_unassigned_unclassified,'unassigned_delivery_cash_unclassified',v_unassigned_unclassified,'registered_customer_cash_collected',v_registered_customer_receipts,'registered_customer_receivable',v_registered_customer_receivable,'monthly_account_cash_collected',v_monthly_account_receipts,'monthly_account_receivable',v_monthly_account_receivable,'pending_review_delivery_cash_collected',v_pending_review_receipts,'pending_review_delivery_receivable',v_pending_review_receivable,'total_19l_cash_collected',v_registered_customer_receipts+v_monthly_account_receipts+v_pending_review_receipts+v_unassigned_receipts,'total_19l_receivable',v_registered_customer_receivable+v_monthly_account_receivable+v_pending_review_receivable+v_unassigned_unclassified,'damaged_cap_revenue',(v_caps+v_unassigned_caps)*10,
         'customer_damaged_cap_revenue',v_caps*10,'counter_water_revenue',v_counter_amount,'water_cost',v_water_cost,'counter_water_cost',v_counter_litres*coalesce(v_shop_water_rate,0),'estimated_counter_water_cost',v_counter_litres*coalesce(v_shop_water_rate,0),'counter_water_litres',v_counter_litres,
         'daily_total_water_litres',v_counter_litres+v_used_water,
         'nineteen_litre_delivery_water_litres',v_used_water,'counter_water_litres_is_estimate',true,'counter_bottles_estimated',v_counter_litres/19,'counter_water_cost_is_estimate',true,'net_profit_before_counter_water_estimate',v_net+v_counter_litres*coalesce(v_shop_water_rate,0),
