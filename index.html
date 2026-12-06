@@ -916,6 +916,29 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <div class="tile teal" role="button" tabindex="0" aria-label="ترتیبات / کنٹرول سینٹر" title="قیمتیں اور بنیادی سیٹنگز" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('settings')" data-category="management"><span class="tile-title">ترتیبات</span><small>قیمتیں اور بنیادی سیٹنگز</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="ماہانہ کلوزنگ" title="حساب کی جانچ، رپورٹ اور مہینہ بند کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthClose')" data-category="management"><span class="tile-title">ماہانہ کلوزنگ</span><small>حساب کی جانچ، رپورٹ اور مہینہ بند کریں</small></div></div>
 
+<div id="dashboard" class="card">
+ <section class="executive-today">
+  <div class="executive-section-title">
+   <h3>آج کی کاروباری سرگرمی</h3>
+   <button type="button" class="secondary" onclick="loadTodaySummary()">تازہ کریں</button>
+  </div>
+  <div id="todaySummary" class="exec-today-grid">
+   <div class="stat muted">آج کا خلاصہ لوڈ ہو رہا ہے...</div>
+  </div>
+ </section>
+ <section class="executive-today">
+  <div class="executive-section-title">
+   <h3>ماہانہ انتظامی ڈیش بورڈ</h3>
+   <label for="execMonth">رپورٹ کا مہینہ</label>
+   <input id="execMonth" type="month">
+   <button type="button" class="secondary" onclick="loadExecutiveDashboard()">ماہانہ خلاصہ تازہ کریں</button>
+  </div>
+  <div id="execDashboard">
+   <div class="stat muted">ماہانہ حساب لوڈ ہو رہا ہے...</div>
+  </div>
+ </section>
+</div>
+
 <div id="module" class="card hidden">
 <button class="secondary" onclick="backHome()">← واپس</button>
 <h2 id="moduleTitle"></h2>
