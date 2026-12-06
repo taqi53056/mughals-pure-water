@@ -114,7 +114,7 @@ for (const forbidden of [
   }
 }
 if (!appSource.includes('ALLOWED_FINANCE_ENTRY_TYPES=new Set(["capital_in","inventory_loss"])') ||
-    !appSource.includes('"مزدوری","اجرت","صفائی مزدوری","دھلائی مزدوری","بجلی","electricity","پانی","water"')) {
+    !["مزدوری","اجرت","labor","labour","electricity","water","tanker","raw material","loan","interest","machine purchase"].every(term => appSource.includes('"'+term+'"'))) {
   throw new Error("Finance and expense safeguards do not match the approved business rules");
 }
 const adminHome = appSource.slice(adminHomeStart, adminHomeEnd);
