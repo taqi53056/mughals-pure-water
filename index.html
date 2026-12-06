@@ -4333,7 +4333,7 @@ async function runReport(){
     line("مدت کی درج شدہ نقد وصولیاں",fmt(data.recorded_collections))+
     line("مدت کی درج شدہ نقد ادائیگیاں",fmt(data.recorded_cash_outflows))+
     line("نقدی بہاؤ کا فرق",fmt(data.recorded_net_cash_movement))+
-    line("مالکین کی نکاسی (خرچ نہیں، نقدی کی علیحدہ حرکت)",fmt(data.owner_withdrawals))+
+    line("مالکین کی نکاسی (اوپر کی نقد ادائیگیوں میں شامل؛ الگ وضاحت)",fmt(data.owner_withdrawals))+
     "<p class='muted'>"+esc(data.cash_balance_note||"ابتدائی نقد/بینک بیلنس موجود نہیں؛ حقیقی اختتامی نقد بیلنس دستیاب نہیں۔")+"</p></details>"+
    "<details class='card'><summary><b>تفصیلی آمدن اور اخراجات</b></summary>"+
     "<div class='exec-two-col'><section class='exec-panel'><h3>19L شعبہ</h3>"+
