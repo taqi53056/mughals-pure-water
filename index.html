@@ -4325,6 +4325,12 @@ async function runReport(){
    "<div class='exec-panel'><h3>حساب کی حیثیت</h3><p>"+esc(status)+"</p>"+
     (missing?"<div class='warning'>حتمی حساب سے پہلے یہ لاگتیں درج کریں:<ul>"+missing+"</ul></div>":estimated?"<div class='warning'>درج شدہ مخصوص لاگتیں دستیاب ہیں، لیکن پانی/کاؤنٹر کے استعمال کا تخمینہ موجود ہے؛ اس لیے یہ نتیجہ حتمی نہیں۔</div>":"<p class='success'>حساب میں استعمال ہونے والی مخصوص لاگتیں دستیاب ہیں۔</p>")+(noExpenses?"<div class='warning'>اس مدت میں کوئی کاروباری خرچ درج نہیں ہوا۔ اگر واقعی کوئی خرچ نہیں ہوا تو درست؛ ورنہ حتمی حساب سے پہلے تمام اخراجات درج کریں۔</div>":"")+(r.notes?"<div class='warning'><b>اہم حد:</b> "+esc(r.notes)+"</div>":"")+
     "<p class='muted'>یہ کاروباری انتظامی رپورٹ ہے؛ مکمل ڈبل انٹری جنرل لیجر یا قانونی مالیاتی اسٹیٹمنٹ نہیں۔</p></div>"+
+   "<details class='card'><summary><b>نقدی بہاؤ — منافع سے الگ حساب</b></summary>"+
+    line("مدت کی درج شدہ نقد وصولیاں",fmt(data.recorded_collections))+
+    line("مدت کی درج شدہ نقد ادائیگیاں",fmt(data.recorded_cash_outflows))+
+    line("نقدی بہاؤ کا فرق",fmt(data.recorded_net_cash_movement))+
+    line("مالکین کی نکاسی (خرچ نہیں، نقدی کی علیحدہ حرکت)",fmt(data.owner_withdrawals))+
+    "<p class='muted'>"+esc(data.cash_balance_note||"ابتدائی نقد/بینک بیلنس موجود نہیں؛ حقیقی اختتامی نقد بیلنس دستیاب نہیں۔")+"</p></details>"+
    "<details class='card'><summary><b>تفصیلی آمدن اور اخراجات</b></summary>"+
     "<div class='exec-two-col'><section class='exec-panel'><h3>19L شعبہ</h3>"+
      line("کسٹمر 19L آمدن",fmt(water.customer_delivery_revenue))+line("بغیر کسٹمر سپلائی آمدن (خراب ڈھکن سمیت)",fmt(water.unassigned_delivery_revenue))+line("غیر منسلک سپلائی کی وصولی",fmt(water.unassigned_delivery_cash_collected))+line("غیر منسلک سپلائی کا بقایا",fmt(water.unassigned_delivery_receivable))+line("کسٹمر کے خراب ڈھکنوں کی وصولی",fmt(water.customer_damaged_cap_revenue))+line("کاؤنٹر پانی کی آمدن",fmt(water.counter_water_revenue))+line("کل آمدن",fmt(water.revenue))+line("19L ڈلیوری پانی کی لاگت",fmt(water.water_cost))+line("کاؤنٹر پانی کی لاگت",fmt(water.counter_water_cost))+line("اوسط پانی لاگت فی لیٹر",fmt(water.water_rate_per_litre))+line("خراب ڈھکنوں کی لاگت",fmt(water.cap_cost))+line("کسٹمر ڈلیوری مزدوری",fmt(water.customer_delivery_labor))+line("بغیر کسٹمر سپلائی مزدوری",fmt(water.unassigned_delivery_labor))+line("شعبہ جاتی خرچ",fmt(water.segment_expenses))+line("شعبے کا نتیجہ",fmt(water.profit_before_shared))+
