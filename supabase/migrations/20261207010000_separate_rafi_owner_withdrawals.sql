@@ -509,7 +509,7 @@ begin
         'material_cost',v_sold6*coalesce(v_cost6,0),'returns',v_return6,'return_loss',v_return6*coalesce(v_cost6,0),'production_labor',v_labor6)
     ),
     'owner_withdrawals',jsonb_build_object(
-      'M.Usama Mughal',v_owner1,'M. Muzamil Mughal',v_owner2,'M.Taqi Mughal',v_owner3,'M. Rafi Mughal',v_owner4,'other_legacy_recipients',v_owner5,
+      'M. Usama Mughal',v_owner1,'M. Muzamil Mughal',v_owner2,'M. Taqi Mughal',v_owner3,'M. Rafi Mughal',v_owner4,'other_legacy_recipients',v_owner5,
       'total',v_owner1+v_owner2+v_owner3+v_owner4+v_owner5),
     'capital_and_loans',jsonb_build_object('capital',v_capital,'loan_received',v_loan_received,
       'loan_repaid',v_loan_repaid,'loan_balance',v_loan_received-v_loan_repaid,
