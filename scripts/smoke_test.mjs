@@ -224,7 +224,7 @@ const reportShortcuts = adminHome.match(/onclick="openModule\('(finance|reports)
 if (reportShortcuts.length !== 1) {
   throw new Error("Profit/loss and detailed reports must not appear as duplicate shortcuts");
 }
-const todayActivityPosition = appSource.indexOf('<div class="executive-today">');
+const todayActivityPosition = appSource.indexOf('<section class="executive-today">');
 const monthlyReportPosition = appSource.indexOf('<div id="execDashboard">');
 if (todayActivityPosition < 0 || monthlyReportPosition < 0 || todayActivityPosition > monthlyReportPosition) {
   throw new Error("Today's activity must appear before the longer monthly dashboard report");
