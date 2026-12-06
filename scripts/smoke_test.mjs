@@ -41,8 +41,10 @@ if (appSource.includes('id="finOwner"') || appSource.includes("toggleOwnerWithdr
     !appSource.includes('if(name==="ownerWithdrawals")return ownerWithdrawalsModule()')) {
   throw new Error("Owner withdrawals must have one dedicated entry module; duplicate finance-form controls must be removed");
 }
-if (!appSource.includes("<h3>سرمایہ، قرض اور دیگر مالی اندراجات</h3>") || appSource.includes("<h3>سرمایہ، قرض یا مالک کی رقم</h3>")) {
-  throw new Error("Finance form heading must not imply owner withdrawals are entered twice");
+if (!appSource.includes("<h3>سرمایہ اور اسٹاک نقصان</h3>") ||
+    appSource.includes("<h3>سرمایہ، قرض اور دیگر مالی اندراجات</h3>") ||
+    appSource.includes("<h3>سرمایہ، قرض یا مالک کی رقم</h3>")) {
+  throw new Error("Finance form must be limited to business capital and inventory loss; owner withdrawals remain separate");
 }
 if (appSource.includes("product_cost_rates") || appSource.includes("saveProductCostRate") || appSource.includes("loadCostRateHistory")) {
   throw new Error("Unused product-cost override/history code must not duplicate purchase-derived product costing");
