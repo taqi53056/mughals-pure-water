@@ -1323,9 +1323,9 @@ try {
     const settingsResult = await page.evaluate(async () => {
       const mockData = {
         product_settings: [
-          { id: 1, product_type: "500ml", unit_type: "carton", units_per_pack: 24, default_rate: 280, special_100_rate: 280, labor_per_unit: 10, is_active: true },
-          { id: 2, product_type: "1.5L", unit_type: "carton", units_per_pack: 12, default_rate: 280, special_100_rate: 280, labor_per_unit: 10, is_active: true },
-          { id: 3, product_type: "6L", unit_type: "bottle", units_per_pack: 1, default_rate: 0, special_100_rate: null, labor_per_unit: 0, is_active: true }
+          { id: 1, product_type: "500ml", unit_type: "carton", units_per_pack: 24, default_rate: 280, labor_per_unit: 10, is_active: true },
+          { id: 2, product_type: "1.5L", unit_type: "carton", units_per_pack: 12, default_rate: 280, labor_per_unit: 10, is_active: true },
+          { id: 3, product_type: "6L", unit_type: "bottle", units_per_pack: 1, default_rate: 0, labor_per_unit: 0, is_active: true }
         ],
         profiles: [{ id: "admin-test", full_name: "Admin Test", role: "admin" }],
         workers: [{ id: 1, full_name: "Owner", is_active: true, is_owner: true }]
@@ -1349,19 +1349,16 @@ try {
       };
       window.confirm = () => true;
       await window.settingsModule();
-      const rendered = Boolean(document.querySelector("#psDefault_1") && document.querySelector("#psSpecial_1"));
+      const rendered = Boolean(document.querySelector("#psDefault_1") && !document.querySelector("#psSpecial_1"));
       const sixLiterSettingsNoFloor = document.querySelector("#settingsStatus")?.textContent.includes("کوئی مقررہ کم از کم حد نہیں") && document.querySelector("#settingsStatus")?.textContent.includes("ایڈمن فی سیل طے کرے گا");
       document.querySelector("#psDefault_1").value = "279";
       await window.saveProductSettings(1, "500ml");
       const belowFloorBlocked = updates.length === 0;
       document.querySelector("#psDefault_1").value = "300";
-      document.querySelector("#psSpecial_1").value = "310";
       await window.saveProductSettings(1, "500ml");
-      const specialAboveDefaultBlocked = updates.length === 0;
-      document.querySelector("#psSpecial_1").value = "290";
-      await window.saveProductSettings(1, "500ml");
+      const standardPriceSaved = updates.length === 1 && updates[0].values.default_rate === 300 &&
+        !Object.prototype.hasOwnProperty.call(updates[0].values, "special_100_rate");
       mockData.product_settings[0].default_rate = 300;
-      mockData.product_settings[0].special_100_rate = 290;
       await window.salesModule();
 
       const initialPrice = document.querySelector("#saleUnitPrice").value;
@@ -1389,10 +1386,10 @@ try {
         rendered,
         sixLiterSettingsNoFloor,
         belowFloorBlocked,
-        specialAboveDefaultBlocked,
+        specialControlAbsent: !document.querySelector("#psSpecial_1") && !document.querySelector("#settingsStatus")?.textContent.includes("خصوصی قیمت"),
+        standardPriceSaved,
         saved: updates.length === 1 && updates[0].table === "product_settings",
         savedDefault: updates[0]?.values?.default_rate,
-        savedSpecial: updates[0]?.values?.special_100_rate,
         initialPrice,
         enteredPrice,
         retainedPriceAfterQuantityChange,
@@ -1409,9 +1406,11 @@ try {
     if (!settingsResult.rendered) failures.push("Admin settings price controls did not render");
     if (!settingsResult.sixLiterSettingsNoFloor) failures.push("6L settings must show admin-selected per-sale pricing without a fixed minimum");
     if (!settingsResult.belowFloorBlocked) failures.push("Admin settings allowed a carton price below Rs.280");
-    if (!settingsResult.specialAboveDefaultBlocked) failures.push("Admin settings allowed a bulk special price above the default price");
-    if (!settingsResult.saved || settingsResult.savedDefault !== 300 || settingsResult.savedSpecial !== 290) {
-      failures.push("Admin settings did not save valid price changes correctly");
+    if (!settingsResult.specialControlAbsent || !settingsResult.standardPriceSaved) {
+      failures.push("Admin settings must not expose or save a 100-carton special price");
+    }
+    if (!settingsResult.saved || settingsResult.savedDefault !== 300) {
+      failures.push("Admin settings did not save the standard price correctly");
     }
     if (settingsResult.initialPrice !== "") failures.push("Sale price must start blank so the admin enters the actual transaction price");
     if (settingsResult.enteredPrice !== "290" || settingsResult.retainedPriceAfterQuantityChange !== "290") {
@@ -1789,18 +1788,18 @@ try {
     const financePaymentValidation = await page.evaluate(() => ({
       capitalRequiresMethod: !isValidFinanceEntryPaymentMethod("capital_in", ""),
       capitalAcceptsCash: isValidFinanceEntryPaymentMethod("capital_in", "نقد"),
-      interestAcceptsBank: isValidFinanceEntryPaymentMethod("interest_income", "بینک"),
+      inventoryLossCanOmitMethod: isValidFinanceEntryPaymentMethod("inventory_loss", ""),
       ownerWithdrawalAcceptsCash: isValidFinanceEntryPaymentMethod("owner_withdrawal", "cash"),
-      nonCashAdjustmentCanOmitMethod: isValidFinanceEntryPaymentMethod("depreciation_expense", ""),
-      creditIsRejected: !isValidFinanceEntryPaymentMethod("loan_given", "ادھار")
+      loanTypesBlocked: !ALLOWED_FINANCE_ENTRY_TYPES.has("loan_given") && !ALLOWED_FINANCE_ENTRY_TYPES.has("loan_received"),
+      interestTypesBlocked: !ALLOWED_FINANCE_ENTRY_TYPES.has("interest_income") && !ALLOWED_FINANCE_ENTRY_TYPES.has("interest_expense")
     }));
     if (!financePaymentValidation.capitalRequiresMethod ||
         !financePaymentValidation.capitalAcceptsCash ||
-        !financePaymentValidation.interestAcceptsBank ||
+        !financePaymentValidation.inventoryLossCanOmitMethod ||
         !financePaymentValidation.ownerWithdrawalAcceptsCash ||
-        !financePaymentValidation.nonCashAdjustmentCanOmitMethod ||
-        !financePaymentValidation.creditIsRejected) {
-      failures.push("Finance entries do not validate cash/bank methods consistently");
+        !financePaymentValidation.loanTypesBlocked ||
+        !financePaymentValidation.interestTypesBlocked) {
+      failures.push("Finance entries do not enforce the approved capital-only and inventory-loss rules");
     }
 
     const serviceWorkerCacheResult = await page.evaluate(async () => {
