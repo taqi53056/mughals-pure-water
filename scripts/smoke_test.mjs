@@ -450,18 +450,21 @@ for (const required of [
     throw new Error("Approved-store credit accounting migration is incomplete: " + required);
   }
 }
-for (const required of [
+for (const forbidden of [
   'value="credit">ادھار — منظور شدہ دکان',
-  'p_credit_store_id:creditStoreId',
   "function storeCreditModule()",
   "function saveStoreCreditPayment()",
-  "record_store_credit_payment",
-  "منظور شدہ دکانیں / ادھار وصولی",
-  "منظور شدہ دکانوں کا ادھار"
+  "function loadApprovedCreditStores()",
+  "function toggleSaleCreditFields()",
+  "منظور شدہ دکانیں / ادھار وصولی"
 ]) {
-  if (!appSource.includes(required)) {
-    throw new Error("Approved-store credit UI is incomplete: " + required);
+  if (appSource.includes(forbidden)) {
+    throw new Error("Retail credit entry UI must remain disabled: " + forbidden);
   }
+}
+if (!appSource.includes('if(salePaymentMethod==="credit"){msg("اس کاروبار میں دکانوں کو ادھار سیل کی اجازت نہیں ہے۔");return;}') ||
+    !appSource.includes('r.payment_method==="credit"')) {
+  throw new Error("Retail credit must be blocked for new sales while old sale history remains readable");
 }
 const storeCreditIndexMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261113132500_index_store_credit_foreign_keys_and_optimize_rls.sql"),
@@ -476,15 +479,9 @@ for (const required of [
     throw new Error("Store credit RLS/index optimization is incomplete: " + required);
   }
 }
-for (const required of [
-  "storeCreditSalesAll",
-  "storeCreditPayments",
-  "ادھار وصولیوں کی ہسٹری",
-  "store_credit_payments"
-]) {
-  if (!appSource.includes(required)) {
-    throw new Error("Store credit history display is incomplete: " + required);
-  }
+if (appSource.includes("storeCreditSalesAll") || appSource.includes("storeCreditPayments") ||
+    appSource.includes("store_credit_payments") || appSource.includes("ادھار وصولیوں کی ہسٹری")) {
+  throw new Error("Inactive retail credit screens must not remain in the application UI");
 }
 const companyBottleDepositMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261113140000_add_company_bottle_deposit_and_refund_ledger.sql"),
