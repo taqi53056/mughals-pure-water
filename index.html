@@ -411,6 +411,37 @@ tr:nth-child(even) td{background:#fbfcfa}#moduleTable button{width:auto;min-widt
  #app.customer-view .customer-hero{padding:26px}
  #app.customer-view .customer-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Final MPW palette: clean white surfaces, black structure, restrained gold accents */
+:root{
+ --emerald:#111111;--green:#1b1b1b;--gold:#c7a66a;--ink:#191919;
+ --muted:#716b60;--paper:#f7f6f2;--line:#e8e1d4;--white:#ffffff;
+ --mp-forest:#111111;--mp-green:#1b1b1b;--mp-gold:#c7a66a;
+ --mp-border:#e8e1d4;--mp-shadow:0 10px 28px rgba(20,20,20,.07)
+}
+body{background:linear-gradient(180deg,#faf9f6 0%,#f3f1eb 100%);color:#191919}
+header,.brand-header{background:linear-gradient(118deg,#090909 0%,#202020 58%,#080808 100%)!important;border-bottom:3px solid #c7a66a!important;color:#fff}
+.brand-header:after{opacity:.055}
+.brand-copy h1,header h1{color:#fff!important}
+.brand-copy>div,header .wrap>div{color:#e8d6ad!important}
+.card,.exec-panel,.exec-kpi,.exec-stock-item{border-color:#e8e1d4}
+.tile,.tile.green,.tile.blue,.tile.orange,.tile.yellow,.tile.purple,.tile.teal,.tile.red,.tile.gray,.tile.gold{
+ background:linear-gradient(145deg,#fff 0%,#fbfaf7 100%)!important;
+ color:#171717!important;border:1px solid #d8c18d!important;
+ box-shadow:0 5px 16px rgba(18,18,18,.055)!important
+}
+.tile .tile-title{color:#171717!important}
+.tile small{color:#75694f!important}
+.tile:hover{border-color:#b18a3d!important;box-shadow:0 9px 22px rgba(18,18,18,.11)!important}
+button:not(.secondary){background:linear-gradient(135deg,#111,#292929)!important;border:1px solid #b8944d!important;color:#fff!important;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+button.secondary{background:#fff!important;color:#28231a!important;border:1px solid #d8c18d!important;box-shadow:none}
+.admin-module-filter{background:#f7f5ef;border-color:#e7decb}
+.admin-module-filter button.active{background:linear-gradient(135deg,#171717,#333)!important;color:#fff!important;border-color:#c7a66a!important}
+input:focus,select:focus,textarea:focus{border-color:#b18a3d!important;box-shadow:0 0 0 4px rgba(199,166,106,.18)!important}
+@media(prefers-color-scheme:dark){
+ body{background:#f7f6f2;color:#191919}
+}
+
 </style>
 
 <style id="owner-withdrawal-premium">
