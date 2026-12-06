@@ -660,7 +660,7 @@ DECLARE
   v_fill_variance_value numeric;
   v_fill_measure_date date;
   v_fill_rate numeric;
-  v_shop_ledger_end numeric;
+  v_shop_legacy_estimate numeric;
   v_total_water numeric;
   v_measured_at timestamptz;
   v_measured_litres numeric;
@@ -675,7 +675,7 @@ BEGIN
   END IF;
 
   v_report := public.build_business_monthly_report_legacy(p_month_start,p_month_end);
-  v_shop_ledger_end := coalesce((v_report #>> '{stock_estimate,water_shop_pool_remaining_litres}')::numeric,0);
+  v_shop_legacy_estimate := coalesce((v_report #>> '{stock_estimate,water_shop_pool_remaining_litres}')::numeric,0);
   v_fill_ledger_end := coalesce((v_report #>> '{stock_estimate,water_product_filling_litres}')::numeric,0);
   v_shop_balance := private.mpw_shop_water_balance_as_of(p_month_end);
   v_fill_balance := v_fill_ledger_end;
@@ -791,7 +791,7 @@ BEGIN
     v_report,
     '{stock_estimate}',
     (v_report->'stock_estimate') || jsonb_build_object(
-      'water_shop_pool_ledger_remaining_litres',v_shop_ledger_end,
+      'water_shop_pool_legacy_estimate_litres',v_shop_legacy_estimate,
       'water_shop_pool_measurement_adjusted_litres',v_shop_balance,
       'water_shop_pool_measurement_variance_litres',v_variance_litres,
       'water_shop_pool_measurement_at',v_measured_at,
