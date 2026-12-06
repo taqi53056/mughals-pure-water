@@ -128,15 +128,33 @@ begin
   from public.product_returns where return_date between p_month_start and p_month_end;
 
   select
-    coalesce((select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='500ml' and production_date<=p_month_end),(select labor_per_unit from public.product_settings where product_type='500ml'),0)*(v_sold500+v_return500/24),
-    coalesce((select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='1.5L' and production_date<=p_month_end),(select labor_per_unit from public.product_settings where product_type='1.5L'),0)*(v_sold15+v_return15/12),
-    coalesce((select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='6L' and production_date<=p_month_end),(select labor_per_unit from public.product_settings where product_type='6L'),0)*(v_sold6+v_return6)
+    coalesce(
+    (select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='500ml' and production_date<=p_month_end and labor_amount>0),
+    (select sum(labor_rate*quantity)/nullif(sum(quantity),0) from public.production where product_type='500ml' and production_date<=p_month_end and labor_rate is not null),
+    (select labor_per_unit from public.product_settings where product_type='500ml'),0)*(v_sold500+v_return500/24),
+    coalesce(
+    (select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='1.5L' and production_date<=p_month_end and labor_amount>0),
+    (select sum(labor_rate*quantity)/nullif(sum(quantity),0) from public.production where product_type='1.5L' and production_date<=p_month_end and labor_rate is not null),
+    (select labor_per_unit from public.product_settings where product_type='1.5L'),0)*(v_sold15+v_return15/12),
+    coalesce(
+    (select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='6L' and production_date<=p_month_end and labor_amount>0),
+    (select sum(labor_rate*quantity)/nullif(sum(quantity),0) from public.production where product_type='6L' and production_date<=p_month_end and labor_rate is not null),
+    (select labor_per_unit from public.product_settings where product_type='6L'),0)*(v_sold6+v_return6)
   into v_labor500,v_labor15,v_labor6;
 
   select
-    coalesce((select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='500ml' and production_date<=p_month_end),(select labor_per_unit from public.product_settings where product_type='500ml'),0),
-    coalesce((select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='1.5L' and production_date<=p_month_end),(select labor_per_unit from public.product_settings where product_type='1.5L'),0),
-    coalesce((select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='6L' and production_date<=p_month_end),(select labor_per_unit from public.product_settings where product_type='6L'),0)
+    coalesce(
+    (select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='500ml' and production_date<=p_month_end and labor_amount>0),
+    (select sum(labor_rate*quantity)/nullif(sum(quantity),0) from public.production where product_type='500ml' and production_date<=p_month_end and labor_rate is not null),
+    (select labor_per_unit from public.product_settings where product_type='500ml'),0),
+    coalesce(
+    (select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='1.5L' and production_date<=p_month_end and labor_amount>0),
+    (select sum(labor_rate*quantity)/nullif(sum(quantity),0) from public.production where product_type='1.5L' and production_date<=p_month_end and labor_rate is not null),
+    (select labor_per_unit from public.product_settings where product_type='1.5L'),0),
+    coalesce(
+    (select sum(labor_amount)/nullif(sum(quantity),0) from public.production where product_type='6L' and production_date<=p_month_end and labor_amount>0),
+    (select sum(labor_rate*quantity)/nullif(sum(quantity),0) from public.production where product_type='6L' and production_date<=p_month_end and labor_rate is not null),
+    (select labor_per_unit from public.product_settings where product_type='6L'),0)
   into v_labor_rate500,v_labor_rate15,v_labor_rate6;
 
   select coalesce(sum(amount),0) into v_support_labor
