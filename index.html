@@ -4800,7 +4800,7 @@ async function saveProductSettings(id,productType){
  if(!Number.isFinite(defaultRate)||defaultRate<floor){
   msg(productType+" کی قیمت کم از کم Rs."+floor+" ہونی چاہیے۔");return;
  }
- const changes={default_rate:defaultRate,special_100_rate:null};
+ const changes={default_rate:defaultRate};
  if(!confirm(productType+" کی نئی طے شدہ قیمت Rs."+defaultRate+" محفوظ کریں؟"))return;
  const {error}=await db.from("product_settings").update(changes).eq("id",id).eq("product_type",productType);
  if(error){msg("قیمت محفوظ نہیں ہوئی: "+error.message);return;}
