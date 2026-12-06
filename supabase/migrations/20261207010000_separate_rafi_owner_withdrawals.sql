@@ -274,9 +274,9 @@ begin
     coalesce(sum(amount) filter(where entry_type='inventory_loss'),0),
     coalesce(sum(amount) filter(where entry_type='owner_withdrawal' and counterparty IN ('محمد اسامہ مغل','M.Usama Mughal','M. Usama Mughal')),0),
     coalesce(sum(amount) filter(where entry_type='owner_withdrawal' and counterparty IN ('محمد مزمل مغل','M. Muzamil Mughal')),0),
-    coalesce(sum(amount) filter(where entry_type='owner_withdrawal' and counterparty IN ('محمد تقی مغل','M.Taqi Mughal')),0),
+    coalesce(sum(amount) filter(where entry_type='owner_withdrawal' and counterparty IN ('محمد تقی مغل','M.Taqi Mughal','M. Taqi Mughal')),0),
     coalesce(sum(amount) filter(where entry_type='owner_withdrawal' and counterparty IN ('M. Rafi Mughal','M.Rafi Mughal','محمد رفیع مغل')),0),
-    coalesce(sum(amount) filter(where entry_type='owner_withdrawal' and counterparty IS DISTINCT FROM 'محمد اسامہ مغل' AND counterparty IS DISTINCT FROM 'M.Usama Mughal' AND counterparty IS DISTINCT FROM 'M. Usama Mughal' AND counterparty IS DISTINCT FROM 'محمد مزمل مغل' AND counterparty IS DISTINCT FROM 'M. Muzamil Mughal' AND counterparty IS DISTINCT FROM 'محمد تقی مغل' AND counterparty IS DISTINCT FROM 'M.Taqi Mughal' AND counterparty IS DISTINCT FROM 'M. Rafi Mughal' AND counterparty IS DISTINCT FROM 'M.Rafi Mughal' AND counterparty IS DISTINCT FROM 'محمد رفیع مغل'),0)
+    coalesce(sum(amount) filter(where entry_type='owner_withdrawal' and counterparty IS DISTINCT FROM 'محمد اسامہ مغل' AND counterparty IS DISTINCT FROM 'M.Usama Mughal' AND counterparty IS DISTINCT FROM 'M. Usama Mughal' AND counterparty IS DISTINCT FROM 'محمد مزمل مغل' AND counterparty IS DISTINCT FROM 'M. Muzamil Mughal' AND counterparty IS DISTINCT FROM 'محمد تقی مغل' AND counterparty IS DISTINCT FROM 'M.Taqi Mughal' AND counterparty IS DISTINCT FROM 'M. Taqi Mughal' AND counterparty IS DISTINCT FROM 'M. Rafi Mughal' AND counterparty IS DISTINCT FROM 'M.Rafi Mughal' AND counterparty IS DISTINCT FROM 'محمد رفیع مغل'),0)
   into v_interest_income,v_interest_expense,v_depreciation,v_inventory_loss,
     v_owner1,v_owner2,v_owner3,v_owner4,v_owner5
   from public.business_finance_ledger where entry_date between p_month_start and p_month_end;
