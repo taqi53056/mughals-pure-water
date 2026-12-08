@@ -30,6 +30,7 @@ SHARED_STICKER_YIELD_MIGRATION = ROOT / "supabase/migrations/20261125221700_alig
 REGISTERED_RECEIVABLE_REPORT_MIGRATION = ROOT / "supabase/migrations/20261125222000_complete_registered_customer_receivable_reporting.sql"
 CUSTOMER_NOTIFICATION_REALTIME_MIGRATION = ROOT / "supabase/migrations/20261129133352_enable_customer_notifications_realtime.sql"
 CASHFLOW_MIGRATION = ROOT / "supabase/migrations/20261207020000_include_unassigned_collections_in_cashflow.sql"
+PRODUCT_RULES_MIGRATION = ROOT / "supabase/migrations/20261207030000_remove_special_100_carton_price_and_store_credit.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -367,6 +368,18 @@ if "const capsUsed=customerCapsUsed+unassignedCapsUsed;" not in source:
     fail("19L raw-cap stock must use damaged caps from delivery records only")
 if 'if(c.diff>0&&!confirm(' in source or 'if(c.caps>0&&!confirm(' in source:
     fail("19L delivery still has separate repeated confirmation dialogs")
+
+product_rules_migration = PRODUCT_RULES_MIGRATION.read_text(encoding="utf-8")
+for required in (
+    "NEW.unit_price<55",
+    "NEW.unit_price<280",
+    "NEW.special_100_rate := NULL",
+    "REVOKE EXECUTE ON FUNCTION public.record_store_credit_payment",
+):
+    if required not in product_rules_migration:
+        fail("Product pricing and retailer-credit database guards are incomplete: " + required)
+if '$("saleUnitPrice").min=is6?"55":"280";' not in source or 'c.price<55' not in source:
+    fail("The 6L sale form must enforce Rs.55 per bottle and carton sales Rs.280 minimum.")
 
 cashflow_migration = CASHFLOW_MIGRATION.read_text(encoding="utf-8")
 for required in (
