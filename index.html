@@ -3969,7 +3969,7 @@ async function loadExecutiveDashboard(){
     <section class="exec-panel"><h3>نقدی کی حرکت اور کاروباری پوزیشن</h3>
      <div class="exec-line"><span>درج شدہ نقد/بینک آمدن</span><b>${fmt(data.recorded_collections)}</b></div>
      <div class="exec-line"><span>درج شدہ نقد/بینک اخراجات</span><b>${fmt(data.recorded_cash_outflows)}</b></div>
-     <div class="exec-line exec-net"><span>خالص نقد/بینک حرکت — مالک کی نکاسی سے پہلے</span><b>${fmt(data.recorded_net_cash_movement)}</b></div>
+     <div class="exec-line exec-net"><span>خالص نقد/بینک حرکت (مالک کی نکاسی سمیت)</span><b>${fmt(data.recorded_net_cash_movement)}</b></div>
      <div class="exec-line"><span>مالکین کی ذاتی نکاسی (کاروباری خرچ نہیں)</span><b>${fmt(data.owner_withdrawals||0)}</b></div>
      <div class="exec-line"><span>ایک وقتی 19L بقایا</span><b>${fmt(data.unassigned_receivables)}</b></div>
      <div class="exec-line"><span>رجسٹرڈ گاہکوں کا بقایا</span><b>${fmt(data.registered_customer_receivables)}</b></div>
@@ -3987,7 +3987,7 @@ async function loadExecutiveDashboard(){
      <div class="exec-line"><span>کسٹمر کمپنی بوتل ضمانت (بل سے الگ)</span><b>${fmt(data.customer_bottle_deposit_held||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت وصول</span><b>${fmt(data.customer_bottle_deposit_received||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت ریفنڈ</span><b>${fmt(data.customer_bottle_deposit_refunded||0)}</b></div>
-     <p class="muted">خالص نقد/بینک حرکت میں مالکین کی ذاتی نکاسی شامل نہیں؛ وہ الگ اوپر دکھائی گئی ہے۔ یہ رقم ابتدائی نقد/بینک بیلنس کے بغیر اختتامی کیش بیلنس نہیں بتاتی۔ قابلِ وصول میں کسٹمر بل، ایک وقتی 19L سپلائی اور ماہانہ کھاتے شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے۔ واجب الادا میں ورکر لیجر کا بقایا دکھایا جاتا ہے۔</p>
+     <p class="muted">خالص نقد/بینک حرکت میں مالکین کی نکاسی بھی شامل ہے اور اسے الگ واضح دکھایا گیا ہے؛ نکاسی کاروباری خرچ یا منافع میں کمی نہیں۔ یہ رقم ابتدائی نقد/بینک بیلنس کے بغیر اختتامی کیش بیلنس نہیں بتاتی۔ قابلِ وصول میں کسٹمر بل، ایک وقتی 19L سپلائی اور ماہانہ کھاتے شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے۔ واجب الادا میں ورکر لیجر کا بقایا دکھایا جاتا ہے۔</p>
      <p class="warning">${esc(data.cash_balance_note||"نقد بیلنس کی تصدیق دستیاب نہیں۔")}</p>
     </section>
    </div>
