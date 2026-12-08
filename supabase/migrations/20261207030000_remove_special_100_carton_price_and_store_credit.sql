@@ -28,6 +28,29 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.enforce_product_sale_minimum_price()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO ''
+AS $function$
+BEGIN
+  IF NEW.product_type='6L' THEN
+    IF NEW.unit IS DISTINCT FROM 'bottle' OR NEW.unit_price IS NULL OR NEW.unit_price<55 THEN
+      RAISE EXCEPTION '6L کی فی بوتل قیمت کم از کم 55 روپے ہونی چاہیے۔'
+        USING ERRCODE='23514';
+    END IF;
+  ELSIF NEW.product_type IN ('500ml','1.5L') THEN
+    IF NEW.unit IS DISTINCT FROM 'carton' OR NEW.unit_price IS NULL OR NEW.unit_price<280 THEN
+      RAISE EXCEPTION '500ml اور 1.5L کی فی کارٹن قیمت کم از کم 280 روپے ہونی چاہیے۔'
+        USING ERRCODE='23514';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'پروڈکٹ کی قسم درست نہیں۔' USING ERRCODE='22023';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.enforce_product_sale_price_floor()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -53,8 +76,8 @@ BEGIN
   ELSIF NEW.product_type='6L' THEN
     IF NEW.unit IS DISTINCT FROM 'bottle'
        OR NEW.unit_price IS NULL
-       OR NEW.unit_price<=0 THEN
-      RAISE EXCEPTION '6L بوتل کی قیمت صفر سے زیادہ درج کریں۔'
+       OR NEW.unit_price<55 THEN
+      RAISE EXCEPTION '6L کی فی بوتل قیمت کم از کم 55 روپے ہونی چاہیے۔'
         USING ERRCODE='23514';
     END IF;
   ELSE
