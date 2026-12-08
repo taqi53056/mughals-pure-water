@@ -1377,7 +1377,11 @@ try {
       document.querySelector("#saleQty").value = "1";
       document.querySelector("#saleUnitPrice").value = "54.99";
       await window.saveSale();
-      const sixLiterFlexiblePriceAccepted = saleRpcCalls >= 1;
+      const sixLiterBelowMinimumBlocked = saleRpcCalls === 0;
+      const sixLiterBelowMinimumMessage = document.querySelector("#moduleMsg")?.textContent || "";
+      document.querySelector("#saleUnitPrice").value = "55";
+      await window.saveSale();
+      const sixLiterMinimumPriceAccepted = saleRpcCalls === 1;
       document.querySelector("#saleUnitPrice").value = "60";
       window.salePricePreview(false);
       const sixLiterCustomPrice = document.querySelector("#saleUnitPrice").value;
@@ -1395,7 +1399,9 @@ try {
         sixLiterPriceStartsBlank,
         sixLiterDisabled,
         sixLiterMinAttribute,
-        sixLiterFlexiblePriceAccepted,
+        sixLiterBelowMinimumBlocked,
+        sixLiterBelowMinimumMessage,
+        sixLiterMinimumPriceAccepted,
         sixLiterSaleMessage: document.querySelector("#moduleMsg")?.textContent || "",
         sixLiterSaleDate: document.querySelector("#saleDate")?.value || "",
         sixLiterCustomPrice
@@ -1416,9 +1422,11 @@ try {
       failures.push("Changing carton quantity must not overwrite the manually entered sale price");
     }
     if (!settingsResult.sixLiterPriceStartsBlank || settingsResult.sixLiterDisabled ||
-        settingsResult.sixLiterMinAttribute !== "0.01" || !settingsResult.sixLiterFlexiblePriceAccepted ||
+        settingsResult.sixLiterMinAttribute !== "55" || !settingsResult.sixLiterBelowMinimumBlocked ||
+        !settingsResult.sixLiterBelowMinimumMessage.includes("کم از کم 55") ||
+        !settingsResult.sixLiterMinimumPriceAccepted ||
         !settingsResult.sixLiterSaleMessage.includes("سیل محفوظ ہوگئی") || settingsResult.sixLiterCustomPrice !== "60") {
-      failures.push("6L sale must accept admin-selected positive prices below or above Rs.55");
+      failures.push("6L sale must block prices below Rs.55 and accept Rs.55 or higher");
     }
 
     const monthlyAccountResult = await page.evaluate(async () => {
