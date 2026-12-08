@@ -390,7 +390,7 @@ for required in (
 ):
     if required not in cashflow_migration:
         fail("Cashflow migration must include unassigned 19L collections exactly once: " + required)
-if "مالکین کی نکاسی بھی شامل ہے" not in source or "مالک کی نکاسی سے پہلے" in source:
+if "مالکان اور دیگر وصول کنندگان کی نکاسی بھی شامل ہے" not in source or "مالک کی نکاسی سے پہلے" in source:
     fail("Cashflow UI must accurately explain owner withdrawals are included in cash movement but are not profit expenses.")
 
 print("PASS: app shell files, unique IDs, local assets, onclick handlers, manifest JSON, inline JavaScript, Service Worker syntax, legacy branding, and 19L delivery UX guards.")
