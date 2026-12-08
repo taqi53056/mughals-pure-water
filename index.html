@@ -4262,7 +4262,7 @@ async function runReport(){
     "</section></div><section class='exec-panel'><h3>مشترکہ حساب</h3>"+
      line("عمومی اخراجات",fmt(shared.general_expenses))+line("مالی لاگت",fmt(shared.interest_expense))+line("فرسودگی",fmt(shared.depreciation))+line("اسٹاک نقصان",fmt(shared.inventory_loss))+line("دیگر آمدن",fmt(shared.other_income))+line("مجموعی نتیجہ",fmt(net))+
     "</section></details>"+
-   "<details class='card'><summary><b>پروڈکٹ وار فروخت اور لاگت</b></summary><div class='tablewrap'><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>فی یونٹ لاگت</th><th>مزدوری</th></tr>"+productRows+"</table></div></details>"+
+   "<details class='card'><summary><b>پروڈکٹ وار فروخت اور لاگت</b></summary><p class='muted'>فی یونٹ لاگت درج شدہ ابتدائی اسٹاک اور خام مال کی اصل خریداری کے اوسط نرخ سے بنتی ہے؛ مقررہ معیاری ریٹ اس حساب میں لاگو نہیں ہیں۔</p><div class='tablewrap'><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>فی یونٹ لاگت</th><th>مزدوری</th></tr>"+productRows+"</table></div></details>"+
    "<details class='card'><summary><b>مالکان/دیگر وصول کنندگان کی نکاسی</b></summary>"+(ownerRows||"کوئی نکاسی درج نہیں") +line("کل نکاسی",fmt(owners.total))+"</details>"+
    "<details class='card'><summary><b>کاروباری سرمایہ</b></summary>"+
     line("درج شدہ سرمایہ",fmt(loans.capital))+
