@@ -907,7 +907,7 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <div class="tile green" role="button" tabindex="0" aria-label="📊 کاروبار کا منافع / نقصان" title="ماہانہ نفع یا نقصان دیکھیں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('finance')" data-category="finance"><span class="tile-title">منافع / نقصان</span><small>ماہانہ نفع یا نقصان دیکھیں</small></div>
 <div class="tile red" role="button" tabindex="0" aria-label="اخراجات" title="کرایہ اور دوسرے کاروباری خرچ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('expenses')" data-category="finance"><span class="tile-title">اخراجات</span><small>پیٹرول، مرمت اور دوسرے کاروباری خرچ</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="آمدن" title="فروخت کے علاوہ دوسری آمدن" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('income')" data-category="finance"><span class="tile-title">آمدن</span><small>فروخت کے علاوہ دوسری آمدن</small></div>
-<div class="tile gold" role="button" tabindex="0" aria-label="مالک کی ذاتی نکاسی" title="مالک نے کتنی رقم لی؟" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('ownerWithdrawals')" data-category="finance"><span class="tile-title">مالک نکاسی</span><small>مالک نے کتنی رقم لی؟</small></div>
+<div class="tile gold" role="button" tabindex="0" aria-label="نکاسی کا ریکارڈ" title="مالکان یا دوسرے وصول کنندگان نے کتنی رقم لی؟" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('ownerWithdrawals')" data-category="finance"><span class="tile-title">نکاسی کا ریکارڈ</span><small>رقم وصول کرنے والوں کا حساب</small></div>
 <div class="tile blue" role="button" tabindex="0" aria-label="گاہک" title="نیا گاہک اور اس کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('customers')" data-category="management"><span class="tile-title">گاہک</span><small>نیا گاہک اور اس کا ریکارڈ</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ بل" title="گاہکوں کے ماہانہ بل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('billing')" data-category="management"><span class="tile-title">ماہانہ بل</span><small>گاہکوں کے ماہانہ بل</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ورکر لیجر" title="ورکر، اجرت اور ادائیگی" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('workers')" data-category="management"><span class="tile-title">ورکر لیجر</span><small>ورکر، اجرت اور ادائیگی</small></div>
@@ -1220,7 +1220,7 @@ const MODULE_HELP={
  complaints:"گاہکوں کی شکایات دیکھیں اور ان کا حل درج کریں۔",
  audit:"یہاں دیکھیں کہ منتظمین نے کب اور کون سی تبدیلی کی۔",
  settings:"قیمتیں اور کاروبار کی بنیادی ترتیب یہاں سے تبدیل کریں۔",
- ownerWithdrawals:"مالک اپنی ذاتی ضرورت کے لیے رقم لے تو یہاں درج کریں۔ یہ کاروباری خرچ یا نقصان نہیں ہوگا۔",
+ ownerWithdrawals:"کاروبار سے مالکان یا دوسرے وصول کنندگان کو دی گئی ذاتی رقم یہاں درج کریں۔ یہ کاروباری خرچ یا نقصان نہیں ہوگی۔",
  monthClose:"مہینہ بند کرنے سے پہلے تمام بل، لاگتیں اور اسٹاک کی جانچ کریں۔ بند شدہ مہینے کے ریکارڈ میں عام تبدیلی نہیں ہو سکے گی۔"
 };
 function setTitle(t){$("moduleTitle").textContent=t;const intro=$("moduleIntro");if(intro)intro.textContent=MODULE_HELP[currentModule]||"ضروری معلومات درج کریں، محفوظ کریں، اور نیچے اپنا ریکارڈ دیکھیں۔";$("moduleMsg").textContent="";$("moduleTable").innerHTML=""}
@@ -3874,7 +3874,7 @@ async function loadExecutiveDashboard(){
    ["تخمینی خالص منافع / نقصان",fmt(net),report.net_profit_is_estimated?"کاؤنٹر پانی کے لیٹر کے تخمینے سمیت":"درج شدہ اعداد کے مطابق"],
    ["کل قابلِ وصول",fmt(data.receivables),"گاہکوں کے بل اور 19L کے ایک وقتی و ماہانہ کھاتے؛ بوتل ضمانت الگ"],
    ["مدت کی وصولیاں",fmt(data.recorded_collections),"نقد فروخت، کسٹمر وصولیاں، بوتل ضمانت اور دیگر درج شدہ وصولیاں"],
-   ["مالکین کی نکاسی",fmt(data.owner_withdrawals),"منافع کے خرچ میں شامل نہیں"]
+   ["مالکان/دیگر وصول کنندگان کی نکاسی",fmt(data.owner_withdrawals),"منافع کے خرچ میں شامل نہیں"]
   ];
   const productRows=Object.entries(products).map(([name,r])=>`<tr><td>${esc(name)}</td><td>${Number(r.quantity)||0}</td><td>${fmt(r.revenue)}</td><td>${fmtNullable(r.unit_cost)}</td><td>${fmtNullable(r.direct_unit_cost)}</td><td>${fmtNullable(r.average_sale_price)}</td><td>${fmtNullable(r.unit_contribution)}</td><td>${fmt(r.material_cost)}</td><td>${fmt(r.production_labor)}</td></tr>`).join("");
   const stockRows=[
@@ -3970,7 +3970,7 @@ async function loadExecutiveDashboard(){
      <div class="exec-line"><span>درج شدہ نقد/بینک آمدن</span><b>${fmt(data.recorded_collections)}</b></div>
      <div class="exec-line"><span>درج شدہ نقد/بینک اخراجات</span><b>${fmt(data.recorded_cash_outflows)}</b></div>
      <div class="exec-line exec-net"><span>خالص نقد/بینک حرکت (مالک کی نکاسی سمیت)</span><b>${fmt(data.recorded_net_cash_movement)}</b></div>
-     <div class="exec-line"><span>مالکین کی ذاتی نکاسی (کاروباری خرچ نہیں)</span><b>${fmt(data.owner_withdrawals||0)}</b></div>
+     <div class="exec-line"><span>مالکان/دیگر وصول کنندگان کی نکاسی (کاروباری خرچ نہیں)</span><b>${fmt(data.owner_withdrawals||0)}</b></div>
      <div class="exec-line"><span>ایک وقتی 19L بقایا</span><b>${fmt(data.unassigned_receivables)}</b></div>
      <div class="exec-line"><span>رجسٹرڈ گاہکوں کا بقایا</span><b>${fmt(data.registered_customer_receivables)}</b></div>
      <div class="exec-line"><span>رجسٹرڈ گاہکوں سے وصولی</span><b>${fmt(water.registered_customer_cash_collected)}</b></div>
@@ -3987,7 +3987,7 @@ async function loadExecutiveDashboard(){
      <div class="exec-line"><span>کسٹمر کمپنی بوتل ضمانت (بل سے الگ)</span><b>${fmt(data.customer_bottle_deposit_held||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت وصول</span><b>${fmt(data.customer_bottle_deposit_received||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت ریفنڈ</span><b>${fmt(data.customer_bottle_deposit_refunded||0)}</b></div>
-     <p class="muted">خالص نقد/بینک حرکت میں مالکین کی نکاسی بھی شامل ہے اور اسے الگ واضح دکھایا گیا ہے؛ نکاسی کاروباری خرچ یا منافع میں کمی نہیں۔ یہ رقم ابتدائی نقد/بینک بیلنس کے بغیر اختتامی کیش بیلنس نہیں بتاتی۔ قابلِ وصول میں کسٹمر بل، ایک وقتی 19L سپلائی اور ماہانہ کھاتے شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے۔ واجب الادا میں ورکر لیجر کا بقایا دکھایا جاتا ہے۔</p>
+     <p class="muted">خالص نقد/بینک حرکت میں مالکان اور دیگر وصول کنندگان کی نکاسی بھی شامل ہے اور اسے الگ واضح دکھایا گیا ہے؛ نکاسی کاروباری خرچ یا منافع میں کمی نہیں۔ یہ رقم ابتدائی نقد/بینک بیلنس کے بغیر اختتامی کیش بیلنس نہیں بتاتی۔ قابلِ وصول میں کسٹمر بل، ایک وقتی 19L سپلائی اور ماہانہ کھاتے شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے۔ واجب الادا میں ورکر لیجر کا بقایا دکھایا جاتا ہے۔</p>
      <p class="warning">${esc(data.cash_balance_note||"نقد بیلنس کی تصدیق دستیاب نہیں۔")}</p>
     </section>
    </div>
@@ -4102,7 +4102,7 @@ async function loadMonthlySnapshots(){
   const missing=(r.missing_costs||[]).length?"<p class='warning'>نامکمل لاگت: "+(r.missing_costs||[]).map(esc).join("، ")+"</p>":"";
   const notes=r.notes?"<p class='warning'>اہم حد: "+esc(r.notes)+"</p>":"";
   return "<div class='audit-card'><div class='audit-card-top'><b>"+esc(row.month_start)+" تا "+esc(row.month_end)+"</b><span>"+(r.complete?"لاگت کے درج شدہ اجزا دستیاب":"حساب عارضی")+"</span></div>"+
-   "<div class='worker-summary-grid'><div><small>19L شعبہ</small><b>"+money(seg["19L"]?.profit_before_shared||0)+"</b></div><div><small>مصنوعات کا شعبہ</small><b>"+money(seg.finished_goods?.profit_before_shared||0)+"</b></div><div><small>مجموعی نتیجہ</small><b>"+result+"</b></div><div><small>مالکان کی ذاتی نکاسی</small><b>"+money(owners.total||0)+"</b></div></div>"+
+   "<div class='worker-summary-grid'><div><small>19L شعبہ</small><b>"+money(seg["19L"]?.profit_before_shared||0)+"</b></div><div><small>مصنوعات کا شعبہ</small><b>"+money(seg.finished_goods?.profit_before_shared||0)+"</b></div><div><small>مجموعی نتیجہ</small><b>"+result+"</b></div><div><small>مالکان/دیگر وصول کنندگان کی نکاسی</small><b>"+money(owners.total||0)+"</b></div></div>"+
    "<div class='stat'>500ml فروخت: "+money((r.products?.["500ml"]?.revenue)||0)+" — 1.5L فروخت: "+money((r.products?.["1.5L"]?.revenue)||0)+" — 6L فروخت: "+money((r.products?.["6L"]?.revenue)||0)+"</div>"+
    missing+notes+
    "<p class='muted'>موجودہ محفوظ اسٹاک تخمینہ: 500ml "+(stock.finished_500ml_cartons||0)+" کارٹن، 1.5L "+(stock.finished_1_5l_cartons||0)+" کارٹن، 6L "+(stock.finished_6l_bottles||0)+" بوتلیں۔ دکان والی ٹنکی: "+(stock.water_shop_pool_remaining_litres||0)+" لیٹر؛ پروڈکشن والی ٹنکی: "+(stock.water_product_filling_litres||0)+" لیٹر۔</p>"+
@@ -4242,7 +4242,7 @@ async function runReport(){
     kpi("دیگر آمدن",fmt((Number(shared.other_income)||0))+" روپے")+
     kpi("19L شعبہ",fmt(water.profit_before_shared)+" روپے")+
     kpi("مصنوعات کا شعبہ",fmt(products.profit_before_shared)+" روپے")+
-    kpi("مالکان کی نکاسی",fmt(owners.total)+" روپے")+
+    kpi("مالکان/دیگر وصول کنندگان کی نکاسی",fmt(owners.total)+" روپے")+
    "</div>"+
    "<div class='exec-panel'><h3>حساب کی حیثیت</h3><p>"+esc(status)+"</p>"+
     (missing?"<div class='warning'>حتمی حساب سے پہلے یہ لاگتیں درج کریں:<ul>"+missing+"</ul></div>":estimated?"<div class='warning'>درج شدہ مخصوص لاگتیں دستیاب ہیں، لیکن پانی/کاؤنٹر کے استعمال کا تخمینہ موجود ہے؛ اس لیے یہ نتیجہ حتمی نہیں۔</div>":"<p class='success'>حساب میں استعمال ہونے والی مخصوص لاگتیں دستیاب ہیں۔</p>")+(noExpenses?"<div class='warning'>اس مدت میں کوئی کاروباری خرچ درج نہیں ہوا۔ اگر واقعی کوئی خرچ نہیں ہوا تو درست؛ ورنہ حتمی حساب سے پہلے تمام اخراجات درج کریں۔</div>":"")+(r.notes?"<div class='warning'><b>اہم حد:</b> "+esc(r.notes)+"</div>":"")+
@@ -4251,7 +4251,7 @@ async function runReport(){
     line("مدت کی درج شدہ نقد وصولیاں",fmt(data.recorded_collections))+
     line("مدت کی درج شدہ نقد ادائیگیاں",fmt(data.recorded_cash_outflows))+
     line("نقدی بہاؤ کا فرق",fmt(data.recorded_net_cash_movement))+
-    line("مالکین کی نکاسی (اوپر کی نقد ادائیگیوں میں شامل؛ الگ وضاحت)",fmt(data.owner_withdrawals))+
+    line("مالکان/دیگر وصول کنندگان کی نکاسی (اوپر کی نقد ادائیگیوں میں شامل؛ الگ وضاحت)",fmt(data.owner_withdrawals))+
     "<p class='muted'>"+esc(data.cash_balance_note||"ابتدائی نقد/بینک بیلنس موجود نہیں؛ حقیقی اختتامی نقد بیلنس دستیاب نہیں۔")+"</p></details>"+
    "<details class='card'><summary><b>تفصیلی آمدن اور اخراجات</b></summary>"+
     "<div class='exec-two-col'><section class='exec-panel'><h3>19L شعبہ</h3>"+
