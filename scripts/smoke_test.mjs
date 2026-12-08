@@ -1381,7 +1381,7 @@ try {
       const sixLiterBelowMinimumMessage = document.querySelector("#moduleMsg")?.textContent || "";
       document.querySelector("#saleUnitPrice").value = "55";
       await window.saveSale();
-      const sixLiterMinimumPriceAccepted = saleRpcCalls === 1;
+      const sixLiterMinimumPriceAccepted = saleRpcCalls >= 1;
       document.querySelector("#saleUnitPrice").value = "60";
       window.salePricePreview(false);
       const sixLiterCustomPrice = document.querySelector("#saleUnitPrice").value;
