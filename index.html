@@ -4258,11 +4258,12 @@ async function runReport(){
      line("کسٹمر 19L آمدن",fmt(water.customer_delivery_revenue))+line("بغیر کسٹمر سپلائی آمدن (خراب ڈھکن سمیت)",fmt(water.unassigned_delivery_revenue))+line("غیر منسلک سپلائی کی وصولی",fmt(water.unassigned_delivery_cash_collected))+line("غیر منسلک سپلائی کا بقایا",fmt(water.unassigned_delivery_receivable))+line("کسٹمر کے خراب ڈھکنوں کی وصولی",fmt(water.customer_damaged_cap_revenue))+line("کاؤنٹر پانی کی آمدن",fmt(water.counter_water_revenue))+line("کل آمدن",fmt(water.revenue))+line("19L ڈلیوری پانی کی لاگت",fmt(water.water_cost))+line("کاؤنٹر پانی کی لاگت",fmt(water.counter_water_cost))+line("اوسط پانی لاگت فی لیٹر",fmt(water.water_rate_per_litre))+line("خراب ڈھکنوں کی لاگت",fmt(water.cap_cost))+line("کسٹمر ڈلیوری مزدوری",fmt(water.customer_delivery_labor))+line("ورکر کی مزدوری فی ورکر بوتل",fmtNullable(water.delivery_labor_per_worker_bottle))+line("مالک کے کام سے بچائی گئی مزدوری (نقد خرچ نہیں)",fmt(water.owner_labor_saving))+line("بغیر کسٹمر سپلائی مزدوری",fmt(water.unassigned_delivery_labor))+line("شعبہ جاتی خرچ",fmt(water.segment_expenses))+line("شعبے کا نتیجہ",fmt(water.profit_before_shared))+
     "</section><section class='exec-panel'><h3>تیار مصنوعات</h3>"+
      line("فروخت",fmt(products.revenue))+line("خام مال و پیکنگ",fmt(products.material_packaging_cost))+line("متبادل مال کا نقصان",fmt(products.replacement_loss))+line("پروڈکشن مزدوری",fmt(products.production_labor))+line("معاون مزدوری",fmt(products.support_labor))+line("فلنگ پانی",fmt(products.filling_water_cost))+line("6L پانی",fmt(products.shop_water_cost_for_6l))+line("شعبہ جاتی خرچ",fmt(products.segment_expenses))+line("شعبے کا نتیجہ",fmt(products.profit_before_shared))+
+    "<p class='muted'>پروڈکشن مزدوری میں جہاں اصل رقم درج نہ ہو وہاں محفوظ شدہ فی کارٹن شرح استعمال ہوتی ہے؛ اس میں مالک کے تیار کردہ کارٹن بھی شامل ہو سکتے ہیں۔ مالک کے کام کی ممکنہ بچت الگ دکھائی جاتی ہے، یہ لازماً نقد ادائیگی نہیں۔</p>"+
     "</section></div><section class='exec-panel'><h3>مشترکہ حساب</h3>"+
      line("عمومی اخراجات",fmt(shared.general_expenses))+line("مالی لاگت",fmt(shared.interest_expense))+line("فرسودگی",fmt(shared.depreciation))+line("اسٹاک نقصان",fmt(shared.inventory_loss))+line("دیگر آمدن",fmt(shared.other_income))+line("مجموعی نتیجہ",fmt(net))+
     "</section></details>"+
    "<details class='card'><summary><b>پروڈکٹ وار فروخت اور لاگت</b></summary><div class='tablewrap'><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>فی یونٹ لاگت</th><th>مزدوری</th></tr>"+productRows+"</table></div></details>"+
-   "<details class='card'><summary><b>مالکان کی ذاتی نکاسی</b></summary>"+(ownerRows||"کوئی نکاسی درج نہیں") +line("کل نکاسی",fmt(owners.total))+"</details>"+
+   "<details class='card'><summary><b>مالکان/دیگر وصول کنندگان کی نکاسی</b></summary>"+(ownerRows||"کوئی نکاسی درج نہیں") +line("کل نکاسی",fmt(owners.total))+"</details>"+
    "<details class='card'><summary><b>کاروباری سرمایہ</b></summary>"+
     line("درج شدہ سرمایہ",fmt(loans.capital))+
    "</details>"+
@@ -4275,10 +4276,10 @@ async function runReport(){
 /* مالک کی ذاتی نکاسی — کاروباری خرچ سے الگ */
 const OWNER_WITHDRAWAL_RECIPIENTS=Object.freeze(["M. Muzamil Mughal","M. Taqi Mughal","M. Usama Mughal","M. Rafi Mughal"]);
 async function ownerWithdrawalsModule(){
- setTitle("مالکان کی ذاتی نکاسی");
+ setTitle("مالکان/دیگر وصول کنندگان کی نکاسی");
  const opts=OWNER_WITHDRAWAL_RECIPIENTS.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");
  $("moduleBody").innerHTML=
- '<div class="owner-withdrawal-hero"><div><span class="owner-eyebrow">OWNER WITHDRAWALS</span><h3>مالکان کی ذاتی نکاسی</h3><p>یہ کاروباری خرچ نہیں۔ نکالی گئی رقم منافع و نقصان سے الگ رہے گی۔</p></div><div class="owner-hero-mark">↗</div></div>'+
+ '<div class="owner-withdrawal-hero"><div><span class="owner-eyebrow">OWNER WITHDRAWALS</span><h3>مالکان/دیگر وصول کنندگان کی نکاسی</h3><p>یہ کاروباری خرچ نہیں۔ نکالی گئی رقم منافع و نقصان سے الگ رہے گی۔</p></div><div class="owner-hero-mark">↗</div></div>'+
  '<div class="card owner-entry-card"><h3>نکاسی کا نیا اندراج</h3><p class="muted">ہر نکاسی الگ درج کریں۔ پہلے تاریخ، وصول کنندہ، رقم اور وجہ چیک کریں۔</p>'+
  '<label for="owDate">تاریخ</label><input id="owDate" type="date" value="'+today()+'">'+
  '<label for="owOwner">رقم کس نے وصول کی؟</label><select id="owOwner">'+opts+'</select><p class="muted">یہاں صرف رقم وصول کرنے والے کا نام منتخب کریں۔</p>'+
