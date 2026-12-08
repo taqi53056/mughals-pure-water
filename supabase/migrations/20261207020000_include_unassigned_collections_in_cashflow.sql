@@ -1,4 +1,5 @@
--- Include cash collected against one-time and pending-review unassigned 19L deliveries in cashflow.
+-- Include unassigned 19L collections in cashflow exactly once.
+-- These collections also create linked business_income rows, so exclude those linked rows from generic income.
 -- Monthly-account allocations remain counted through private.unregistered_monthly_customer_receipts.
 CREATE OR REPLACE FUNCTION private.get_management_dashboard(p_month_start date, p_month_end date)
  RETURNS jsonb
@@ -137,7 +138,13 @@ begin
     +coalesce((select sum(total_amount) from public.product_sales where sale_date between p_month_start and p_month_end and payment_method<>'credit'),0)
     +coalesce((select sum(amount) from public.store_credit_payments where payment_date between p_month_start and p_month_end),0)
     +coalesce((select sum(total_amount) from public.counter_water_sales where sale_date between p_month_start and p_month_end),0)
-    +coalesce((select sum(amount) from public.business_income where income_date between p_month_start and p_month_end),0)
+    +coalesce((select sum(bi.amount)
+      from public.business_income bi
+      where bi.income_date between p_month_start and p_month_end
+        and not exists (
+          select 1 from public.unassigned_19l_delivery_collections c
+          where c.business_income_id=bi.id
+        )),0)
     +coalesce((select sum(amount) from public.business_finance_ledger
       where entry_date between p_month_start and p_month_end
         and entry_type in ('capital_in','loan_received','loan_collected','fixed_asset_sale','interest_income')),0)
