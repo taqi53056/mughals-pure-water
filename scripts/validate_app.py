@@ -29,6 +29,7 @@ MONTHLY_REPORT_FIX_MIGRATION = ROOT / "supabase/migrations/20261125221500_fix_mo
 SHARED_STICKER_YIELD_MIGRATION = ROOT / "supabase/migrations/20261125221700_align_shared_sticker_yield_1100.sql"
 REGISTERED_RECEIVABLE_REPORT_MIGRATION = ROOT / "supabase/migrations/20261125222000_complete_registered_customer_receivable_reporting.sql"
 CUSTOMER_NOTIFICATION_REALTIME_MIGRATION = ROOT / "supabase/migrations/20261129133352_enable_customer_notifications_realtime.sql"
+CASHFLOW_MIGRATION = ROOT / "supabase/migrations/20261207020000_include_unassigned_collections_in_cashflow.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -366,6 +367,18 @@ if "const capsUsed=customerCapsUsed+unassignedCapsUsed;" not in source:
     fail("19L raw-cap stock must use damaged caps from delivery records only")
 if 'if(c.diff>0&&!confirm(' in source or 'if(c.caps>0&&!confirm(' in source:
     fail("19L delivery still has separate repeated confirmation dialogs")
+
+cashflow_migration = CASHFLOW_MIGRATION.read_text(encoding="utf-8")
+for required in (
+    "c.business_income_id=bi.id",
+    "where bi.income_date between p_month_start and p_month_end",
+    "d.customer_classification in ('one_time','monthly_pending_review')",
+    "'recorded_net_cash_movement',v_collections-v_cash_out",
+):
+    if required not in cashflow_migration:
+        fail("Cashflow migration must include unassigned 19L collections exactly once: " + required)
+if "مالکین کی نکاسی بھی شامل ہے" not in source or "مالک کی نکاسی سے پہلے" in source:
+    fail("Cashflow UI must accurately explain owner withdrawals are included in cash movement but are not profit expenses.")
 
 print("PASS: app shell files, unique IDs, local assets, onclick handlers, manifest JSON, inline JavaScript, Service Worker syntax, legacy branding, and 19L delivery UX guards.")
 
