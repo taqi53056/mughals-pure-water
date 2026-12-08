@@ -3969,7 +3969,8 @@ async function loadExecutiveDashboard(){
     <section class="exec-panel"><h3>نقدی کی حرکت اور کاروباری پوزیشن</h3>
      <div class="exec-line"><span>درج شدہ نقد/بینک آمدن</span><b>${fmt(data.recorded_collections)}</b></div>
      <div class="exec-line"><span>درج شدہ نقد/بینک اخراجات</span><b>${fmt(data.recorded_cash_outflows)}</b></div>
-     <div class="exec-line exec-net"><span>درج شدہ خالص نقد/بینک حرکت</span><b>${fmt(data.recorded_net_cash_movement)}</b></div>
+     <div class="exec-line exec-net"><span>خالص نقد/بینک حرکت — مالک کی نکاسی سے پہلے</span><b>${fmt(data.recorded_net_cash_movement)}</b></div>
+     <div class="exec-line"><span>مالکین کی ذاتی نکاسی (کاروباری خرچ نہیں)</span><b>${fmt(data.owner_withdrawals||0)}</b></div>
      <div class="exec-line"><span>ایک وقتی 19L بقایا</span><b>${fmt(data.unassigned_receivables)}</b></div>
      <div class="exec-line"><span>رجسٹرڈ گاہکوں کا بقایا</span><b>${fmt(data.registered_customer_receivables)}</b></div>
      <div class="exec-line"><span>رجسٹرڈ گاہکوں سے وصولی</span><b>${fmt(water.registered_customer_cash_collected)}</b></div>
@@ -3980,20 +3981,19 @@ async function loadExecutiveDashboard(){
      <div class="exec-line"><span>کل 19L بقایا</span><b>${fmt(water.total_19l_receivable)}</b></div>
      <div class="exec-line"><span>کل 19L وصولی</span><b>${fmt(water.total_19l_cash_collected)}</b></div>
      <div class="exec-line"><span>درج شدہ ورکر واجب الادا</span><b>${fmt(data.worker_payables)}</b></div>
-     <div class="exec-line"><span>ورکر بقایا</span><b>${fmt(data.worker_payables)}</b></div>
      <div class="exec-line"><span>فعال گاہک</span><b>${Number(data.active_customers)||0}</b></div>
      <div class="exec-line"><span>اس مہینے کے بل باقی</span><b>${Number(data.unbilled_customers)||0}</b></div>
      <div class="exec-line"><span>بقایا رکھنے والے گاہک</span><b>${Number(data.customers_with_due)||0}</b></div>
      <div class="exec-line"><span>کسٹمر کمپنی بوتل ضمانت (بل سے الگ)</span><b>${fmt(data.customer_bottle_deposit_held||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت وصول</span><b>${fmt(data.customer_bottle_deposit_received||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت ریفنڈ</span><b>${fmt(data.customer_bottle_deposit_refunded||0)}</b></div>
-     <p class="muted">قابلِ وصول میں کسٹمر بل، ایک وقتی 19L سپلائی اور ماہانہ کھاتے شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے اور ماہانہ بل میں شامل نہیں۔ واجب الادا میں ورکر لیجر کا بقایا دکھایا جاتا ہے۔</p>
+     <p class="muted">خالص نقد/بینک حرکت میں مالکین کی ذاتی نکاسی شامل نہیں؛ وہ الگ اوپر دکھائی گئی ہے۔ یہ رقم ابتدائی نقد/بینک بیلنس کے بغیر اختتامی کیش بیلنس نہیں بتاتی۔ قابلِ وصول میں کسٹمر بل، ایک وقتی 19L سپلائی اور ماہانہ کھاتے شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے۔ واجب الادا میں ورکر لیجر کا بقایا دکھایا جاتا ہے۔</p>
      <p class="warning">${esc(data.cash_balance_note||"نقد بیلنس کی تصدیق دستیاب نہیں۔")}</p>
     </section>
    </div>
    <div class="exec-two-col">
     <section class="exec-panel"><h3>پروڈکٹ کارکردگی</h3><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>مواد/پیکنگ فی یونٹ</th><th>بنیادی براہ راست لاگت</th><th>اوسط فروخت قیمت</th><th>ابتدائی فی یونٹ بچت</th><th>کل مواد</th><th>مزدوری</th></tr>${productRows||"<tr><td colspan='9'>ابھی فروخت درج نہیں۔</td></tr>"}</table></div><p class="muted">بنیادی براہ راست لاگت میں خام مال/پیکنگ، پیداواری مزدوری اور پانی شامل ہیں۔ اس ابتدائی فی یونٹ بچت میں ریٹرن/متبادل نقصان، صفائی و لوڈنگ جیسی معاون مزدوری، سیکشن خرچ اور مشترکہ اخراجات (کرایہ، بجلی، پیٹرول) شامل نہیں؛ یہ سب مجموعی منافع و نقصان میں الگ منہا ہوتے ہیں۔ کسی بنیادی لاگت کا اندراج نہ ہو تو لاگت خالی رہے گی، صفر فرض نہیں ہوگی۔</p></section>
-    <section class="exec-panel"><h3>اسٹاک کا خلاصہ</h3><div class="exec-stock-grid">${stockRows}</div><h4>پانی کی خریداری اور استعمال</h4><div class="exec-stock-grid">${waterUsageRows}</div><div class="exec-line"><span>دکان والی ٹنکی کے باقی پانی کی مالیت (تخمینی)</span><b>${fmtNullable(shopWaterRemainingValue)}</b></div><div class="exec-line"><span>پروڈکشن ٹنکی کے باقی پانی کی مالیت</span><b>${fmtNullable(fillWaterRemainingValue)}</b></div><p class="muted">ٹنکی کی باقی مالیت = باقی لیٹر × اس ٹنکی کی اوسط فی لیٹر لاگت۔ دکان والی ٹنکی کے لیٹر آپ کے تخمینے کی وجہ سے اس کی مالیت بھی تخمینی ہے۔</p><p class="muted">اسٹاک کے اعداد موجودہ ماڈل کے تخمینے ہیں؛ مفت کلیم بوتلوں کی مکمل مقدار درج نہ ہونے پر کچھ خام مال کا تخمینہ محدود ہے۔</p></section>
+    <section class="exec-panel"><h3>اسٹاک کا خلاصہ</h3><div class="exec-stock-grid">${stockRows}</div><h4>پانی کی خریداری اور استعمال</h4><div class="exec-stock-grid">${waterUsageRows}</div><div class="exec-line"><span>دکان والی ٹنکی کے باقی پانی کی مالیت (تخمینی)</span><b>${fmtNullable(shopWaterRemainingValue)}</b></div><div class="exec-line"><span>پروڈکشن ٹنکی کے باقی پانی کی مالیت</span><b>${fmtNullable(fillWaterRemainingValue)}</b></div><p class="muted">ٹنکی کی باقی مالیت = باقی لیٹر × اس ٹنکی کی اوسط فی لیٹر لاگت۔ جہاں فزیکل پیمائش موجود ہے وہاں اس کے بعد درج شدہ آمد و استعمال شامل ہیں؛ آخری پیمائش کے بعد کا بیلنس تخمینی ہے۔</p><p class="muted">اسٹاک کے اعداد موجودہ ماڈل کے تخمینے ہیں؛ مفت کلیم بوتلوں کی مکمل مقدار درج نہ ہونے پر کچھ خام مال کا تخمینہ محدود ہے۔</p></section>
    </div>
    ${productCostGaps.length?'<div class="warning"><b>مصنوعات کی فی یونٹ لاگت ابھی دستیاب نہیں:</b> '+esc(productCostGaps.join("، "))+'۔ متعلقہ بوتل، ڈھکن، اسٹیکر اور پروڈکشن ٹنکی کے اصل ابتدائی اسٹاک/قیمت درج ہونے تک ان مصنوعات کی پیداوار یا فروخت کا منافع حتمی نہ سمجھیں۔</div>':""}
    ${report.notes?'<div class="warning"><b>حساب کی اہم حد:</b> '+esc(report.notes)+'</div>':""}
