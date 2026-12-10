@@ -1361,8 +1361,9 @@ try {
       };
       const updates = [];
       let saleRpcCalls = 0;
+      let saleRpcArguments = [];
       window.db = {
-        rpc() { saleRpcCalls += 1; return Promise.resolve({ data: { sale_id: 1, total_amount: 60 }, error: null }); },
+        rpc(name,args) { saleRpcCalls += 1; saleRpcArguments.push({name,args}); return Promise.resolve({ data: { sale_id: 1, total_amount: 60 }, error: null }); },
         from(table) {
           const chain = {
             select() { return chain; },
@@ -1379,7 +1380,7 @@ try {
       window.confirm = () => true;
       await window.settingsModule();
       const rendered = Boolean(document.querySelector("#psDefault_1") && !document.querySelector("#psSpecial_1"));
-      const sixLiterSettingsNoFloor = document.querySelector("#settingsStatus")?.textContent.includes("کوئی مقررہ کم از کم حد نہیں") && document.querySelector("#settingsStatus")?.textContent.includes("ایڈمن فی سیل طے کرے گا");
+      const sixLiterSettingsNoFloor = document.querySelector("#settingsStatus")?.textContent.includes("عام کم از کم قیمت Rs.55") && document.querySelector("#settingsStatus")?.textContent.includes("خصوصی وجہ درج کرکے");
       document.querySelector("#psDefault_1").value = "279";
       await window.saveProductSettings(1, "500ml");
       const belowFloorBlocked = updates.length === 0;
@@ -1406,12 +1407,18 @@ try {
       const sixLiterMinAttribute = document.querySelector("#saleUnitPrice").min;
       document.querySelector("#saleQty").value = "1";
       document.querySelector("#saleUnitPrice").value = "54.99";
+      window.salePricePreview(false);
       await window.saveSale();
       const sixLiterBelowMinimumBlocked = saleRpcCalls === 0;
       const sixLiterBelowMinimumMessage = document.querySelector("#moduleMsg")?.textContent || "";
+      document.querySelector("#salePriceReason").value = "QA: مجاز خصوصی رعایتی قیمت";
+      await window.saveSale();
+      const sixLiterSpecialPriceAccepted = saleRpcCalls === 1 &&
+        saleRpcArguments[0]?.name === "record_product_sale_for_store" &&
+        saleRpcArguments[0]?.args?.p_price_reason === "QA: مجاز خصوصی رعایتی قیمت";
       document.querySelector("#saleUnitPrice").value = "55";
       await window.saveSale();
-      const sixLiterMinimumPriceAccepted = saleRpcCalls >= 1;
+      const sixLiterMinimumPriceAccepted = saleRpcCalls >= 2;
       document.querySelector("#saleUnitPrice").value = "60";
       window.salePricePreview(false);
       const sixLiterCustomPrice = document.querySelector("#saleUnitPrice").value;
@@ -1431,7 +1438,9 @@ try {
         sixLiterMinAttribute,
         sixLiterBelowMinimumBlocked,
         sixLiterBelowMinimumMessage,
+        sixLiterSpecialPriceAccepted,
         sixLiterMinimumPriceAccepted,
+        sixLiterMinAttribute,
         sixLiterSaleMessage: document.querySelector("#moduleMsg")?.textContent || "",
         sixLiterSaleDate: document.querySelector("#saleDate")?.value || "",
         sixLiterCustomPrice
@@ -1452,11 +1461,12 @@ try {
       failures.push("Changing carton quantity must not overwrite the manually entered sale price");
     }
     if (!settingsResult.sixLiterPriceStartsBlank || settingsResult.sixLiterDisabled ||
-        settingsResult.sixLiterMinAttribute !== "55" || !settingsResult.sixLiterBelowMinimumBlocked ||
-        !settingsResult.sixLiterBelowMinimumMessage.includes("کم از کم 55") ||
+        settingsResult.sixLiterMinAttribute !== "1" || !settingsResult.sixLiterBelowMinimumBlocked ||
+        !settingsResult.sixLiterBelowMinimumMessage.includes("وجہ درج کریں") ||
+        !settingsResult.sixLiterSpecialPriceAccepted ||
         !settingsResult.sixLiterMinimumPriceAccepted ||
         !settingsResult.sixLiterSaleMessage.includes("سیل محفوظ ہوگئی") || settingsResult.sixLiterCustomPrice !== "60") {
-      failures.push("6L sale must block prices below Rs.55 and accept Rs.55 or higher");
+      failures.push("6L sales below Rs.55 must require and store a special-price reason; Rs.55+ remains available");
     }
 
     const monthlyAccountResult = await page.evaluate(async () => {
