@@ -11,7 +11,7 @@
 4. **Defective-item disposition:** returned defective bottles default to `pending_inspection`; an admin can later mark them as returned to supplier or disposed. This does not add defective items to sellable stock.
 5. **6L price control:** normal minimum remains Rs.55 per bottle. A lower price requires a reason, which is saved in the sale's audit note. The historical Rs.52 sale is not rewritten or given an invented reason.
 6. **Live stock in the sales form:** show current finished stock and block same-day sales that exceed the displayed available quantity. The database stock check remains authoritative.
-7. **Navigation and cache:** add the store-register module (22 admin modules total) and bump the service-worker cache to avoid stale UI.
+7. **Navigation and cache:** add the store-register module (22 admin modules at Phase 1) and bump the service-worker cache to avoid stale UI.
 
 ## Verified database facts
 
@@ -37,7 +37,7 @@
 
 1. **Costing policy — audited:** the existing monthly P&L already calculates packaging/material costs from cumulative weighted-average raw-material values through the report end date. The cap records explicitly say cap cost is included in bottle value, so the zero separate cap values are intentional and must not be added again. Current combined recorded bottle+cap averages are approximately 500ml Rs.6.00, 1.5L Rs.10.77, and 6L Rs.33.24, compared with the user's standard benchmarks of Rs.8, Rs.12, and Rs.40. Keep recorded weighted averages for actual P&L and standard costs as pricing/operating benchmarks unless the original purchase valuations are corrected from source invoices. Opening-stock valuations and free supplier claims are included according to their recorded values, so enter those carefully.
 2. **Daily cash/bank reconciliation:** build an opening-balance and daily-close workflow only after every payment source is mapped consistently (cash, bank, JazzCash and any other active channel). Current reports show movement, not a verified physical closing balance.
-3. **Low-stock / reorder alerts:** add editable minimum levels for raw materials and finished goods; do not invent thresholds.
+3. **Low-stock / reorder alerts — prepared on working branch:** added an admin screen for editable minimum levels across 12 raw-material categories and 3 finished products, plus warning panels on the raw/finished stock pages. No thresholds are pre-filled; alerts remain inactive until an admin enters a real minimum. A new RLS-protected `stock_reorder_levels` table migration is staged but not applied to production. The admin navigation now has 23 modules.
 4. **Tank variance review:** show physical-versus-ledger differences with a dated approval/adjustment workflow; never auto-correct discrepancies.
 5. **Free-plan Auth hardening:** set a stronger minimum password length and character requirements in Supabase Auth. Leaked-password screening itself requires a paid Supabase plan.
 
@@ -46,5 +46,6 @@
 - The new SQL migration was executed in test transactions and rolled back. The migration is **not applied** to the live database.
 - GitHub Actions run #1311 completed successfully: static validation plus desktop and mobile Playwright browser smoke tests passed after correcting stale test expectations.
 - The app changes remain on the working branch and are **not deployed**.
+- Low-stock migration SQL was executed inside a transaction and rolled back; a follow-up catalog check confirmed `public.stock_reorder_levels` does not exist in production. No threshold values or business data were written.
 - Test transactions left no test business rows. PostgreSQL sequences are non-transactional, so they advanced despite rollback: next generated IDs are expected to be sale #93, return #12, and store #10. This creates ID gaps only; it does not represent saved sales, returns, or stores.
 - Before deployment: apply the migrations in order, verify the new RPCs, then publish the matching app build. Do not deploy the UI before the migration is applied.
