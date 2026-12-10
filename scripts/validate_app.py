@@ -31,6 +31,7 @@ REGISTERED_RECEIVABLE_REPORT_MIGRATION = ROOT / "supabase/migrations/20261125222
 CUSTOMER_NOTIFICATION_REALTIME_MIGRATION = ROOT / "supabase/migrations/20261129133352_enable_customer_notifications_realtime.sql"
 CASHFLOW_MIGRATION = ROOT / "supabase/migrations/20261207020000_include_unassigned_collections_in_cashflow.sql"
 PRODUCT_RULES_MIGRATION = ROOT / "supabase/migrations/20261207030000_remove_special_100_carton_price_and_store_credit.sql"
+STORE_LINK_MIGRATION = ROOT / "supabase/migrations/20261211010000_add_store_linked_sales_and_returns.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -63,7 +64,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -380,6 +381,40 @@ for required in (
         fail("Product pricing and retailer-credit database guards are incomplete: " + required)
 if '$("saleUnitPrice").min=is6?"55":"280";' not in source or 'c.price<55' not in source:
     fail("The 6L sale form must enforce Rs.55 per bottle and carton sales Rs.280 minimum.")
+
+store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
+for required in (
+    "alter table public.product_sales",
+    "add column if not exists store_id bigint",
+    "add column if not exists original_sale_id bigint",
+    "private.record_product_sale_for_store",
+    "private.record_product_return_for_store",
+    "private.link_product_sale_store",
+    "private.link_product_return_store",
+    "auth.uid() is null or not public.is_admin()",
+    "grant execute on function public.record_product_sale_for_store",
+    "grant execute on function public.record_product_return_for_store",
+    "grant execute on function public.link_product_sale_store",
+    "grant execute on function public.link_product_return_store",
+):
+    if required.lower() not in store_link_migration.lower():
+        fail("Store-linked sale/return migration is incomplete: " + required)
+for required in (
+    "async function storesModule()",
+    "async function saveBusinessStore()",
+    "async function loadBusinessStores()",
+    'if(name==="stores")return storesModule()',
+    'id="saleStore"',
+    'record_product_sale_for_store',
+    'id="returnOriginalSale"',
+    'record_product_return_for_store',
+    'link_product_sale_store',
+    'link_product_return_store',
+    "دکان / خریدار",
+    "متبادل بوتلیں تیار اسٹاک سے منہا ہوں گی",
+):
+    if required not in source:
+        fail("Store register / linked sale and return workflow is incomplete: " + required)
 
 cashflow_migration = CASHFLOW_MIGRATION.read_text(encoding="utf-8")
 for required in (
