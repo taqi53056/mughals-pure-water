@@ -3620,6 +3620,24 @@ async function linkExistingProductReturn(returnId){
 /* سیل / مال کا اخراج */
 let saleSettings={};
 let saleStoreCache=[];
+let saleStockMap={};
+async function refreshSaleStockSummary(){
+ const {data,error}=await db.rpc("get_finished_stock_summary");
+ if(error){const el=$("saleStockSummary");if(el)el.textContent="اسٹاک خلاصہ نہیں آیا؛ حتمی اسٹاک جانچ سیل محفوظ کرتے وقت ہوگی۔";return;}
+ saleStockMap=Object.fromEntries((data||[]).map(r=>[r.product_type,r]));
+ const summary=["500ml","1.5L","6L"].map(type=>{
+  const r=saleStockMap[type];return type+": "+(r?Number(r.available_quantity)||0:"—")+" "+(r?.unit==="bottle"?"بوتل":"کارٹن");
+ }).join(" | ");
+ const el=$("saleStockSummary");if(el)el.textContent="آج کا دستیاب تیار اسٹاک — "+summary;
+ saleStockPreview();
+}
+function saleStockPreview(){
+ const type=$("saleType")?.value,qty=Number($("saleQty")?.value)||0,r=saleStockMap[type];
+ const el=$("saleSelectedStock");if(!el)return;
+ if(!r){el.textContent="منتخب پروڈکٹ کا موجودہ اسٹاک دستیاب نہیں؛ محفوظ کرنے سے پہلے سرور دوبارہ جانچ کرے گا۔";return;}
+ const available=Number(r.available_quantity)||0,unit=r.unit==="bottle"?"بوتل":"کارٹن";
+ el.textContent="منتخب پروڈکٹ کا باقی اسٹاک: "+available+" "+unit+(qty>available?" — درج مقدار موجودہ اسٹاک سے زیادہ دکھائی دے رہی ہے۔":"");
+}
 async function salesModule(){
  setTitle("سیل / مال کا اخراج");
  $("moduleBody").innerHTML='<p class="muted">قیمتوں کی سیٹنگز لوڈ ہو رہی ہیں...</p>';
@@ -3636,12 +3654,13 @@ async function salesModule(){
  const default500=Number(saleSettings["500ml"].default_rate);
  $("moduleBody").innerHTML=`
  <input id="saleDate" type="date" value="${today()}">
- <select id="saleType" onchange="salePricePreview(true)">
+ <div id="saleStockSummary" class="muted">آج کا دستیاب تیار اسٹاک لوڈ ہو رہا ہے...</div><div id="saleSelectedStock" class="muted"></div><button class="secondary" onclick="refreshSaleStockSummary()">اسٹاک تازہ کریں</button>
+ <select id="saleType" onchange="salePricePreview(true);saleStockPreview()">
  <option value="500ml">500ml کارٹن</option><option value="1.5L">1.5L کارٹن</option><option value="6L">6L بوتل</option></select>
  <label for="saleStore">دکان / خریدار (اختیاری)</label>
  <select id="saleStore"><option value="">عام فروخت — دکان منسلک نہیں</option>${(activeStores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")}</select>
  <select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
- <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false)">
+ <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false);saleStockPreview()">
  <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
  <div id="salePriceReasonWrap" class="hidden"><label for="salePriceReason">خصوصی قیمت کی وجہ (55 روپے سے کم 6L قیمت پر لازمی)</label><input id="salePriceReason" maxlength="200" placeholder="مثلاً دکان کو خصوصی رعایتی نرخ"></div>
  <select id="salePaymentMethod"><option value="cash">نقد وصولی</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select>
@@ -3652,6 +3671,7 @@ async function salesModule(){
  <button onclick="saveSale()">سیل محفوظ کریں</button>
  <button class="secondary" onclick="loadSales()">سیل ریکارڈ تازہ کریں</button>`;
  salePricePreview(true);
+ await refreshSaleStockSummary();
  await loadSales();
  const {data:workers,error:workerError}=await db.from("workers").select("id,full_name,is_owner,work_categories").eq("is_active",true).order("full_name");
  if(workerError){$("moduleMsg").textContent="ورکر فہرست لوڈ نہیں ہوئی: "+workerError.message;return;}
@@ -3681,6 +3701,7 @@ function salePricePreview(resetDefault=false){
  $("saleSpecialNote").textContent=is6
   ?(special6L?"55 روپے سے کم خصوصی قیمت ہے؛ وجہ درج کرنا لازمی ہے۔ وجہ آڈٹ ریکارڈ میں محفوظ ہوگی۔":"عام کم از کم Rs.55 فی بوتل؛ کم قیمت پر خصوصی وجہ درج کریں۔")
   :"کم از کم Rs.280 فی کارٹن؛ اس سے زیادہ اصل قیمت آپ خود درج کریں۔";
+ saleStockPreview();
 }
 
 async function saveSale(){
@@ -3716,7 +3737,7 @@ async function saveSale(){
   const ownerSelected=$("saleWorker")?.selectedOptions?.[0]?.dataset.owner==="true";
   msg("سیل محفوظ ہوگئی: "+money(data.total_amount)+(ownerSelected?"۔ مالک کی ممکنہ بچت: "+money(data.owner_saved_labor||0):(data.labor_amount?"۔ ورکر کی واجب الادا مزدوری: "+money(data.labor_amount):"۔ ورکر منتخب نہیں، اس لیے مزدوری درج نہیں ہوئی۔")),true);
   $("saleQty").value="";$("salePriceReason").value="";salePricePreview();
-  await loadSales();await loadTodaySummary();
+  await refreshSaleStockSummary();await loadSales();await loadTodaySummary();
  }catch(e){msg("سیل محفوظ نہیں ہوئی: "+(e?.message||String(e)))}
  finally{if(button)button.disabled=false}
 }
