@@ -17,6 +17,7 @@ const mime = {
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
 const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
 const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211010000_add_store_linked_sales_and_returns.sql"), "utf8");
+const tankApprovalMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211030000_add_approved_tank_measurement_workflow.sql"), "utf8");
 for (const required of [
   "alter table public.product_sales",
   "add column if not exists store_id bigint",
@@ -41,6 +42,36 @@ for (const required of [
   if (!storeLinkMigrationSource.toLowerCase().includes(required.toLowerCase())) {
     throw new Error("Store-linked sale/return migration is incomplete: " + required);
   }
+}
+for (const required of [
+  "create table public.water_tank_measurement_requests",
+  "alter table public.water_tank_measurement_requests enable row level security",
+  "drop policy if exists \"Admins insert water tank measurements\"",
+  "revoke insert on public.water_tank_measurements from anon, authenticated",
+  "public.submit_water_tank_measurement_request",
+  "public.approve_water_tank_measurement_request",
+  "public.reject_water_tank_measurement_request",
+  "auth.uid() is null or not public.is_admin()",
+  "m.measured_at >= v_request.measured_at",
+  "grant execute on function public.approve_water_tank_measurement_request"
+]) {
+  if (!tankApprovalMigrationSource.toLowerCase().includes(required.toLowerCase())) {
+    throw new Error("Tank measurement approval migration is incomplete: " + required);
+  }
+}
+for (const required of [
+  "async function saveWaterTankMeasurement()",
+  'db.rpc("submit_water_tank_measurement_request"',
+  'db.rpc("approve_water_tank_measurement_request"',
+  'db.rpc("reject_water_tank_measurement_request"',
+  "water_tank_measurement_requests",
+  "منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا",
+  "منظوری کے بعد یہ پیمائش ٹنکی کے حساب کی بنیاد بنے گی"
+]) {
+  if (!appSource.includes(required)) throw new Error("Tank measurement approval UI is incomplete: " + required);
+}
+if (appSource.includes('db.from("water_tank_measurements").insert(')) {
+  throw new Error("Physical tank measurements must not bypass the admin approval RPC");
 }
 for (const required of [
   "async function storesModule()",
