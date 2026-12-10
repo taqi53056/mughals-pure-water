@@ -2960,7 +2960,7 @@ async function tankerPurchaseModule(){
  '<div id="tankerOpeningFields" class="hidden"><input id="tankOpeningLitres" type="number" min="0.01" step="0.01" placeholder="ابتدائی پانی کے لیٹر">'+
  '<input id="tankOpeningValue" type="number" min="0.01" step="0.01" placeholder="ابتدائی پانی کی کل مالیت (روپے)"></div>'+
  '<button id="tankSaveButton" onclick="saveTankerPurchase()">اندراج محفوظ کریں</button></div>'+
- '<div class="card"><h3>ٹنکی کی حقیقی پیمائش</h3><p class="muted">پہلے درست ٹنکی منتخب کریں، پھر خود ناپے ہوئے لیٹر درج کریں۔ اندازہ درج نہ کریں۔</p><label>کس ٹنکی کی پیمائش ہے؟</label><select id="tankMeasureCode"><option value="shop_counter">دکان والی ٹنکی — 19L + 6L</option><option value="product_filling">پروڈکشن والی ٹنکی — 500ml + 1.5L</option></select><input id="tankMeasuredLitres" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ناپی ہوئی مقدار (لیٹر)"><button id="tankMeasureSaveButton" onclick="saveWaterTankMeasurement()">حقیقی اسٹاک محفوظ کریں</button></div>';
+ '<div class="card"><h3>ٹنکی کی حقیقی پیمائش کی درخواست</h3><p class="muted">خود ناپی ہوئی مقدار درج کریں۔ یہ درخواست بنے گی؛ منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا۔</p><label>کس ٹنکی کی پیمائش ہے؟</label><select id="tankMeasureCode"><option value="shop_counter">دکان والی ٹنکی — 19L + 6L</option><option value="product_filling">پروڈکشن والی ٹنکی — 500ml + 1.5L</option></select><input id="tankMeasuredLitres" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ناپی ہوئی مقدار (لیٹر)"><button id="tankMeasureSaveButton" onclick="saveWaterTankMeasurement()">منظوری کے لیے جمع کریں</button></div>';
  $("tankCount").addEventListener("input",updateTankerTotal);$("tankRate").addEventListener("input",updateTankerTotal);
  await loadTankerPurchases();
 }
@@ -3081,10 +3081,17 @@ async function loadTankerPurchases(){
  const physicalCard=physicalTank?'<div class="stat"><b>دکان کی ٹنکی — فزیکل پیمائش کے بعد موجودہ حساب</b><br><strong>'+fmtLitres(physicalTank.current_balance_litres)+'</strong><small>آخری ناپ: '+fmtLitres(physicalTank.measured_litres)+' — '+esc(physicalTank.measured_at)+'<br>پیمائش کے وقت فرق: '+fmtLitres(physicalTank.variance_litres)+'</small></div>':'<div class="stat warning"><b>دکان کی ٹنکی — فزیکل اسٹاک دستیاب نہیں</b><small>'+esc(physicalTankError||"ابھی کوئی پیمائش درج نہیں ہوئی۔")+'</small></div>';
  const physicalFillCard=physicalFill?'<div class="stat"><b>پروڈکشن والی ٹنکی — '+(physicalFill.measured_at?'فزیکل پیمائش کے بعد موجودہ حساب':'لیجر تخمینہ — غیر مصدقہ')+'</b><br><strong>'+fmtLitres(physicalFill.current_balance_litres)+'</strong><small>'+(physicalFill.measured_at?'آخری ناپ: '+fmtLitres(physicalFill.measured_litres)+' — '+esc(physicalFill.measured_at)+'<br>پیمائش کے وقت فرق: '+fmtLitres(physicalFill.variance_litres):'ابھی حقیقی پیمائش درج نہیں ہوئی؛ یہ صرف ریکارڈ شدہ آمد و استعمال کا حساب ہے۔')+'</small></div>':'<div class="stat warning"><b>پروڈکشن والی ٹنکی کا حساب دستیاب نہیں</b><small>'+esc(physicalFillError||"حساب لوڈ نہیں ہوا۔")+'</small></div>';
  const legacyShopCard=physicalTank?'':'<div class="stat"><b>دکان والی ٹنکی — پرانا لیجر تخمینہ (غیر مصدقہ)</b><br><strong>'+fmtLitres(shopBalance)+'</strong><small>کل درج دستیاب: '+fmtLitres(shopAvailable)+' — درج استعمال: '+fmtLitres(shopConsumed)+'</small></div>';
+ const requestResult=await db.from("water_tank_measurement_requests").select("id,tank_code,measured_at,measured_litres,ledger_litres,variance_litres,note,status,review_note,created_at").order("created_at",{ascending:false}).limit(20);
+ const requestStatusLabel={pending:"منظوری باقی",approved:"منظور",rejected:"مسترد"};
+ const requestHtml=requestResult.error
+  ?'<div class="warning">پیمائش کی درخواستوں کی فہرست لوڈ نہیں ہوئی: '+esc(requestResult.error.message)+'</div>'
+  :'<h3>فزیکل پیمائش — منظوری اور مصالحت</h3><p class="muted">صرف منظور شدہ پیمائش موجودہ ٹنکی بیلنس کی بنیاد بنتی ہے۔ مسترد یا زیرِ التوا درخواست لیجر کو تبدیل نہیں کرتی۔</p><div class="tablewrap"><table><tr><th>وقت</th><th>ٹنکی</th><th>فزیکل مقدار</th><th>اس وقت لیجر</th><th>فرق</th><th>حالت / وجہ</th><th>عمل</th></tr>'+
+  (requestResult.data||[]).map(r=>'<tr><td>'+esc(new Date(r.measured_at).toLocaleString("ur-PK"))+'</td><td>'+ (r.tank_code==="shop_counter"?"دکان والی":"پروڈکشن والی")+'</td><td>'+fmtLitres(r.measured_litres)+'</td><td>'+fmtLitres(r.ledger_litres)+'</td><td><b>'+fmtLitres(r.variance_litres)+'</b></td><td>'+requestStatusLabel[r.status]+(r.review_note?" — "+esc(r.review_note):"")+'</td><td>'+(r.status==="pending"?'<button class="secondary" onclick="approveWaterTankMeasurement('+Number(r.id)+')">منظور کریں</button> <button class="danger" onclick="rejectWaterTankMeasurement('+Number(r.id)+')">مسترد کریں</button>':(r.status==="approved"?"منظور شدہ پیمائش":"—"))+'</td></tr>').join("")+
+  '</table></div>';
  $("moduleTable").innerHTML=
  '<div class="grid">'+
  physicalCard+physicalFillCard+legacyShopCard+
- '</div><h3>ٹینکر خریداری اور ابتدائی پانی کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>اندراج</th><th>مقدار</th><th>فی ٹینکر / مالیت</th><th>کل رقم</th><th>ادائیگی / تفصیل</th></tr>'+
+ '</div>'+requestHtml+'<h3>ٹینکر خریداری اور ابتدائی پانی کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>اندراج</th><th>مقدار</th><th>فی ٹینکر / مالیت</th><th>کل رقم</th><th>ادائیگی / تفصیل</th></tr>'+
  (opening||[]).map(r=>'<tr><td>'+esc(r.as_of_date)+'</td><td>'+({"product_filling":"پروڈکشن والی ٹنکی — 500ml / 1.5L","shop_counter":"دکان والی ٹنکی — 19L / 6L"}[r.water_use]||esc(r.water_use))+' — ابتدائی اسٹاک</td><td>'+Number(r.litres)+' لیٹر</td><td>—</td><td>'+money(r.total_value)+'</td><td>—</td></tr>').join("")+
  (rows||[]).map(r=>'<tr><td>'+esc(r.purchase_date)+'</td><td>'+({"product_filling":"پروڈکشن والی ٹنکی — 500ml / 1.5L","shop_counter":"دکان والی ٹنکی — 19L / 6L"}[r.water_use]||esc(r.water_use))+' — خریداری</td><td>'+fmtLitres(Number(r.tanker_count)*1000)+'</td><td>'+money(r.rate_per_tanker)+'</td><td>'+money(r.total_amount)+'</td><td>'+({"cash":"نقد","bank":"بینک","jazzcash":"جاز کیش","easypaisa":"ایزی پیسہ","other":"دیگر"}[r.payment_method]||esc(r.payment_method||"—"))+(r.details?" — "+esc(r.details):"") +'</td></tr>').join("")+
  '</table></div>';
@@ -3096,27 +3103,41 @@ async function saveWaterTankMeasurement(){
  if(!input||input.value.trim()===""||!Number.isFinite(litres)||litres<0){msg("ٹینکی میں موجود درست لیٹر مقدار درج کریں۔");return;}
  if(button?.disabled)return;
  const tankLabel=tankCode==="shop_counter"?"دکان والی ٹنکی":"پروڈکشن والی ٹنکی";
- if(!confirm("کیا آپ نے "+tankLabel+" خود ناپی ہے اور "+litres+" لیٹر کی تصدیق کرتے ہیں؟"))return;
+ if(!confirm("کیا آپ نے "+tankLabel+" خود ناپی ہے اور "+litres+" لیٹر کی تصدیق کرتے ہیں؟ یہ منظوری کی درخواست بنے گی؛ ابھی لیجر تبدیل نہیں ہوگا۔"))return;
  if(button)button.disabled=true;
  try{
-  const viewName=tankCode==="shop_counter"?"shop_water_tank_current_balance":"product_filling_water_tank_current_balance";
-  const current=await db.from(viewName).select("current_balance_litres").maybeSingle();
-  if(current.error)throw current.error;
-  if(!current.data)throw new Error("اس ٹنکی کا موجودہ لیجر بیلنس دستیاب نہیں۔");
-  const result=await db.from("water_tank_measurements").insert({
-   tank_code:tankCode,
-   measured_litres:litres,
-   ledger_litres:Number(current.data.current_balance_litres),
-   measurement_method:"manual_gauge",
-   note:"ایڈمن کی جانب سے "+tankLabel+" کی دستی فزیکل پیمائش۔",
-   entered_by:user?.id||null
-  }).select("id").single();
+  const result=await db.rpc("submit_water_tank_measurement_request",{
+   p_tank_code:tankCode,p_measured_litres:litres,
+   p_note:"ایڈمن کی جانب سے "+tankLabel+" کی دستی فزیکل پیمائش۔"
+  });
   if(result.error)throw result.error;
   input.value="";
-  msg(tankLabel+" کی حقیقی پیمائش محفوظ ہوگئی۔ آئندہ آمد و استعمال اسی تصدیق شدہ مقدار سے شمار ہوگا۔",true);
+  msg(tankLabel+" کی پیمائش منظوری کے لیے جمع ہوگئی۔ منظوری سے پہلے لیجر میں کوئی تبدیلی نہیں ہوگی۔",true);
   await loadTankerPurchases();
- }catch(e){msg("حقیقی اسٹاک محفوظ نہیں ہوا: "+(e?.message||String(e)));}
+ }catch(e){msg("پیمائش کی درخواست جمع نہیں ہوئی: "+(e?.message||String(e)));}
  finally{if(button)button.disabled=false;}
+}
+async function approveWaterTankMeasurement(id){
+ if(!Number.isInteger(Number(id))||Number(id)<=0)return;
+ if(!confirm("کیا آپ اس فزیکل پیمائش، لیجر بیلنس اور فرق کی جانچ کرکے اسے منظور کرتے ہیں؟ منظوری کے بعد یہ پیمائش ٹنکی کے حساب کی بنیاد بنے گی۔"))return;
+ try{
+  const result=await db.rpc("approve_water_tank_measurement_request",{p_request_id:Number(id),p_review_note:null});
+  if(result.error)throw result.error;
+  msg("پیمائش منظور ہوگئی؛ اب اس کے بعد کی آمد و استعمال کے ساتھ ٹنکی کا بیلنس دوبارہ حساب ہوگا۔",true);
+  await Promise.all([loadTankerPurchases(),loadTodaySummary()]);
+ }catch(e){msg("پیمائش منظور نہیں ہوئی: "+(e?.message||String(e)));}
+}
+async function rejectWaterTankMeasurement(id){
+ if(!Number.isInteger(Number(id))||Number(id)<=0)return;
+ const reason=prompt("مسترد کرنے کی وجہ لازمی درج کریں:");
+ if(reason===null)return;
+ if(!reason.trim()){msg("مسترد کرنے کی وجہ درج کریں۔");return;}
+ try{
+  const result=await db.rpc("reject_water_tank_measurement_request",{p_request_id:Number(id),p_review_note:reason.trim()});
+  if(result.error)throw result.error;
+  msg("پیمائش کی درخواست مسترد ہوگئی؛ لیجر میں کوئی تبدیلی نہیں ہوئی۔",true);
+  await loadTankerPurchases();
+ }catch(e){msg("درخواست مسترد نہیں ہوئی: "+(e?.message||String(e)));}
 }
 async function getDaily19LWaterUsage(date){
  const [customers,unassigned]=await Promise.all([
