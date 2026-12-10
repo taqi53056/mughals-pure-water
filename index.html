@@ -3560,6 +3560,8 @@ async function salesModule(){
   .select("product_type,default_rate,is_active").eq("is_active",true);
  if(settingsError){$("moduleBody").textContent="قیمتوں کی سیٹنگز لوڈ نہیں ہوئیں: "+settingsError.message;return;}
  saleSettings=Object.fromEntries((settings||[]).map(p=>[p.product_type,p]));
+ const {data:activeStores,error:storeError}=await db.from("business_stores").select("id,store_name").eq("is_active",true).order("store_name");
+ if(storeError){$("moduleBody").textContent="دکانوں کی فہرست لوڈ نہیں ہوئی: "+storeError.message;return;}
  if(!saleSettings["500ml"]||!saleSettings["1.5L"]||!saleSettings["6L"]){
   $("moduleBody").textContent="ضروری پروڈکٹ قیمتیں موجود یا فعال نہیں؛ سیل روک دی گئی۔";return;
  }
@@ -3568,6 +3570,8 @@ async function salesModule(){
  <input id="saleDate" type="date" value="${today()}">
  <select id="saleType" onchange="salePricePreview(true)">
  <option value="500ml">500ml کارٹن</option><option value="1.5L">1.5L کارٹن</option><option value="6L">6L بوتل</option></select>
+ <label for="saleStore">دکان / خریدار (اختیاری)</label>
+ <select id="saleStore"><option value="">عام فروخت — دکان منسلک نہیں</option>${(activeStores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")}</select>
  <select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
  <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false)">
  <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
@@ -3618,10 +3622,10 @@ async function saveSale(){
   const saleWorkerId=c.type==="6L"?null:(Number($("saleWorker").value)||null);
   const salePaymentMethod=$("salePaymentMethod").value;
   if(salePaymentMethod==="credit"){msg("اس کاروبار میں دکانوں کو ادھار سیل کی اجازت نہیں ہے۔");return;}
-  const creditStoreId=null;
-  const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,creditStoreId||""].join("|");
+  const storeId=Number($("saleStore").value)||null;
+  const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,storeId||""].join("|");
   const requestId=mpwPendingRequestId("product-sale",requestSignature);
-  const {data,error}=await db.rpc("record_product_sale",{
+  const {data,error}=await db.rpc("record_product_sale_for_store",{
    p_sale_date:saleDate,
    p_product_type:c.type,
    p_quantity:c.qty,
@@ -3629,7 +3633,7 @@ async function saveSale(){
    p_unit_price:c.price,
    p_payment_method:salePaymentMethod,
    p_request_id:requestId,
-   p_credit_store_id:creditStoreId
+   p_store_id:storeId
   });
   if(error)throw error;
   if(!data||!data.sale_id)throw new Error("ڈیٹابیس سے سیل کی تصدیق موصول نہیں ہوئی۔");
@@ -3644,7 +3648,7 @@ async function saveSale(){
 async function loadSales(){
  const {data,error}=await db.from("product_sales").select("*").order("sale_date",{ascending:false}).limit(100);
  if(error){$("moduleTable").textContent=error.message;return}
- const storeIds=[...new Set((data||[]).map(r=>r.credit_store_id).filter(Boolean))];
+ const storeIds=[...new Set((data||[]).flatMap(r=>[r.store_id,r.credit_store_id]).filter(Boolean))];
  let storeNames={};
  if(storeIds.length){
   const sr=await db.from("business_stores").select("id,store_name").in("id",storeIds);
@@ -3652,7 +3656,7 @@ async function loadSales(){
   storeNames=Object.fromEntries((sr.data||[]).map(s=>[s.id,s.store_name]));
  }
  $("moduleTable").innerHTML="<table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>فی یونٹ</th><th>کل</th><th>ادائیگی / دکان</th></tr>"+
- (data||[]).map(r=>`<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${r.payment_method==="credit"?"ادھار — "+esc(storeNames[r.credit_store_id]||"دکان"):esc(r.payment_method||"cash")}</td></tr>`).join("")+"</table>";
+ (data||[]).map(r=>`<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${r.payment_method==="credit"?"ادھار — "+esc(storeNames[r.credit_store_id]||"دکان"):esc(r.payment_method||"cash")+(r.store_id?" — "+esc(storeNames[r.store_id]||"دکان"):"")}</td></tr>`).join("")+"</table>";
 }
 
 /* اخراجات اور آمدن */
