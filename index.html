@@ -3513,31 +3513,60 @@ async function saveUnassigned19lDelivery(){
  finally{if(button)button.disabled=false;}
 }
 
+let returnSaleCache=[];
 async function productReturnsModule(){
- setTitle("خراب تیار مال کی واپسی");
+ setTitle("خراب مال کی واپسی / مفت متبادل");
+ const [{data:stores,error:storeError},{data:sales,error:salesError}]=await Promise.all([
+  db.from("business_stores").select("id,store_name,is_active").order("store_name"),
+  db.from("product_sales").select("id,sale_date,product_type,quantity,unit,unit_price,store_id").order("sale_date",{ascending:false}).limit(100)
+ ]);
+ if(storeError||salesError){$("moduleBody").textContent="دکان یا سابقہ سیل کی فہرست لوڈ نہیں ہوئی: "+(storeError||salesError).message;return;}
+ returnSaleCache=sales||[];
+ const storeOptions=(stores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+(st.is_active?"":" (غیر فعال)")+'</option>').join("");
  $("moduleBody").innerHTML=
- '<p class="muted">صرف واقعی خراب/لیک بوتل درج کریں۔ خراب بوتل سپلائر کو واپس اور اسی تعداد میں اچھی متبادل بوتلیں سپلائر سے موصول ہونے پر اندراج کریں۔ یہ نئی فروخت نہیں اور نہ ہی دکان کے تیار مال کے اسٹاک سے دوبارہ کمی ہوگی۔</p>'+
- '<div class="card"><input id="returnDate" type="date" value="'+today()+'">'+
- '<select id="returnType"><option value="500ml">500ml کارٹن کے اندر بوتل</option><option value="1.5L">1.5L کارٹن کے اندر بوتل</option><option value="6L">6L بوتل</option></select>'+
- '<input id="returnQty" type="number" min="1" step="1" placeholder="خراب بوتلوں کی تعداد">'+
- '<input id="returnReason" maxlength="200" placeholder="وجہ: لیک / ٹوٹی / خراب">'+
- '<button id="returnSaveButton" onclick="saveProductReturn()">واپسی اور متبادل محفوظ کریں</button></div>';
+ '<p class="muted">یہ فارم اس وقت استعمال کریں جب دکان/خریدار سے خراب بوتل واپس لے کر اپنی تیار اسٹاک سے اچھی بوتل مفت دیں۔ یہ نئی فروخت یا آمدن نہیں۔ متبادل بوتلیں تیار اسٹاک سے منہا ہوں گی؛ خراب بوتلیں قابلِ فروخت اسٹاک میں واپس شامل نہیں ہوں گی۔ سپلائر سے مال کی تبدیلی اس فارم میں درج نہ کریں۔</p>'+
+ '<div class="card">'+
+ '<label for="returnDate">واپسی کی تاریخ</label><input id="returnDate" type="date" value="'+today()+'" onchange="refreshReturnSaleOptions()">'+
+ '<label for="returnType">پروڈکٹ</label><select id="returnType" onchange="refreshReturnSaleOptions()"><option value="500ml">500ml — انفرادی بوتل</option><option value="1.5L">1.5L — انفرادی بوتل</option><option value="6L">6L بوتل</option></select>'+
+ '<label for="returnQty">خراب بوتلوں کی تعداد</label><input id="returnQty" type="number" min="1" step="1" placeholder="مثلاً 2">'+
+ '<label for="returnStore">دکان / خریدار</label><select id="returnStore"><option value="">دکان منتخب نہیں</option>'+storeOptions+'</select>'+
+ '<label for="returnOriginalSale">اصل فروخت (اختیاری مگر بہتر)</label><select id="returnOriginalSale" onchange="syncReturnStoreFromSale()"><option value="">اصل فروخت سے منسلک نہیں</option></select>'+
+ '<small class="muted">اصل فروخت منتخب کرنے سے واپسی اسی سیل نمبر سے منسلک ہوگی اور مقدار کی حد چیک ہوگی۔</small>'+
+ '<label for="returnReason">خرابی کی وجہ</label><input id="returnReason" maxlength="200" placeholder="مثلاً لیک، ٹوٹی یا خراب بوتل">'+
+ '<button id="returnSaveButton" onclick="saveProductReturn()">خراب بوتل واپسی اور مفت متبادل محفوظ کریں</button></div>';
+ refreshReturnSaleOptions();
  await loadProductReturns();
+}
+function refreshReturnSaleOptions(){
+ const select=$("returnOriginalSale");if(!select)return;
+ const type=$("returnType")?.value,date=$("returnDate")?.value,previous=select.value;
+ const eligible=returnSaleCache.filter(r=>r.product_type===type&&(!date||r.sale_date<=date));
+ select.innerHTML='<option value="">اصل فروخت سے منسلک نہیں</option>'+eligible.map(r=>'<option value="'+Number(r.id)+'">#'+Number(r.id)+' — '+esc(r.sale_date)+' — '+esc(r.product_type)+' — '+Number(r.quantity)+' '+esc(r.unit)+' — '+money(r.total_amount||Number(r.quantity)*Number(r.unit_price))+'</option>').join("");
+ if(eligible.some(r=>String(r.id)===previous))select.value=previous;
+}
+function syncReturnStoreFromSale(){
+ const sale=returnSaleCache.find(r=>String(r.id)===$("returnOriginalSale")?.value);
+ if(sale?.store_id&&$("returnStore"))$("returnStore").value=String(sale.store_id);
 }
 async function saveProductReturn(){
  const return_date=$("returnDate").value,product_type=$("returnType").value;
  const quantity=Number($("returnQty").value),reason=$("returnReason").value.trim();
- if(!return_date||!Number.isInteger(quantity)||quantity<=0||!reason){msg("تاریخ، خراب بوتلوں کی تعداد اور وجہ درج کریں۔");return;}
+ const storeId=Number($("returnStore").value)||null;
+ const originalSaleId=Number($("returnOriginalSale").value)||null;
+ if(!return_date||!Number.isInteger(quantity)||quantity<=0||!reason){msg("تاریخ، خراب بوتلوں کی مکمل تعداد اور وجہ درج کریں۔");return;}
  if(!confirmLargeEntry("واپس آنے والی خراب بوتلیں",quantity,100))return;
  const button=$("returnSaveButton");if(button?.disabled)return;if(button)button.disabled=true;
  try{
-  const requestSignature=[return_date,product_type,quantity,reason].join("|");
+  const requestSignature=[return_date,product_type,quantity,reason,storeId||"",originalSaleId||""].join("|");
   const requestId=mpwPendingRequestId("product-return",requestSignature);
-  const {data,error}=await db.rpc("record_product_return",{p_return_date:return_date,p_product_type:product_type,p_quantity:quantity,p_reason:reason,p_request_id:requestId});
+  const {data,error}=await db.rpc("record_product_return_for_store",{
+   p_return_date:return_date,p_product_type:product_type,p_quantity:quantity,
+   p_reason:reason,p_request_id:requestId,p_store_id:storeId,p_original_sale_id:originalSaleId
+  });
   if(error)throw error;
   if(!data||!data.return_id)throw new Error("ڈیٹابیس سے واپسی کی تصدیق موصول نہیں ہوئی۔");
   mpwClearPendingRequestId("product-return");
-  msg("خراب مال کی واپسی اور متبادل بوتلوں کا اندراج محفوظ ہوگیا۔",true);
+  msg("خراب بوتل واپسی محفوظ ہوگئی۔ مفت متبادل تیار اسٹاک سے منہا ہوگا؛ کوئی نئی فروخت یا نقد آمدن درج نہیں ہوئی۔",true);
   $("returnQty").value="";$("returnReason").value="";
   await loadProductReturns();await loadTodaySummary();
  }catch(e){msg("واپسی محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
@@ -3547,8 +3576,15 @@ async function saveProductReturn(){
 async function loadProductReturns(){
  const {data,error}=await db.from("product_returns").select("*").order("return_date",{ascending:false}).limit(100);
  if(error){$("moduleTable").textContent=error.message;return;}
- $("moduleTable").innerHTML='<h3>خراب مال کی واپسی کی ہسٹری</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>خراب بوتلیں</th><th>متبادل بوتلیں</th><th>وجہ</th></tr>'+
- (data||[]).map(r=>'<tr><td>'+esc(r.return_date)+'</td><td>'+esc(r.product_type)+'</td><td>'+r.quantity+'</td><td>'+r.replacement_quantity+'</td><td>'+esc(r.reason)+'</td></tr>').join("")+'</table>';
+ const storeIds=[...new Set((data||[]).map(r=>r.store_id).filter(Boolean))];
+ let storeNames={};
+ if(storeIds.length){
+  const sr=await db.from("business_stores").select("id,store_name").in("id",storeIds);
+  if(sr.error){$("moduleTable").textContent="دکانوں کے نام لوڈ نہیں ہوئے: "+sr.error.message;return;}
+  storeNames=Object.fromEntries((sr.data||[]).map(st=>[st.id,st.store_name]));
+ }
+ $("moduleTable").innerHTML='<h3>خراب مال / مفت متبادل کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>خراب بوتلیں</th><th>متبادل</th><th>دکان</th><th>اصل سیل</th><th>وجہ</th></tr>'+
+ (data||[]).map(r=>'<tr><td>'+esc(r.return_date)+'</td><td>'+esc(r.product_type)+'</td><td>'+r.quantity+'</td><td>'+r.replacement_quantity+'</td><td>'+esc(storeNames[r.store_id]||"منسلک نہیں")+'</td><td>'+(r.original_sale_id?"#"+r.original_sale_id:"—")+'</td><td>'+esc(r.reason)+'</td></tr>').join("")+'</table></div>';
 }
 
 /* سیل / مال کا اخراج */
