@@ -466,8 +466,8 @@ if (supplierReturnMigration.includes("get_finished_stock_balance")) {
 }
 for (const required of [
   "سپلائر کو واپس",
-  "سپلائر سے موصول ہونے پر",
-  "نہ ہی دکان کے تیار مال کے اسٹاک سے دوبارہ کمی ہوگی"
+  "خراب بوتلیں قابلِ فروخت اسٹاک میں واپس شامل نہیں ہوں گی",
+  "سپلائر سے مال کی تبدیلی اس فارم میں درج نہ کریں"
 ]) {
   if (!appSource.includes(required)) {
     throw new Error("Supplier replacement return guidance is missing: " + required);
