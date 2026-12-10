@@ -904,6 +904,7 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <div class="tile blue" role="button" tabindex="0" aria-label="پانی کی خریداری / ابتدائی اسٹاک" title="پانی کی خریداری اور اسٹاک" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('tanker')" data-category="inventory"><span class="tile-title">پانی اسٹاک</span><small>پانی کی خریداری اور اسٹاک</small></div>
 <div class="tile yellow" role="button" tabindex="0" aria-label="خام مال کی خریداری" title="بوتل، ڈھکن، کارٹن اور اسٹیکر" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('raw')" data-category="inventory"><span class="tile-title">خام مال</span><small>بوتل، ڈھکن، کارٹن اور اسٹیکر</small></div>
 <div class="tile purple" role="button" tabindex="0" aria-label="تیار مال" title="کتنا تیار مال باقی ہے" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('finished')" data-category="inventory"><span class="tile-title">تیار مال</span><small>کتنا تیار مال باقی ہے</small></div>
+<div class="tile gold" role="button" tabindex="0" aria-label="کم اسٹاک کی وارننگ" title="خام اور تیار مال کی کم از کم مقدار مقرر کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('lowStock')" data-category="inventory"><span class="tile-title">کم اسٹاک وارننگ</span><small>کم از کم مقدار مقرر کریں</small></div>
 <div class="tile red" role="button" tabindex="0" aria-label="خراب تیار مال کی واپسی" title="واپس یا خراب مال" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('returns')" data-category="inventory"><span class="tile-title">خراب مال واپسی</span><small>واپس یا خراب مال</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="📊 کاروبار کا منافع / نقصان" title="ماہانہ نفع یا نقصان دیکھیں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('finance')" data-category="finance"><span class="tile-title">منافع / نقصان</span><small>ماہانہ نفع یا نقصان دیکھیں</small></div>
 <div class="tile red" role="button" tabindex="0" aria-label="اخراجات" title="کرایہ اور دوسرے کاروباری خرچ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('expenses')" data-category="finance"><span class="tile-title">اخراجات</span><small>پیٹرول، مرمت اور دوسرے کاروباری خرچ</small></div>
@@ -1505,6 +1506,7 @@ const ADMIN_SEARCH_ALIASES={
  billing:["بل","بلنگ","مہینے کا بل","گاہک کا بل","invoice","گاہک کی وصولی","وصولی","ادائیگی","جما شدہ رقم"],
  raw:["خام مال","ڈھکن","بوتل خریدنا","کارٹن","اسٹیکر","ٹیپ","raw material","500ml خریدنا","1.5l خریدنا","6l خریدنا","ریڈ ٹیپ","سرخ ٹیپ","پیکنگ"],
  finished:["تیار مال","تیار اسٹاک","باقی مال","finished stock"],
+ lowStock:["کم اسٹاک","کم از کم مقدار","اسٹاک وارننگ","reorder","low stock"],
  sales:["سیل","فروخت","کارٹن فروخت","پروڈکٹ بیچنا"],
  expenses:["خرچ","نیا خرچ","اخراجات","بجلی","کرایہ","مزدوری خرچ","دکان کا خرچہ","پیٹرول","چائے","کھانا","بل ادا"],
  income:["آمدن","دوسری آمدن","اضافی آمدن"],
@@ -1657,6 +1659,7 @@ async function openModule(name){
  if(name==="monthlyAccounts")return monthlyUnregisteredModule();
  if(name==="returns")return productReturnsModule();
  if(name==="finished")return stockModule("finished");
+ if(name==="lowStock")return lowStockModule();
  if(name==="sales")return salesModule();
  if(name==="expenses")return moneyModule("expenses");
  if(name==="income")return moneyModule("income");
@@ -2718,7 +2721,8 @@ async function loadStock(type){
  ]);
  if(summaryError||ae||pre){$("moduleTable").textContent="اسٹاک کا مکمل حساب لوڈ نہیں ہوا: "+(summaryError||ae||pre).message;return}
  const summaries=(summary||[]).map(r=>`<tr><td>${esc(r.product_type)}</td><td>${Number(r.manual_stock)||0}</td><td>${Number(r.production_stock)||0}</td><td>${Number(r.sold_quantity)||0}</td><td>${Number(r.adjustment_quantity)||0}</td><td><b>${Number(r.available_quantity)||0}</b></td><td>${r.unit==="bottle"?"بوتل":"کارٹن"}</td></tr>`).join("");
- $("moduleTable").innerHTML="<h3>موجودہ تیار مال کا خلاصہ</h3><table><tr><th>پروڈکٹ</th><th>پہلے سے درج ابتدائی اسٹاک</th><th>پروڈکشن سے تیار</th><th>فروخت</th><th>درستگی</th><th>باقی</th><th>یونٹ</th></tr>"+summaries+"</table>"+
+ const finishedThresholdHtml=await stockThresholdAlertHtml("finished",(summary||[]).map(r=>({item_key:r.product_type,label:r.product_type,quantity:Number(r.available_quantity)||0,unit:r.unit==="bottle"?"بوتل":"کارٹن"})));
+ $("moduleTable").innerHTML=finishedThresholdHtml+"<h3>موجودہ تیار مال کا خلاصہ</h3><table><tr><th>پروڈکٹ</th><th>پہلے سے درج ابتدائی اسٹاک</th><th>پروڈکشن سے تیار</th><th>فروخت</th><th>درستگی</th><th>باقی</th><th>یونٹ</th></tr>"+summaries+"</table>"+
  "<h3>پہلے سے موجود ابتدائی اسٹاک کا محفوظ ریکارڈ</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+
  (data||[]).map(r=>`<tr><td>${esc(r.entry_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity}</td><td>${esc(r.unit)}</td></tr>`).join("")+"</table>"+
  "<h3>پروڈکشن کی تازہ انٹریاں</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+
@@ -2751,6 +2755,47 @@ const rawMaterialUnits={
  sticker:"piece",sticker_500ml:"kg",sticker_1_5l_6l:"kg"
 };
 const rawMaterialYieldPerKg=Object.freeze({sticker_500ml:1900,sticker_1_5l_6l:1100});
+const lowStockRawItems=[
+ ["bottle_500ml","500ml خالی بوتل","بوتل"],["cap_500ml","500ml ڈھکن","عدد"],
+ ["bottle_1_5l","1.5L خالی بوتل","بوتل"],["cap_1_5l","1.5L ڈھکن","عدد"],
+ ["bottle_6l","6L خالی بوتل","بوتل"],["cap_6l","6L ڈھکن","عدد"],
+ ["carton_500ml","500ml کارٹن","کارٹن"],["carton_1_5l","1.5L کارٹن","کارٹن"],
+ ["tape_bundle","سرخ ٹیپ کا بنڈل","بنڈل"],["sticker_500ml","500ml اسٹیکر","اسٹیکر"],
+ ["sticker_1_5l_6l","1.5L / 6L مشترکہ اسٹیکر","اسٹیکر"],["cap_19l","19L ڈھکن","عدد"]
+];
+const lowStockFinishedItems=[["500ml","500ml تیار کارٹن","کارٹن"],["1.5L","1.5L تیار کارٹن","کارٹن"],["6L","6L تیار بوتل","بوتل"]];
+async function stockThresholdAlertHtml(stockType,stockRows){
+ const {data,error}=await db.from("stock_reorder_levels").select("item_key,min_quantity,unit,is_enabled").eq("stock_type",stockType).eq("is_enabled",true);
+ if(error)return '<div class="warning">کم اسٹاک وارننگ لوڈ نہیں ہوئی: '+esc(error.message)+'</div>';
+ const byKey=new Map((stockRows||[]).map(r=>[r.item_key,r]));
+ const alerts=(data||[]).filter(level=>{const current=byKey.get(level.item_key);return current&&Number(current.quantity)<=Number(level.min_quantity);});
+ if(!alerts.length)return '<div class="muted">مقررہ حد کے مطابق فی الحال کوئی کم اسٹاک وارننگ نہیں۔ جن اشیاء کی حد مقرر نہیں، وہ اس جانچ میں شامل نہیں۔</div>';
+ return '<div class="warning"><b>کم اسٹاک کی وارننگ</b><ul>'+alerts.map(level=>{const current=byKey.get(level.item_key);return '<li>'+esc(current.label||current.item_key)+': باقی '+Number(current.quantity).toLocaleString("en-US",{maximumFractionDigits:3})+' '+esc(level.unit)+' — کم از کم حد '+Number(level.min_quantity).toLocaleString("en-US",{maximumFractionDigits:3})+'</li>';}).join("")+'</ul></div>';
+}
+async function lowStockModule(){
+ setTitle("کم اسٹاک کی وارننگ — کم از کم مقدار");
+ const {data,error}=await db.from("stock_reorder_levels").select("stock_type,item_key,min_quantity,unit,is_enabled");
+ if(error){$("moduleBody").textContent="کم از کم مقدار کی سیٹنگز لوڈ نہیں ہوئیں: "+error.message;return;}
+ const existing=new Map((data||[]).map(r=>[r.stock_type+":"+r.item_key,r]));
+ const renderRows=(type,items)=>items.map(([key,label,unit])=>{const row=existing.get(type+":"+key),enabled=!!row?.is_enabled;return '<tr><td>'+esc(label)+'</td><td><input type="number" id="min_'+type+'_'+key+'" min="0" step="0.001" value="'+(row?Number(row.min_quantity):'')+'" placeholder="حد درج کریں" aria-label="'+esc(label)+' کی کم از کم مقدار"></td><td>'+esc(unit)+'</td><td><input type="checkbox" id="enable_'+type+'_'+key+'" '+(enabled?'checked':'')+' aria-label="'+esc(label)+' کی وارننگ فعال کریں"></td><td><button class="secondary" type="button" onclick="saveStockReorderLevel(\''+type+'\',\''+key+'\')">محفوظ</button></td></tr>';}).join("");
+ $("moduleBody").innerHTML='<p class="muted">ہر شے کی اپنی کم از کم مقدار درج کریں۔ خالی یا غیر فعال حد پر کوئی وارننگ نہیں آئے گی۔ نظام کوئی مقدار خود مقرر نہیں کرتا؛ تیار مال کارٹن/بوتل اور خام مال اپنی متعلقہ اکائی میں ناپا جاتا ہے۔</p>'+
+ '<div class="card"><h3>خام مال کی کم از کم مقدار</h3><div class="tablewrap"><table><tr><th>خام مال</th><th>کم از کم مقدار</th><th>اکائی</th><th>وارننگ فعال</th><th>عمل</th></tr>'+renderRows("raw",lowStockRawItems)+'</table></div></div>'+
+ '<div class="card"><h3>تیار مال کی کم از کم مقدار</h3><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>کم از کم مقدار</th><th>اکائی</th><th>وارننگ فعال</th><th>عمل</th></tr>'+renderRows("finished",lowStockFinishedItems)+'</table></div></div>'+
+ '<p class="muted">محفوظ کرنے کے بعد متعلقہ خام مال یا تیار مال کے اسٹاک صفحے پر وارننگ نظر آئے گی۔</p>';
+}
+async function saveStockReorderLevel(stockType,itemKey){
+ const allowed=(stockType==="raw"?lowStockRawItems:stockType==="finished"?lowStockFinishedItems:[]).find(x=>x[0]===itemKey);
+ if(!allowed){msg("اسٹاک کی قسم یا شے درست نہیں۔");return;}
+ const input=$("min_"+stockType+"_"+itemKey),enabled=$("enable_"+stockType+"_"+itemKey)?.checked===true;
+ const value=input?.value.trim()===""?null:Number(input?.value);
+ if(enabled&&(!Number.isFinite(value)||value<=0)){msg("وارننگ فعال کرنے کے لیے صفر سے زیادہ کم از کم مقدار درج کریں۔");input?.focus();return;}
+ if(value!==null&&(!Number.isFinite(value)||value<0)){msg("کم از کم مقدار صفر یا اس سے زیادہ ہونی چاہیے۔");input?.focus();return;}
+ try{
+  if(value===null&&!enabled){const {error}=await db.from("stock_reorder_levels").delete().eq("stock_type",stockType).eq("item_key",itemKey);if(error)throw error;}
+  else{const {error}=await db.from("stock_reorder_levels").upsert({stock_type:stockType,item_key:itemKey,min_quantity:value,unit:allowed[2],is_enabled:enabled,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"stock_type,item_key"});if(error)throw error;}
+  msg("کم اسٹاک کی حد محفوظ ہوگئی۔",true);
+ }catch(e){msg("حد محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
+}
 async function rawMaterialsModule(){
  setTitle("خام مال کی خریداری");
  $("moduleBody").innerHTML=
@@ -2884,6 +2929,7 @@ async function loadRawMaterialPurchases(){
  });
  const totalRawStockValue=valuationRows.reduce((n,r)=>n+(r.value||0),0);
  const shortages=valuationRows.filter(r=>r.remaining!==null&&r.remaining<0);
+ const rawThresholdHtml=await stockThresholdAlertHtml("raw",valuationRows.map(r=>({item_key:r.key,label:r.label,quantity:r.remaining,unit:r.unit})));
  const rawStockValuationBox=$("rawStockValuation");
  if(rawStockValuationBox)rawStockValuationBox.innerHTML=
   '<div class="stat">باقی خام مال کی درج شدہ تخمینی مالیت <b>'+money(totalRawStockValue)+'</b><small>صرف موجودہ مثبت مقدار × اوسط درج شدہ فی اکائی لاگت؛ یہ رقم منافع میں دوبارہ خرچ نہیں کی گئی۔</small></div>'+
@@ -2892,7 +2938,7 @@ async function loadRawMaterialPurchases(){
   '</table></div>'+
   (shortages.length?'<div class="warning">خام مال کے اسٹاک میں کمی/منفی بیلنس: '+shortages.map(r=>esc(r.label)+" ("+r.remaining.toLocaleString("en-US",{maximumFractionDigits:2})+")").join("، ")+'۔ انٹری اور پیداوار دوبارہ چیک کریں۔</div>':"");
 
- $("rawStockBalance").innerHTML='<div class="grid">'+balanceKeys.map(k=>{
+ $("rawStockBalance").innerHTML=rawThresholdHtml+'<div class="grid">'+balanceKeys.map(k=>{
   const remaining=purchased(k)-used[k];
   const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k==="sticker"||k.startsWith("sticker_")?"اسٹیکر":k.startsWith("cap_")?"عدد":"بوتل";
   return '<div class="stat">'+rawMaterialLabels[k]+'<br><b>'+remaining.toLocaleString("en-US",{maximumFractionDigits:2})+' '+unit+'</b><small>'+(k==="tape_bundle"?"ایک بنڈل = 70 کارٹن":"")+'</small></div>';
