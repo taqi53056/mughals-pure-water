@@ -208,13 +208,13 @@ const categoryCounts = tileCategories.reduce((counts, category) => {
   counts[category] = (counts[category] || 0) + 1;
   return counts;
 }, {});
-if (categoryCounts.operations !== 6 || categoryCounts.inventory !== 4 ||
+if (categoryCounts.operations !== 6 || categoryCounts.inventory !== 5 ||
     categoryCounts.finance !== 4 || categoryCounts.management !== 8) {
-  throw new Error("Admin modules must be grouped into 6 daily, 4 stock, 4 finance and 8 management actions");
+  throw new Error("Admin modules must be grouped into 6 daily, 5 stock, 4 finance and 8 management actions");
 }
 const expectedModulesByCategory = {
   operations: ["delivery", "monthlyAccounts", "sales", "labor", "counterWater", "unassigned19l"],
-  inventory: ["raw", "finished", "tanker", "returns"],
+  inventory: ["raw", "finished", "tanker", "returns", "lowStock"],
   finance: ["finance", "expenses", "income", "ownerWithdrawals"],
   management: ["customers", "stores", "billing", "workers", "complaints", "audit", "settings", "monthClose"]
 };
