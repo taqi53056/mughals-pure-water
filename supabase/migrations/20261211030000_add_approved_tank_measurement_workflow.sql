@@ -33,6 +33,7 @@ create index water_tank_measurement_requests_tank_measured_idx
 alter table public.water_tank_measurement_requests enable row level security;
 revoke all on public.water_tank_measurement_requests from public, anon, authenticated;
 grant select on public.water_tank_measurement_requests to authenticated;
+revoke all on sequence public.water_tank_measurement_requests_id_seq from public, anon, authenticated;
 drop policy if exists water_tank_measurement_requests_admin_select on public.water_tank_measurement_requests;
 create policy water_tank_measurement_requests_admin_select
   on public.water_tank_measurement_requests for select to authenticated
