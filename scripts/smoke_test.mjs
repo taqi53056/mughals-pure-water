@@ -1463,7 +1463,6 @@ try {
         sixLiterMinimumPriceAccepted,
         saleStockSummary: document.querySelector("#saleStockSummary")?.textContent || "",
         saleSelectedStock: document.querySelector("#saleSelectedStock")?.textContent || "",
-        sixLiterMinAttribute,
         sixLiterSaleMessage: document.querySelector("#moduleMsg")?.textContent || "",
         sixLiterSaleDate: document.querySelector("#saleDate")?.value || "",
         sixLiterCustomPrice
@@ -1471,7 +1470,7 @@ try {
     });
     console.log("6L flexible-price diagnostics:", JSON.stringify(settingsResult));
     if (!settingsResult.rendered) failures.push("Admin settings price controls did not render");
-    if (!settingsResult.sixLiterSettingsNoFloor) failures.push("6L settings must show admin-selected per-sale pricing without a fixed minimum");
+    if (!settingsResult.sixLiterSettingsNoFloor) failures.push("6L settings must show Rs.55 standard price and require a reason for special discounts");
     if (!settingsResult.belowFloorBlocked) failures.push("Admin settings allowed a carton price below Rs.280");
     if (!settingsResult.specialControlAbsent || !settingsResult.standardPriceSaved) {
       failures.push("Admin settings must not expose or save a 100-carton special price");
