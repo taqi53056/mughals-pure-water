@@ -1376,7 +1376,15 @@ try {
       let saleRpcCalls = 0;
       let saleRpcArguments = [];
       window.db = {
-        rpc(name,args) { saleRpcCalls += 1; saleRpcArguments.push({name,args}); return Promise.resolve({ data: { sale_id: 1, total_amount: 60 }, error: null }); },
+        rpc(name,args) {
+          if (name === "get_finished_stock_summary") return Promise.resolve({ data: [
+            { product_type: "500ml", unit: "carton", available_quantity: 2 },
+            { product_type: "1.5L", unit: "carton", available_quantity: 0 },
+            { product_type: "6L", unit: "bottle", available_quantity: 100 }
+          ], error: null });
+          saleRpcCalls += 1; saleRpcArguments.push({name,args});
+          return Promise.resolve({ data: { sale_id: 1, total_amount: 60 }, error: null });
+        },
         from(table) {
           const chain = {
             select() { return chain; },
@@ -1453,6 +1461,8 @@ try {
         sixLiterBelowMinimumMessage,
         sixLiterSpecialPriceAccepted,
         sixLiterMinimumPriceAccepted,
+        saleStockSummary: document.querySelector("#saleStockSummary")?.textContent || "",
+        saleSelectedStock: document.querySelector("#saleSelectedStock")?.textContent || "",
         sixLiterMinAttribute,
         sixLiterSaleMessage: document.querySelector("#moduleMsg")?.textContent || "",
         sixLiterSaleDate: document.querySelector("#saleDate")?.value || "",
@@ -1478,8 +1488,10 @@ try {
         !settingsResult.sixLiterBelowMinimumMessage.includes("وجہ درج کریں") ||
         !settingsResult.sixLiterSpecialPriceAccepted ||
         !settingsResult.sixLiterMinimumPriceAccepted ||
-        !settingsResult.sixLiterSaleMessage.includes("سیل محفوظ ہوگئی") || settingsResult.sixLiterCustomPrice !== "60") {
-      failures.push("6L sales below Rs.55 must require and store a special-price reason; Rs.55+ remains available");
+        !settingsResult.sixLiterSaleMessage.includes("سیل محفوظ ہوگئی") || settingsResult.sixLiterCustomPrice !== "60" ||
+        !settingsResult.saleStockSummary.includes("6L: 100") ||
+        !settingsResult.saleSelectedStock.includes("100 بوتل")) {
+      failures.push("6L sales below Rs.55 must require and store a special-price reason; live stock must be shown in the sales form");
     }
 
     const monthlyAccountResult = await page.evaluate(async () => {
