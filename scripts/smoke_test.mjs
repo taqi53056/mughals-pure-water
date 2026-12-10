@@ -66,7 +66,7 @@ for (const required of [
   'db.rpc("reject_water_tank_measurement_request"',
   "water_tank_measurement_requests",
   "منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا",
-  "منظوری کے بعد یہ پیمائش ٹنکی کے حساب کی بنیاد بنے گی"
+  "صرف منظور شدہ پیمائش موجودہ ٹنکی بیلنس کی بنیاد بنتی ہے"
 ]) {
   if (!appSource.includes(required)) throw new Error("Tank measurement approval UI is incomplete: " + required);
 }
