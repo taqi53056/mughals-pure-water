@@ -44,6 +44,7 @@
 ## QA and rollback notes
 
 - The new SQL migration was executed in test transactions and rolled back. The migration is **not applied** to the live database.
+- GitHub Actions run #1311 completed successfully: static validation plus desktop and mobile Playwright browser smoke tests passed after correcting stale test expectations.
 - The app changes remain on the working branch and are **not deployed**.
 - Test transactions left no test business rows. PostgreSQL sequences are non-transactional, so they advanced despite rollback: next generated IDs are expected to be sale #93, return #12, and store #10. This creates ID gaps only; it does not represent saved sales, returns, or stores.
 - Before deployment: apply the migrations in order, verify the new RPCs, then publish the matching app build. Do not deploy the UI before the migration is applied.
