@@ -1,0 +1,254 @@
+-- Link cash product sales and warranty returns to a reusable store register.
+-- Existing rows remain unchanged; historical store/sale links are nullable.
+begin;
+
+alter table public.product_sales
+  add column if not exists store_id bigint
+  references public.business_stores(id) on delete restrict;
+
+alter table public.product_returns
+  add column if not exists store_id bigint
+  references public.business_stores(id) on delete restrict,
+  add column if not exists original_sale_id bigint
+  references public.product_sales(id) on delete restrict;
+
+create index if not exists product_sales_store_sale_date_idx
+  on public.product_sales(store_id, sale_date desc)
+  where store_id is not null;
+
+create index if not exists product_returns_store_return_date_idx
+  on public.product_returns(store_id, return_date desc)
+  where store_id is not null;
+
+create index if not exists product_returns_original_sale_id_idx
+  on public.product_returns(original_sale_id)
+  where original_sale_id is not null;
+
+create or replace function private.record_product_sale_for_store(
+  p_sale_date date,
+  p_product_type text,
+  p_quantity integer,
+  p_worker_id bigint,
+  p_unit_price numeric,
+  p_payment_method text,
+  p_request_id uuid,
+  p_store_id bigint
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_result jsonb;
+  v_sale_id bigint;
+  v_existing_store_id bigint;
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'صرف ایڈمن دکان کے ساتھ سیل محفوظ کر سکتا ہے۔'
+      using errcode='42501';
+  end if;
+
+  if p_store_id is not null and not exists (
+    select 1 from public.business_stores s
+    where s.id=p_store_id and s.is_active=true
+  ) then
+    raise exception 'منتخب دکان موجود نہیں یا غیر فعال ہے۔'
+      using errcode='22023';
+  end if;
+
+  v_result:=private.record_product_sale(
+    p_sale_date,p_product_type,p_quantity,p_worker_id,
+    p_unit_price,p_payment_method,p_request_id
+  );
+  v_sale_id:=(v_result->>'sale_id')::bigint;
+
+  select ps.store_id into v_existing_store_id
+  from public.product_sales ps where ps.id=v_sale_id;
+
+  if v_existing_store_id is not null
+     and v_existing_store_id is distinct from p_store_id then
+    raise exception 'یہ فروخت پہلے کسی دوسری دکان سے منسلک ہے۔'
+      using errcode='23505';
+  end if;
+
+  if p_store_id is not null then
+    update public.product_sales
+    set store_id=p_store_id
+    where id=v_sale_id and (store_id is null or store_id=p_store_id);
+
+    if not found then
+      raise exception 'فروخت کو دکان سے منسلک نہیں کیا جا سکا۔'
+        using errcode='40001';
+    end if;
+  end if;
+
+  return v_result || jsonb_build_object('store_id',p_store_id);
+end;
+$function$;
+
+create or replace function public.record_product_sale_for_store(
+  p_sale_date date,
+  p_product_type text,
+  p_quantity integer,
+  p_worker_id bigint,
+  p_unit_price numeric,
+  p_payment_method text,
+  p_request_id uuid,
+  p_store_id bigint
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path to ''
+as $function$
+begin
+  return private.record_product_sale_for_store(
+    p_sale_date,p_product_type,p_quantity,p_worker_id,
+    p_unit_price,p_payment_method,p_request_id,p_store_id
+  );
+end;
+$function$;
+
+create or replace function private.record_product_return_for_store(
+  p_return_date date,
+  p_product_type text,
+  p_quantity integer,
+  p_reason text,
+  p_request_id uuid,
+  p_store_id bigint,
+  p_original_sale_id bigint
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_result jsonb;
+  v_return_id bigint;
+  v_sale public.product_sales%rowtype;
+  v_existing_store_id bigint;
+  v_existing_sale_id bigint;
+  v_store_id bigint:=p_store_id;
+  v_prior_returned integer:=0;
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'صرف ایڈمن دکان کی واپسی درج کر سکتا ہے۔'
+      using errcode='42501';
+  end if;
+
+  if p_store_id is not null and not exists (
+    select 1 from public.business_stores s
+    where s.id=p_store_id and s.is_active=true
+  ) then
+    raise exception 'منتخب دکان موجود نہیں یا غیر فعال ہے۔'
+      using errcode='22023';
+  end if;
+
+  if p_original_sale_id is not null then
+    select * into v_sale
+    from public.product_sales ps
+    where ps.id=p_original_sale_id;
+
+    if not found then
+      raise exception 'اصل فروخت کا ریکارڈ موجود نہیں۔'
+        using errcode='22023';
+    end if;
+
+    if v_sale.product_type is distinct from p_product_type
+       or v_sale.sale_date>p_return_date then
+      raise exception 'اصل فروخت کی پروڈکٹ یا تاریخ واپسی کے ریکارڈ سے مطابقت نہیں رکھتی۔'
+        using errcode='22023';
+    end if;
+
+    if v_sale.store_id is not null and v_store_id is not null
+       and v_sale.store_id is distinct from v_store_id then
+      raise exception 'منتخب دکان اصل فروخت کی دکان سے مختلف ہے۔'
+        using errcode='23514';
+    end if;
+
+    v_store_id:=coalesce(v_store_id,v_sale.store_id);
+
+    select coalesce(sum(r.quantity),0)::integer
+      into v_prior_returned
+    from public.product_returns r
+    where r.original_sale_id=p_original_sale_id;
+
+    if p_quantity>greatest(v_sale.quantity::integer-v_prior_returned,0) then
+      raise exception 'واپسی کی مقدار اصل فروخت میں باقی بوتلوں سے زیادہ ہے۔'
+        using errcode='23514';
+    end if;
+
+    if v_store_id is not null and v_sale.store_id is null then
+      update public.product_sales
+      set store_id=v_store_id
+      where id=p_original_sale_id and store_id is null;
+    end if;
+  end if;
+
+  v_result:=private.record_product_return(
+    p_return_date,p_product_type,p_quantity,p_reason,p_request_id
+  );
+  v_return_id:=(v_result->>'return_id')::bigint;
+
+  select r.store_id,r.original_sale_id
+    into v_existing_store_id,v_existing_sale_id
+  from public.product_returns r
+  where r.id=v_return_id;
+
+  if v_existing_store_id is not null
+     and v_existing_store_id is distinct from v_store_id then
+    raise exception 'یہ واپسی پہلے کسی دوسری دکان سے منسلک ہے۔'
+      using errcode='23505';
+  end if;
+
+  if v_existing_sale_id is not null
+     and v_existing_sale_id is distinct from p_original_sale_id then
+    raise exception 'یہ واپسی پہلے کسی دوسری اصل فروخت سے منسلک ہے۔'
+      using errcode='23505';
+  end if;
+
+  update public.product_returns
+  set store_id=coalesce(store_id,v_store_id),
+      original_sale_id=coalesce(original_sale_id,p_original_sale_id)
+  where id=v_return_id;
+
+  return v_result || jsonb_build_object(
+    'store_id',v_store_id,
+    'original_sale_id',p_original_sale_id
+  );
+end;
+$function$;
+
+create or replace function public.record_product_return_for_store(
+  p_return_date date,
+  p_product_type text,
+  p_quantity integer,
+  p_reason text,
+  p_request_id uuid,
+  p_store_id bigint,
+  p_original_sale_id bigint
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path to ''
+as $function$
+begin
+  return private.record_product_return_for_store(
+    p_return_date,p_product_type,p_quantity,p_reason,p_request_id,
+    p_store_id,p_original_sale_id
+  );
+end;
+$function$;
+
+revoke all on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) from public, anon, authenticated;
+revoke all on function private.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon, authenticated;
+revoke all on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) from public, anon;
+revoke all on function public.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon;
+
+grant execute on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) to authenticated;
+grant execute on function public.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) to authenticated;
+
+commit;
