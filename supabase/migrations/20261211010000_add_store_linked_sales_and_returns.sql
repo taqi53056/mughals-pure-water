@@ -49,6 +49,11 @@ begin
       using errcode='42501';
   end if;
 
+  if p_request_id is null then
+    raise exception 'ہر سیل کے لیے منفرد درخواست شناخت لازمی ہے۔'
+      using errcode='22023';
+  end if;
+
   if p_store_id is not null and not exists (
     select 1 from public.business_stores s
     where s.id=p_store_id and s.is_active=true
