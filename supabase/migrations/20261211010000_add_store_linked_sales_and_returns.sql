@@ -24,6 +24,39 @@ create index if not exists product_returns_original_sale_id_idx
   on public.product_returns(original_sale_id)
   where original_sale_id is not null;
 
+create or replace function private.enforce_product_sale_minimum_price()
+returns trigger
+language plpgsql
+set search_path to ''
+as $function$
+declare
+  v_reason text;
+begin
+  if new.product_type='6L' then
+    if new.unit is distinct from 'bottle' or new.unit_price is null or new.unit_price<=0 then
+      raise exception '6L کی فی بوتل اصل قیمت صفر سے زیادہ درج کریں۔'
+        using errcode='23514';
+    end if;
+    if new.unit_price<55 then
+      v_reason:=nullif(btrim(current_setting('mpw.special_6l_price_reason',true)),'');
+      if v_reason is null or length(v_reason)>200 then
+        raise exception '6L کی 55 روپے سے کم خصوصی قیمت کے لیے وجہ لازمی ہے۔'
+          using errcode='23514';
+      end if;
+      new.notes:=v_reason;
+    end if;
+  elsif new.product_type in ('500ml','1.5L') then
+    if new.unit is distinct from 'carton' or new.unit_price is null or new.unit_price<280 then
+      raise exception '500ml اور 1.5L کی فی کارٹن قیمت کم از کم 280 روپے ہونی چاہیے۔'
+        using errcode='23514';
+    end if;
+  else
+    raise exception 'پروڈکٹ کی قسم درست نہیں۔' using errcode='22023';
+  end if;
+  return new;
+end;
+$function$;
+
 create or replace function private.record_product_sale_for_store(
   p_sale_date date,
   p_product_type text,
@@ -32,7 +65,8 @@ create or replace function private.record_product_sale_for_store(
   p_unit_price numeric,
   p_payment_method text,
   p_request_id uuid,
-  p_store_id bigint
+  p_store_id bigint,
+  p_price_reason text
 )
 returns jsonb
 language plpgsql
@@ -43,6 +77,7 @@ declare
   v_result jsonb;
   v_sale_id bigint;
   v_existing_store_id bigint;
+  v_existing_notes text;
 begin
   if auth.uid() is null or not public.is_admin() then
     raise exception 'صرف ایڈمن دکان کے ساتھ سیل محفوظ کر سکتا ہے۔'
@@ -54,6 +89,16 @@ begin
       using errcode='22023';
   end if;
 
+  if p_price_reason is not null and length(btrim(p_price_reason))>200 then
+    raise exception 'خصوصی قیمت کی وجہ 200 حروف سے زیادہ نہیں ہو سکتی۔'
+      using errcode='22023';
+  end if;
+  if p_product_type='6L' and p_unit_price<55
+     and nullif(btrim(p_price_reason),'') is null then
+    raise exception '6L کی 55 روپے سے کم خصوصی قیمت کے لیے وجہ لازمی ہے۔'
+      using errcode='22023';
+  end if;
+
   if p_store_id is not null and not exists (
     select 1 from public.business_stores s
     where s.id=p_store_id and s.is_active=true
@@ -62,14 +107,26 @@ begin
       using errcode='22023';
   end if;
 
+  perform set_config(
+    'mpw.special_6l_price_reason',
+    coalesce(nullif(btrim(p_price_reason),''),''),
+    true
+  );
   v_result:=private.record_product_sale(
     p_sale_date,p_product_type,p_quantity,p_worker_id,
     p_unit_price,p_payment_method,p_request_id
   );
+  perform set_config('mpw.special_6l_price_reason','',true);
   v_sale_id:=(v_result->>'sale_id')::bigint;
 
-  select ps.store_id into v_existing_store_id
+  select ps.store_id,ps.notes into v_existing_store_id,v_existing_notes
   from public.product_sales ps where ps.id=v_sale_id;
+
+  if p_product_type='6L' and p_unit_price<55
+     and v_existing_notes is distinct from btrim(p_price_reason) then
+    raise exception 'اس درخواست کی سابقہ سیل کی خصوصی قیمت کی وجہ مختلف ہے۔'
+      using errcode='23505';
+  end if;
 
   if v_existing_store_id is not null
      and v_existing_store_id is distinct from p_store_id then
@@ -100,7 +157,8 @@ create or replace function public.record_product_sale_for_store(
   p_unit_price numeric,
   p_payment_method text,
   p_request_id uuid,
-  p_store_id bigint
+  p_store_id bigint,
+  p_price_reason text
 )
 returns jsonb
 language plpgsql
@@ -110,7 +168,7 @@ as $function$
 begin
   return private.record_product_sale_for_store(
     p_sale_date,p_product_type,p_quantity,p_worker_id,
-    p_unit_price,p_payment_method,p_request_id,p_store_id
+    p_unit_price,p_payment_method,p_request_id,p_store_id,p_price_reason
   );
 end;
 $function$;
@@ -405,18 +463,18 @@ revoke all on function private.link_product_return_store(bigint,bigint,bigint) f
 revoke all on function public.link_product_sale_store(bigint,bigint) from public, anon;
 revoke all on function public.link_product_return_store(bigint,bigint,bigint) from public, anon;
 
-revoke all on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) from public, anon;
+revoke all on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint,text) from public, anon;
 revoke all on function private.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon;
-revoke all on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) from public, anon;
+revoke all on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint,text) from public, anon;
 revoke all on function public.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon;
 
 grant execute on function private.link_product_sale_store(bigint,bigint) to authenticated;
 grant execute on function private.link_product_return_store(bigint,bigint,bigint) to authenticated;
-grant execute on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) to authenticated;
+grant execute on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint,text) to authenticated;
 grant execute on function private.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) to authenticated;
 grant execute on function public.link_product_sale_store(bigint,bigint) to authenticated;
 grant execute on function public.link_product_return_store(bigint,bigint,bigint) to authenticated;
-grant execute on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) to authenticated;
+grant execute on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint,text) to authenticated;
 grant execute on function public.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) to authenticated;
 
 commit;
