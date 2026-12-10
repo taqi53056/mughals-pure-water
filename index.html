@@ -3717,12 +3717,13 @@ async function loadSales(){
   if(sr.error){$("moduleTable").textContent="دکانوں کے نام لوڈ نہیں ہوئے: "+sr.error.message;return;}
   storeNames=Object.fromEntries((sr.data||[]).map(s=>[s.id,s.store_name]));
  }
- $("moduleTable").innerHTML="<div class='tablewrap'><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>فی یونٹ</th><th>کل</th><th>ادائیگی / دکان</th></tr>"+
+ $("moduleTable").innerHTML="<div class='tablewrap'><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>فی یونٹ</th><th>کل</th><th>ادائیگی / دکان</th><th>خصوصی قیمت کی وجہ</th></tr>"+
  (data||[]).map(r=>{
   const payment=r.payment_method==="credit"?"ادھار":esc(r.payment_method||"cash");
   const linkedStore=r.store_id||r.credit_store_id;
   const storeCell=linkedStore?payment+" — "+esc(storeNames[linkedStore]||"دکان"):(saleStoreCache.length?payment+'<select id="saleStoreLink_'+Number(r.id)+'"><option value="">دکان منسلک کریں</option>'+saleStoreCache.map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")+'</select><button class="secondary" onclick="linkExistingSaleToStore('+Number(r.id)+')">محفوظ کریں</button>':payment+" — دکان منسلک نہیں");
-  return `<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${storeCell}</td></tr>`;
+  const priceReason=r.notes?esc(r.notes):(r.product_type==="6L"&&Number(r.unit_price)<55?"پرانے ریکارڈ میں وجہ درج نہیں":"—");
+  return `<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${storeCell}</td><td>${priceReason}</td></tr>`;
  }).join("")+"</table></div>";
 }
 async function linkExistingSaleToStore(saleId){
