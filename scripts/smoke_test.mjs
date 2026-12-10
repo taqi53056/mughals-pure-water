@@ -869,7 +869,7 @@ try {
       const financeCorrect = finance.length === 4 && finance.every(tile => tile.dataset.category === "finance");
       filterAdminModules("management");
       const management = tiles.filter(tile => tile.style.display !== "none");
-      const managementCorrect = management.length === 7 && management.every(tile => tile.dataset.category === "management");
+      const managementCorrect = management.length === 8 && management.every(tile => tile.dataset.category === "management");
       filterAdminModules("all");
       const all = tiles.filter(tile => tile.style.display !== "none");
       return {
@@ -885,7 +885,7 @@ try {
     if (navigationFilterResult.filters !== "operations,inventory,finance,management,all" ||
         !navigationFilterResult.operationsCorrect || !navigationFilterResult.inventoryCorrect ||
         !navigationFilterResult.financeCorrect || !navigationFilterResult.managementCorrect ||
-        navigationFilterResult.allVisible !== 21 || !navigationFilterResult.allRestored) {
+        navigationFilterResult.allVisible !== 22 || !navigationFilterResult.allRestored) {
       failures.push(`Admin navigation filters do not correctly show all category modules: ${JSON.stringify(navigationFilterResult)}`);
     }
 
@@ -1449,6 +1449,7 @@ try {
       const sixLiterSpecialPriceAccepted = saleRpcCalls === 1 &&
         saleRpcArguments[0]?.name === "record_product_sale_for_store" &&
         saleRpcArguments[0]?.args?.p_price_reason === "QA: مجاز خصوصی رعایتی قیمت";
+      document.querySelector("#saleQty").value = "1";
       document.querySelector("#saleUnitPrice").value = "55";
       await window.saveSale();
       const sixLiterMinimumPriceAccepted = saleRpcCalls >= 2;
