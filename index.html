@@ -3527,7 +3527,7 @@ async function productReturnsModule(){
  returnStoreCache=stores||[];
  const storeOptions=(stores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+(st.is_active?"":" (غیر فعال)")+'</option>').join("");
  $("moduleBody").innerHTML=
- '<p class="muted">یہ فارم اس وقت استعمال کریں جب دکان/خریدار سے خراب بوتل واپس لے کر اپنی تیار اسٹاک سے اچھی بوتل مفت دیں۔ یہ نئی فروخت یا آمدن نہیں۔ متبادل بوتلیں تیار اسٹاک سے منہا ہوں گی؛ خراب بوتلیں قابلِ فروخت اسٹاک میں واپس شامل نہیں ہوں گی۔ سپلائر سے مال کی تبدیلی اس فارم میں درج نہ کریں۔</p>'+
+ '<p class="muted">یہ فارم اس وقت استعمال کریں جب دکان/خریدار سے خراب بوتل واپس لے کر اپنی تیار اسٹاک سے اچھی بوتل مفت دیں۔ یہ نئی فروخت یا آمدن نہیں۔ متبادل بوتلیں تیار اسٹاک سے منہا ہوں گی؛ خراب بوتلیں قابلِ فروخت اسٹاک میں واپس شامل نہیں ہوں گی۔ خراب بوتلیں الگ زیرِ جانچ رہیں گی؛ ہسٹری میں بعد میں سپلائر کو واپس یا تلف کرنے کی حیثیت درج کریں۔ سپلائر سے مال کی تبدیلی اس فارم میں درج نہ کریں۔</p>'+
  '<div class="card">'+
  '<label for="returnDate">واپسی کی تاریخ</label><input id="returnDate" type="date" value="'+today()+'" onchange="refreshReturnSaleOptions()">'+
  '<label for="returnType">پروڈکٹ</label><select id="returnType" onchange="refreshReturnSaleOptions()"><option value="500ml">500ml — انفرادی بوتل</option><option value="1.5L">1.5L — انفرادی بوتل</option><option value="6L">6L بوتل</option></select>'+
@@ -3586,14 +3586,27 @@ async function loadProductReturns(){
   if(sr.error){$("moduleTable").textContent="دکانوں کے نام لوڈ نہیں ہوئے: "+sr.error.message;return;}
   storeNames=Object.fromEntries((sr.data||[]).map(st=>[st.id,st.store_name]));
  }
- $("moduleTable").innerHTML='<h3>خراب مال / مفت متبادل کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>خراب بوتلیں</th><th>متبادل</th><th>دکان</th><th>اصل سیل</th><th>وجہ / لنک</th></tr>'+
+ $("moduleTable").innerHTML='<h3>خراب مال / مفت متبادل کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>خراب بوتلیں</th><th>متبادل</th><th>دکان</th><th>اصل سیل</th><th>وجہ / لنک</th><th>خراب مال کی حیثیت</th></tr>'+
  (data||[]).map(r=>{
   const saleOptions=returnSaleCache.filter(x=>x.product_type===r.product_type&&x.sale_date<=r.return_date).map(x=>'<option value="'+Number(x.id)+'" '+(Number(r.original_sale_id)===Number(x.id)?"selected":"")+'>'+'#'+Number(x.id)+' — '+esc(x.sale_date)+' — '+Number(x.quantity)+' '+esc(x.unit)+'</option>').join("");
   const storeOptions=returnStoreCache.map(st=>'<option value="'+Number(st.id)+'" '+(Number(r.store_id)===Number(st.id)?"selected":"")+'>'+esc(st.store_name)+'</option>').join("");
-  const linked=!!r.original_sale_id;
+  const linked=!!(r.original_sale_id&&r.store_id);
   const linkUi=linked?'منسلک':('<select id="returnStoreLink_'+Number(r.id)+'"><option value="">دکان</option>'+storeOptions+'</select><select id="returnSaleLink_'+Number(r.id)+'"><option value="">اصل فروخت (اختیاری)</option>'+saleOptions+'</select><button class="secondary" onclick="linkExistingProductReturn('+Number(r.id)+')">منسلک کریں</button>');
-  return '<tr><td>'+esc(r.return_date)+'</td><td>'+esc(r.product_type)+'</td><td>'+r.quantity+'</td><td>'+r.replacement_quantity+'</td><td>'+esc(storeNames[r.store_id]||"منسلک نہیں")+'</td><td>'+(r.original_sale_id?"#"+r.original_sale_id:"—")+'</td><td>'+esc(r.reason)+'<br>'+linkUi+'</td></tr>';
+  const status=r.defective_status||"pending_inspection";
+  const statusUi='<select id="returnDisposition_'+Number(r.id)+'"><option value="pending_inspection" '+(status==="pending_inspection"?"selected":"")+'>زیرِ جانچ / الگ رکھا</option><option value="returned_to_supplier" '+(status==="returned_to_supplier"?"selected":"")+'>سپلائر کو واپس</option><option value="disposed" '+(status==="disposed"?"selected":"")+'>تلف / ضائع</option></select><input id="returnDispositionDate_'+Number(r.id)+'" type="date" value="'+esc(r.disposition_date||today())+'"><input id="returnDispositionNotes_'+Number(r.id)+'" maxlength="300" value="'+esc(r.disposition_notes||"")+'" placeholder="اختیاری نوٹ"><button class="secondary" onclick="updateProductReturnDisposition('+Number(r.id)+')">حیثیت محفوظ کریں</button>';
+  return '<tr><td>'+esc(r.return_date)+'</td><td>'+esc(r.product_type)+'</td><td>'+r.quantity+'</td><td>'+r.replacement_quantity+'</td><td>'+esc(storeNames[r.store_id]||"منسلک نہیں")+'</td><td>'+(r.original_sale_id?"#"+r.original_sale_id:"—")+'</td><td>'+esc(r.reason)+'<br>'+linkUi+'</td><td>'+statusUi+'</td></tr>';
  }).join("")+'</table></div>';
+}
+async function updateProductReturnDisposition(returnId){
+ const status=$("returnDisposition_"+returnId)?.value;
+ const dispositionDate=$("returnDispositionDate_"+returnId)?.value||null;
+ const notes=$("returnDispositionNotes_"+returnId)?.value.trim()||null;
+ const {data,error}=await db.rpc("update_product_return_disposition",{
+  p_return_id:returnId,p_status:status,p_disposition_date:status==="pending_inspection"?null:dispositionDate,p_notes:notes
+ });
+ if(error||!data?.return_id){msg("خراب مال کی حیثیت محفوظ نہیں ہوئی: "+(error?.message||"تصدیق موصول نہیں ہوئی"));return;}
+ msg("خراب مال کی حیثیت محفوظ ہوگئی۔ اس سے فروخت کے قابل اسٹاک یا آمدن میں کوئی تبدیلی نہیں ہوئی۔",true);
+ await loadProductReturns();
 }
 async function linkExistingProductReturn(returnId){
  const storeId=Number($("returnStoreLink_"+returnId)?.value)||null;
