@@ -10,7 +10,11 @@ alter table public.product_returns
   add column if not exists store_id bigint
   references public.business_stores(id) on delete restrict,
   add column if not exists original_sale_id bigint
-  references public.product_sales(id) on delete restrict;
+  references public.product_sales(id) on delete restrict,
+  add column if not exists defective_status text not null default 'pending_inspection'
+  check (defective_status in ('pending_inspection','returned_to_supplier','disposed')),
+  add column if not exists disposition_date date,
+  add column if not exists disposition_notes text;
 
 create index if not exists product_sales_store_sale_date_idx
   on public.product_sales(store_id, sale_date desc)
@@ -458,6 +462,87 @@ begin
 end;
 $function$;
 
+
+create or replace function private.update_product_return_disposition(
+  p_return_id bigint,
+  p_status text,
+  p_disposition_date date,
+  p_notes text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_return_date date;
+  v_effective_date date;
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'صرف ایڈمن خراب بوتل کی حیثیت تبدیل کر سکتا ہے۔'
+      using errcode='42501';
+  end if;
+  if p_status not in ('pending_inspection','returned_to_supplier','disposed') then
+    raise exception 'خراب بوتل کی حیثیت درست منتخب کریں۔'
+      using errcode='22023';
+  end if;
+  if p_notes is not null and length(btrim(p_notes))>300 then
+    raise exception 'تفصیل 300 حروف سے زیادہ نہیں ہو سکتی۔'
+      using errcode='22023';
+  end if;
+  select r.return_date into v_return_date
+  from public.product_returns r where r.id=p_return_id;
+  if not found then
+    raise exception 'واپسی کا ریکارڈ موجود نہیں۔'
+      using errcode='22023';
+  end if;
+
+  if p_status='pending_inspection' then
+    v_effective_date:=null;
+  else
+    if p_disposition_date is null
+       or p_disposition_date<v_return_date
+       or p_disposition_date>(now() at time zone 'Asia/Karachi')::date then
+      raise exception 'سپلائر کو واپسی یا تلف کرنے کی درست تاریخ درج کریں۔'
+        using errcode='22023';
+    end if;
+    v_effective_date:=p_disposition_date;
+  end if;
+
+  update public.product_returns
+  set defective_status=p_status,
+      disposition_date=v_effective_date,
+      disposition_notes=nullif(btrim(p_notes),'')
+  where id=p_return_id;
+
+  return jsonb_build_object(
+    'return_id',p_return_id,
+    'defective_status',p_status,
+    'disposition_date',v_effective_date
+  );
+end;
+$function$;
+
+create or replace function public.update_product_return_disposition(
+  p_return_id bigint,
+  p_status text,
+  p_disposition_date date,
+  p_notes text
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path to ''
+as $function$
+begin
+  return private.update_product_return_disposition(
+    p_return_id,p_status,p_disposition_date,p_notes
+  );
+end;
+$function$;
+
+revoke all on function private.update_product_return_disposition(bigint,text,date,text) from public, anon;
+revoke all on function public.update_product_return_disposition(bigint,text,date,text) from public, anon;
 revoke all on function private.link_product_sale_store(bigint,bigint) from public, anon;
 revoke all on function private.link_product_return_store(bigint,bigint,bigint) from public, anon;
 revoke all on function public.link_product_sale_store(bigint,bigint) from public, anon;
@@ -468,6 +553,8 @@ revoke all on function private.record_product_return_for_store(date,text,integer
 revoke all on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint,text) from public, anon;
 revoke all on function public.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon;
 
+grant execute on function private.update_product_return_disposition(bigint,text,date,text) to authenticated;
+grant execute on function public.update_product_return_disposition(bigint,text,date,text) to authenticated;
 grant execute on function private.link_product_sale_store(bigint,bigint) to authenticated;
 grant execute on function private.link_product_return_store(bigint,bigint,bigint) to authenticated;
 grant execute on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint,text) to authenticated;
