@@ -247,11 +247,166 @@ begin
 end;
 $function$;
 
+
+create or replace function private.link_product_sale_store(
+  p_sale_id bigint,
+  p_store_id bigint
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_existing_store_id bigint;
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'صرف ایڈمن پرانی فروخت کو دکان سے منسلک کر سکتا ہے۔'
+      using errcode='42501';
+  end if;
+  if p_sale_id is null or p_store_id is null
+     or not exists(select 1 from public.business_stores s where s.id=p_store_id) then
+    raise exception 'فروخت اور موجود دکان منتخب کریں۔'
+      using errcode='22023';
+  end if;
+  select ps.store_id into v_existing_store_id
+  from public.product_sales ps where ps.id=p_sale_id;
+  if not found then
+    raise exception 'فروخت کا ریکارڈ موجود نہیں۔' using errcode='22023';
+  end if;
+  if v_existing_store_id is not null and v_existing_store_id<>p_store_id then
+    raise exception 'یہ فروخت پہلے کسی دوسری دکان سے منسلک ہے۔' using errcode='23505';
+  end if;
+  update public.product_sales set store_id=p_store_id
+  where id=p_sale_id and (store_id is null or store_id=p_store_id);
+  return jsonb_build_object('sale_id',p_sale_id,'store_id',p_store_id,'linked',true);
+end;
+$function$;
+
+create or replace function public.link_product_sale_store(
+  p_sale_id bigint,
+  p_store_id bigint
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path to ''
+as $function$
+begin
+  return private.link_product_sale_store(p_sale_id,p_store_id);
+end;
+$function$;
+
+create or replace function private.link_product_return_store(
+  p_return_id bigint,
+  p_store_id bigint,
+  p_original_sale_id bigint
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_return public.product_returns%rowtype;
+  v_sale public.product_sales%rowtype;
+  v_store_id bigint:=p_store_id;
+  v_prior_returned integer:=0;
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'صرف ایڈمن پرانی واپسی کو دکان اور اصل فروخت سے منسلک کر سکتا ہے۔'
+      using errcode='42501';
+  end if;
+  select * into v_return from public.product_returns r where r.id=p_return_id;
+  if not found then
+    raise exception 'واپسی کا ریکارڈ موجود نہیں۔' using errcode='22023';
+  end if;
+  if p_store_id is not null and not exists(
+    select 1 from public.business_stores s where s.id=p_store_id
+  ) then
+    raise exception 'منتخب دکان کا ریکارڈ موجود نہیں۔' using errcode='22023';
+  end if;
+  if p_original_sale_id is not null then
+    select * into v_sale from public.product_sales ps where ps.id=p_original_sale_id;
+    if not found then
+      raise exception 'اصل فروخت کا ریکارڈ موجود نہیں۔' using errcode='22023';
+    end if;
+    if v_sale.product_type is distinct from v_return.product_type
+       or v_sale.sale_date>v_return.return_date then
+      raise exception 'اصل فروخت کی پروڈکٹ یا تاریخ واپسی سے مطابقت نہیں رکھتی۔'
+        using errcode='22023';
+    end if;
+    v_store_id:=coalesce(v_store_id,v_sale.store_id,v_return.store_id);
+    if v_sale.store_id is not null and v_store_id is not null
+       and v_sale.store_id is distinct from v_store_id then
+      raise exception 'اصل فروخت کسی دوسری دکان سے منسلک ہے۔' using errcode='23514';
+    end if;
+    select coalesce(sum(r.quantity),0)::integer into v_prior_returned
+    from public.product_returns r
+    where r.original_sale_id=p_original_sale_id and r.id<>p_return_id;
+    if v_return.quantity>greatest(
+      v_sale.quantity::integer *
+        case v_return.product_type when '500ml' then 24 when '1.5L' then 12 else 1 end
+      - v_prior_returned,0
+    ) then
+      raise exception 'اس اصل فروخت کے مقابلے میں واپسی کی مقدار زیادہ ہے۔'
+        using errcode='23514';
+    end if;
+    if v_store_id is not null and v_sale.store_id is null then
+      update public.product_sales set store_id=v_store_id
+      where id=p_original_sale_id and store_id is null;
+    end if;
+  end if;
+  v_store_id:=coalesce(v_store_id,v_return.store_id);
+  if v_store_id is null then
+    raise exception 'دکان یا اصل فروخت میں سے کم از کم ایک منتخب کریں۔'
+      using errcode='22023';
+  end if;
+  if v_return.store_id is not null and v_return.store_id<>v_store_id then
+    raise exception 'یہ واپسی پہلے کسی دوسری دکان سے منسلک ہے۔' using errcode='23505';
+  end if;
+  if v_return.original_sale_id is not null
+     and v_return.original_sale_id is distinct from p_original_sale_id then
+    raise exception 'یہ واپسی پہلے کسی دوسری اصل فروخت سے منسلک ہے۔' using errcode='23505';
+  end if;
+  update public.product_returns
+  set store_id=v_store_id,
+      original_sale_id=coalesce(original_sale_id,p_original_sale_id)
+  where id=p_return_id;
+  return jsonb_build_object('return_id',p_return_id,'store_id',v_store_id,
+    'original_sale_id',p_original_sale_id,'linked',true);
+end;
+$function$;
+
+create or replace function public.link_product_return_store(
+  p_return_id bigint,
+  p_store_id bigint,
+  p_original_sale_id bigint
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path to ''
+as $function$
+begin
+  return private.link_product_return_store(
+    p_return_id,p_store_id,p_original_sale_id
+  );
+end;
+$function$;
+
+revoke all on function private.link_product_sale_store(bigint,bigint) from public, anon, authenticated;
+revoke all on function private.link_product_return_store(bigint,bigint,bigint) from public, anon, authenticated;
+revoke all on function public.link_product_sale_store(bigint,bigint) from public, anon;
+revoke all on function public.link_product_return_store(bigint,bigint,bigint) from public, anon;
+
 revoke all on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) from public, anon, authenticated;
 revoke all on function private.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon, authenticated;
 revoke all on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) from public, anon;
 revoke all on function public.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon;
 
+grant execute on function public.link_product_sale_store(bigint,bigint) to authenticated;
+grant execute on function public.link_product_return_store(bigint,bigint,bigint) to authenticated;
 grant execute on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) to authenticated;
 grant execute on function public.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) to authenticated;
 
