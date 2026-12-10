@@ -909,6 +909,7 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <div class="tile green" role="button" tabindex="0" aria-label="آمدن" title="فروخت کے علاوہ دوسری آمدن" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('income')" data-category="finance"><span class="tile-title">آمدن</span><small>فروخت کے علاوہ دوسری آمدن</small></div>
 <div class="tile gold" role="button" tabindex="0" aria-label="نکاسی کا ریکارڈ" title="مالکان یا دوسرے وصول کنندگان نے کتنی رقم لی؟" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('ownerWithdrawals')" data-category="finance"><span class="tile-title">نکاسی کا ریکارڈ</span><small>رقم وصول کرنے والوں کا حساب</small></div>
 <div class="tile blue" role="button" tabindex="0" aria-label="گاہک" title="نیا گاہک اور اس کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('customers')" data-category="management"><span class="tile-title">گاہک</span><small>نیا گاہک اور اس کا ریکارڈ</small></div>
+<div class="tile gold" role="button" tabindex="0" aria-label="دکانوں کا رجسٹر" title="دکانوں کے نام، رابطہ اور ان سے منسلک سیل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('stores')" data-category="management"><span class="tile-title">دکانوں کا رجسٹر</span><small>دکان، سیل اور واپسی کا تعلق</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ بل" title="گاہکوں کے ماہانہ بل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('billing')" data-category="management"><span class="tile-title">ماہانہ بل</span><small>گاہکوں کے ماہانہ بل</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ورکر لیجر" title="ورکر، اجرت اور ادائیگی" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('workers')" data-category="management"><span class="tile-title">ورکر لیجر</span><small>ورکر، اجرت اور ادائیگی</small></div>
 <div class="tile red" role="button" tabindex="0" aria-label="کسٹمر شکایات" title="گاہکوں کے مسائل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('complaints')" data-category="management"><span class="tile-title">گاہک شکایات</span><small>گاہکوں کے مسائل</small></div>
@@ -1498,6 +1499,7 @@ async function logout(){
 
 const ADMIN_SEARCH_ALIASES={
  customers:["نیا گاہک","کسٹمر","customer","گاہک کا اندراج","اکاؤنٹ","گاہک بنانا","نیا کسٹمر","رجسٹریشن"],
+ stores:["دکان","دکانیں","ریٹیلر","shop","store","دکان کا ریکارڈ","دکاندار"],
  delivery:["ڈلیوری","بوتل بھیجنا","19 لیٹر","انیس لیٹر","delivery","خالی بوتل","بوتل واپس","گاہک کو پانی"],
  billing:["بل","بلنگ","مہینے کا بل","گاہک کا بل","invoice","گاہک کی وصولی","وصولی","ادائیگی","جما شدہ رقم"],
  raw:["خام مال","ڈھکن","بوتل خریدنا","کارٹن","اسٹیکر","ٹیپ","raw material","500ml خریدنا","1.5l خریدنا","6l خریدنا","ریڈ ٹیپ","سرخ ٹیپ","پیکنگ"],
@@ -1644,6 +1646,7 @@ async function openModule(name){
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
  setTitle("");
  if(name==="customers")return customersModule();
+ if(name==="stores")return storesModule();
  if(name==="delivery")return deliveryModule();
  if(name==="billing")return billingModule();
  if(name==="raw")return rawMaterialsModule();
@@ -1664,6 +1667,73 @@ async function openModule(name){
  if(name==="settings")return settingsModule();
  if(name==="ownerWithdrawals")return ownerWithdrawalsModule();
  if(name==="monthClose")return monthCloseModule();
+}
+
+/* دکانوں کا رجسٹر — صرف نقد/فوری فروخت کی شناخت؛ ادھار کی سہولت نہیں */
+let storeEditingId=null;
+let businessStoreCache=[];
+async function storesModule(){
+ setTitle("دکانوں کا رجسٹر");
+ storeEditingId=null;
+ $("moduleBody").innerHTML=`
+ <p class="muted">یہاں صرف دکان/خریدار کا نام اور رابطہ محفوظ ہوگا تاکہ نقد یا فوری ادائیگی والی سیل اور بعد کی واپسی اسی دکان سے منسلک رہے۔ یہ ماڈیول ادھار یا کریڈٹ کھاتہ نہیں بناتا۔ دکان حذف نہیں ہوگی؛ ضرورت پر غیر فعال کی جائے گی۔</p>
+ <div class="card">
+  <h3 id="storeFormTitle">نئی دکان درج کریں</h3>
+  <label for="storeName">دکان کا نام *</label><input id="storeName" maxlength="120" placeholder="دکان / خریدار کا نام">
+  <label for="storeMobile">موبائل نمبر</label><input id="storeMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
+  <label for="storeAddress">پتہ / علاقہ</label><textarea id="storeAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea>
+  <button id="storeSaveButton" onclick="saveBusinessStore()">دکان محفوظ کریں</button>
+  <button class="secondary" onclick="cancelStoreEdit()">منسوخ / نیا اندراج</button>
+ </div>
+ <div class="card"><h3>دکانوں کی فہرست</h3><div id="storeList">فہرست لوڈ ہو رہی ہے...</div></div>`;
+ await loadBusinessStores();
+}
+function cancelStoreEdit(){
+ storeEditingId=null;
+ $("storeName").value="";$("storeMobile").value="";$("storeAddress").value="";
+ $("storeFormTitle").textContent="نئی دکان درج کریں";
+ $("storeSaveButton").textContent="دکان محفوظ کریں";
+}
+async function saveBusinessStore(){
+ const name=$("storeName").value.trim(),mobile=$("storeMobile").value.trim(),address=$("storeAddress").value.trim();
+ if(name.length<2||name.length>120){msg("دکان کا نام کم از کم دو اور زیادہ سے زیادہ 120 حروف میں درج کریں۔");$("storeName").focus();return;}
+ if(mobile.length>30||address.length>300){msg("موبائل یا پتہ مقررہ حد سے زیادہ ہے۔");return;}
+ const button=$("storeSaveButton");if(button?.disabled)return;if(button)button.disabled=true;
+ try{
+  if(storeEditingId){
+   const {data,error}=await db.from("business_stores").update({store_name:name,mobile:mobile||null,address:address||null}).eq("id",storeEditingId).select("id").maybeSingle();
+   if(error)throw error;if(!data)throw new Error("دکان کا ریکارڈ تبدیل نہیں ہوا۔");
+   msg("دکان کی معلومات محفوظ ہوگئیں۔",true);
+  }else{
+   const {data,error}=await db.from("business_stores").insert({store_name:name,mobile:mobile||null,address:address||null,created_by:user.id,credit_approved:false}).select("id").single();
+   if(error)throw error;if(!data?.id)throw new Error("دکان محفوظ ہونے کی تصدیق نہیں ہوئی۔");
+   msg("نئی دکان محفوظ ہوگئی۔",true);
+  }
+  cancelStoreEdit();await loadBusinessStores();
+ }catch(e){msg("دکان محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
+ finally{if(button)button.disabled=false;}
+}
+async function loadBusinessStores(){
+ const {data,error}=await db.from("business_stores").select("id,store_name,mobile,address,is_active,created_at").order("store_name");
+ if(error){$("storeList").textContent="دکانوں کی فہرست نہیں آئی: "+error.message;return;}
+ businessStoreCache=data||[];
+ if(!businessStoreCache.length){$("storeList").innerHTML='<div class="customer-empty">ابھی کوئی دکان درج نہیں۔ پہلی دکان اوپر والے فارم سے شامل کریں۔</div>';return;}
+ $("storeList").innerHTML='<div class="tablewrap"><table><tr><th>دکان</th><th>موبائل</th><th>پتہ</th><th>حیثیت</th><th>عمل</th></tr>'+
+ businessStoreCache.map(st=>'<tr><td>'+esc(st.store_name)+'</td><td>'+esc(st.mobile||"—")+'</td><td>'+esc(st.address||"—")+'</td><td>'+(st.is_active?"فعال":"غیر فعال")+'</td><td><button class="secondary" onclick="editBusinessStore('+Number(st.id)+')">ترمیم</button> <button class="secondary" onclick="toggleBusinessStore('+Number(st.id)+','+String(!!st.is_active)+')">'+(st.is_active?"غیر فعال کریں":"فعال کریں")+'</button></td></tr>').join("")+
+ '</table></div>';
+}
+function editBusinessStore(id){
+ const st=businessStoreCache.find(x=>Number(x.id)===Number(id));if(!st)return;
+ storeEditingId=Number(id);$("storeName").value=st.store_name||"";$("storeMobile").value=st.mobile||"";$("storeAddress").value=st.address||"";
+ $("storeFormTitle").textContent="دکان کی معلومات میں ترمیم";$("storeSaveButton").textContent="تبدیلیاں محفوظ کریں";
+ $("storeName").focus();
+}
+async function toggleBusinessStore(id,isActive){
+ const next=!isActive;
+ if(!confirm(next?"کیا یہ دکان دوبارہ فعال کرنی ہے؟":"کیا یہ دکان نئی سیل کے لیے غیر فعال کرنی ہے؟ پرانی سیل اور ریکارڈ محفوظ رہیں گے۔"))return;
+ const {data,error}=await db.from("business_stores").update({is_active:next}).eq("id",id).select("id").maybeSingle();
+ if(error||!data){msg("دکان کی حیثیت تبدیل نہیں ہوئی: "+(error?.message||"ریکارڈ نہیں ملا"));return;}
+ msg(next?"دکان فعال ہوگئی۔":"دکان غیر فعال ہوگئی؛ پرانی ہسٹری برقرار ہے۔",true);await loadBusinessStores();
 }
 
 /* گاہک */
