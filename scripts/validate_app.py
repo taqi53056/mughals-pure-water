@@ -379,8 +379,8 @@ for required in (
 ):
     if required not in product_rules_migration:
         fail("Product pricing and retailer-credit database guards are incomplete: " + required)
-if '$("saleUnitPrice").min=is6?"55":"280";' not in source or 'c.price<55' not in source:
-    fail("The 6L sale form must enforce Rs.55 per bottle and carton sales Rs.280 minimum.")
+if '$("saleUnitPrice").min=is6?"1":"280";' not in source or 'c.price<55&&!priceReason' not in source or 'p_price_reason:priceReason||null' not in source or 'id="salePriceReason"' not in source:
+    fail("The 6L sale form must require a stored reason for prices below Rs.55 and preserve the Rs.280 carton minimum.")
 
 store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
 for required in (
