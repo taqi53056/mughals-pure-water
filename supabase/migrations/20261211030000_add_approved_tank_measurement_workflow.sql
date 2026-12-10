@@ -31,6 +31,7 @@ create index water_tank_measurement_requests_tank_measured_idx
   on public.water_tank_measurement_requests(tank_code, measured_at desc);
 
 alter table public.water_tank_measurement_requests enable row level security;
+revoke all on public.water_tank_measurement_requests from public, anon, authenticated;
 grant select on public.water_tank_measurement_requests to authenticated;
 drop policy if exists water_tank_measurement_requests_admin_select on public.water_tank_measurement_requests;
 create policy water_tank_measurement_requests_admin_select
@@ -39,7 +40,7 @@ create policy water_tank_measurement_requests_admin_select
 
 -- Do not allow direct inserts into the live measurement ledger.
 drop policy if exists "Admins insert water tank measurements" on public.water_tank_measurements;
-revoke insert on public.water_tank_measurements from anon, authenticated;
+revoke insert on public.water_tank_measurements from public, anon, authenticated;
 
 create trigger audit_trigger
   after insert or update or delete on public.water_tank_measurement_requests
