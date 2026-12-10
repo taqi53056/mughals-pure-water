@@ -16,6 +16,36 @@ const mime = {
 
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
 const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
+const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211010000_add_store_linked_sales_and_returns.sql"), "utf8");
+for (const required of [
+  "alter table public.product_sales",
+  "add column if not exists store_id bigint",
+  "add column if not exists original_sale_id bigint",
+  "private.record_product_sale_for_store",
+  "private.record_product_return_for_store",
+  "private.link_product_sale_store",
+  "private.link_product_return_store",
+  "auth.uid() is null or not public.is_admin()",
+  "grant execute on function public.record_product_sale_for_store",
+  "grant execute on function public.record_product_return_for_store"
+]) {
+  if (!storeLinkMigrationSource.toLowerCase().includes(required.toLowerCase())) {
+    throw new Error("Store-linked sale/return migration is incomplete: " + required);
+  }
+}
+for (const required of [
+  "async function storesModule()",
+  "async function saveBusinessStore()",
+  'if(name==="stores")return storesModule()',
+  'id="saleStore"',
+  'record_product_sale_for_store',
+  'id="returnOriginalSale"',
+  'record_product_return_for_store',
+  'link_product_sale_store',
+  'link_product_return_store'
+]) {
+  if (!appSource.includes(required)) throw new Error("Store register workflow is incomplete: " + required);
+}
 for (const required of [
   "CREATE OR REPLACE FUNCTION private.log_customer_archive_job_changes()",
   "SECURITY DEFINER",
@@ -130,11 +160,11 @@ for (const required of adminQuickSearchChecks) {
   if (!appSource.includes(required)) throw new Error("Admin quick search is missing: " + required);
 }
 const adminTiles = adminHome.match(/class="tile /g) || [];
-if (adminTiles.length !== 21) {
-  throw new Error("Admin home must expose 21 distinct modules after adding monthly unregistered accounts; found " + adminTiles.length);
+if (adminTiles.length !== 22) {
+  throw new Error("Admin home must expose 22 distinct modules after adding the store register; found " + adminTiles.length);
 }
 const tileElements = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(match => match[0]);
-if (tileElements.length !== 21 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
+if (tileElements.length !== 22 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
   throw new Error("Every admin module tile must support keyboard activation");
 }
 for (const required of [
@@ -166,14 +196,14 @@ const categoryCounts = tileCategories.reduce((counts, category) => {
   return counts;
 }, {});
 if (categoryCounts.operations !== 6 || categoryCounts.inventory !== 4 ||
-    categoryCounts.finance !== 4 || categoryCounts.management !== 7) {
-  throw new Error("Admin modules must be grouped into 6 daily, 4 stock, 4 finance and 7 management actions");
+    categoryCounts.finance !== 4 || categoryCounts.management !== 8) {
+  throw new Error("Admin modules must be grouped into 6 daily, 4 stock, 4 finance and 8 management actions");
 }
 const expectedModulesByCategory = {
   operations: ["delivery", "monthlyAccounts", "sales", "labor", "counterWater", "unassigned19l"],
   inventory: ["raw", "finished", "tanker", "returns"],
   finance: ["finance", "expenses", "income", "ownerWithdrawals"],
-  management: ["customers", "billing", "workers", "complaints", "audit", "settings", "monthClose"]
+  management: ["customers", "stores", "billing", "workers", "complaints", "audit", "settings", "monthClose"]
 };
 const tileElementsForMapping = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(([tile]) => tile);
 const tileModulePairs = tileElementsForMapping.map(tile => {
