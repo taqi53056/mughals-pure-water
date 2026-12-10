@@ -140,9 +140,9 @@ begin
 
   if p_store_id is not null and not exists (
     select 1 from public.business_stores s
-    where s.id=p_store_id and s.is_active=true
+    where s.id=p_store_id
   ) then
-    raise exception 'منتخب دکان موجود نہیں یا غیر فعال ہے۔'
+    raise exception 'منتخب دکان کا ریکارڈ موجود نہیں۔'
       using errcode='22023';
   end if;
 
@@ -175,7 +175,11 @@ begin
     from public.product_returns r
     where r.original_sale_id=p_original_sale_id;
 
-    if p_quantity>greatest(v_sale.quantity::integer-v_prior_returned,0) then
+    if p_quantity>greatest(
+      v_sale.quantity::integer *
+        case p_product_type when '500ml' then 24 when '1.5L' then 12 else 1 end
+      - v_prior_returned,0
+    ) then
       raise exception 'واپسی کی مقدار اصل فروخت میں باقی بوتلوں سے زیادہ ہے۔'
         using errcode='23514';
     end if;
