@@ -197,6 +197,7 @@ declare
   v_sale public.product_sales%rowtype;
   v_existing_store_id bigint;
   v_existing_sale_id bigint;
+  v_existing_return_id bigint;
   v_store_id bigint:=p_store_id;
   v_prior_returned integer:=0;
 begin
@@ -212,6 +213,10 @@ begin
     raise exception 'منتخب دکان کا ریکارڈ موجود نہیں۔'
       using errcode='22023';
   end if;
+
+  select r.id into v_existing_return_id
+  from public.product_returns r
+  where r.request_id=p_request_id;
 
   if p_original_sale_id is not null then
     select * into v_sale
@@ -240,7 +245,8 @@ begin
     select coalesce(sum(r.quantity),0)::integer
       into v_prior_returned
     from public.product_returns r
-    where r.original_sale_id=p_original_sale_id;
+    where r.original_sale_id=p_original_sale_id
+      and (v_existing_return_id is null or r.id<>v_existing_return_id);
 
     if p_quantity>greatest(
       v_sale.quantity::integer *
