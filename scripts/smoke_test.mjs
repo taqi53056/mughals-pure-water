@@ -18,6 +18,7 @@ const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
 const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
 const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211010000_add_store_linked_sales_and_returns.sql"), "utf8");
 const tankApprovalMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211030000_add_approved_tank_measurement_workflow.sql"), "utf8");
+const counterPaymentSplitMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211040000_add_counter_payment_channel_splits.sql"), "utf8");
 for (const required of [
   "alter table public.product_sales",
   "add column if not exists store_id bigint",
@@ -73,6 +74,34 @@ for (const required of [
 }
 if (appSource.includes('db.from("water_tank_measurements").insert(')) {
   throw new Error("Physical tank measurements must not bypass the admin approval RPC");
+}
+for (const required of [
+  "cash_received_amount numeric(14,2)",
+  "bank_received_amount numeric(14,2)",
+  "jazzcash_received_amount numeric(14,2)",
+  "easypaisa_received_amount numeric(14,2)",
+  "other_received_amount numeric(14,2)",
+  "counter_water_sales_payment_split_check",
+  "num_nonnulls(",
+  ") not valid"
+]) {
+  if (!counterPaymentSplitMigrationSource.toLowerCase().includes(required.toLowerCase())) {
+    throw new Error("Counter payment split migration is incomplete: " + required);
+  }
+}
+for (const required of [
+  'id="counterCashReceived"',
+  'id="counterBankReceived"',
+  'id="counterJazzcashReceived"',
+  'id="counterEasypaisaReceived"',
+  'id="counterOtherReceived"',
+  "function updateCounterPaymentPreview()",
+  "پانچوں رقوم کا مجموعہ اوپر درج مجموعی وصولی کے برابر ہونا لازمی ہے",
+  "splitTotal-gross",
+  "cash_received_amount:split[0]",
+  "payment_method=used.length===1?used[0]:" 
+]) {
+  if (!appSource.includes(required)) throw new Error("Counter payment channel split UI is incomplete: " + required);
 }
 for (const required of [
   "async function storesModule()",
