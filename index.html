@@ -148,6 +148,7 @@ table{width:100%;border-collapse:collapse;min-width:520px}td,th{padding:11px 10p
  #todaySummary .stat b{font-size:24px}
 }
 #adminPanel #homeTiles .tile[aria-label="ماہانہ غیر رجسٹرڈ کھاتے"]:before{content:"▤"}
+#adminPanel #homeTiles .tile[aria-label="دکانوں کا رجسٹر"]:before{content:"▦"}
 @media(max-width:699px){
  #adminPanel #homeTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  #adminPanel.module-open #homeTiles{display:none}
@@ -3589,7 +3590,7 @@ async function loadProductReturns(){
  (data||[]).map(r=>{
   const saleOptions=returnSaleCache.filter(x=>x.product_type===r.product_type&&x.sale_date<=r.return_date).map(x=>'<option value="'+Number(x.id)+'" '+(Number(r.original_sale_id)===Number(x.id)?"selected":"")+'>'+'#'+Number(x.id)+' — '+esc(x.sale_date)+' — '+Number(x.quantity)+' '+esc(x.unit)+'</option>').join("");
   const storeOptions=returnStoreCache.map(st=>'<option value="'+Number(st.id)+'" '+(Number(r.store_id)===Number(st.id)?"selected":"")+'>'+esc(st.store_name)+'</option>').join("");
-  const linked=!!(r.store_id||r.original_sale_id);
+  const linked=!!r.original_sale_id;
   const linkUi=linked?'منسلک':('<select id="returnStoreLink_'+Number(r.id)+'"><option value="">دکان</option>'+storeOptions+'</select><select id="returnSaleLink_'+Number(r.id)+'"><option value="">اصل فروخت (اختیاری)</option>'+saleOptions+'</select><button class="secondary" onclick="linkExistingProductReturn('+Number(r.id)+')">منسلک کریں</button>');
   return '<tr><td>'+esc(r.return_date)+'</td><td>'+esc(r.product_type)+'</td><td>'+r.quantity+'</td><td>'+r.replacement_quantity+'</td><td>'+esc(storeNames[r.store_id]||"منسلک نہیں")+'</td><td>'+(r.original_sale_id?"#"+r.original_sale_id:"—")+'</td><td>'+esc(r.reason)+'<br>'+linkUi+'</td></tr>';
  }).join("")+'</table></div>';
