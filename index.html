@@ -3514,6 +3514,7 @@ async function saveUnassigned19lDelivery(){
 }
 
 let returnSaleCache=[];
+let returnStoreCache=[];
 async function productReturnsModule(){
  setTitle("خراب مال کی واپسی / مفت متبادل");
  const [{data:stores,error:storeError},{data:sales,error:salesError}]=await Promise.all([
@@ -3522,6 +3523,7 @@ async function productReturnsModule(){
  ]);
  if(storeError||salesError){$("moduleBody").textContent="دکان یا سابقہ سیل کی فہرست لوڈ نہیں ہوئی: "+(storeError||salesError).message;return;}
  returnSaleCache=sales||[];
+ returnStoreCache=stores||[];
  const storeOptions=(stores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+(st.is_active?"":" (غیر فعال)")+'</option>').join("");
  $("moduleBody").innerHTML=
  '<p class="muted">یہ فارم اس وقت استعمال کریں جب دکان/خریدار سے خراب بوتل واپس لے کر اپنی تیار اسٹاک سے اچھی بوتل مفت دیں۔ یہ نئی فروخت یا آمدن نہیں۔ متبادل بوتلیں تیار اسٹاک سے منہا ہوں گی؛ خراب بوتلیں قابلِ فروخت اسٹاک میں واپس شامل نہیں ہوں گی۔ سپلائر سے مال کی تبدیلی اس فارم میں درج نہ کریں۔</p>'+
@@ -3583,12 +3585,27 @@ async function loadProductReturns(){
   if(sr.error){$("moduleTable").textContent="دکانوں کے نام لوڈ نہیں ہوئے: "+sr.error.message;return;}
   storeNames=Object.fromEntries((sr.data||[]).map(st=>[st.id,st.store_name]));
  }
- $("moduleTable").innerHTML='<h3>خراب مال / مفت متبادل کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>خراب بوتلیں</th><th>متبادل</th><th>دکان</th><th>اصل سیل</th><th>وجہ</th></tr>'+
- (data||[]).map(r=>'<tr><td>'+esc(r.return_date)+'</td><td>'+esc(r.product_type)+'</td><td>'+r.quantity+'</td><td>'+r.replacement_quantity+'</td><td>'+esc(storeNames[r.store_id]||"منسلک نہیں")+'</td><td>'+(r.original_sale_id?"#"+r.original_sale_id:"—")+'</td><td>'+esc(r.reason)+'</td></tr>').join("")+'</table></div>';
+ $("moduleTable").innerHTML='<h3>خراب مال / مفت متبادل کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>خراب بوتلیں</th><th>متبادل</th><th>دکان</th><th>اصل سیل</th><th>وجہ / لنک</th></tr>'+
+ (data||[]).map(r=>{
+  const saleOptions=returnSaleCache.filter(x=>x.product_type===r.product_type&&x.sale_date<=r.return_date).map(x=>'<option value="'+Number(x.id)+'" '+(Number(r.original_sale_id)===Number(x.id)?"selected":"")+'>'+'#'+Number(x.id)+' — '+esc(x.sale_date)+' — '+Number(x.quantity)+' '+esc(x.unit)+'</option>').join("");
+  const storeOptions=returnStoreCache.map(st=>'<option value="'+Number(st.id)+'" '+(Number(r.store_id)===Number(st.id)?"selected":"")+'>'+esc(st.store_name)+'</option>').join("");
+  const linked=!!(r.store_id||r.original_sale_id);
+  const linkUi=linked?'منسلک':('<select id="returnStoreLink_'+Number(r.id)+'"><option value="">دکان</option>'+storeOptions+'</select><select id="returnSaleLink_'+Number(r.id)+'"><option value="">اصل فروخت (اختیاری)</option>'+saleOptions+'</select><button class="secondary" onclick="linkExistingProductReturn('+Number(r.id)+')">منسلک کریں</button>');
+  return '<tr><td>'+esc(r.return_date)+'</td><td>'+esc(r.product_type)+'</td><td>'+r.quantity+'</td><td>'+r.replacement_quantity+'</td><td>'+esc(storeNames[r.store_id]||"منسلک نہیں")+'</td><td>'+(r.original_sale_id?"#"+r.original_sale_id:"—")+'</td><td>'+esc(r.reason)+'<br>'+linkUi+'</td></tr>';
+ }).join("")+'</table></div>';
+}
+async function linkExistingProductReturn(returnId){
+ const storeId=Number($("returnStoreLink_"+returnId)?.value)||null;
+ const originalSaleId=Number($("returnSaleLink_"+returnId)?.value)||null;
+ if(!storeId&&!originalSaleId){msg("دکان یا اصل فروخت منتخب کریں۔");return;}
+ const {data,error}=await db.rpc("link_product_return_store",{p_return_id:returnId,p_store_id:storeId,p_original_sale_id:originalSaleId});
+ if(error||!data?.linked){msg("پرانی واپسی منسلک نہیں ہوئی: "+(error?.message||"تصدیق موصول نہیں ہوئی"));return;}
+ msg("پرانی واپسی دکان / اصل فروخت سے منسلک ہوگئی۔",true);await loadProductReturns();
 }
 
 /* سیل / مال کا اخراج */
 let saleSettings={};
+let saleStoreCache=[];
 async function salesModule(){
  setTitle("سیل / مال کا اخراج");
  $("moduleBody").innerHTML='<p class="muted">قیمتوں کی سیٹنگز لوڈ ہو رہی ہیں...</p>';
@@ -3598,6 +3615,7 @@ async function salesModule(){
  saleSettings=Object.fromEntries((settings||[]).map(p=>[p.product_type,p]));
  const {data:activeStores,error:storeError}=await db.from("business_stores").select("id,store_name").eq("is_active",true).order("store_name");
  if(storeError){$("moduleBody").textContent="دکانوں کی فہرست لوڈ نہیں ہوئی: "+storeError.message;return;}
+ saleStoreCache=activeStores||[];
  if(!saleSettings["500ml"]||!saleSettings["1.5L"]||!saleSettings["6L"]){
   $("moduleBody").textContent="ضروری پروڈکٹ قیمتیں موجود یا فعال نہیں؛ سیل روک دی گئی۔";return;
  }
@@ -3691,8 +3709,20 @@ async function loadSales(){
   if(sr.error){$("moduleTable").textContent="دکانوں کے نام لوڈ نہیں ہوئے: "+sr.error.message;return;}
   storeNames=Object.fromEntries((sr.data||[]).map(s=>[s.id,s.store_name]));
  }
- $("moduleTable").innerHTML="<table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>فی یونٹ</th><th>کل</th><th>ادائیگی / دکان</th></tr>"+
- (data||[]).map(r=>`<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${r.payment_method==="credit"?"ادھار — "+esc(storeNames[r.credit_store_id]||"دکان"):esc(r.payment_method||"cash")+(r.store_id?" — "+esc(storeNames[r.store_id]||"دکان"):"")}</td></tr>`).join("")+"</table>";
+ $("moduleTable").innerHTML="<div class='tablewrap'><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>فی یونٹ</th><th>کل</th><th>ادائیگی / دکان</th></tr>"+
+ (data||[]).map(r=>{
+  const payment=r.payment_method==="credit"?"ادھار":esc(r.payment_method||"cash");
+  const linkedStore=r.store_id||r.credit_store_id;
+  const storeCell=linkedStore?payment+" — "+esc(storeNames[linkedStore]||"دکان"):(saleStoreCache.length?payment+'<select id="saleStoreLink_'+Number(r.id)+'"><option value="">دکان منسلک کریں</option>'+saleStoreCache.map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")+'</select><button class="secondary" onclick="linkExistingSaleToStore('+Number(r.id)+')">محفوظ کریں</button>':payment+" — دکان منسلک نہیں");
+  return `<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${storeCell}</td></tr>`;
+ }).join("")+"</table></div>";
+}
+async function linkExistingSaleToStore(saleId){
+ const storeId=Number($("saleStoreLink_"+saleId)?.value)||null;
+ if(!storeId){msg("دکان منتخب کریں۔");return;}
+ const {data,error}=await db.rpc("link_product_sale_store",{p_sale_id:saleId,p_store_id:storeId});
+ if(error||!data?.linked){msg("پرانی فروخت دکان سے منسلک نہیں ہوئی: "+(error?.message||"تصدیق موصول نہیں ہوئی"));return;}
+ msg("پرانی فروخت دکان سے منسلک ہوگئی۔",true);await loadSales();
 }
 
 /* اخراجات اور آمدن */
