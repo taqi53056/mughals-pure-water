@@ -35,7 +35,7 @@
 
 ## Phase 2 — decisions and work still needed
 
-1. **Costing policy:** the user's standard bottle costs differ from recorded weighted-average purchase costs. Decide whether P&L should use actual weighted-average costs (recommended for actual profit) while standard costs remain targets for pricing.
+1. **Costing policy — audited:** the existing monthly P&L already calculates packaging/material costs from cumulative weighted-average raw-material purchase values through the report end date. Keep this as the actual-profit basis; retain the user's standard bottle costs as operating/pricing benchmarks, not as a second P&L cost. Free supplier claims and opening stock are included in the weighted-average calculation according to their recorded value, so those values must be entered accurately.
 2. **Daily cash/bank reconciliation:** build an opening-balance and daily-close workflow only after every payment source is mapped consistently (cash, bank, JazzCash and any other active channel). Current reports show movement, not a verified physical closing balance.
 3. **Low-stock / reorder alerts:** add editable minimum levels for raw materials and finished goods; do not invent thresholds.
 4. **Tank variance review:** show physical-versus-ledger differences with a dated approval/adjustment workflow; never auto-correct discrepancies.
