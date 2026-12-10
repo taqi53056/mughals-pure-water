@@ -1374,14 +1374,18 @@ try {
       };
       const updates = [];
       let saleRpcCalls = 0;
+      let stockSummaryCalls = 0;
       let saleRpcArguments = [];
       window.db = {
         rpc(name,args) {
-          if (name === "get_finished_stock_summary") return Promise.resolve({ data: [
-            { product_type: "500ml", unit: "carton", available_quantity: 2 },
-            { product_type: "1.5L", unit: "carton", available_quantity: 0 },
-            { product_type: "6L", unit: "bottle", available_quantity: 100 }
-          ], error: null });
+          if (name === "get_finished_stock_summary") {
+            stockSummaryCalls += 1;
+            return Promise.resolve({ data: [
+              { product_type: "500ml", unit: "carton", available_quantity: 2 },
+              { product_type: "1.5L", unit: "carton", available_quantity: 0 },
+              { product_type: "6L", unit: "bottle", available_quantity: stockSummaryCalls === 1 ? 0 : 100 }
+            ], error: null });
+          }
           if (name === "record_product_sale_for_store") {
             saleRpcCalls += 1; saleRpcArguments.push({name,args});
             return Promise.resolve({ data: { sale_id: 1, total_amount: 60 }, error: null });
@@ -1435,7 +1439,12 @@ try {
       await window.saveSale();
       const sixLiterBelowMinimumBlocked = saleRpcCalls === 0;
       const sixLiterBelowMinimumMessage = document.querySelector("#moduleMsg")?.textContent || "";
+      const initialZeroStockSummary = document.querySelector("#saleStockSummary")?.textContent || "";
       document.querySelector("#salePriceReason").value = "QA: مجاز خصوصی رعایتی قیمت";
+      await window.saveSale();
+      const sixLiterZeroStockBlocked = saleRpcCalls === 0 &&
+        (document.querySelector("#moduleMsg")?.textContent || "").includes("پہلے پیداوار درج کریں");
+      await window.refreshSaleStockSummary();
       await window.saveSale();
       const sixLiterSpecialPriceAccepted = saleRpcCalls === 1 &&
         saleRpcArguments[0]?.name === "record_product_sale_for_store" &&
@@ -1462,6 +1471,8 @@ try {
         sixLiterMinAttribute,
         sixLiterBelowMinimumBlocked,
         sixLiterBelowMinimumMessage,
+        initialZeroStockSummary,
+        sixLiterZeroStockBlocked,
         sixLiterSpecialPriceAccepted,
         sixLiterMinimumPriceAccepted,
         saleStockSummary: document.querySelector("#saleStockSummary")?.textContent || "",
@@ -1488,6 +1499,8 @@ try {
     if (!settingsResult.sixLiterPriceStartsBlank || settingsResult.sixLiterDisabled ||
         settingsResult.sixLiterMinAttribute !== "1" || !settingsResult.sixLiterBelowMinimumBlocked ||
         !settingsResult.sixLiterBelowMinimumMessage.includes("وجہ درج کریں") ||
+        !settingsResult.initialZeroStockSummary.includes("6L: 0") ||
+        !settingsResult.sixLiterZeroStockBlocked ||
         !settingsResult.sixLiterSpecialPriceAccepted ||
         !settingsResult.sixLiterMinimumPriceAccepted ||
         !settingsResult.sixLiterSaleMessage.includes("سیل محفوظ ہوگئی") || settingsResult.sixLiterCustomPrice !== "60" ||
