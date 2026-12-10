@@ -1600,6 +1600,7 @@ const MPW_FIELD_LABELS = {
  rawPurchaseDate:"اندراج کی تاریخ", rawPurchaseKind:"اندراج کی قسم", rawPurchaseType:"خام مال کی قسم", rawPurchaseQty:"مقدار", rawPurchaseAmount:"کل رقم یا ابتدائی مالیت (روپے)", rawPurchaseMethod:"ادائیگی کا طریقہ", rawPurchaseDetails:"بل نمبر / اضافی تفصیل (اختیاری)",
  waterUse:"پانی کا استعمال", tankEntryKind:"اندراج کی قسم", tankDate:"تاریخ", tankCount:"ٹینکروں کی تعداد", tankRate:"فی 1,000 لیٹر ٹینکر کی قیمت",  tankPaymentMethod:"ادائیگی کا طریقہ", tankOpeningLitres:"ابتدائی پانی (لیٹر)", tankOpeningValue:"ابتدائی پانی کی کل مالیت (روپے)",
  counterDate:"تاریخ", counterLitres:"19L کاؤنٹر پانی کا خودکار تخمینہ", counterAmount:"آج کی مجموعی 19L کاؤنٹر وصولی (دکان کی فروخت + وصول شدہ غیر منسلک سپلائی، روپے)", counterMethod:"تمام ادائیگی طریقے شامل",
+ counterCashReceived:"نقد وصولی (روپے)", counterBankReceived:"بینک وصولی (روپے)", counterJazzcashReceived:"JazzCash وصولی (روپے)", counterEasypaisaReceived:"Easypaisa وصولی (روپے)", counterOtherReceived:"دیگر وصولی (روپے)",
  returnDate:"واپسی کی تاریخ", returnType:"پروڈکٹ", returnQty:"خراب بوتلوں کی تعداد", returnReason:"واپسی کی وجہ",
  saleDate:"سیل کی تاریخ", saleType:"پروڈکٹ", saleWorker:"سیل / لوڈنگ ورکر", saleQty:"مقدار", saleUnitPrice:"فی یونٹ فروخت قیمت (روپے)", salePaymentMethod:"وصولی کا طریقہ",
  mDate:"تاریخ", mCategory:"آمدن / خرچ کی مد", mSegment:"خرچ کس شعبے سے متعلق ہے؟", mMethod:"ادائیگی کا طریقہ", mAmount:"رقم (روپے)", mDetails:"تفصیل (اختیاری)",
@@ -3194,10 +3195,18 @@ async function counterWaterModule(){
   '<p class="muted">صرف آج کی مجموعی 19L کاؤنٹر وصولی درج کریں۔ 500ml، 1.5L اور 6L کی الگ فروخت اس رقم سے منہا نہیں ہوگی۔ اسی دن وصول شدہ ایک وقتی سپلائی کی رقم اس مجموعی رقم میں لازماً شامل کریں؛ نظام اسے خود منہا کرے گا۔ ماہانہ کھاتے کی وصولی کاؤنٹر سے کبھی منہا نہیں ہوگی۔</p>'+
   '<div class="card"><label for="counterDate">تاریخ</label><input id="counterDate" type="date" value="'+today()+'">'+
   '<label for="counterAmount">آج کی مجموعی 19L کاؤنٹر وصولی (دکان کی فروخت + ایک وقتی وصول شدہ سپلائی، روپے)</label><input id="counterAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثلاً 1300">'+
+  '<div class="card"><h3>ادائیگی کی مکمل تقسیم</h3><p class="muted">ہر چینل کی اصل وصول شدہ رقم درج کریں۔ جو ذریعہ استعمال نہیں ہوا، اس میں 0 لکھیں۔ پانچوں رقوم کا مجموعہ اوپر درج مجموعی وصولی کے برابر ہونا لازمی ہے۔</p>'+
+  '<div class="grid"><input id="counterCashReceived" type="number" min="0" step="0.01" placeholder="نقد وصولی (روپے)">'+
+  '<input id="counterBankReceived" type="number" min="0" step="0.01" placeholder="بینک وصولی (روپے)">'+
+  '<input id="counterJazzcashReceived" type="number" min="0" step="0.01" placeholder="JazzCash وصولی (روپے)">'+
+  '<input id="counterEasypaisaReceived" type="number" min="0" step="0.01" placeholder="Easypaisa وصولی (روپے)">'+
+  '<input id="counterOtherReceived" type="number" min="0" step="0.01" placeholder="دیگر وصولی (روپے)"></div>'+
+  '<div id="counterPaymentPreview" class="stat">ادائیگی کی تقسیم درج کریں؛ پرانے غیر تقسیم شدہ ریکارڈ خودکار طور پر تقسیم نہیں ہوں گے۔</div></div>'+
   '<div id="counterWaterPreview" class="stat">رقم درج کرنے پر صرف ایک وقتی سپلائی کی وصولی منہا کرکے کاؤنٹر بوتلیں اور پانی خود تخمینہ ہوگا۔</div>'+
   '<button id="counterSaveButton" onclick="saveCounterWaterSale()">روزانہ وصولی محفوظ کریں</button></div>';
  $("counterDate").addEventListener("change",loadCounterWaterForDate);
- $("counterAmount").addEventListener("input",updateCounterWaterPreview);
+ $("counterAmount").addEventListener("input",()=>{updateCounterWaterPreview();updateCounterPaymentPreview();});
+ ["counterCashReceived","counterBankReceived","counterJazzcashReceived","counterEasypaisaReceived","counterOtherReceived"].forEach(id=>$(id).addEventListener("input",updateCounterPaymentPreview));
  await loadCounterWaterForDate();
 }
 async function loadCounterWaterForDate(){
@@ -3206,18 +3215,37 @@ async function loadCounterWaterForDate(){
  if(error){msg("روزانہ ریکارڈ لوڈ نہیں ہوا: "+error.message);return;}
  window.currentCounterWaterRecordId=data?.id?Number(data.id):null;
  $("counterAmount").value=data?.reported_total_amount??"";
+ $("counterCashReceived").value=data?.cash_received_amount??"";
+ $("counterBankReceived").value=data?.bank_received_amount??"";
+ $("counterJazzcashReceived").value=data?.jazzcash_received_amount??"";
+ $("counterEasypaisaReceived").value=data?.easypaisa_received_amount??"";
+ $("counterOtherReceived").value=data?.other_received_amount??"";
  await updateCounterWaterPreview();
+ updateCounterPaymentPreview();
  const saveButton=$("counterSaveButton");
  if(saveButton)saveButton.textContent=data?"روزانہ مجموعی وصولی اپڈیٹ کریں":"روزانہ وصولی محفوظ کریں";
- const {data:history,error:historyError}=await db.from("counter_water_sales").select("sale_date,total_amount,total_litres,reported_total_amount,unassigned_receipts_included,product_sales_receipts_included,counter_bottles_estimated,counter_water_litres").order("sale_date",{ascending:false}).limit(30);
+ const {data:history,error:historyError}=await db.from("counter_water_sales").select("sale_date,total_amount,total_litres,reported_total_amount,unassigned_receipts_included,product_sales_receipts_included,counter_bottles_estimated,counter_water_litres,cash_received_amount,bank_received_amount,jazzcash_received_amount,easypaisa_received_amount,other_received_amount").order("sale_date",{ascending:false}).limit(30);
  if(historyError){$("moduleTable").innerHTML='<p class="warning">ہسٹری لوڈ نہیں ہوئی: '+esc(historyError.message)+'</p>';return;}
  $("moduleTable").innerHTML='<h3>روزانہ کاؤنٹر وصولی کا ریکارڈ</h3><p class="muted">پرانے ریکارڈ محفوظ ہیں۔ پرانی تاریخ کا نیا خودکار حساب درج کرنے کے لیے تاریخ منتخب کرکے آج کی مجموعی وصولی دوبارہ درج کریں۔</p>'+
-  '<div class="tablewrap"><table><tr><th>تاریخ</th><th>مجموعی وصولی</th><th>غیر منسلک وصولی</th><th>19L کاؤنٹر رقم</th><th>تخمینی بوتلیں / لیٹر</th><th>اصلاح</th></tr>'+
+  '<div class="tablewrap"><table><tr><th>تاریخ</th><th>مجموعی وصولی</th><th>ادائیگی کی تقسیم</th><th>غیر منسلک وصولی</th><th>19L کاؤنٹر رقم</th><th>تخمینی بوتلیں / لیٹر</th><th>اصلاح</th></tr>'+
   (history||[]).map(r=>{
    const isLegacy=r.reported_total_amount===null||r.reported_total_amount===undefined;
    const estimate=isLegacy?"پرانا ریکارڈ — "+Number(r.total_litres||0).toLocaleString("en-PK")+" پرانے کل لیٹر":Number(r.counter_bottles_estimated||0).toLocaleString("en-PK",{maximumFractionDigits:2})+" بوتلیں / "+Number(r.counter_water_litres||0).toLocaleString("en-PK",{maximumFractionDigits:2})+" لیٹر";
-   return '<tr><td>'+esc(r.sale_date)+'</td><td>'+(isLegacy?"پرانا ریکارڈ":money(r.reported_total_amount))+'</td><td>'+(isLegacy?"—":money(r.unassigned_receipts_included))+'</td><td>'+money(r.total_amount)+'</td><td>'+estimate+'</td><td><button class="secondary" onclick="editCounterWaterSale(\''+esc(r.sale_date)+'\')">درست کریں</button></td></tr>';
+   const splitComplete=r.cash_received_amount!==null&&r.cash_received_amount!==undefined;
+   const splitText=splitComplete?"نقد "+money(r.cash_received_amount)+" · بینک "+money(r.bank_received_amount)+" · JazzCash "+money(r.jazzcash_received_amount)+" · Easypaisa "+money(r.easypaisa_received_amount)+" · دیگر "+money(r.other_received_amount):"پرانا ریکارڈ — تقسیم نامعلوم";
+   return '<tr><td>'+esc(r.sale_date)+'</td><td>'+(isLegacy?"پرانا ریکارڈ":money(r.reported_total_amount))+'</td><td>'+splitText+'</td><td>'+(isLegacy?"—":money(r.unassigned_receipts_included))+'</td><td>'+money(r.total_amount)+'</td><td>'+estimate+'</td><td><button class="secondary" onclick="editCounterWaterSale(\''+esc(r.sale_date)+'\')">درست کریں</button></td></tr>';
   }).join("")+'</table></div>';
+}
+function updateCounterPaymentPreview(){
+ const ids=["counterCashReceived","counterBankReceived","counterJazzcashReceived","counterEasypaisaReceived","counterOtherReceived"];
+ const values=ids.map(id=>$(id)?.value.trim()??"");
+ const box=$("counterPaymentPreview");if(!box)return;
+ if(values.every(v=>v==="")){box.textContent="پانچوں ادائیگی ذرائع درج کریں؛ استعمال نہ ہونے والے ذریعہ میں 0 لکھیں۔ پرانے ریکارڈ کی تقسیم خودکار نہیں ہوگی۔";return;}
+ if(values.some(v=>v==="")){box.textContent="باقی ادائیگی ذرائع میں بھی رقم یا 0 درج کریں۔";return;}
+ const amounts=values.map(Number);
+ if(amounts.some(v=>!Number.isFinite(v)||v<0)){box.textContent="ہر ادائیگی رقم صفر یا اس سے زیادہ ہونی چاہیے۔";return;}
+ const total=amounts.reduce((n,v)=>n+v,0),gross=Number($("counterAmount")?.value||0);
+ box.textContent="تقسیم کا مجموعہ: "+money(total)+" — مجموعی وصولی: "+money(gross)+" — فرق: "+money(total-gross);
 }
 async function editCounterWaterSale(date){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||""))){msg("ریکارڈ کی تاریخ درست نہیں۔");return;}
@@ -3238,7 +3266,19 @@ async function saveCounterWaterSale(){
  if(button)button.disabled=true;
  try{
   if(!confirmLargeEntry("آج کی مجموعی کاؤنٹر وصولی",gross,100000))return;
-  const payload={sale_date,reported_total_amount:gross,total_litres:0,total_amount:0,payment_method:"mixed",entered_by:user?.id||null};
+  const splitIds=["counterCashReceived","counterBankReceived","counterJazzcashReceived","counterEasypaisaReceived","counterOtherReceived"];
+  const splitRaw=splitIds.map(id=>$(id).value.trim());
+  if(splitRaw.some(v=>v===""))throw new Error("پانچوں ادائیگی ذرائع میں رقم درج کریں؛ غیر استعمال شدہ ذریعہ 0 لکھیں۔");
+  const split=splitRaw.map(Number);
+  if(split.some(v=>!Number.isFinite(v)||v<0))throw new Error("ادائیگی کی ہر رقم صفر یا اس سے زیادہ ہونی چاہیے۔");
+  const splitTotal=split.reduce((n,v)=>n+v,0);
+  if(Math.abs(Math.round(splitTotal*100)-Math.round(gross*100))>0)throw new Error("ادائیگی کی تقسیم کا مجموعہ مجموعی وصولی کے برابر ہونا چاہیے۔ فرق: "+money(splitTotal-gross));
+  const channels=["cash","bank","jazzcash","easypaisa","other"];
+  const used=channels.filter((channel,i)=>split[i]>0);
+  const payment_method=used.length===1?used[0]:"mixed";
+  const payload={sale_date,reported_total_amount:gross,total_litres:0,total_amount:0,payment_method,
+   cash_received_amount:split[0],bank_received_amount:split[1],jazzcash_received_amount:split[2],
+   easypaisa_received_amount:split[3],other_received_amount:split[4],entered_by:user?.id||null};
   let saved;
   if(window.currentCounterWaterRecordId){
    const result=await db.from("counter_water_sales").update(payload).eq("id",window.currentCounterWaterRecordId).select("id").maybeSingle();
