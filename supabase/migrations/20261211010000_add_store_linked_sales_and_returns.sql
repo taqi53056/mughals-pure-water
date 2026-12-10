@@ -400,16 +400,20 @@ begin
 end;
 $function$;
 
-revoke all on function private.link_product_sale_store(bigint,bigint) from public, anon, authenticated;
-revoke all on function private.link_product_return_store(bigint,bigint,bigint) from public, anon, authenticated;
+revoke all on function private.link_product_sale_store(bigint,bigint) from public, anon;
+revoke all on function private.link_product_return_store(bigint,bigint,bigint) from public, anon;
 revoke all on function public.link_product_sale_store(bigint,bigint) from public, anon;
 revoke all on function public.link_product_return_store(bigint,bigint,bigint) from public, anon;
 
-revoke all on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) from public, anon, authenticated;
-revoke all on function private.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon, authenticated;
+revoke all on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) from public, anon;
+revoke all on function private.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon;
 revoke all on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) from public, anon;
 revoke all on function public.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) from public, anon;
 
+grant execute on function private.link_product_sale_store(bigint,bigint) to authenticated;
+grant execute on function private.link_product_return_store(bigint,bigint,bigint) to authenticated;
+grant execute on function private.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) to authenticated;
+grant execute on function private.record_product_return_for_store(date,text,integer,text,uuid,bigint,bigint) to authenticated;
 grant execute on function public.link_product_sale_store(bigint,bigint) to authenticated;
 grant execute on function public.link_product_return_store(bigint,bigint,bigint) to authenticated;
 grant execute on function public.record_product_sale_for_store(date,text,integer,bigint,numeric,text,uuid,bigint) to authenticated;
