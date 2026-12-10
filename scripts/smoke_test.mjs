@@ -1382,8 +1382,11 @@ try {
             { product_type: "1.5L", unit: "carton", available_quantity: 0 },
             { product_type: "6L", unit: "bottle", available_quantity: 100 }
           ], error: null });
-          saleRpcCalls += 1; saleRpcArguments.push({name,args});
-          return Promise.resolve({ data: { sale_id: 1, total_amount: 60 }, error: null });
+          if (name === "record_product_sale_for_store") {
+            saleRpcCalls += 1; saleRpcArguments.push({name,args});
+            return Promise.resolve({ data: { sale_id: 1, total_amount: 60 }, error: null });
+          }
+          return Promise.resolve({ data: [], error: null });
         },
         from(table) {
           const chain = {
