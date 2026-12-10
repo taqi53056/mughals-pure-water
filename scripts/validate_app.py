@@ -381,6 +381,8 @@ for required in (
         fail("Product pricing and retailer-credit database guards are incomplete: " + required)
 if '$("saleUnitPrice").min=is6?"1":"280";' not in source or 'c.price<55&&!priceReason' not in source or 'p_price_reason:priceReason||null' not in source or 'id="salePriceReason"' not in source:
     fail("The 6L sale form must require a stored reason for prices below Rs.55 and preserve the Rs.280 carton minimum.")
+if 'saleDate===today()&&currentStock&&c.qty>Number(currentStock.available_quantity)' not in source:
+    fail("Same-day sales must be blocked when the selected finished stock is insufficient.")
 
 store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
 for required in (
