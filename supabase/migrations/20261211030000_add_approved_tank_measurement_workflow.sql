@@ -63,7 +63,7 @@ begin
   if auth.uid() is null or not public.is_admin() then
     raise exception 'صرف مجاز ایڈمن ٹنکی کی پیمائش جمع کر سکتا ہے۔' using errcode='42501';
   end if;
-  if p_tank_code not in ('shop_counter','product_filling') then
+  if p_tank_code is null or p_tank_code not in ('shop_counter','product_filling') then
     raise exception 'درست ٹنکی منتخب کریں۔' using errcode='22023';
   end if;
   if p_measured_litres is null or p_measured_litres < 0 then
@@ -131,8 +131,7 @@ begin
   if exists (
     select 1 from public.water_tank_measurements m
      where m.tank_code=v_request.tank_code
-       and (m.measured_at > v_request.measured_at
-         or (m.measured_at = v_request.measured_at and m.id > 0))
+       and m.measured_at >= v_request.measured_at
   ) then
     raise exception 'اس درخواست کے بعد نئی پیمائش درج ہو چکی ہے؛ پرانی درخواست منظور نہیں ہو سکتی۔ نئی پیمائش جمع کریں۔' using errcode='55000';
   end if;
