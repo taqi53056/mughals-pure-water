@@ -6584,6 +6584,32 @@ function showAdminProfile(){
   "ماہانہ کلوزنگ اور مالی کنٹرول":"Monthly Closing & Financial Controls","Close Month کرنے سے پہلے تمام بل، لاگتیں اور اسٹاک کی جانچ کریں۔ Closed مہینے کے ریکارڈ میں عام تبدیلی نہیں ہو سکے گی۔":"Review all bills, costs and stock before closing a month. Regular edits are not allowed after a month is closed."
  });
 
+
+ Object.assign(dictionary,{
+  "مجموعی وصولی":"Total Receipts","ادائیگی کی تقسیم":"Payment Breakdown","غیر منسلک وصولی":"Unassigned Receipts","19L Counter رقم":"19L Counter Amount","تخمینی بوتلیں / لیٹر":"Estimated Bottles / Litres",
+  "ہر چینل کی اصل وصول شدہ رقم درج کریں۔ جو ذریعہ استعمال نہیں ہوا، اس میں 0 لکھیں۔ پانچوں رقوم کا مجموعہ اوپر درج مجموعی وصولی کے برابر ہونا لازمی ہے۔":"Enter the actual amount received through each channel. Enter 0 for unused channels. The sum of all five amounts must equal the total receipts entered above.",
+  "پروڈکشن Save":"Save Production","Bottle Washing کی تاریخ":"Bottle Washing Date","دھلائی کی مزدوری (روپے)":"Washing Labour (PKR)",
+  "مالک کے کام کی الگ رپورٹ":"Owner Work Summary","مالک کے پروڈکشن کارٹن:":"Owner Production Cartons:","— ممکنہ بچت:":"— Potential Savings:",
+  "مالک کی کامیاب 19L ڈیلیوریاں:":"Owner's Successful 19L Deliveries:","مالک کے سیل/کارٹن کام:":"Owner Sales / Carton Work:",
+  "مالک کی صفائی: ممکنہ بچت:":"Owner Cleaning: Potential Savings:","مالک کی بوتل دھلائی: ممکنہ بچت:":"Owner Bottle Washing: Potential Savings:",
+  "کل ممکنہ بچت:":"Total Potential Savings:","مالک کی صفائی / بوتل دھلائی":"Owner Cleaning / Bottle Washing",
+  "بوتل دھلائی":"Bottle Washing","صفائی":"Cleaning","کارٹن":"Cartons","مزدوروں کی واجب الادا اجرت":"Worker Wages Due",
+  "کل درج دستیاب:":"Total Recorded Available:","درج استعمال:":"Recorded Usage:","فرق = فزیکل مقدار منفی لیجر بیلنس۔ صرف منظور شدہ پیمائش موجودہ ٹنکی بیلنس کی بنیاد بنتی ہے؛ مسترد یا زیرِ التوا درخواست لیجر کو تبدیل نہیں کرتی۔":"Difference = physical quantity minus ledger balance. Only an approved measurement updates the current tank balance; rejected or pending requests do not change the ledger.",
+  "اندراج":"Entry","فی ٹینکر / مالیت":"Per Tanker / Value","ادائیگی / تفصیل":"Payment / Details","وقت":"Time","ٹنکی":"Tank","فزیکل مقدار":"Physical Quantity","اس وقت لیجر":"Current Ledger","فرق":"Difference","حالت / وجہ":"Status / Reason",
+  "مقررہ حد کے مطابق فی الحال کوئی کم اسٹاک وارننگ نہیں۔ جن اشیاء کی حد مقرر نہیں، وہ اس جانچ میں شامل نہیں۔":"There are currently no low-stock alerts for items with a defined threshold. Items without a threshold are excluded from this check.",
+  "0 بوتل":"0 Bottles","0 اسٹیکر":"0 Stickers","19L ڈھکن":"19L Caps","باقی:":"Remaining:","خریدے:":"Purchased:","استعمال:":"Used:",
+  "صرف کسٹمر اور بغیر کسٹمر سپلائی کے Damaged Caps":"Damaged caps from customer and unassigned supplies only",
+  "صرف موجودہ مثبت مقدار × اوسط درج شدہ فی اکائی لاگت؛ یہ رقم منافع میں دوبارہ خرچ نہیں کی گئی۔":"Current positive quantity × average recorded unit cost only; this amount is not counted again as an expense in Profit & Loss.",
+  "اسٹاک میں شامل مقدار (عدد/اکائی)":"Quantity Added to Stock (Units)","اوسط فی اکائی لاگت":"Average Unit Cost","استعمال":"Usage","باقی مالیت":"Remaining Value","لاگت Not Set":"Cost Not Set",
+  "یہ صفحہ صرف Finished Stock دیکھنے کے لیے ہے۔ نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"This page is for viewing Finished Stock only. Record new production in Production; stock increases here automatically when saved. Stock decreases automatically when a sale is recorded. No new entries or stock adjustments can be made on this page.",
+  "محفوظ ماہانہ رپورٹس":"Saved Monthly Reports",
+  "Carton Loading / اَن لوڈنگ":"Carton Loading / Unloading","2026-12 کا ورکر حساب":"Worker Summary for 2026-12",
+  "500ml اور 1.5L کی ایک ہی Per Carton قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"500ml and 1.5L share one minimum price of Rs.280 per carton. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons. The normal minimum price for 6L is Rs.55 per bottle. A lower special price can be saved only with a required reason. Labour and pack sizes remain governed by business rules.",
+  "Close Month کرنے سے پہلے بل، لاگت اور اسٹاک کی جانچ ہوگی۔ بند مہینے کے اصل Record Changed نہیں ہوگی؛ اصلاح موجودہ مہینے میں الگ اندراج سے ہوگی۔ Close Month ہوتے ہی رجسٹرڈ گاہکوں کے بل کی موبائل Push قطار میں جائے گی؛ ترسیل صرف ان فونز پر ہوگی جن پر Push فعال ہے۔":"Before closing a month, bills, costs and stock are reviewed. Original records in a closed month cannot be changed; corrections must be recorded separately in the current month. When a month is closed, registered customers' bills are queued for mobile push notifications. Delivery occurs only on phones where push notifications are enabled.",
+  "باقی: 0 Pieces":"Remaining: 0 Pieces","لاگت Not Set":"Cost Not Set",
+  "تاریخ":"Date","کام":"Task","ورکر":"Worker","رقم":"Amount","تفصیل":"Details","پروڈکٹ":"Product","مقدار":"Quantity","شرح":"Rate","تقسیم":"Allocation"
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
