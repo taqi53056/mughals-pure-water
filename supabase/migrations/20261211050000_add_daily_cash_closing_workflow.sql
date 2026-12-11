@@ -79,7 +79,7 @@ with tx as (
   -- New counter entries have an explicit split of the gross receipt.
   select 'inflow'::text direction, v.channel, v.amount,
          'counter_water_sales'::text source, c.id::text source_id,
-         coalesce(c.product_sales_receipts_included,0) > 0 anomaly
+         (coalesce(c.product_sales_receipts_included,0) > 0 or (coalesce(c.unassigned_receipts_included,0) > 0 and abs(c.unassigned_receipts_included - (select coalesce(sum(u.amount),0) from public.unassigned_19l_delivery_collections u where u.received_date=c.sale_date)) >= 0.01)) anomaly
     from public.counter_water_sales c
     cross join lateral (values
       ('cash'::text,c.cash_received_amount),
@@ -98,7 +98,7 @@ with tx as (
   -- be re-added from reported_total_amount.
   select 'inflow', private.normalize_cash_channel(c.payment_method),
          coalesce(c.total_amount,0), 'counter_water_sales', c.id::text,
-         coalesce(c.product_sales_receipts_included,0) > 0
+         (coalesce(c.product_sales_receipts_included,0) > 0 or (coalesce(c.unassigned_receipts_included,0) > 0 and abs(c.unassigned_receipts_included - (select coalesce(sum(u.amount),0) from public.unassigned_19l_delivery_collections u where u.received_date=c.sale_date)) >= 0.01))
     from public.counter_water_sales c
    where c.sale_date between p_start and p_end
      and c.cash_received_amount is null
@@ -163,7 +163,6 @@ with tx as (
             select coalesce(sum(u2.amount),0)
               from public.unassigned_19l_delivery_collections u2
              where u2.received_date=c.sale_date
-               and u2.business_income_id is not null
           )) < 0.01
           and c.cash_received_amount is not null
      )
@@ -316,6 +315,9 @@ begin
   end loop;
 
   perform pg_advisory_xact_lock(hashtext('daily_cash_close'),p_close_date - date '2000-01-01');
+  if exists(select 1 from public.daily_cash_closings where status='draft' and close_date<>p_close_date) then
+    raise exception 'پہلے موجودہ ڈرافٹ منظور یا اسی تاریخ پر دوبارہ تیار کریں؛ ایک وقت میں ایک ڈرافٹ رکھا جا سکتا ہے۔' using errcode='55000';
+  end if;
   select * into v_previous from public.daily_cash_closings
    where status='approved' and close_date < p_close_date
    order by close_date desc limit 1;
