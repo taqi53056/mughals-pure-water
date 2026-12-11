@@ -1958,7 +1958,9 @@ function renderCopilotMonthly(payload){
 }
 
 async function askBusinessCopilot(suggestedQuestion=null){
- if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||copilotBusy)return;
+ const answer=$("copilotAnswer");
+ if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;
+ if(copilotBusy)return;
  const input=$("copilotQuestion"),question=String(suggestedQuestion??input?.value??"").trim();
  if(!question){$("copilotVoiceStatus").textContent="پہلے اپنا سوال لکھیں۔";input?.focus();return;}
  if(question.length>2000){$("copilotVoiceStatus").textContent="سوال 2000 حروف سے کم رکھیں۔";return;}
