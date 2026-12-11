@@ -1808,6 +1808,13 @@ async function askBusinessCopilot(suggestedQuestion=null){
    throw new Error("SERVICE_UNAVAILABLE");
   }
   if(!data||typeof data!=="object")throw new Error("INVALID_RESPONSE");
+  if(data.status==="navigate"){
+   const allowedModules=new Set(["customers","stores","delivery","sales","finished","finance","expenses","income","raw","tanker","returns","workers","dailyCashClose","monthClose","ownerWithdrawals","lowStock","billing","complaints","settings"]);
+   if(!allowedModules.has(data.module))throw new Error("INVALID_RESPONSE");
+   if(typeof window.showAppToast==="function")showAppToast("انتظامی حصہ کھولا جا رہا ہے: "+String(data.title||"منتخب ماڈیول"),"success");
+   await openModule(data.module);
+   return;
+  }
   if(data.status==="needs_clarification"){
    answer.innerHTML='<div class="warning">'+esc(data.message||"مزید وضاحت درکار ہے۔")+'</div>';
    return;
