@@ -39,8 +39,8 @@ export function normalizeText(value: string): string {
 }
 
 export function isStockQuestion(text: string): boolean {
-  return /\b(stock|finished stock|maujooda stock|kitna stock|stock kitna)\b/.test(text) ||
-    /(اسٹاک|تیار مال|موجودہ مال|کتنا مال|کتنا اسٹاک)/.test(text);
+  return /\b(finished stock|finished goods|finished product stock|ready stock|tayyar stock|tayyar maal|tayyar maal ka stock|maujooda tayyar maal)\b/.test(text) ||
+    /(تیار مال|تیار شدہ مال|موجودہ تیار مال|تیار اسٹاک|تیار مال کا اسٹاک)/.test(text);
 }
 
 export function isMonthlyReportQuestion(text: string): boolean {
