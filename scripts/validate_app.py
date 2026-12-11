@@ -29,6 +29,12 @@ MONTHLY_REPORT_FIX_MIGRATION = ROOT / "supabase/migrations/20261125221500_fix_mo
 SHARED_STICKER_YIELD_MIGRATION = ROOT / "supabase/migrations/20261125221700_align_shared_sticker_yield_1100.sql"
 REGISTERED_RECEIVABLE_REPORT_MIGRATION = ROOT / "supabase/migrations/20261125222000_complete_registered_customer_receivable_reporting.sql"
 CUSTOMER_NOTIFICATION_REALTIME_MIGRATION = ROOT / "supabase/migrations/20261129133352_enable_customer_notifications_realtime.sql"
+CASHFLOW_MIGRATION = ROOT / "supabase/migrations/20261211132525_include_unassigned_collections_in_cashflow.sql"
+PRODUCT_RULES_MIGRATION = ROOT / "supabase/migrations/20261211132549_remove_special_100_carton_price_and_store_credit.sql"
+STORE_LINK_MIGRATION = ROOT / "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"
+COPILOT_MEMBERSHIP_MIGRATION = ROOT / "supabase/migrations/20261211132707_add_assistant_admin_membership.sql"
+ADMIN_WORKFLOW_INDEX_MIGRATION = ROOT / "supabase/migrations/20261211132833_index_new_admin_workflow_foreign_keys.sql"
+ADMIN_WORKFLOW_SECURITY_MIGRATION = ROOT / "supabase/migrations/20261211133019_move_admin_workflow_definers_to_private.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -61,7 +67,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -119,6 +125,37 @@ if 'src="./logo.svg"' not in source or 'icon: "./logo.svg"' not in SW.read_text(
     fail("App header or push notification does not use the unified MPW logo")
 if "CREATE UNIQUE INDEX IF NOT EXISTS customer_19l_deliveries_customer_date_uidx" not in DELIVERY_MIGRATION.read_text(encoding="utf-8"):
     fail("One-delivery-per-customer/date database guard is missing")
+
+copilot_membership_migration = COPILOT_MEMBERSHIP_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "enable row level security",
+    "force row level security",
+    "public.is_assistant_admin",
+    "claim_assistant_request_slot",
+    "revoke all on private.assistant_admin_memberships from public, anon, authenticated",
+):
+    if required not in copilot_membership_migration:
+        fail("Copilot membership security migration is incomplete: " + required)
+
+admin_index_migration = ADMIN_WORKFLOW_INDEX_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "assistant_admin_membership_audit_actor_user_id_idx",
+    "assistant_admin_membership_audit_user_id_idx",
+    "daily_cash_closings_created_by_idx",
+    "water_tank_measurement_requests_requested_by_idx",
+):
+    if required not in admin_index_migration:
+        fail("Admin workflow foreign-key indexing is incomplete: " + required)
+
+admin_security_migration = ADMIN_WORKFLOW_SECURITY_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "alter function public.approve_daily_cash_close(bigint,text) set schema private",
+    "alter function public.is_assistant_admin() set schema private",
+    "security invoker",
+    "revoke all on function public.claim_assistant_request_slot() from public, anon",
+):
+    if required not in admin_security_migration:
+        fail("Admin workflow SECURITY DEFINER isolation is incomplete: " + required)
 
 monthly_migration = MONTHLY_ACCOUNT_MIGRATION.read_text(encoding="utf-8")
 for required in (
@@ -366,6 +403,82 @@ if "const capsUsed=customerCapsUsed+unassignedCapsUsed;" not in source:
     fail("19L raw-cap stock must use damaged caps from delivery records only")
 if 'if(c.diff>0&&!confirm(' in source or 'if(c.caps>0&&!confirm(' in source:
     fail("19L delivery still has separate repeated confirmation dialogs")
+
+product_rules_migration = PRODUCT_RULES_MIGRATION.read_text(encoding="utf-8")
+for required in (
+    "NEW.unit_price<55",
+    "NEW.unit_price<280",
+    "NEW.special_100_rate := NULL",
+    "REVOKE EXECUTE ON FUNCTION public.record_store_credit_payment",
+):
+    if required not in product_rules_migration:
+        fail("Product pricing and retailer-credit database guards are incomplete: " + required)
+if '$("saleUnitPrice").min=is6?"1":"280";' not in source or 'c.price<55&&!priceReason' not in source or 'p_price_reason:priceReason||null' not in source or 'id="salePriceReason"' not in source:
+    fail("The 6L sale form must require a stored reason for prices below Rs.55 and preserve the Rs.280 carton minimum.")
+if 'saleDate===today()&&currentStock&&c.qty>Number(currentStock.available_quantity)' not in source:
+    fail("Same-day sales must be blocked when the selected finished stock is insufficient.")
+
+store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
+for required in (
+    "alter table public.product_sales",
+    "add column if not exists store_id bigint",
+    "add column if not exists original_sale_id bigint",
+    "private.enforce_product_sale_minimum_price()",
+    "mpw.special_6l_price_reason",
+    "new.notes:=v_reason",
+    "p_price_reason text",
+    "private.record_product_sale_for_store",
+    "private.record_product_return_for_store",
+    "defective_status text not null default 'pending_inspection'",
+    "private.update_product_return_disposition",
+    "returned_to_supplier",
+    "disposed",
+    "grant execute on function public.update_product_return_disposition",
+    "private.link_product_sale_store",
+    "private.link_product_return_store",
+    "auth.uid() is null or not public.is_admin()",
+    "grant execute on function public.record_product_sale_for_store",
+    "grant execute on function public.record_product_return_for_store",
+    "grant execute on function public.link_product_sale_store",
+    "grant execute on function public.link_product_return_store",
+):
+    if required.lower() not in store_link_migration.lower():
+        fail("Store-linked sale/return migration is incomplete: " + required)
+for required in (
+    "async function storesModule()",
+    "async function saveBusinessStore()",
+    "async function loadBusinessStores()",
+    'if(name==="stores")return storesModule()',
+    'id="saleStore"',
+    'id="saleStockSummary"',
+    'get_finished_stock_summary',
+    'function saleStockPreview()',
+    'record_product_sale_for_store',
+    'id="returnOriginalSale"',
+    'record_product_return_for_store',
+    'updateProductReturnDisposition',
+    'update_product_return_disposition',
+    'id="returnDisposition_',
+    'زیرِ جانچ / الگ رکھا',
+    'link_product_sale_store',
+    'link_product_return_store',
+    "دکان / خریدار",
+    "متبادل بوتلیں تیار اسٹاک سے منہا ہوں گی",
+):
+    if required not in source:
+        fail("Store register / linked sale and return workflow is incomplete: " + required)
+
+cashflow_migration = CASHFLOW_MIGRATION.read_text(encoding="utf-8")
+for required in (
+    "c.business_income_id=bi.id",
+    "where bi.income_date between p_month_start and p_month_end",
+    "d.customer_classification in ('one_time','monthly_pending_review')",
+    "'recorded_net_cash_movement',v_collections-v_cash_out",
+):
+    if required not in cashflow_migration:
+        fail("Cashflow migration must include unassigned 19L collections exactly once: " + required)
+if "مالکان اور دیگر وصول کنندگان کی نکاسی بھی شامل ہے" not in source or "مالک کی نکاسی سے پہلے" in source:
+    fail("Cashflow UI must accurately explain owner withdrawals are included in cash movement but are not profit expenses.")
 
 print("PASS: app shell files, unique IDs, local assets, onclick handlers, manifest JSON, inline JavaScript, Service Worker syntax, legacy branding, and 19L delivery UX guards.")
 

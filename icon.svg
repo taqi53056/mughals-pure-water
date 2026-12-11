@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="104" fill="#087b50"/><path d="M256 70C208 150 130 232 130 318a126 126 0 0 0 252 0c0-86-78-168-126-248Z" fill="#fff"/><path d="M176 326c0 47 34 80 79 80" fill="none" stroke="#087b50" stroke-width="20" stroke-linecap="round"/><text x="256" y="470" font-family="Arial,sans-serif" font-size="35" font-weight="700" text-anchor="middle" fill="#fff">MPW</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">MPW — MUGHAL'S PURE WATER</title>
+<desc id="desc">Black and champagne-gold MPW monogram, without water imagery</desc>
+<rect width="512" height="512" rx="96" fill="#090909"/>
+<rect x="17" y="17" width="478" height="478" rx="82" fill="none" stroke="#c7a66a" stroke-width="5"/>
+<rect x="31" y="31" width="450" height="450" rx="70" fill="none" stroke="#c7a66a" stroke-opacity=".28" stroke-width="1.5"/>
+<path d="M104 139H408" stroke="#c7a66a" stroke-width="2" opacity=".85"/>
+<text x="256" y="300" text-anchor="middle" fill="#e4c98f" font-family="Georgia,Times New Roman,serif" font-size="148" font-weight="700" letter-spacing="-9">MPW</text>
+<path d="M104 350H408" stroke="#c7a66a" stroke-width="2" opacity=".85"/>
+<text x="256" y="394" text-anchor="middle" fill="#f4ead5" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="3">MUGHAL'S PURE WATER</text>
+<text x="256" y="430" text-anchor="middle" fill="#c7a66a" font-family="Arial,sans-serif" font-size="13" letter-spacing="5">EST. MPW</text>
+</svg>

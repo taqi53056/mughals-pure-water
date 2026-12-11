@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#082f27">
+<meta name="theme-color" content="#111111">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./logo.svg">
 <link rel="apple-touch-icon" href="./logo.svg">
@@ -148,6 +148,7 @@ table{width:100%;border-collapse:collapse;min-width:520px}td,th{padding:11px 10p
  #todaySummary .stat b{font-size:24px}
 }
 #adminPanel #homeTiles .tile[aria-label="ماہانہ غیر رجسٹرڈ کھاتے"]:before{content:"▤"}
+#adminPanel #homeTiles .tile[aria-label="دکانوں کا رجسٹر"]:before{content:"▦"}
 @media(max-width:699px){
  #adminPanel #homeTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  #adminPanel.module-open #homeTiles{display:none}
@@ -411,6 +412,44 @@ tr:nth-child(even) td{background:#fbfcfa}#moduleTable button{width:auto;min-widt
  #app.customer-view .customer-hero{padding:26px}
  #app.customer-view .customer-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Final MPW palette: clean white surfaces, black structure, restrained gold accents */
+:root{
+ --emerald:#111111;--green:#1b1b1b;--gold:#c7a66a;--ink:#191919;
+ --muted:#716b60;--paper:#f7f6f2;--line:#e8e1d4;--white:#ffffff;
+ --mp-forest:#111111;--mp-green:#1b1b1b;--mp-gold:#c7a66a;
+ --mp-border:#e8e1d4;--mp-shadow:0 10px 28px rgba(20,20,20,.07)
+}
+body{background:linear-gradient(180deg,#faf9f6 0%,#f3f1eb 100%);color:#191919}
+header,.brand-header{background:linear-gradient(118deg,#090909 0%,#202020 58%,#080808 100%)!important;border-bottom:3px solid #c7a66a!important;color:#fff}
+.brand-header:after{opacity:.055}
+.brand-copy h1,header h1{color:#fff!important}
+.brand-copy>div,header .wrap>div{color:#e8d6ad!important}
+.card,.exec-panel,.exec-kpi,.exec-stock-item{border-color:#e8e1d4}
+.tile,.tile.green,.tile.blue,.tile.orange,.tile.yellow,.tile.purple,.tile.teal,.tile.red,.tile.gray,.tile.gold{
+ background:linear-gradient(145deg,#fff 0%,#fbfaf7 100%)!important;
+ color:#171717!important;border:1px solid #d8c18d!important;
+ box-shadow:0 5px 16px rgba(18,18,18,.055)!important
+}
+.tile .tile-title{color:#171717!important}
+.tile small{color:#75694f!important}
+.tile:hover{border-color:#b18a3d!important;box-shadow:0 9px 22px rgba(18,18,18,.11)!important}
+button:not(.secondary){background:linear-gradient(135deg,#111,#292929)!important;border:1px solid #b8944d!important;color:#fff!important;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+button.secondary{background:#fff!important;color:#28231a!important;border:1px solid #d8c18d!important;box-shadow:none}
+.admin-module-filter{background:#f7f5ef;border-color:#e7decb}
+.admin-module-filter button.active{background:linear-gradient(135deg,#171717,#333)!important;color:#fff!important;border-color:#c7a66a!important}
+input:focus,select:focus,textarea:focus{border-color:#b18a3d!important;box-shadow:0 0 0 4px rgba(199,166,106,.18)!important}
+@media(prefers-color-scheme:dark){
+ body{background:#f7f6f2;color:#191919}
+}
+
+
+.copilot-shell{display:grid;gap:12px}
+#businessCopilotTile{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:16px 18px;border:2px solid #b8944d!important;border-radius:16px;background:linear-gradient(125deg,#111 0%,#292929 72%,#4a3a1e 100%)!important;color:#fff!important;box-shadow:0 8px 22px rgba(20,20,20,.16)!important}
+#businessCopilotTile .tile-title{color:#fff!important;font-size:18px!important;font-weight:800}
+#businessCopilotTile small{color:#eadbb8!important;font-size:12px}.copilot-suggestions{display:flex;flex-wrap:wrap;gap:8px}.copilot-suggestions button{width:auto;min-height:40px;margin:0}.copilot-answer{margin-top:10px;line-height:1.8}.copilot-result{display:grid;gap:10px}.copilot-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:10px 0}.copilot-metric{min-width:0;padding:12px;border:1px solid #e3e9e5;border-radius:12px;background:#fff}.copilot-metric span{display:block;font-size:12px;color:#53645b}.copilot-metric strong{display:block;margin-top:4px;font-size:18px;overflow-wrap:anywhere}.copilot-metric small{display:block;margin-top:4px;color:#64746b;line-height:1.5}.copilot-notes{padding:12px;border:1px solid #e3e9e5;border-radius:12px}.copilot-notes summary{font-weight:750;cursor:pointer}
+
+.copilot-entry-actions{display:flex;justify-content:flex-start}.copilot-purchase-panel{padding:12px;border:1px solid #e2e8e4;border-radius:14px;background:#fff}.copilot-purchase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}.copilot-purchase-grid label{display:grid;gap:5px;font-size:13px;font-weight:650}.copilot-purchase-grid input,.copilot-purchase-grid select,.copilot-purchase-grid textarea{width:100%;min-width:0}.copilot-purchase-grid .wide{grid-column:1/-1}.copilot-purchase-note{font-size:12px;color:#53645b;line-height:1.7}.copilot-draft-list{display:grid;gap:9px}.copilot-draft-card{padding:12px;border:1px solid #e2e8e4;border-radius:12px;background:#fff}.copilot-draft-card h4{margin:0 0 8px}.copilot-draft-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;font-size:13px}.copilot-draft-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.copilot-draft-actions button{width:auto;min-height:40px;margin:0}
 </style>
 
 <style id="owner-withdrawal-premium">
@@ -863,42 +902,54 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <button type="button" class="secondary" data-filter="management" onclick="filterAdminModules(this.dataset.filter)">انتظامی کنٹرول</button>
 <button type="button" class="secondary" data-filter="all" onclick="filterAdminModules(this.dataset.filter)">تمام</button>
 </nav>
-<div class="tile green" role="button" tabindex="0" aria-label="📊 کاروبار کا منافع / نقصان" title="ماہانہ نفع یا نقصان دیکھیں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('finance')" data-category="finance"><span class="tile-title">منافع / نقصان</span><small>ماہانہ نفع یا نقصان دیکھیں</small></div>
-<div class="tile blue" role="button" tabindex="0" aria-label="گاہک" title="نیا گاہک اور اس کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('customers')" data-category="management"><span class="tile-title">گاہک</span><small>نیا گاہک اور اس کا ریکارڈ</small></div>
+<div class="tile gold" id="businessCopilotTile" role="button" tabindex="0" aria-label="ایڈمن بزنس کوپائلٹ" title="صرف ایڈمن کے لیے AI کاروباری معاون" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('copilot')" data-category="management"><span class="tile-title">بزنس کوپائلٹ · AI</span><small>صرف ایڈمن — اسٹاک، منافع اور کاروباری سوالات</small></div>
 <div class="tile orange" role="button" tabindex="0" aria-label="19L ڈلیوری" title="روزانہ 19 لیٹر کی ڈلیوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('delivery')" data-category="operations"><span class="tile-title">19L ڈلیوری</span><small>روزانہ 19 لیٹر کی ڈلیوری</small></div>
+<div class="tile orange" role="button" tabindex="0" aria-label="بغیر گاہک 19L سپلائی" title="عارضی سپلائی اور مزدور کی مزدوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('unassigned19l')" data-category="operations"><span class="tile-title">غیر منسلک سپلائی</span><small>بغیر گاہک 19L سپلائی</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ غیر رجسٹرڈ کھاتے" title="ایسے ماہانہ گاہک جن کا ایپ اکاؤنٹ نہیں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthlyAccounts')" data-category="operations"><span class="tile-title">ماہانہ غیر رجسٹرڈ کھاتے</span><small>نام، ڈلیوری، وصولی اور بقایا</small></div>
+<div class="tile teal" role="button" tabindex="0" aria-label="19L کاؤنٹر فروخت" title="کاؤنٹر سے پانی کی فروخت" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('counterWater')" data-category="operations"><span class="tile-title">19L فروخت</span><small>کاؤنٹر سے پانی کی فروخت</small></div>
+<div class="tile teal" role="button" tabindex="0" aria-label="سیل / مال کا اخراج" title="فروخت درج کریں، اسٹاک خود گھٹے" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('sales')" data-category="operations"><span class="tile-title">سیل</span><small>فروخت درج کریں، اسٹاک خود گھٹے</small></div>
+<div class="tile yellow" role="button" tabindex="0" aria-label="صفائی / پروڈکشن / دھلائی" title="پروڈکشن اور صفائی کی مزدوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('labor')" data-category="operations"><span class="tile-title">پروڈکشن</span><small>پروڈکشن اور صفائی کی مزدوری</small></div>
+<div class="tile blue" role="button" tabindex="0" aria-label="پانی کی خریداری / ابتدائی اسٹاک" title="پانی کی خریداری اور اسٹاک" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('tanker')" data-category="inventory"><span class="tile-title">پانی اسٹاک</span><small>پانی کی خریداری اور اسٹاک</small></div>
 <div class="tile yellow" role="button" tabindex="0" aria-label="خام مال کی خریداری" title="بوتل، ڈھکن، کارٹن اور اسٹیکر" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('raw')" data-category="inventory"><span class="tile-title">خام مال</span><small>بوتل، ڈھکن، کارٹن اور اسٹیکر</small></div>
 <div class="tile purple" role="button" tabindex="0" aria-label="تیار مال" title="کتنا تیار مال باقی ہے" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('finished')" data-category="inventory"><span class="tile-title">تیار مال</span><small>کتنا تیار مال باقی ہے</small></div>
-<div class="tile teal" role="button" tabindex="0" aria-label="سیل / مال کا اخراج" title="فروخت درج کریں، اسٹاک خود گھٹے" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('sales')" data-category="operations"><span class="tile-title">سیل</span><small>فروخت درج کریں، اسٹاک خود گھٹے</small></div>
-<div class="tile red" role="button" tabindex="0" aria-label="اخراجات" title="بجلی، کرایہ اور دوسرے خرچ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('expenses')" data-category="finance"><span class="tile-title">اخراجات</span><small>بجلی، کرایہ اور دوسرے خرچ</small></div>
+<div class="tile gold" role="button" tabindex="0" aria-label="کم اسٹاک کی وارننگ" title="خام اور تیار مال کی کم از کم مقدار مقرر کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('lowStock')" data-category="inventory"><span class="tile-title">کم اسٹاک وارننگ</span><small>کم از کم مقدار مقرر کریں</small></div>
+<div class="tile red" role="button" tabindex="0" aria-label="خراب تیار مال کی واپسی" title="واپس یا خراب مال" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('returns')" data-category="inventory"><span class="tile-title">خراب مال واپسی</span><small>واپس یا خراب مال</small></div>
+<div class="tile green" role="button" tabindex="0" aria-label="📊 کاروبار کا منافع / نقصان" title="ماہانہ نفع یا نقصان دیکھیں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('finance')" data-category="finance"><span class="tile-title">منافع / نقصان</span><small>ماہانہ نفع یا نقصان دیکھیں</small></div>
+<div class="tile red" role="button" tabindex="0" aria-label="اخراجات" title="کرایہ اور دوسرے کاروباری خرچ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('expenses')" data-category="finance"><span class="tile-title">اخراجات</span><small>پیٹرول، مرمت اور دوسرے کاروباری خرچ</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="آمدن" title="فروخت کے علاوہ دوسری آمدن" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('income')" data-category="finance"><span class="tile-title">آمدن</span><small>فروخت کے علاوہ دوسری آمدن</small></div>
+<div class="tile gold" role="button" tabindex="0" aria-label="نکاسی کا ریکارڈ" title="مالکان یا دوسرے وصول کنندگان نے کتنی رقم لی؟" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('ownerWithdrawals')" data-category="finance"><span class="tile-title">نکاسی کا ریکارڈ</span><small>رقم وصول کرنے والوں کا حساب</small></div>
+<div class="tile teal" role="button" tabindex="0" aria-label="روزانہ نقد، بینک اور والٹ کلوزنگ" title="ہر ادائیگی ذریعہ کا روزانہ اختتامی حساب" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('dailyCashClose')" data-category="finance"><span class="tile-title">روزانہ کلوزنگ</span><small>نقد، بینک، JazzCash اور Easypaisa</small></div>
+<div class="tile blue" role="button" tabindex="0" aria-label="گاہک" title="نیا گاہک اور اس کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('customers')" data-category="management"><span class="tile-title">گاہک</span><small>نیا گاہک اور اس کا ریکارڈ</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ بل" title="گاہکوں کے ماہانہ بل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('billing')" data-category="management"><span class="tile-title">ماہانہ بل</span><small>گاہکوں کے ماہانہ بل</small></div>
-
 <div class="tile gray" role="button" tabindex="0" aria-label="ورکر لیجر" title="ورکر، اجرت اور ادائیگی" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('workers')" data-category="management"><span class="tile-title">ورکر لیجر</span><small>ورکر، اجرت اور ادائیگی</small></div>
-<div class="tile yellow" role="button" tabindex="0" aria-label="صفائی / پروڈکشن / دھلائی" title="پروڈکشن اور صفائی کی مزدوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('labor')" data-category="operations"><span class="tile-title">پروڈکشن</span><small>پروڈکشن اور صفائی کی مزدوری</small></div>
 <div class="tile red" role="button" tabindex="0" aria-label="کسٹمر شکایات" title="گاہکوں کے مسائل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('complaints')" data-category="management"><span class="tile-title">گاہک شکایات</span><small>گاہکوں کے مسائل</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="سکیورٹی / آڈٹ لاگ" title="تبدیلیوں کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('audit')" data-category="management"><span class="tile-title">آڈٹ لاگ</span><small>تبدیلیوں کا ریکارڈ</small></div>
-<div class="tile blue" role="button" tabindex="0" aria-label="پانی کی خریداری / ابتدائی اسٹاک" title="پانی کی خریداری اور اسٹاک" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('tanker')" data-category="inventory"><span class="tile-title">پانی اسٹاک</span><small>پانی کی خریداری اور اسٹاک</small></div>
-<div class="tile teal" role="button" tabindex="0" aria-label="19L کاؤنٹر فروخت" title="کاؤنٹر سے پانی کی فروخت" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('counterWater')" data-category="operations"><span class="tile-title">19L فروخت</span><small>کاؤنٹر سے پانی کی فروخت</small></div>
-<div class="tile orange" role="button" tabindex="0" aria-label="بغیر گاہک 19L سپلائی" title="عارضی سپلائی اور مزدور کی مزدوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('unassigned19l')" data-category="operations"><span class="tile-title">غیر منسلک سپلائی</span><small>بغیر گاہک 19L سپلائی</small></div>
-<div class="tile red" role="button" tabindex="0" aria-label="خراب تیار مال کی واپسی" title="واپس یا خراب مال" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('returns')" data-category="inventory"><span class="tile-title">خراب مال واپسی</span><small>واپس یا خراب مال</small></div>
 <div class="tile teal" role="button" tabindex="0" aria-label="ترتیبات / کنٹرول سینٹر" title="قیمتیں اور بنیادی سیٹنگز" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('settings')" data-category="management"><span class="tile-title">ترتیبات</span><small>قیمتیں اور بنیادی سیٹنگز</small></div>
-<div class="tile gold" role="button" tabindex="0" aria-label="مالک کی ذاتی نکاسی" title="مالک نے کتنی رقم لی؟" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('ownerWithdrawals')" data-category="finance"><span class="tile-title">مالک نکاسی</span><small>مالک نے کتنی رقم لی؟</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="ماہانہ کلوزنگ" title="حساب کی جانچ، رپورٹ اور مہینہ بند کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthClose')" data-category="management"><span class="tile-title">ماہانہ کلوزنگ</span><small>حساب کی جانچ، رپورٹ اور مہینہ بند کریں</small></div>
-
+<div class="tile gold" role="button" tabindex="0" aria-label="دکانوں کا رجسٹر" title="دکانوں کے نام، رابطہ اور ان سے منسلک سیل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('stores')" data-category="management"><span class="tile-title">دکانوں کا رجسٹر</span><small>دکان، سیل اور واپسی کا تعلق</small></div>
 </div>
 
-<div id="dashboard" class="card executive-dashboard">
- 
-<div class="executive-heading">
-  <div><h2>ایگزیکٹو مینجمنٹ ڈیش بورڈ</h2><p class="muted">منتخب مہینے کی مالی اور آپریشنل کارکردگی</p></div>
-  <div class="executive-filter"><input id="execMonth" type="month"><button class="secondary" onclick="loadExecutiveDashboard()">رپورٹ تازہ کریں</button></div>
- </div>
- <div class="executive-today">
-  <div class="executive-section-title"><h3>آج کی سرگرمی</h3><button class="secondary" onclick="loadTodaySummary()">تازہ کریں</button></div>
-  <div id="todaySummary" class="exec-today-grid">خلاصہ لوڈ ہو رہا ہے...</div>
- </div>
- <div id="execDashboard"><p class="muted">کاروباری ڈیش بورڈ لوڈ ہو رہا ہے...</p></div>
+<div id="dashboard" class="card">
+ <section class="executive-today">
+  <div class="executive-section-title">
+   <h3>آج کی کاروباری سرگرمی</h3>
+   <button type="button" class="secondary" onclick="loadTodaySummary()">تازہ کریں</button>
+  </div>
+  <div id="todaySummary" class="exec-today-grid">
+   <div class="stat muted">آج کا خلاصہ لوڈ ہو رہا ہے...</div>
+  </div>
+ </section>
+ <section class="executive-today">
+  <div class="executive-section-title">
+   <h3>ماہانہ انتظامی ڈیش بورڈ</h3>
+   <label for="execMonth">رپورٹ کا مہینہ</label>
+   <input id="execMonth" type="month">
+   <button type="button" class="secondary" onclick="loadExecutiveDashboard()">ماہانہ خلاصہ تازہ کریں</button>
+  </div>
+  <div id="execDashboard">
+   <div class="stat muted">ماہانہ حساب لوڈ ہو رہا ہے...</div>
+  </div>
+ </section>
 </div>
 
 <div id="module" class="card hidden">
@@ -1182,7 +1233,7 @@ const MODULE_HELP={
  complaints:"گاہکوں کی شکایات دیکھیں اور ان کا حل درج کریں۔",
  audit:"یہاں دیکھیں کہ منتظمین نے کب اور کون سی تبدیلی کی۔",
  settings:"قیمتیں اور کاروبار کی بنیادی ترتیب یہاں سے تبدیل کریں۔",
- ownerWithdrawals:"مالک اپنی ذاتی ضرورت کے لیے رقم لے تو یہاں درج کریں۔ یہ کاروباری خرچ یا نقصان نہیں ہوگا۔",
+ ownerWithdrawals:"کاروبار سے مالکان یا دوسرے وصول کنندگان کو دی گئی ذاتی رقم یہاں درج کریں۔ یہ کاروباری خرچ یا نقصان نہیں ہوگی۔",
  monthClose:"مہینہ بند کرنے سے پہلے تمام بل، لاگتیں اور اسٹاک کی جانچ کریں۔ بند شدہ مہینے کے ریکارڈ میں عام تبدیلی نہیں ہو سکے گی۔"
 };
 function setTitle(t){$("moduleTitle").textContent=t;const intro=$("moduleIntro");if(intro)intro.textContent=MODULE_HELP[currentModule]||"ضروری معلومات درج کریں، محفوظ کریں، اور نیچے اپنا ریکارڈ دیکھیں۔";$("moduleMsg").textContent="";$("moduleTable").innerHTML=""}
@@ -1460,10 +1511,12 @@ async function logout(){
 
 const ADMIN_SEARCH_ALIASES={
  customers:["نیا گاہک","کسٹمر","customer","گاہک کا اندراج","اکاؤنٹ","گاہک بنانا","نیا کسٹمر","رجسٹریشن"],
+ stores:["دکان","دکانیں","ریٹیلر","shop","store","دکان کا ریکارڈ","دکاندار"],
  delivery:["ڈلیوری","بوتل بھیجنا","19 لیٹر","انیس لیٹر","delivery","خالی بوتل","بوتل واپس","گاہک کو پانی"],
  billing:["بل","بلنگ","مہینے کا بل","گاہک کا بل","invoice","گاہک کی وصولی","وصولی","ادائیگی","جما شدہ رقم"],
  raw:["خام مال","ڈھکن","بوتل خریدنا","کارٹن","اسٹیکر","ٹیپ","raw material","500ml خریدنا","1.5l خریدنا","6l خریدنا","ریڈ ٹیپ","سرخ ٹیپ","پیکنگ"],
  finished:["تیار مال","تیار اسٹاک","باقی مال","finished stock"],
+ lowStock:["کم اسٹاک","کم از کم مقدار","اسٹاک وارننگ","reorder","low stock"],
  sales:["سیل","فروخت","کارٹن فروخت","پروڈکٹ بیچنا"],
  expenses:["خرچ","نیا خرچ","اخراجات","بجلی","کرایہ","مزدوری خرچ","دکان کا خرچہ","پیٹرول","چائے","کھانا","بل ادا"],
  income:["آمدن","دوسری آمدن","اضافی آمدن"],
@@ -1476,6 +1529,7 @@ const ADMIN_SEARCH_ALIASES={
  finance:["منافع","نقصان","منافع نقصان","ماہانہ رپورٹ","مالی رپورٹ"],
  ownerWithdrawals:["مالک نکاسی","مالک نے رقم لی","ذاتی نکاسی"],
  monthClose:["مہینہ بند","ماہانہ کلوزنگ","حساب بند"],
+ dailyCashClose:["روزانہ کلوزنگ","کیش کلوزنگ","نقد بند","روزانہ نقدی","بینک کلوزنگ","cash closing","daily cash close","cashbook"],
  complaints:["شکایت","گاہک کی شکایت"],
  audit:["آڈٹ","کس نے تبدیلی کی","تبدیلیوں کا ریکارڈ"],
  settings:["ترتیبات","ریٹ","قیمت","ریٹ تبدیل","سیٹنگ"]
@@ -1529,7 +1583,7 @@ function filterAdminModules(category){
  const selected=allowed.includes(category)?category:"operations";
  const tiles=document.querySelectorAll("#homeTiles .tile");
  tiles.forEach(tile=>{
-  const visible=selected==="all"||tile.dataset.category===selected;
+  const visible=selected==="all"||tile.id==="businessCopilotTile"||tile.dataset.category===selected;
   tile.hidden=!visible;
   tile.style.setProperty("display",visible?"flex":"none","important");
   tile.setAttribute("aria-hidden",String(!visible));
@@ -1557,6 +1611,7 @@ const MPW_FIELD_LABELS = {
  rawPurchaseDate:"اندراج کی تاریخ", rawPurchaseKind:"اندراج کی قسم", rawPurchaseType:"خام مال کی قسم", rawPurchaseQty:"مقدار", rawPurchaseAmount:"کل رقم یا ابتدائی مالیت (روپے)", rawPurchaseMethod:"ادائیگی کا طریقہ", rawPurchaseDetails:"بل نمبر / اضافی تفصیل (اختیاری)",
  waterUse:"پانی کا استعمال", tankEntryKind:"اندراج کی قسم", tankDate:"تاریخ", tankCount:"ٹینکروں کی تعداد", tankRate:"فی 1,000 لیٹر ٹینکر کی قیمت",  tankPaymentMethod:"ادائیگی کا طریقہ", tankOpeningLitres:"ابتدائی پانی (لیٹر)", tankOpeningValue:"ابتدائی پانی کی کل مالیت (روپے)",
  counterDate:"تاریخ", counterLitres:"19L کاؤنٹر پانی کا خودکار تخمینہ", counterAmount:"آج کی مجموعی 19L کاؤنٹر وصولی (دکان کی فروخت + وصول شدہ غیر منسلک سپلائی، روپے)", counterMethod:"تمام ادائیگی طریقے شامل",
+ counterCashReceived:"نقد وصولی (روپے)", counterBankReceived:"بینک وصولی (روپے)", counterJazzcashReceived:"JazzCash وصولی (روپے)", counterEasypaisaReceived:"Easypaisa وصولی (روپے)", counterOtherReceived:"دیگر وصولی (روپے)",
  returnDate:"واپسی کی تاریخ", returnType:"پروڈکٹ", returnQty:"خراب بوتلوں کی تعداد", returnReason:"واپسی کی وجہ",
  saleDate:"سیل کی تاریخ", saleType:"پروڈکٹ", saleWorker:"سیل / لوڈنگ ورکر", saleQty:"مقدار", saleUnitPrice:"فی یونٹ فروخت قیمت (روپے)", salePaymentMethod:"وصولی کا طریقہ",
  mDate:"تاریخ", mCategory:"آمدن / خرچ کی مد", mSegment:"خرچ کس شعبے سے متعلق ہے؟", mMethod:"ادائیگی کا طریقہ", mAmount:"رقم (روپے)", mDetails:"تفصیل (اختیاری)",
@@ -1576,7 +1631,6 @@ function mpwFieldLabelText(field){
  if(/^cs\d+$/.test(id))return "شکایت کی موجودہ حیثیت";
  if(/^cn\d+$/.test(id))return "گاہک کے لیے جواب / نوٹ";
  if(/^psDefault_\d+$/.test(id))return "معمول کی فی یونٹ قیمت (روپے)";
- if(/^psSpecial_\d+$/.test(id))return "خصوصی فی یونٹ قیمت (روپے)";
  return field.getAttribute("placeholder")||field.getAttribute("aria-label")||"";
 }
 function enhanceModuleControls(root=$("moduleBody")){
@@ -1600,6 +1654,195 @@ function enhanceModuleControls(root=$("moduleBody")){
  enhanceModuleControls(root);
 })();
 
+let dailyCashCloseLatestApproved=null;
+const DAILY_CASH_CHANNELS=[{key:"cash",label:"نقد رقم"},{key:"bank",label:"بینک"},{key:"jazzcash",label:"JazzCash"},{key:"easypaisa",label:"Easypaisa"},{key:"other",label:"دیگر"}];
+function dailyCashAddOneDay(date){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dailyCashObjectTotal(value){return DAILY_CASH_CHANNELS.reduce((sum,c)=>sum+Number(value?.[c.key]||0),0);}
+function dailyCashSourceLabel(source){return ({counter_water_sales:"19L کاؤنٹر فروخت",product_sales:"پروڈکٹ فروخت",customer_payments:"گاہک وصولی",customer_payment_refunds:"گاہک رقم واپسی",legacy_store_receipts:"پرانے دکان وصولی ریکارڈ",customer_bottle_deposit_ledger:"بوتل ضمانت",business_income:"دیگر کاروباری آمدن",unregistered_monthly_receipts:"ماہانہ غیر رجسٹرڈ وصولی",business_expenses:"کاروباری اخراجات",raw_material_purchases:"خام مال خریداری",water_tanker_purchases:"پانی ٹینکر خریداری",labor_payments:"مزدوری ادائیگی",worker_ledger:"ورکر ادائیگی",business_finance_ledger:"سرمایہ / مالیاتی اندراج"})[source]||source;}
+function dailyCashChannelLabel(channel){return DAILY_CASH_CHANNELS.find(c=>c.key===channel)?.label||(channel==="unallocated"?"غیر مختص":channel);}
+function dailyCashObjectAbsTotal(value){return DAILY_CASH_CHANNELS.reduce((sum,c)=>sum+Math.abs(Number(value?.[c.key]||0)),0);}
+async function dailyCashCloseModule(){
+ setTitle("روزانہ نقد، بینک اور والٹ کلوزنگ");
+ dailyCashCloseLatestApproved=null;
+ $("moduleBody").innerHTML="<p class='muted'>ہر ذریعہ کا اصل اختتامی بیلنس درج کریں۔ پہلی کلوزنگ میں حقیقی افتتاحی بیلنس درکار ہے؛ بعد کی کلوزنگ پچھلی منظور شدہ گنتی سے خودکار شروع ہوگی۔</p><div class='card'><h3>نئی روزانہ کلوزنگ</h3><label for='dailyCashDate'>کلوزنگ کی تاریخ *</label><input id='dailyCashDate' type='date' value='"+today()+"'><div id='dailyCashOpeningArea'></div><h3>اصل اختتامی بیلنس — ہر ذریعہ کی گنتی *</h3><div class='grid'>"+DAILY_CASH_CHANNELS.map(c=>"<div><label for='dailyCashCount_"+c.key+"'>"+esc(c.label)+" (روپے)</label><input id='dailyCashCount_"+c.key+"' type='number' min='0' step='0.01' inputmode='decimal' placeholder='0.00'></div>").join("")+"</div><label for='dailyCashNotes'>وضاحت / نوٹ</label><textarea id='dailyCashNotes' rows='2' maxlength='500' placeholder='اختیاری'></textarea><button id='dailyCashSubmitButton' onclick='submitDailyCashClose()'>حساب تیار کریں</button><p class='muted'>ڈرافٹ بننے کے بعد ذرائع کے ریکارڈ بدل جائیں تو منظوری روک دی جائے گی۔ غیر مختص ادائیگی یا دوہری گنتی کے شبہے کی صورت میں بھی منظوری نہیں ہوگی۔</p></div><div class='card' id='dailyCashDraft'><p class='muted'>کلوزنگ لوڈ ہو رہی ہے...</p></div><div class='card'><h3>حالیہ کلوزنگ ریکارڈ</h3><div id='dailyCashHistory'>لوڈ ہو رہا ہے...</div></div>";
+ let latestResult,historyResult;
+ try{
+  [latestResult,historyResult]=await Promise.all([
+   db.from("daily_cash_closings").select("*").eq("status","approved").order("close_date",{ascending:false}).limit(1).maybeSingle(),
+   db.from("daily_cash_closings").select("id,close_date,period_start,status,variance,unallocated_transaction_count,unallocated_inflows,unallocated_outflows").order("close_date",{ascending:false}).limit(12)
+  ]);
+ }catch(error){$("dailyCashHistory").innerHTML="<p class='warning'>کلوزنگ ریکارڈ لوڈ نہیں ہوا: "+esc(error?.message||String(error))+"</p>";return;}
+ if(latestResult.error||historyResult.error){const error=latestResult.error||historyResult.error;$("dailyCashHistory").innerHTML="<p class='warning'>کلوزنگ ریکارڈ لوڈ نہیں ہوا: "+esc(error.message)+"</p>";return;}
+ dailyCashCloseLatestApproved=latestResult.data||null;
+ const dateInput=$("dailyCashDate");
+ if(dailyCashCloseLatestApproved){
+  const minDate=dailyCashAddOneDay(dailyCashCloseLatestApproved.close_date);dateInput.min=minDate;if(dateInput.value<minDate)dateInput.value=minDate;
+  $("dailyCashOpeningArea").innerHTML="<div class='success'>پچھلی منظور شدہ کلوزنگ: "+esc(dailyCashCloseLatestApproved.close_date)+". افتتاحی بیلنس خودکار طور پر اسی سے آئے گا: "+DAILY_CASH_CHANNELS.map(c=>esc(c.label)+" "+money(dailyCashCloseLatestApproved.counted_closing?.[c.key]||0)).join(" · ")+"</div>";
+ }else{
+  $("dailyCashOpeningArea").innerHTML="<h3>پہلی کلوزنگ کے افتتاحی بیلنس *</h3><p class='warning'>یہ بیلنس کاروبار کے اصل ریکارڈ/والٹ سے دیکھ کر درج کریں۔ اندازہ نہ لگائیں۔</p><div class='grid'>"+DAILY_CASH_CHANNELS.map(c=>"<div><label for='dailyCashOpen_"+c.key+"'>"+esc(c.label)+" افتتاحی (روپے)</label><input id='dailyCashOpen_"+c.key+"' type='number' min='0' step='0.01' inputmode='decimal' placeholder='0.00'></div>").join("")+"</div>";
+ }
+ let draftResult;
+ try{draftResult=await db.from("daily_cash_closings").select("*").eq("status","draft").order("close_date",{ascending:false}).limit(1).maybeSingle();}
+ catch(error){$("dailyCashDraft").innerHTML="<p class='warning'>ڈرافٹ لوڈ نہیں ہوا: "+esc(error?.message||String(error))+"</p>";return;}
+ if(draftResult.error){$("dailyCashDraft").innerHTML="<p class='warning'>ڈرافٹ لوڈ نہیں ہوا: "+esc(draftResult.error.message)+"</p>";return;}
+ if(draftResult.data){dateInput.value=draftResult.data.close_date;}
+ renderDailyCashCloseDraft(draftResult.data||null);
+ const rows=historyResult.data||[];
+ $("dailyCashHistory").innerHTML=rows.length?"<div class='tablewrap'><table><tr><th>مدت</th><th>تاریخ</th><th>حالت</th><th>فرق (مجموعی)</th><th>غیر مختص</th></tr>"+rows.map(r=>"<tr><td>"+esc(r.period_start)+" تا "+esc(r.close_date)+"</td><td>"+esc(r.close_date)+"</td><td>"+(r.status==="approved"?"منظور شدہ":"ڈرافٹ")+"</td><td>"+money(dailyCashObjectAbsTotal(r.variance||{}))+"</td><td>"+Number(r.unallocated_transaction_count||0)+"</td></tr>").join("")+"</table></div>":"<p class='muted'>ابھی کوئی کلوزنگ محفوظ نہیں۔</p>";
+}
+function renderDailyCashCloseDraft(row){
+ const box=$("dailyCashDraft");if(!box)return;if(!row){box.innerHTML="<p class='muted'>اس تاریخ کا کوئی ڈرافٹ موجود نہیں۔</p>";return;}
+ const movement=row.source_snapshot||{};
+ box.innerHTML="<h3>کلوزنگ کا حساب — "+esc(row.close_date)+"</h3><p class='muted'>حسابی مدت: "+esc(row.period_start)+" تا "+esc(row.close_date)+" · حالت: "+(row.status==="approved"?"منظور شدہ":"ڈرافٹ")+"</p><div class='tablewrap'><table><tr><th>ادائیگی کا ذریعہ</th><th>افتتاحی</th><th>وصولی</th><th>ادائیگی</th><th>متوقع اختتام</th><th>اصل گنتی</th><th>فرق</th></tr>"+DAILY_CASH_CHANNELS.map(c=>"<tr><td>"+esc(c.label)+"</td><td>"+money(row.opening_balances?.[c.key]||0)+"</td><td>"+money(row.inflows?.[c.key]||0)+"</td><td>"+money(row.outflows?.[c.key]||0)+"</td><td>"+money(row.expected_closing?.[c.key]||0)+"</td><td>"+money(row.counted_closing?.[c.key]||0)+"</td><td>"+money(row.variance?.[c.key]||0)+"</td></tr>").join("")+"</table></div><p class='muted'>ذرائع کے اندراجات: "+Number(movement.source_count||0)+" · غیر مختص اندراجات: "+Number(row.unallocated_transaction_count||0)+" · غیر مختص رقم: "+money(Number(row.unallocated_inflows||0)+Number(row.unallocated_outflows||0))+" · متضاد اندراجات: "+Number(movement.anomaly_count||0)+"</p>"+(Number(row.unallocated_transaction_count||0)>0||Number(movement.anomaly_count||0)>0?"<p class='warning'>غیر مختص یا متضاد اندراجات کی وجہ سے یہ کلوزنگ منظور نہیں ہو سکتی۔ پہلے اصل ریکارڈ درست کریں۔</p>":"")+"<details><summary>اصل مالی اندراجات کی تفصیل ("+Number(movement.source_count||0)+")</summary><div class='tablewrap'><table><tr><th>قسم</th><th>ادائیگی ذریعہ</th><th>اندراج</th><th>رقم</th></tr>"+(Array.isArray(movement.source_rows)?movement.source_rows:[]).map(x=>"<tr><td>"+(x.direction==="inflow"?"وصولی":"ادائیگی")+"</td><td>"+esc(dailyCashChannelLabel(x.channel))+"</td><td>"+esc(dailyCashSourceLabel(x.source))+" #"+esc(x.source_id)+"</td><td>"+money(x.amount||0)+"</td></tr>").join("")+"</table></div></details>"+(row.notes?"<p>نوٹ: "+esc(row.notes)+"</p>":"")+(row.status==="draft"?"<div class='card'><label for='dailyCashReviewNote'>منظوری کی وضاحت (اگر بیلنس میں فرق ہو تو لازمی)</label><textarea id='dailyCashReviewNote' rows='2' maxlength='500' placeholder='فرق یا تصحیح کی وجہ'></textarea><button id='dailyCashApproveButton' onclick='approveDailyCashClose("+Number(row.id)+")'>کلوزنگ منظور کریں</button></div>":"<p class='success'>یہ کلوزنگ منظور ہو چکی ہے۔ منظور شدہ ریکارڈ تبدیل نہیں ہو سکتا۔</p>");
+}
+async function submitDailyCashClose(){
+ const button=$("dailyCashSubmitButton");if(button?.disabled)return;const closeDate=$("dailyCashDate")?.value;if(!closeDate){msg("کلوزنگ کی تاریخ منتخب کریں۔");return;}
+ const counted={};for(const c of DAILY_CASH_CHANNELS){const raw=$("dailyCashCount_"+c.key)?.value.trim(),value=Number(raw);if(raw===""||!Number.isFinite(value)||value<0){msg(c.label+" کا اصل اختتامی بیلنس درج کریں۔");return;}counted[c.key]=Math.round(value*100)/100;}
+ let opening=null;if(!dailyCashCloseLatestApproved){opening={};for(const c of DAILY_CASH_CHANNELS){const raw=$("dailyCashOpen_"+c.key)?.value.trim(),value=Number(raw);if(raw===""||!Number.isFinite(value)||value<0){msg(c.label+" کا حقیقی افتتاحی بیلنس درج کریں۔");return;}opening[c.key]=Math.round(value*100)/100;}}
+ if(button)button.disabled=true;try{const {data,error}=await db.rpc("submit_daily_cash_close",{p_close_date:closeDate,p_counted_closing:counted,p_opening_balances:opening,p_notes:$("dailyCashNotes")?.value.trim()||null});if(error)throw error;if(!data)throw new Error("ڈرافٹ محفوظ ہونے کی تصدیق نہیں ہوئی۔");msg("کلوزنگ کا ڈرافٹ تیار ہوگیا۔ تفصیلی حساب دیکھ کر منظوری دیں۔",true);await dailyCashCloseModule();}catch(error){msg("کلوزنگ تیار نہیں ہوئی: "+(error?.message||String(error)));}finally{if(button)button.disabled=false;}
+}
+async function approveDailyCashClose(id){
+ const button=$("dailyCashApproveButton");if(button?.disabled)return;const note=$("dailyCashReviewNote")?.value.trim()||null;if(!confirm("کیا آپ نے پانچوں ذرائع کے اصل بیلنس اور فرق کی جانچ کر لی ہے؟ منظوری کے بعد یہ ریکارڈ تبدیل نہیں ہوگا۔"))return;if(button)button.disabled=true;
+ try{const {error}=await db.rpc("approve_daily_cash_close",{p_close_id:id,p_review_note:note});if(error)throw error;msg("روزانہ کلوزنگ منظور ہوگئی۔ اگلی کلوزنگ کا افتتاحی بیلنس اسی سے آئے گا۔",true);await dailyCashCloseModule();}catch(error){msg("کلوزنگ منظور نہیں ہوئی: "+(error?.message||String(error)));}finally{if(button)button.disabled=false;}
+}
+/* Admin-only, read-only Business Copilot UI. All report data remains database-authoritative. */
+function copilotMoney(value){
+ if(value===null||value===undefined||value==="")return "—";
+ const amount=Number(value);
+ if(!Number.isFinite(amount))return "—";
+ return "Rs "+amount.toLocaleString("en-PK",{minimumFractionDigits:0,maximumFractionDigits:2});
+}
+function copilotQuantity(value){
+ if(value===null||value===undefined||value==="")return "—";
+ const amount=Number(value);
+ if(!Number.isFinite(amount))return "—";
+ return amount.toLocaleString("en-PK",{maximumFractionDigits:2});
+}
+function copilotMetric(label,value,note=""){
+ return '<div class="copilot-metric"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+(note?'<small>'+esc(note)+'</small>':"")+'</div>';
+}
+async function businessCopilotModule(){
+ setTitle("بزنس کوپائلٹ");
+ $("moduleBody").innerHTML='<div class="card"><p class="muted">یہ سہولت صرف مجاز ایڈمن اکاؤنٹس کے لیے ہے۔ یہ ابتدائی deterministic مرحلہ ہے: ابھی کوئی generative AI model یا voice service فعال نہیں۔ فی الحال یہ صرف موجودہ اسٹاک اور ماہانہ انتظامی رپورٹ پڑھتی ہے؛ کوئی سیل، وصولی، خرچ یا دوسرا اندراج خود محفوظ نہیں کرتی۔</p><div id="copilotAccessStatus" class="warning">ایڈمن اجازت کی دوبارہ تصدیق ہو رہی ہے...</div></div>';
+ try{
+  const {data,error}=await db.rpc("is_assistant_admin");
+  if(error||data!==true){
+   $("copilotAccessStatus").textContent="اس اکاؤنٹ کو بزنس کوپائلٹ کی اجازت نہیں۔ رسائی روک دی گئی ہے۔";
+   return;
+  }
+  $("moduleBody").innerHTML=`
+   <div class="card copilot-shell">
+    <div><h3>کاروبار سے متعلق سوال پوچھیں</h3><p class="muted">اردو یا Roman Urdu میں مختصر سوال لکھیں۔ جواب موجودہ منظور شدہ رپورٹ سے آئے گا۔</p></div>
+    <label for="copilotQuestion">آپ کا سوال</label>
+    <textarea id="copilotQuestion" rows="3" maxlength="2000" placeholder="مثلاً: اس مہینے کا منافع بتائیں"></textarea>
+    <button id="copilotAskButton" type="button" onclick="askBusinessCopilot()">جواب حاصل کریں</button>
+    <div class="copilot-suggestions">
+     <button class="secondary" type="button" onclick="askBusinessCopilot('موجودہ تیار مال کا اسٹاک')">موجودہ تیار مال کا اسٹاک</button>
+     <button class="secondary" type="button" onclick="askBusinessCopilot('اس مہینے کا منافع')">اس مہینے کا منافع</button>
+     <button class="secondary" type="button" onclick="askBusinessCopilot('پچھلے مہینے کی رپورٹ')">پچھلے مہینے کی رپورٹ</button>
+    </div>
+    <div id="copilotAnswer" class="copilot-answer" role="status" aria-live="polite" aria-atomic="true"></div>
+   </div>
+   <div class="card"><strong>اہم حد</strong><p class="muted">منافع، وصولیاں، نقد اخراجات، بقایا اور مالکان کی نکاسی الگ الگ دکھائے جائیں گے۔ نقدی کی حرکت کو منافع نہ سمجھیں۔ جہاں رپورٹ تخمینی ہو، وہاں واضح نشاندہی ہوگی۔</p></div>`;
+ }catch(error){
+  $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے کوپائلٹ بند رکھا گیا ہے۔</div>';
+ }
+}
+function renderCopilotStock(payload){
+ const rows=Array.isArray(payload.data)?payload.data:[];
+ if(!rows.length)return '<div class="warning">اسٹاک رپورٹ میں کوئی قطار موصول نہیں ہوئی۔</div>';
+ const names={"500ml":"500ml","1.5L":"1.5L","6L":"6L"};
+ return '<div class="copilot-result"><h3>موجودہ تیار مال</h3><p class="muted">رپورٹ کی تاریخ: '+esc(payload.as_of_date||"—")+' ('+esc(payload.time_zone||"") +')</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>دستیاب مقدار</th><th>اکائی</th></tr>'+
+ rows.map(row=>'<tr><td>'+esc(names[row.product_type]||row.product_type||"—")+'</td><td><strong>'+esc(copilotQuantity(row.available_quantity))+'</strong></td><td>'+esc(row.unit||"—")+'</td></tr>').join("")+
+ '</table></div><p class="muted">یہ مقدار ڈیٹابیس کے موجودہ تیار مال کے حساب سے ہے۔</p></div>';
+}
+function renderCopilotMonthly(payload){
+ const d=payload.data||{},pnl=d.profit_and_loss||{};
+ const period=payload.period||{};
+ const estimate=pnl.net_profit_is_estimated===true?"تخمینی منافع":"رپورٹ شدہ منافع";
+ let html='<div class="copilot-result"><h3>ماہانہ انتظامی رپورٹ</h3><p class="muted">مدت: '+esc(period.start||"—")+' تا '+esc(period.end||"—")+'</p>';
+ html+='<div class="copilot-result-grid">';
+ html+=copilotMetric(estimate,copilotMoney(pnl.net_profit));
+ html+=copilotMetric("درج شدہ وصولیاں",copilotMoney(d.recorded_collections));
+ html+=copilotMetric("درج شدہ نقد اخراجات",copilotMoney(d.recorded_cash_outflows));
+ html+=copilotMetric("نقدی کی خالص حرکت",copilotMoney(d.recorded_net_cash_movement),"یہ منافع نہیں ہے۔");
+ html+=copilotMetric("کل بقایا / وصول طلب",copilotMoney(d.receivables));
+ html+=copilotMetric("کل واجبات",copilotMoney(d.payables));
+ html+=copilotMetric("مالکان کی نکاسی",copilotMoney(d.owner_withdrawals),"خرچ یا منافع میں کمی کے طور پر دوبارہ شمار نہیں۔");
+ html+=copilotMetric("مہینے کی حیثیت",d.month_closed===true?"بند شدہ":"ابھی بند نہیں");
+ html+='</div>';
+ if(pnl.products&&typeof pnl.products==="object"){
+  const productRows=Object.entries(pnl.products).map(([name,row])=>'<tr><td>'+esc(name)+'</td><td>'+esc(copilotQuantity(row.quantity))+'</td><td>'+esc(copilotMoney(row.revenue))+'</td><td>'+esc(copilotMoney(row.average_sale_price))+'</td></tr>').join("");
+  if(productRows)html+='<h4>پیک شدہ مصنوعات کی رپورٹ</h4><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>فروخت مقدار</th><th>آمدن</th><th>اوسط قیمت</th></tr>'+productRows+'</table></div>';
+ }
+ if(pnl.net_profit_is_estimated===true||pnl.counter_water_usage_is_estimated===true){
+  html+='<div class="warning"><strong>تخمینے کی وضاحت</strong><p>اس رپورٹ میں ایک یا زیادہ اعداد تخمینی ہیں۔ اسے حتمی یا مکمل حساب نہ سمجھیں۔</p></div>';
+ }
+ if(Array.isArray(pnl.missing_costs)&&pnl.missing_costs.length){
+  html+='<div class="warning"><strong>نامکمل لاگتیں</strong><ul>'+pnl.missing_costs.map(item=>'<li>'+esc(typeof item==="string"?item:JSON.stringify(item))+'</li>').join("")+'</ul></div>';
+ }
+ if(d.cash_balance_available===false&&d.cash_balance_note){
+  html+='<div class="warning"><strong>نقد بیلنس دستیاب نہیں</strong><p>'+esc(d.cash_balance_note)+'</p></div>';
+ }
+ if(Array.isArray(d.quality_flags)&&d.quality_flags.length){
+  html+='<div class="card"><strong>رپورٹ کی حدود</strong><ul>'+d.quality_flags.map(flag=>'<li>'+esc(flag)+'</li>').join("")+'</ul></div>';
+ }
+ if(pnl.notes)html+='<details class="copilot-notes"><summary>رپورٹ کی تفصیلی وضاحت</summary><p>'+esc(pnl.notes)+'</p></details>';
+ html+='<p class="muted">ماخذ: موجودہ انتظامی ڈیش بورڈ اور موجودہ P&L رپورٹ۔ کوپائلٹ نے الگ حسابی نظام نہیں بنایا۔</p></div>';
+ return html;
+}
+async function askBusinessCopilot(suggestedQuestion=null){
+ const answer=$("copilotAnswer");
+ if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;
+ const input=$("copilotQuestion");
+ const question=String(suggestedQuestion??input?.value??"").trim();
+ if(!question){answer.textContent="پہلے اپنا سوال لکھیں۔";input?.focus();return;}
+ if(question.length>2000){answer.textContent="سوال 2000 حروف سے کم رکھیں۔";return;}
+ if(input&&suggestedQuestion)input.value=question;
+ const button=$("copilotAskButton");
+ if(button?.disabled)return;
+ if(button)button.disabled=true;
+ answer.textContent="رپورٹ محفوظ طریقے سے حاصل کی جا رہی ہے...";
+ try{
+  const {data:membership,error:membershipError}=await db.rpc("is_assistant_admin");
+  if(membershipError||membership!==true)throw new Error("ACCESS_DENIED");
+  const {data,error}=await db.functions.invoke("business-copilot-read",{body:{text:question}});
+  if(error){
+   const status=error.context?.status||error.status||0;
+   if(status===403)throw new Error("ACCESS_DENIED");
+   if(status===429)throw new Error("RATE_LIMITED");
+   throw new Error("SERVICE_UNAVAILABLE");
+  }
+  if(!data||typeof data!=="object")throw new Error("INVALID_RESPONSE");
+  if(data.status==="navigate"){
+   const allowedModules=new Set(["customers","stores","delivery","sales","finished","finance","expenses","income","raw","tanker","returns","workers","dailyCashClose","monthClose","ownerWithdrawals","lowStock","billing","complaints","settings"]);
+   if(!allowedModules.has(data.module))throw new Error("INVALID_RESPONSE");
+   if(typeof window.showAppToast==="function")showAppToast("انتظامی حصہ کھولا جا رہا ہے: "+String(data.title||"منتخب ماڈیول"),"success");
+   await openModule(data.module);
+   return;
+  }
+  if(data.status==="needs_clarification"){
+   answer.innerHTML='<div class="warning">'+esc(data.message||"مزید وضاحت درکار ہے۔")+'</div>';
+   return;
+  }
+  if(data.status==="navigate"){
+   const allowedModules=new Set(["customers","stores","delivery","sales","finished","finance","expenses","income","raw","tanker","returns","workers","dailyCashClose","monthClose","ownerWithdrawals","lowStock","billing","complaints","settings"]);
+   if(typeof data.module!=="string"||!allowedModules.has(data.module))throw new Error("INVALID_RESPONSE");
+   openModule(data.module);
+   return;
+  }
+  if(data.status!=="answer")throw new Error("INVALID_RESPONSE");
+  if(data.intent==="finished_stock")answer.innerHTML=renderCopilotStock(data);
+  else if(data.intent==="monthly_business_review")answer.innerHTML=renderCopilotMonthly(data);
+  else answer.textContent="یہ جواب اس وقت دستیاب نہیں۔";
+ }catch(error){
+  const code=error?.message||"";
+  answer.textContent=code==="ACCESS_DENIED"?"اس اکاؤنٹ کی کوپائلٹ اجازت فعال نہیں۔":code==="RATE_LIMITED"?"درخواستوں کی حد پوری ہوگئی؛ ایک منٹ بعد دوبارہ کوشش کریں۔":"جواب دستیاب نہیں۔ سروس ابھی فعال نہ ہونے یا نیٹ ورک مسئلے کی وجہ سے درخواست مکمل نہیں ہوئی۔";
+ }finally{
+  if(button)button.disabled=false;
+ }
+}
+
 async function openModule(name){
  // Admin modules must never open from a customer session, even if called manually.
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"){console.warn("Blocked admin module access outside an admin session.");return;}
@@ -1607,6 +1850,7 @@ async function openModule(name){
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
  setTitle("");
  if(name==="customers")return customersModule();
+ if(name==="stores")return storesModule();
  if(name==="delivery")return deliveryModule();
  if(name==="billing")return billingModule();
  if(name==="raw")return rawMaterialsModule();
@@ -1616,6 +1860,7 @@ async function openModule(name){
  if(name==="monthlyAccounts")return monthlyUnregisteredModule();
  if(name==="returns")return productReturnsModule();
  if(name==="finished")return stockModule("finished");
+ if(name==="lowStock")return lowStockModule();
  if(name==="sales")return salesModule();
  if(name==="expenses")return moneyModule("expenses");
  if(name==="income")return moneyModule("income");
@@ -1627,6 +1872,75 @@ async function openModule(name){
  if(name==="settings")return settingsModule();
  if(name==="ownerWithdrawals")return ownerWithdrawalsModule();
  if(name==="monthClose")return monthCloseModule();
+ if(name==="dailyCashClose")return dailyCashCloseModule();
+ if(name==="copilot")return businessCopilotModule();
+}
+
+/* دکانوں کا رجسٹر — صرف نقد/فوری فروخت کی شناخت؛ ادھار کی سہولت نہیں */
+let storeEditingId=null;
+let businessStoreCache=[];
+async function storesModule(){
+ setTitle("دکانوں کا رجسٹر");
+ storeEditingId=null;
+ $("moduleBody").innerHTML=`
+ <p class="muted">یہاں صرف دکان/خریدار کا نام اور رابطہ محفوظ ہوگا تاکہ نقد یا فوری ادائیگی والی سیل اور بعد کی واپسی اسی دکان سے منسلک رہے۔ یہ ماڈیول ادھار یا کریڈٹ کھاتہ نہیں بناتا۔ دکان حذف نہیں ہوگی؛ ضرورت پر غیر فعال کی جائے گی۔</p>
+ <div class="card">
+  <h3 id="storeFormTitle">نئی دکان درج کریں</h3>
+  <label for="storeName">دکان کا نام *</label><input id="storeName" maxlength="120" placeholder="دکان / خریدار کا نام">
+  <label for="storeMobile">موبائل نمبر</label><input id="storeMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
+  <label for="storeAddress">پتہ / علاقہ</label><textarea id="storeAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea>
+  <button id="storeSaveButton" onclick="saveBusinessStore()">دکان محفوظ کریں</button>
+  <button class="secondary" onclick="cancelStoreEdit()">منسوخ / نیا اندراج</button>
+ </div>
+ <div class="card"><h3>دکانوں کی فہرست</h3><div id="storeList">فہرست لوڈ ہو رہی ہے...</div></div>`;
+ await loadBusinessStores();
+}
+function cancelStoreEdit(){
+ storeEditingId=null;
+ $("storeName").value="";$("storeMobile").value="";$("storeAddress").value="";
+ $("storeFormTitle").textContent="نئی دکان درج کریں";
+ $("storeSaveButton").textContent="دکان محفوظ کریں";
+}
+async function saveBusinessStore(){
+ const name=$("storeName").value.trim(),mobile=$("storeMobile").value.trim(),address=$("storeAddress").value.trim();
+ if(name.length<2||name.length>120){msg("دکان کا نام کم از کم دو اور زیادہ سے زیادہ 120 حروف میں درج کریں۔");$("storeName").focus();return;}
+ if(mobile.length>30||address.length>300){msg("موبائل یا پتہ مقررہ حد سے زیادہ ہے۔");return;}
+ const button=$("storeSaveButton");if(button?.disabled)return;if(button)button.disabled=true;
+ try{
+  if(storeEditingId){
+   const {data,error}=await db.from("business_stores").update({store_name:name,mobile:mobile||null,address:address||null}).eq("id",storeEditingId).select("id").maybeSingle();
+   if(error)throw error;if(!data)throw new Error("دکان کا ریکارڈ تبدیل نہیں ہوا۔");
+   msg("دکان کی معلومات محفوظ ہوگئیں۔",true);
+  }else{
+   const {data,error}=await db.from("business_stores").insert({store_name:name,mobile:mobile||null,address:address||null,created_by:user.id,credit_approved:false}).select("id").single();
+   if(error)throw error;if(!data?.id)throw new Error("دکان محفوظ ہونے کی تصدیق نہیں ہوئی۔");
+   msg("نئی دکان محفوظ ہوگئی۔",true);
+  }
+  cancelStoreEdit();await loadBusinessStores();
+ }catch(e){msg("دکان محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
+ finally{if(button)button.disabled=false;}
+}
+async function loadBusinessStores(){
+ const {data,error}=await db.from("business_stores").select("id,store_name,mobile,address,is_active,created_at").order("store_name");
+ if(error){$("storeList").textContent="دکانوں کی فہرست نہیں آئی: "+error.message;return;}
+ businessStoreCache=data||[];
+ if(!businessStoreCache.length){$("storeList").innerHTML='<div class="customer-empty">ابھی کوئی دکان درج نہیں۔ پہلی دکان اوپر والے فارم سے شامل کریں۔</div>';return;}
+ $("storeList").innerHTML='<div class="tablewrap"><table><tr><th>دکان</th><th>موبائل</th><th>پتہ</th><th>حیثیت</th><th>عمل</th></tr>'+
+ businessStoreCache.map(st=>'<tr><td>'+esc(st.store_name)+'</td><td>'+esc(st.mobile||"—")+'</td><td>'+esc(st.address||"—")+'</td><td>'+(st.is_active?"فعال":"غیر فعال")+'</td><td><button class="secondary" onclick="editBusinessStore('+Number(st.id)+')">ترمیم</button> <button class="secondary" onclick="toggleBusinessStore('+Number(st.id)+','+String(!!st.is_active)+')">'+(st.is_active?"غیر فعال کریں":"فعال کریں")+'</button></td></tr>').join("")+
+ '</table></div>';
+}
+function editBusinessStore(id){
+ const st=businessStoreCache.find(x=>Number(x.id)===Number(id));if(!st)return;
+ storeEditingId=Number(id);$("storeName").value=st.store_name||"";$("storeMobile").value=st.mobile||"";$("storeAddress").value=st.address||"";
+ $("storeFormTitle").textContent="دکان کی معلومات میں ترمیم";$("storeSaveButton").textContent="تبدیلیاں محفوظ کریں";
+ $("storeName").focus();
+}
+async function toggleBusinessStore(id,isActive){
+ const next=!isActive;
+ if(!confirm(next?"کیا یہ دکان دوبارہ فعال کرنی ہے؟":"کیا یہ دکان نئی سیل کے لیے غیر فعال کرنی ہے؟ پرانی سیل اور ریکارڈ محفوظ رہیں گے۔"))return;
+ const {data,error}=await db.from("business_stores").update({is_active:next}).eq("id",id).select("id").maybeSingle();
+ if(error||!data){msg("دکان کی حیثیت تبدیل نہیں ہوئی: "+(error?.message||"ریکارڈ نہیں ملا"));return;}
+ msg(next?"دکان فعال ہوگئی۔":"دکان غیر فعال ہوگئی؛ پرانی ہسٹری برقرار ہے۔",true);await loadBusinessStores();
 }
 
 /* گاہک */
@@ -2610,7 +2924,8 @@ async function loadStock(type){
  ]);
  if(summaryError||ae||pre){$("moduleTable").textContent="اسٹاک کا مکمل حساب لوڈ نہیں ہوا: "+(summaryError||ae||pre).message;return}
  const summaries=(summary||[]).map(r=>`<tr><td>${esc(r.product_type)}</td><td>${Number(r.manual_stock)||0}</td><td>${Number(r.production_stock)||0}</td><td>${Number(r.sold_quantity)||0}</td><td>${Number(r.adjustment_quantity)||0}</td><td><b>${Number(r.available_quantity)||0}</b></td><td>${r.unit==="bottle"?"بوتل":"کارٹن"}</td></tr>`).join("");
- $("moduleTable").innerHTML="<h3>موجودہ تیار مال کا خلاصہ</h3><table><tr><th>پروڈکٹ</th><th>پہلے سے درج ابتدائی اسٹاک</th><th>پروڈکشن سے تیار</th><th>فروخت</th><th>درستگی</th><th>باقی</th><th>یونٹ</th></tr>"+summaries+"</table>"+
+ const finishedThresholdHtml=await stockThresholdAlertHtml("finished",(summary||[]).map(r=>({item_key:r.product_type,label:r.product_type,quantity:Number(r.available_quantity)||0,unit:r.unit==="bottle"?"بوتل":"کارٹن"})));
+ $("moduleTable").innerHTML=finishedThresholdHtml+"<h3>موجودہ تیار مال کا خلاصہ</h3><table><tr><th>پروڈکٹ</th><th>پہلے سے درج ابتدائی اسٹاک</th><th>پروڈکشن سے تیار</th><th>فروخت</th><th>درستگی</th><th>باقی</th><th>یونٹ</th></tr>"+summaries+"</table>"+
  "<h3>پہلے سے موجود ابتدائی اسٹاک کا محفوظ ریکارڈ</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+
  (data||[]).map(r=>`<tr><td>${esc(r.entry_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity}</td><td>${esc(r.unit)}</td></tr>`).join("")+"</table>"+
  "<h3>پروڈکشن کی تازہ انٹریاں</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+
@@ -2643,6 +2958,47 @@ const rawMaterialUnits={
  sticker:"piece",sticker_500ml:"kg",sticker_1_5l_6l:"kg"
 };
 const rawMaterialYieldPerKg=Object.freeze({sticker_500ml:1900,sticker_1_5l_6l:1100});
+const lowStockRawItems=[
+ ["bottle_500ml","500ml خالی بوتل","بوتل"],["cap_500ml","500ml ڈھکن","عدد"],
+ ["bottle_1_5l","1.5L خالی بوتل","بوتل"],["cap_1_5l","1.5L ڈھکن","عدد"],
+ ["bottle_6l","6L خالی بوتل","بوتل"],["cap_6l","6L ڈھکن","عدد"],
+ ["carton_500ml","500ml کارٹن","کارٹن"],["carton_1_5l","1.5L کارٹن","کارٹن"],
+ ["tape_bundle","سرخ ٹیپ کا بنڈل","بنڈل"],["sticker_500ml","500ml اسٹیکر","اسٹیکر"],
+ ["sticker_1_5l_6l","1.5L / 6L مشترکہ اسٹیکر","اسٹیکر"],["cap_19l","19L ڈھکن","عدد"]
+];
+const lowStockFinishedItems=[["500ml","500ml تیار کارٹن","کارٹن"],["1.5L","1.5L تیار کارٹن","کارٹن"],["6L","6L تیار بوتل","بوتل"]];
+async function stockThresholdAlertHtml(stockType,stockRows){
+ const {data,error}=await db.from("stock_reorder_levels").select("item_key,min_quantity,unit,is_enabled").eq("stock_type",stockType).eq("is_enabled",true);
+ if(error)return '<div class="warning">کم اسٹاک وارننگ لوڈ نہیں ہوئی: '+esc(error.message)+'</div>';
+ const byKey=new Map((stockRows||[]).map(r=>[r.item_key,r]));
+ const alerts=(data||[]).filter(level=>{const current=byKey.get(level.item_key);return current&&Number(current.quantity)<=Number(level.min_quantity);});
+ if(!alerts.length)return '<div class="muted">مقررہ حد کے مطابق فی الحال کوئی کم اسٹاک وارننگ نہیں۔ جن اشیاء کی حد مقرر نہیں، وہ اس جانچ میں شامل نہیں۔</div>';
+ return '<div class="warning"><b>کم اسٹاک کی وارننگ</b><ul>'+alerts.map(level=>{const current=byKey.get(level.item_key);return '<li>'+esc(current.label||current.item_key)+': باقی '+Number(current.quantity).toLocaleString("en-US",{maximumFractionDigits:3})+' '+esc(level.unit)+' — کم از کم حد '+Number(level.min_quantity).toLocaleString("en-US",{maximumFractionDigits:3})+'</li>';}).join("")+'</ul></div>';
+}
+async function lowStockModule(){
+ setTitle("کم اسٹاک کی وارننگ — کم از کم مقدار");
+ const {data,error}=await db.from("stock_reorder_levels").select("stock_type,item_key,min_quantity,unit,is_enabled");
+ if(error){$("moduleBody").textContent="کم از کم مقدار کی سیٹنگز لوڈ نہیں ہوئیں: "+error.message;return;}
+ const existing=new Map((data||[]).map(r=>[r.stock_type+":"+r.item_key,r]));
+ const renderRows=(type,items)=>items.map(([key,label,unit])=>{const row=existing.get(type+":"+key),enabled=!!row?.is_enabled;return '<tr><td>'+esc(label)+'</td><td><input type="number" id="min_'+type+'_'+key+'" min="0" step="0.001" value="'+(row?Number(row.min_quantity):'')+'" placeholder="حد درج کریں" aria-label="'+esc(label)+' کی کم از کم مقدار"></td><td>'+esc(unit)+'</td><td><input type="checkbox" id="enable_'+type+'_'+key+'" '+(enabled?'checked':'')+' aria-label="'+esc(label)+' کی وارننگ فعال کریں"></td><td><button class="secondary" type="button" onclick="saveStockReorderLevel(\''+type+'\',\''+key+'\')">محفوظ</button></td></tr>';}).join("");
+ $("moduleBody").innerHTML='<p class="muted">ہر شے کی اپنی کم از کم مقدار درج کریں۔ خالی یا غیر فعال حد پر کوئی وارننگ نہیں آئے گی۔ نظام کوئی مقدار خود مقرر نہیں کرتا؛ تیار مال کارٹن/بوتل اور خام مال اپنی متعلقہ اکائی میں ناپا جاتا ہے۔</p>'+
+ '<div class="card"><h3>خام مال کی کم از کم مقدار</h3><div class="tablewrap"><table><tr><th>خام مال</th><th>کم از کم مقدار</th><th>اکائی</th><th>وارننگ فعال</th><th>عمل</th></tr>'+renderRows("raw",lowStockRawItems)+'</table></div></div>'+
+ '<div class="card"><h3>تیار مال کی کم از کم مقدار</h3><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>کم از کم مقدار</th><th>اکائی</th><th>وارننگ فعال</th><th>عمل</th></tr>'+renderRows("finished",lowStockFinishedItems)+'</table></div></div>'+
+ '<p class="muted">محفوظ کرنے کے بعد متعلقہ خام مال یا تیار مال کے اسٹاک صفحے پر وارننگ نظر آئے گی۔</p>';
+}
+async function saveStockReorderLevel(stockType,itemKey){
+ const allowed=(stockType==="raw"?lowStockRawItems:stockType==="finished"?lowStockFinishedItems:[]).find(x=>x[0]===itemKey);
+ if(!allowed){msg("اسٹاک کی قسم یا شے درست نہیں۔");return;}
+ const input=$("min_"+stockType+"_"+itemKey),enabled=$("enable_"+stockType+"_"+itemKey)?.checked===true;
+ const value=input?.value.trim()===""?null:Number(input?.value);
+ if(enabled&&(!Number.isFinite(value)||value<=0)){msg("وارننگ فعال کرنے کے لیے صفر سے زیادہ کم از کم مقدار درج کریں۔");input?.focus();return;}
+ if(value!==null&&(!Number.isFinite(value)||value<0)){msg("کم از کم مقدار صفر یا اس سے زیادہ ہونی چاہیے۔");input?.focus();return;}
+ try{
+  if(value===null&&!enabled){const {error}=await db.from("stock_reorder_levels").delete().eq("stock_type",stockType).eq("item_key",itemKey);if(error)throw error;}
+  else{const {error}=await db.from("stock_reorder_levels").upsert({stock_type:stockType,item_key:itemKey,min_quantity:value,unit:allowed[2],is_enabled:enabled,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"stock_type,item_key"});if(error)throw error;}
+  msg("کم اسٹاک کی حد محفوظ ہوگئی۔",true);
+ }catch(e){msg("حد محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
+}
 async function rawMaterialsModule(){
  setTitle("خام مال کی خریداری");
  $("moduleBody").innerHTML=
@@ -2776,6 +3132,7 @@ async function loadRawMaterialPurchases(){
  });
  const totalRawStockValue=valuationRows.reduce((n,r)=>n+(r.value||0),0);
  const shortages=valuationRows.filter(r=>r.remaining!==null&&r.remaining<0);
+ const rawThresholdHtml=await stockThresholdAlertHtml("raw",valuationRows.map(r=>({item_key:r.key,label:r.label,quantity:r.remaining,unit:r.unit})));
  const rawStockValuationBox=$("rawStockValuation");
  if(rawStockValuationBox)rawStockValuationBox.innerHTML=
   '<div class="stat">باقی خام مال کی درج شدہ تخمینی مالیت <b>'+money(totalRawStockValue)+'</b><small>صرف موجودہ مثبت مقدار × اوسط درج شدہ فی اکائی لاگت؛ یہ رقم منافع میں دوبارہ خرچ نہیں کی گئی۔</small></div>'+
@@ -2784,7 +3141,7 @@ async function loadRawMaterialPurchases(){
   '</table></div>'+
   (shortages.length?'<div class="warning">خام مال کے اسٹاک میں کمی/منفی بیلنس: '+shortages.map(r=>esc(r.label)+" ("+r.remaining.toLocaleString("en-US",{maximumFractionDigits:2})+")").join("، ")+'۔ انٹری اور پیداوار دوبارہ چیک کریں۔</div>':"");
 
- $("rawStockBalance").innerHTML='<div class="grid">'+balanceKeys.map(k=>{
+ $("rawStockBalance").innerHTML=rawThresholdHtml+'<div class="grid">'+balanceKeys.map(k=>{
   const remaining=purchased(k)-used[k];
   const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k==="sticker"||k.startsWith("sticker_")?"اسٹیکر":k.startsWith("cap_")?"عدد":"بوتل";
   return '<div class="stat">'+rawMaterialLabels[k]+'<br><b>'+remaining.toLocaleString("en-US",{maximumFractionDigits:2})+' '+unit+'</b><small>'+(k==="tape_bundle"?"ایک بنڈل = 70 کارٹن":"")+'</small></div>';
@@ -2806,7 +3163,7 @@ async function tankerPurchaseModule(){
  '<div id="tankerOpeningFields" class="hidden"><input id="tankOpeningLitres" type="number" min="0.01" step="0.01" placeholder="ابتدائی پانی کے لیٹر">'+
  '<input id="tankOpeningValue" type="number" min="0.01" step="0.01" placeholder="ابتدائی پانی کی کل مالیت (روپے)"></div>'+
  '<button id="tankSaveButton" onclick="saveTankerPurchase()">اندراج محفوظ کریں</button></div>'+
- '<div class="card"><h3>ٹنکی کی حقیقی پیمائش</h3><p class="muted">پہلے درست ٹنکی منتخب کریں، پھر خود ناپے ہوئے لیٹر درج کریں۔ اندازہ درج نہ کریں۔</p><label>کس ٹنکی کی پیمائش ہے؟</label><select id="tankMeasureCode"><option value="shop_counter">دکان والی ٹنکی — 19L + 6L</option><option value="product_filling">پروڈکشن والی ٹنکی — 500ml + 1.5L</option></select><input id="tankMeasuredLitres" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ناپی ہوئی مقدار (لیٹر)"><button id="tankMeasureSaveButton" onclick="saveWaterTankMeasurement()">حقیقی اسٹاک محفوظ کریں</button></div>';
+ '<div class="card"><h3>ٹنکی کی حقیقی پیمائش کی درخواست</h3><p class="muted">خود ناپی ہوئی مقدار درج کریں۔ یہ درخواست بنے گی؛ منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا۔</p><label>کس ٹنکی کی پیمائش ہے؟</label><select id="tankMeasureCode"><option value="shop_counter">دکان والی ٹنکی — 19L + 6L</option><option value="product_filling">پروڈکشن والی ٹنکی — 500ml + 1.5L</option></select><input id="tankMeasuredLitres" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ناپی ہوئی مقدار (لیٹر)"><button id="tankMeasureSaveButton" onclick="saveWaterTankMeasurement()">منظوری کے لیے جمع کریں</button></div>';
  $("tankCount").addEventListener("input",updateTankerTotal);$("tankRate").addEventListener("input",updateTankerTotal);
  await loadTankerPurchases();
 }
@@ -2927,10 +3284,17 @@ async function loadTankerPurchases(){
  const physicalCard=physicalTank?'<div class="stat"><b>دکان کی ٹنکی — فزیکل پیمائش کے بعد موجودہ حساب</b><br><strong>'+fmtLitres(physicalTank.current_balance_litres)+'</strong><small>آخری ناپ: '+fmtLitres(physicalTank.measured_litres)+' — '+esc(physicalTank.measured_at)+'<br>پیمائش کے وقت فرق: '+fmtLitres(physicalTank.variance_litres)+'</small></div>':'<div class="stat warning"><b>دکان کی ٹنکی — فزیکل اسٹاک دستیاب نہیں</b><small>'+esc(physicalTankError||"ابھی کوئی پیمائش درج نہیں ہوئی۔")+'</small></div>';
  const physicalFillCard=physicalFill?'<div class="stat"><b>پروڈکشن والی ٹنکی — '+(physicalFill.measured_at?'فزیکل پیمائش کے بعد موجودہ حساب':'لیجر تخمینہ — غیر مصدقہ')+'</b><br><strong>'+fmtLitres(physicalFill.current_balance_litres)+'</strong><small>'+(physicalFill.measured_at?'آخری ناپ: '+fmtLitres(physicalFill.measured_litres)+' — '+esc(physicalFill.measured_at)+'<br>پیمائش کے وقت فرق: '+fmtLitres(physicalFill.variance_litres):'ابھی حقیقی پیمائش درج نہیں ہوئی؛ یہ صرف ریکارڈ شدہ آمد و استعمال کا حساب ہے۔')+'</small></div>':'<div class="stat warning"><b>پروڈکشن والی ٹنکی کا حساب دستیاب نہیں</b><small>'+esc(physicalFillError||"حساب لوڈ نہیں ہوا۔")+'</small></div>';
  const legacyShopCard=physicalTank?'':'<div class="stat"><b>دکان والی ٹنکی — پرانا لیجر تخمینہ (غیر مصدقہ)</b><br><strong>'+fmtLitres(shopBalance)+'</strong><small>کل درج دستیاب: '+fmtLitres(shopAvailable)+' — درج استعمال: '+fmtLitres(shopConsumed)+'</small></div>';
+ const requestResult=await db.from("water_tank_measurement_requests").select("id,tank_code,measured_at,measured_litres,ledger_litres,variance_litres,note,status,review_note,reviewed_at,created_at").order("created_at",{ascending:false}).limit(20);
+ const requestStatusLabel={pending:"منظوری باقی",approved:"منظور",rejected:"مسترد"};
+ const requestHtml=requestResult.error
+  ?'<div class="warning">پیمائش کی درخواستوں کی فہرست لوڈ نہیں ہوئی: '+esc(requestResult.error.message)+'</div>'
+  :'<h3>فزیکل پیمائش — منظوری اور مصالحت</h3><p class="muted">فرق = فزیکل مقدار منفی لیجر بیلنس۔ صرف منظور شدہ پیمائش موجودہ ٹنکی بیلنس کی بنیاد بنتی ہے؛ مسترد یا زیرِ التوا درخواست لیجر کو تبدیل نہیں کرتی۔</p><div class="tablewrap"><table><tr><th>وقت</th><th>ٹنکی</th><th>فزیکل مقدار</th><th>اس وقت لیجر</th><th>فرق</th><th>حالت / وجہ</th><th>عمل</th></tr>'+
+  (requestResult.data||[]).map(r=>'<tr><td>'+esc(new Date(r.measured_at).toLocaleString("ur-PK"))+'</td><td>'+ (r.tank_code==="shop_counter"?"دکان والی":"پروڈکشن والی")+'</td><td>'+fmtLitres(r.measured_litres)+'</td><td>'+fmtLitres(r.ledger_litres)+'</td><td><b>'+fmtLitres(r.variance_litres)+'</b></td><td>'+requestStatusLabel[r.status]+" — "+esc(r.note)+(r.review_note?" — "+esc(r.review_note):"")+(r.reviewed_at?" — جائزہ: "+esc(new Date(r.reviewed_at).toLocaleString("ur-PK")):"")+'</td><td>'+(r.status==="pending"?'<button class="secondary" onclick="approveWaterTankMeasurement('+Number(r.id)+')">منظور کریں</button> <button class="danger" onclick="rejectWaterTankMeasurement('+Number(r.id)+')">مسترد کریں</button>':(r.status==="approved"?"منظور شدہ پیمائش":"—"))+'</td></tr>').join("")+
+  '</table></div>';
  $("moduleTable").innerHTML=
  '<div class="grid">'+
  physicalCard+physicalFillCard+legacyShopCard+
- '</div><h3>ٹینکر خریداری اور ابتدائی پانی کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>اندراج</th><th>مقدار</th><th>فی ٹینکر / مالیت</th><th>کل رقم</th><th>ادائیگی / تفصیل</th></tr>'+
+ '</div>'+requestHtml+'<h3>ٹینکر خریداری اور ابتدائی پانی کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>اندراج</th><th>مقدار</th><th>فی ٹینکر / مالیت</th><th>کل رقم</th><th>ادائیگی / تفصیل</th></tr>'+
  (opening||[]).map(r=>'<tr><td>'+esc(r.as_of_date)+'</td><td>'+({"product_filling":"پروڈکشن والی ٹنکی — 500ml / 1.5L","shop_counter":"دکان والی ٹنکی — 19L / 6L"}[r.water_use]||esc(r.water_use))+' — ابتدائی اسٹاک</td><td>'+Number(r.litres)+' لیٹر</td><td>—</td><td>'+money(r.total_value)+'</td><td>—</td></tr>').join("")+
  (rows||[]).map(r=>'<tr><td>'+esc(r.purchase_date)+'</td><td>'+({"product_filling":"پروڈکشن والی ٹنکی — 500ml / 1.5L","shop_counter":"دکان والی ٹنکی — 19L / 6L"}[r.water_use]||esc(r.water_use))+' — خریداری</td><td>'+fmtLitres(Number(r.tanker_count)*1000)+'</td><td>'+money(r.rate_per_tanker)+'</td><td>'+money(r.total_amount)+'</td><td>'+({"cash":"نقد","bank":"بینک","jazzcash":"جاز کیش","easypaisa":"ایزی پیسہ","other":"دیگر"}[r.payment_method]||esc(r.payment_method||"—"))+(r.details?" — "+esc(r.details):"") +'</td></tr>').join("")+
  '</table></div>';
@@ -2942,27 +3306,41 @@ async function saveWaterTankMeasurement(){
  if(!input||input.value.trim()===""||!Number.isFinite(litres)||litres<0){msg("ٹینکی میں موجود درست لیٹر مقدار درج کریں۔");return;}
  if(button?.disabled)return;
  const tankLabel=tankCode==="shop_counter"?"دکان والی ٹنکی":"پروڈکشن والی ٹنکی";
- if(!confirm("کیا آپ نے "+tankLabel+" خود ناپی ہے اور "+litres+" لیٹر کی تصدیق کرتے ہیں؟"))return;
+ if(!confirm("کیا آپ نے "+tankLabel+" خود ناپی ہے اور "+litres+" لیٹر کی تصدیق کرتے ہیں؟ یہ منظوری کی درخواست بنے گی؛ ابھی لیجر تبدیل نہیں ہوگا۔"))return;
  if(button)button.disabled=true;
  try{
-  const viewName=tankCode==="shop_counter"?"shop_water_tank_current_balance":"product_filling_water_tank_current_balance";
-  const current=await db.from(viewName).select("current_balance_litres").maybeSingle();
-  if(current.error)throw current.error;
-  if(!current.data)throw new Error("اس ٹنکی کا موجودہ لیجر بیلنس دستیاب نہیں۔");
-  const result=await db.from("water_tank_measurements").insert({
-   tank_code:tankCode,
-   measured_litres:litres,
-   ledger_litres:Number(current.data.current_balance_litres),
-   measurement_method:"manual_gauge",
-   note:"ایڈمن کی جانب سے "+tankLabel+" کی دستی فزیکل پیمائش۔",
-   entered_by:user?.id||null
-  }).select("id").single();
+  const result=await db.rpc("submit_water_tank_measurement_request",{
+   p_tank_code:tankCode,p_measured_litres:litres,
+   p_note:"ایڈمن کی جانب سے "+tankLabel+" کی دستی فزیکل پیمائش۔"
+  });
   if(result.error)throw result.error;
   input.value="";
-  msg(tankLabel+" کی حقیقی پیمائش محفوظ ہوگئی۔ آئندہ آمد و استعمال اسی تصدیق شدہ مقدار سے شمار ہوگا۔",true);
+  msg(tankLabel+" کی پیمائش منظوری کے لیے جمع ہوگئی۔ منظوری سے پہلے لیجر میں کوئی تبدیلی نہیں ہوگی۔",true);
   await loadTankerPurchases();
- }catch(e){msg("حقیقی اسٹاک محفوظ نہیں ہوا: "+(e?.message||String(e)));}
+ }catch(e){msg("پیمائش کی درخواست جمع نہیں ہوئی: "+(e?.message||String(e)));}
  finally{if(button)button.disabled=false;}
+}
+async function approveWaterTankMeasurement(id){
+ if(!Number.isInteger(Number(id))||Number(id)<=0)return;
+ if(!confirm("کیا آپ اس فزیکل پیمائش، لیجر بیلنس اور فرق کی جانچ کرکے اسے منظور کرتے ہیں؟ منظوری کے بعد یہ پیمائش ٹنکی کے حساب کی بنیاد بنے گی۔"))return;
+ try{
+  const result=await db.rpc("approve_water_tank_measurement_request",{p_request_id:Number(id),p_review_note:null});
+  if(result.error)throw result.error;
+  msg("پیمائش منظور ہوگئی؛ اب اس کے بعد کی آمد و استعمال کے ساتھ ٹنکی کا بیلنس دوبارہ حساب ہوگا۔",true);
+  await Promise.all([loadTankerPurchases(),loadTodaySummary()]);
+ }catch(e){msg("پیمائش منظور نہیں ہوئی: "+(e?.message||String(e)));}
+}
+async function rejectWaterTankMeasurement(id){
+ if(!Number.isInteger(Number(id))||Number(id)<=0)return;
+ const reason=prompt("مسترد کرنے کی وجہ لازمی درج کریں:");
+ if(reason===null)return;
+ if(!reason.trim()){msg("مسترد کرنے کی وجہ درج کریں۔");return;}
+ try{
+  const result=await db.rpc("reject_water_tank_measurement_request",{p_request_id:Number(id),p_review_note:reason.trim()});
+  if(result.error)throw result.error;
+  msg("پیمائش کی درخواست مسترد ہوگئی؛ لیجر میں کوئی تبدیلی نہیں ہوئی۔",true);
+  await loadTankerPurchases();
+ }catch(e){msg("درخواست مسترد نہیں ہوئی: "+(e?.message||String(e)));}
 }
 async function getDaily19LWaterUsage(date){
  const [customers,unassigned]=await Promise.all([
@@ -3019,10 +3397,18 @@ async function counterWaterModule(){
   '<p class="muted">صرف آج کی مجموعی 19L کاؤنٹر وصولی درج کریں۔ 500ml، 1.5L اور 6L کی الگ فروخت اس رقم سے منہا نہیں ہوگی۔ اسی دن وصول شدہ ایک وقتی سپلائی کی رقم اس مجموعی رقم میں لازماً شامل کریں؛ نظام اسے خود منہا کرے گا۔ ماہانہ کھاتے کی وصولی کاؤنٹر سے کبھی منہا نہیں ہوگی۔</p>'+
   '<div class="card"><label for="counterDate">تاریخ</label><input id="counterDate" type="date" value="'+today()+'">'+
   '<label for="counterAmount">آج کی مجموعی 19L کاؤنٹر وصولی (دکان کی فروخت + ایک وقتی وصول شدہ سپلائی، روپے)</label><input id="counterAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثلاً 1300">'+
+  '<div class="card"><h3>ادائیگی کی مکمل تقسیم</h3><p class="muted">ہر چینل کی اصل وصول شدہ رقم درج کریں۔ جو ذریعہ استعمال نہیں ہوا، اس میں 0 لکھیں۔ پانچوں رقوم کا مجموعہ اوپر درج مجموعی وصولی کے برابر ہونا لازمی ہے۔</p>'+
+  '<div class="grid"><input id="counterCashReceived" type="number" min="0" step="0.01" placeholder="نقد وصولی (روپے)">'+
+  '<input id="counterBankReceived" type="number" min="0" step="0.01" placeholder="بینک وصولی (روپے)">'+
+  '<input id="counterJazzcashReceived" type="number" min="0" step="0.01" placeholder="JazzCash وصولی (روپے)">'+
+  '<input id="counterEasypaisaReceived" type="number" min="0" step="0.01" placeholder="Easypaisa وصولی (روپے)">'+
+  '<input id="counterOtherReceived" type="number" min="0" step="0.01" placeholder="دیگر وصولی (روپے)"></div>'+
+  '<div id="counterPaymentPreview" class="stat">ادائیگی کی تقسیم درج کریں؛ پرانے غیر تقسیم شدہ ریکارڈ خودکار طور پر تقسیم نہیں ہوں گے۔</div></div>'+
   '<div id="counterWaterPreview" class="stat">رقم درج کرنے پر صرف ایک وقتی سپلائی کی وصولی منہا کرکے کاؤنٹر بوتلیں اور پانی خود تخمینہ ہوگا۔</div>'+
   '<button id="counterSaveButton" onclick="saveCounterWaterSale()">روزانہ وصولی محفوظ کریں</button></div>';
  $("counterDate").addEventListener("change",loadCounterWaterForDate);
- $("counterAmount").addEventListener("input",updateCounterWaterPreview);
+ $("counterAmount").addEventListener("input",()=>{updateCounterWaterPreview();updateCounterPaymentPreview();});
+ ["counterCashReceived","counterBankReceived","counterJazzcashReceived","counterEasypaisaReceived","counterOtherReceived"].forEach(id=>$(id).addEventListener("input",updateCounterPaymentPreview));
  await loadCounterWaterForDate();
 }
 async function loadCounterWaterForDate(){
@@ -3031,18 +3417,37 @@ async function loadCounterWaterForDate(){
  if(error){msg("روزانہ ریکارڈ لوڈ نہیں ہوا: "+error.message);return;}
  window.currentCounterWaterRecordId=data?.id?Number(data.id):null;
  $("counterAmount").value=data?.reported_total_amount??"";
+ $("counterCashReceived").value=data?.cash_received_amount??"";
+ $("counterBankReceived").value=data?.bank_received_amount??"";
+ $("counterJazzcashReceived").value=data?.jazzcash_received_amount??"";
+ $("counterEasypaisaReceived").value=data?.easypaisa_received_amount??"";
+ $("counterOtherReceived").value=data?.other_received_amount??"";
  await updateCounterWaterPreview();
+ updateCounterPaymentPreview();
  const saveButton=$("counterSaveButton");
  if(saveButton)saveButton.textContent=data?"روزانہ مجموعی وصولی اپڈیٹ کریں":"روزانہ وصولی محفوظ کریں";
- const {data:history,error:historyError}=await db.from("counter_water_sales").select("sale_date,total_amount,total_litres,reported_total_amount,unassigned_receipts_included,product_sales_receipts_included,counter_bottles_estimated,counter_water_litres").order("sale_date",{ascending:false}).limit(30);
+ const {data:history,error:historyError}=await db.from("counter_water_sales").select("sale_date,total_amount,total_litres,reported_total_amount,unassigned_receipts_included,product_sales_receipts_included,counter_bottles_estimated,counter_water_litres,cash_received_amount,bank_received_amount,jazzcash_received_amount,easypaisa_received_amount,other_received_amount").order("sale_date",{ascending:false}).limit(30);
  if(historyError){$("moduleTable").innerHTML='<p class="warning">ہسٹری لوڈ نہیں ہوئی: '+esc(historyError.message)+'</p>';return;}
  $("moduleTable").innerHTML='<h3>روزانہ کاؤنٹر وصولی کا ریکارڈ</h3><p class="muted">پرانے ریکارڈ محفوظ ہیں۔ پرانی تاریخ کا نیا خودکار حساب درج کرنے کے لیے تاریخ منتخب کرکے آج کی مجموعی وصولی دوبارہ درج کریں۔</p>'+
-  '<div class="tablewrap"><table><tr><th>تاریخ</th><th>مجموعی وصولی</th><th>غیر منسلک وصولی</th><th>19L کاؤنٹر رقم</th><th>تخمینی بوتلیں / لیٹر</th><th>اصلاح</th></tr>'+
+  '<div class="tablewrap"><table><tr><th>تاریخ</th><th>مجموعی وصولی</th><th>ادائیگی کی تقسیم</th><th>غیر منسلک وصولی</th><th>19L کاؤنٹر رقم</th><th>تخمینی بوتلیں / لیٹر</th><th>اصلاح</th></tr>'+
   (history||[]).map(r=>{
    const isLegacy=r.reported_total_amount===null||r.reported_total_amount===undefined;
    const estimate=isLegacy?"پرانا ریکارڈ — "+Number(r.total_litres||0).toLocaleString("en-PK")+" پرانے کل لیٹر":Number(r.counter_bottles_estimated||0).toLocaleString("en-PK",{maximumFractionDigits:2})+" بوتلیں / "+Number(r.counter_water_litres||0).toLocaleString("en-PK",{maximumFractionDigits:2})+" لیٹر";
-   return '<tr><td>'+esc(r.sale_date)+'</td><td>'+(isLegacy?"پرانا ریکارڈ":money(r.reported_total_amount))+'</td><td>'+(isLegacy?"—":money(r.unassigned_receipts_included))+'</td><td>'+money(r.total_amount)+'</td><td>'+estimate+'</td><td><button class="secondary" onclick="editCounterWaterSale(\''+esc(r.sale_date)+'\')">درست کریں</button></td></tr>';
+   const splitComplete=r.cash_received_amount!==null&&r.cash_received_amount!==undefined;
+   const splitText=splitComplete?"نقد "+money(r.cash_received_amount)+" · بینک "+money(r.bank_received_amount)+" · JazzCash "+money(r.jazzcash_received_amount)+" · Easypaisa "+money(r.easypaisa_received_amount)+" · دیگر "+money(r.other_received_amount):"پرانا ریکارڈ — تقسیم نامعلوم";
+   return '<tr><td>'+esc(r.sale_date)+'</td><td>'+(isLegacy?"پرانا ریکارڈ":money(r.reported_total_amount))+'</td><td>'+splitText+'</td><td>'+(isLegacy?"—":money(r.unassigned_receipts_included))+'</td><td>'+money(r.total_amount)+'</td><td>'+estimate+'</td><td><button class="secondary" onclick="editCounterWaterSale(\''+esc(r.sale_date)+'\')">درست کریں</button></td></tr>';
   }).join("")+'</table></div>';
+}
+function updateCounterPaymentPreview(){
+ const ids=["counterCashReceived","counterBankReceived","counterJazzcashReceived","counterEasypaisaReceived","counterOtherReceived"];
+ const values=ids.map(id=>$(id)?.value.trim()??"");
+ const box=$("counterPaymentPreview");if(!box)return;
+ if(values.every(v=>v==="")){box.textContent="پانچوں ادائیگی ذرائع درج کریں؛ استعمال نہ ہونے والے ذریعہ میں 0 لکھیں۔ پرانے ریکارڈ کی تقسیم خودکار نہیں ہوگی۔";return;}
+ if(values.some(v=>v==="")){box.textContent="باقی ادائیگی ذرائع میں بھی رقم یا 0 درج کریں۔";return;}
+ const amounts=values.map(Number);
+ if(amounts.some(v=>!Number.isFinite(v)||v<0)){box.textContent="ہر ادائیگی رقم صفر یا اس سے زیادہ ہونی چاہیے۔";return;}
+ const total=amounts.reduce((n,v)=>n+v,0),gross=Number($("counterAmount")?.value||0);
+ box.textContent="تقسیم کا مجموعہ: "+money(total)+" — مجموعی وصولی: "+money(gross)+" — فرق: "+money(total-gross);
 }
 async function editCounterWaterSale(date){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||""))){msg("ریکارڈ کی تاریخ درست نہیں۔");return;}
@@ -3063,7 +3468,19 @@ async function saveCounterWaterSale(){
  if(button)button.disabled=true;
  try{
   if(!confirmLargeEntry("آج کی مجموعی کاؤنٹر وصولی",gross,100000))return;
-  const payload={sale_date,reported_total_amount:gross,total_litres:0,total_amount:0,payment_method:"mixed",entered_by:user?.id||null};
+  const splitIds=["counterCashReceived","counterBankReceived","counterJazzcashReceived","counterEasypaisaReceived","counterOtherReceived"];
+  const splitRaw=splitIds.map(id=>$(id).value.trim());
+  if(splitRaw.some(v=>v===""))throw new Error("پانچوں ادائیگی ذرائع میں رقم درج کریں؛ غیر استعمال شدہ ذریعہ 0 لکھیں۔");
+  const split=splitRaw.map(Number);
+  if(split.some(v=>!Number.isFinite(v)||v<0))throw new Error("ادائیگی کی ہر رقم صفر یا اس سے زیادہ ہونی چاہیے۔");
+  const splitTotal=split.reduce((n,v)=>n+v,0);
+  if(Math.abs(Math.round(splitTotal*100)-Math.round(gross*100))>0)throw new Error("ادائیگی کی تقسیم کا مجموعہ مجموعی وصولی کے برابر ہونا چاہیے۔ فرق: "+money(splitTotal-gross));
+  const channels=["cash","bank","jazzcash","easypaisa","other"];
+  const used=channels.filter((channel,i)=>split[i]>0);
+  const payment_method=used.length===1?used[0]:"mixed";
+  const payload={sale_date,reported_total_amount:gross,total_litres:0,total_amount:0,payment_method,
+   cash_received_amount:split[0],bank_received_amount:split[1],jazzcash_received_amount:split[2],
+   easypaisa_received_amount:split[3],other_received_amount:split[4],entered_by:user?.id||null};
   let saved;
   if(window.currentCounterWaterRecordId){
    const result=await db.from("counter_water_sales").update(payload).eq("id",window.currentCounterWaterRecordId).select("id").maybeSingle();
@@ -3406,31 +3823,62 @@ async function saveUnassigned19lDelivery(){
  finally{if(button)button.disabled=false;}
 }
 
+let returnSaleCache=[];
+let returnStoreCache=[];
 async function productReturnsModule(){
- setTitle("خراب تیار مال کی واپسی");
+ setTitle("خراب مال کی واپسی / مفت متبادل");
+ const [{data:stores,error:storeError},{data:sales,error:salesError}]=await Promise.all([
+  db.from("business_stores").select("id,store_name,is_active").order("store_name"),
+  db.from("product_sales").select("id,sale_date,product_type,quantity,unit,unit_price,store_id").order("sale_date",{ascending:false}).limit(100)
+ ]);
+ if(storeError||salesError){$("moduleBody").textContent="دکان یا سابقہ سیل کی فہرست لوڈ نہیں ہوئی: "+(storeError||salesError).message;return;}
+ returnSaleCache=sales||[];
+ returnStoreCache=stores||[];
+ const storeOptions=(stores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+(st.is_active?"":" (غیر فعال)")+'</option>').join("");
  $("moduleBody").innerHTML=
- '<p class="muted">صرف واقعی خراب/لیک بوتل درج کریں۔ خراب بوتل سپلائر کو واپس اور اسی تعداد میں اچھی متبادل بوتلیں سپلائر سے موصول ہونے پر اندراج کریں۔ یہ نئی فروخت نہیں اور نہ ہی دکان کے تیار مال کے اسٹاک سے دوبارہ کمی ہوگی۔</p>'+
- '<div class="card"><input id="returnDate" type="date" value="'+today()+'">'+
- '<select id="returnType"><option value="500ml">500ml کارٹن کے اندر بوتل</option><option value="1.5L">1.5L کارٹن کے اندر بوتل</option><option value="6L">6L بوتل</option></select>'+
- '<input id="returnQty" type="number" min="1" step="1" placeholder="خراب بوتلوں کی تعداد">'+
- '<input id="returnReason" maxlength="200" placeholder="وجہ: لیک / ٹوٹی / خراب">'+
- '<button id="returnSaveButton" onclick="saveProductReturn()">واپسی اور متبادل محفوظ کریں</button></div>';
+ '<p class="muted">یہ فارم اس وقت استعمال کریں جب دکان/خریدار سے خراب بوتل واپس لے کر اپنی تیار اسٹاک سے اچھی بوتل مفت دیں۔ یہ نئی فروخت یا آمدن نہیں۔ متبادل بوتلیں تیار اسٹاک سے منہا ہوں گی؛ خراب بوتلیں قابلِ فروخت اسٹاک میں واپس شامل نہیں ہوں گی۔ خراب بوتلیں الگ زیرِ جانچ رہیں گی؛ ہسٹری میں بعد میں سپلائر کو واپس یا تلف کرنے کی حیثیت درج کریں۔ سپلائر سے مال کی تبدیلی اس فارم میں درج نہ کریں۔</p>'+
+ '<div class="card">'+
+ '<label for="returnDate">واپسی کی تاریخ</label><input id="returnDate" type="date" value="'+today()+'" onchange="refreshReturnSaleOptions()">'+
+ '<label for="returnType">پروڈکٹ</label><select id="returnType" onchange="refreshReturnSaleOptions()"><option value="500ml">500ml — انفرادی بوتل</option><option value="1.5L">1.5L — انفرادی بوتل</option><option value="6L">6L بوتل</option></select>'+
+ '<label for="returnQty">خراب بوتلوں کی تعداد</label><input id="returnQty" type="number" min="1" step="1" placeholder="مثلاً 2">'+
+ '<label for="returnStore">دکان / خریدار</label><select id="returnStore"><option value="">دکان منتخب نہیں</option>'+storeOptions+'</select>'+
+ '<label for="returnOriginalSale">اصل فروخت (اختیاری مگر بہتر)</label><select id="returnOriginalSale" onchange="syncReturnStoreFromSale()"><option value="">اصل فروخت سے منسلک نہیں</option></select>'+
+ '<small class="muted">اصل فروخت منتخب کرنے سے واپسی اسی سیل نمبر سے منسلک ہوگی اور مقدار کی حد چیک ہوگی۔</small>'+
+ '<label for="returnReason">خرابی کی وجہ</label><input id="returnReason" maxlength="200" placeholder="مثلاً لیک، ٹوٹی یا خراب بوتل">'+
+ '<button id="returnSaveButton" onclick="saveProductReturn()">خراب بوتل واپسی اور مفت متبادل محفوظ کریں</button></div>';
+ refreshReturnSaleOptions();
  await loadProductReturns();
+}
+function refreshReturnSaleOptions(){
+ const select=$("returnOriginalSale");if(!select)return;
+ const type=$("returnType")?.value,date=$("returnDate")?.value,previous=select.value;
+ const eligible=returnSaleCache.filter(r=>r.product_type===type&&(!date||r.sale_date<=date));
+ select.innerHTML='<option value="">اصل فروخت سے منسلک نہیں</option>'+eligible.map(r=>'<option value="'+Number(r.id)+'">#'+Number(r.id)+' — '+esc(r.sale_date)+' — '+esc(r.product_type)+' — '+Number(r.quantity)+' '+esc(r.unit)+' — '+money(r.total_amount||Number(r.quantity)*Number(r.unit_price))+'</option>').join("");
+ if(eligible.some(r=>String(r.id)===previous))select.value=previous;
+}
+function syncReturnStoreFromSale(){
+ const sale=returnSaleCache.find(r=>String(r.id)===$("returnOriginalSale")?.value);
+ if(sale?.store_id&&$("returnStore"))$("returnStore").value=String(sale.store_id);
 }
 async function saveProductReturn(){
  const return_date=$("returnDate").value,product_type=$("returnType").value;
  const quantity=Number($("returnQty").value),reason=$("returnReason").value.trim();
- if(!return_date||!Number.isInteger(quantity)||quantity<=0||!reason){msg("تاریخ، خراب بوتلوں کی تعداد اور وجہ درج کریں۔");return;}
+ const storeId=Number($("returnStore").value)||null;
+ const originalSaleId=Number($("returnOriginalSale").value)||null;
+ if(!return_date||!Number.isInteger(quantity)||quantity<=0||!reason){msg("تاریخ، خراب بوتلوں کی مکمل تعداد اور وجہ درج کریں۔");return;}
  if(!confirmLargeEntry("واپس آنے والی خراب بوتلیں",quantity,100))return;
  const button=$("returnSaveButton");if(button?.disabled)return;if(button)button.disabled=true;
  try{
-  const requestSignature=[return_date,product_type,quantity,reason].join("|");
+  const requestSignature=[return_date,product_type,quantity,reason,storeId||"",originalSaleId||""].join("|");
   const requestId=mpwPendingRequestId("product-return",requestSignature);
-  const {data,error}=await db.rpc("record_product_return",{p_return_date:return_date,p_product_type:product_type,p_quantity:quantity,p_reason:reason,p_request_id:requestId});
+  const {data,error}=await db.rpc("record_product_return_for_store",{
+   p_return_date:return_date,p_product_type:product_type,p_quantity:quantity,
+   p_reason:reason,p_request_id:requestId,p_store_id:storeId,p_original_sale_id:originalSaleId
+  });
   if(error)throw error;
   if(!data||!data.return_id)throw new Error("ڈیٹابیس سے واپسی کی تصدیق موصول نہیں ہوئی۔");
   mpwClearPendingRequestId("product-return");
-  msg("خراب مال کی واپسی اور متبادل بوتلوں کا اندراج محفوظ ہوگیا۔",true);
+  msg("خراب بوتل واپسی محفوظ ہوگئی۔ مفت متبادل تیار اسٹاک سے منہا ہوگا؛ کوئی نئی فروخت یا نقد آمدن درج نہیں ہوئی۔",true);
   $("returnQty").value="";$("returnReason").value="";
   await loadProductReturns();await loadTodaySummary();
  }catch(e){msg("واپسی محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
@@ -3440,200 +3888,100 @@ async function saveProductReturn(){
 async function loadProductReturns(){
  const {data,error}=await db.from("product_returns").select("*").order("return_date",{ascending:false}).limit(100);
  if(error){$("moduleTable").textContent=error.message;return;}
- $("moduleTable").innerHTML='<h3>خراب مال کی واپسی کی ہسٹری</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>خراب بوتلیں</th><th>متبادل بوتلیں</th><th>وجہ</th></tr>'+
- (data||[]).map(r=>'<tr><td>'+esc(r.return_date)+'</td><td>'+esc(r.product_type)+'</td><td>'+r.quantity+'</td><td>'+r.replacement_quantity+'</td><td>'+esc(r.reason)+'</td></tr>').join("")+'</table>';
+ const storeIds=[...new Set((data||[]).map(r=>r.store_id).filter(Boolean))];
+ let storeNames={};
+ if(storeIds.length){
+  const sr=await db.from("business_stores").select("id,store_name").in("id",storeIds);
+  if(sr.error){$("moduleTable").textContent="دکانوں کے نام لوڈ نہیں ہوئے: "+sr.error.message;return;}
+  storeNames=Object.fromEntries((sr.data||[]).map(st=>[st.id,st.store_name]));
+ }
+ $("moduleTable").innerHTML='<h3>خراب مال / مفت متبادل کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>خراب بوتلیں</th><th>متبادل</th><th>دکان</th><th>اصل سیل</th><th>وجہ / لنک</th><th>خراب مال کی حیثیت</th></tr>'+
+ (data||[]).map(r=>{
+  const saleOptions=returnSaleCache.filter(x=>x.product_type===r.product_type&&x.sale_date<=r.return_date).map(x=>'<option value="'+Number(x.id)+'" '+(Number(r.original_sale_id)===Number(x.id)?"selected":"")+'>'+'#'+Number(x.id)+' — '+esc(x.sale_date)+' — '+Number(x.quantity)+' '+esc(x.unit)+'</option>').join("");
+  const storeOptions=returnStoreCache.map(st=>'<option value="'+Number(st.id)+'" '+(Number(r.store_id)===Number(st.id)?"selected":"")+'>'+esc(st.store_name)+'</option>').join("");
+  const linked=!!(r.original_sale_id&&r.store_id);
+  const linkUi=linked?'منسلک':('<select id="returnStoreLink_'+Number(r.id)+'"><option value="">دکان</option>'+storeOptions+'</select><select id="returnSaleLink_'+Number(r.id)+'"><option value="">اصل فروخت (اختیاری)</option>'+saleOptions+'</select><button class="secondary" onclick="linkExistingProductReturn('+Number(r.id)+')">منسلک کریں</button>');
+  const status=r.defective_status||"pending_inspection";
+  const statusUi='<select id="returnDisposition_'+Number(r.id)+'"><option value="pending_inspection" '+(status==="pending_inspection"?"selected":"")+'>زیرِ جانچ / الگ رکھا</option><option value="returned_to_supplier" '+(status==="returned_to_supplier"?"selected":"")+'>سپلائر کو واپس</option><option value="disposed" '+(status==="disposed"?"selected":"")+'>تلف / ضائع</option></select><input id="returnDispositionDate_'+Number(r.id)+'" type="date" value="'+esc(r.disposition_date||today())+'"><input id="returnDispositionNotes_'+Number(r.id)+'" maxlength="300" value="'+esc(r.disposition_notes||"")+'" placeholder="اختیاری نوٹ"><button class="secondary" onclick="updateProductReturnDisposition('+Number(r.id)+')">حیثیت محفوظ کریں</button>';
+  return '<tr><td>'+esc(r.return_date)+'</td><td>'+esc(r.product_type)+'</td><td>'+r.quantity+'</td><td>'+r.replacement_quantity+'</td><td>'+esc(storeNames[r.store_id]||"منسلک نہیں")+'</td><td>'+(r.original_sale_id?"#"+r.original_sale_id:"—")+'</td><td>'+esc(r.reason)+'<br>'+linkUi+'</td><td>'+statusUi+'</td></tr>';
+ }).join("")+'</table></div>';
+}
+async function updateProductReturnDisposition(returnId){
+ const status=$("returnDisposition_"+returnId)?.value;
+ const dispositionDate=$("returnDispositionDate_"+returnId)?.value||null;
+ const notes=$("returnDispositionNotes_"+returnId)?.value.trim()||null;
+ const {data,error}=await db.rpc("update_product_return_disposition",{
+  p_return_id:returnId,p_status:status,p_disposition_date:status==="pending_inspection"?null:dispositionDate,p_notes:notes
+ });
+ if(error||!data?.return_id){msg("خراب مال کی حیثیت محفوظ نہیں ہوئی: "+(error?.message||"تصدیق موصول نہیں ہوئی"));return;}
+ msg("خراب مال کی حیثیت محفوظ ہوگئی۔ اس سے فروخت کے قابل اسٹاک یا آمدن میں کوئی تبدیلی نہیں ہوئی۔",true);
+ await loadProductReturns();
+}
+async function linkExistingProductReturn(returnId){
+ const storeId=Number($("returnStoreLink_"+returnId)?.value)||null;
+ const originalSaleId=Number($("returnSaleLink_"+returnId)?.value)||null;
+ if(!storeId&&!originalSaleId){msg("دکان یا اصل فروخت منتخب کریں۔");return;}
+ const {data,error}=await db.rpc("link_product_return_store",{p_return_id:returnId,p_store_id:storeId,p_original_sale_id:originalSaleId});
+ if(error||!data?.linked){msg("پرانی واپسی منسلک نہیں ہوئی: "+(error?.message||"تصدیق موصول نہیں ہوئی"));return;}
+ msg("پرانی واپسی دکان / اصل فروخت سے منسلک ہوگئی۔",true);await loadProductReturns();
 }
 
 /* سیل / مال کا اخراج */
 let saleSettings={};
-let storeCreditStores=[],storeCreditSales=[],storeCreditSalesAll=[],storeCreditPayments=[];
-async function loadApprovedCreditStores(){
- const {data,error}=await db.from("business_stores").select("id,store_name").eq("is_active",true).eq("credit_approved",true).order("store_name");
- if(error){msg("منظور شدہ دکانیں لوڈ نہیں ہوئیں: "+error.message);return;}
- const sel=$("saleCreditStore");
- if(sel)sel.innerHTML='<option value="">منظور شدہ دکان منتخب کریں</option>'+(data||[]).map(s=>'<option value="'+s.id+'">'+esc(s.store_name)+'</option>').join("");
+let saleStoreCache=[];
+let saleStockMap={};
+async function refreshSaleStockSummary(){
+ const {data,error}=await db.rpc("get_finished_stock_summary");
+ if(error){const el=$("saleStockSummary");if(el)el.textContent="اسٹاک خلاصہ نہیں آیا؛ حتمی اسٹاک جانچ سیل محفوظ کرتے وقت ہوگی۔";return;}
+ saleStockMap=Object.fromEntries((data||[]).map(r=>[r.product_type,r]));
+ const summary=["500ml","1.5L","6L"].map(type=>{
+  const r=saleStockMap[type];return type+": "+(r?Number(r.available_quantity)||0:"—")+" "+(r?.unit==="bottle"?"بوتل":"کارٹن");
+ }).join(" | ");
+ const el=$("saleStockSummary");if(el)el.textContent="آج کا دستیاب تیار اسٹاک — "+summary;
+ saleStockPreview();
 }
-function toggleSaleCreditFields(){
- const isCredit=$("salePaymentMethod")?.value==="credit";
- $("saleCreditFields")?.classList.toggle("hidden",!isCredit);
- if($("saleCreditStore"))$("saleCreditStore").required=isCredit;
+function saleStockPreview(){
+ const type=$("saleType")?.value,qty=Number($("saleQty")?.value)||0,r=saleStockMap[type];
+ const el=$("saleSelectedStock");if(!el)return;
+ if(!r){el.textContent="منتخب پروڈکٹ کا موجودہ اسٹاک دستیاب نہیں؛ محفوظ کرنے سے پہلے سرور دوبارہ جانچ کرے گا۔";return;}
+ const available=Number(r.available_quantity)||0,unit=r.unit==="bottle"?"بوتل":"کارٹن";
+ el.textContent="منتخب پروڈکٹ کا باقی اسٹاک: "+available+" "+unit+(qty>available?" — درج مقدار موجودہ اسٹاک سے زیادہ دکھائی دے رہی ہے۔":"");
 }
-async function storeCreditModule(){
- setTitle("منظور شدہ دکانیں اور ادھار وصولی");
- $("moduleBody").innerHTML=`
- <button class="secondary" onclick="salesModule()">واپس سیل کے صفحے پر</button>
- <section class="card">
-  <h3>نئی دکان شامل کریں</h3>
-  <p class="muted">نئی دکان پہلے غیر منظور شدہ بنے گی۔ ادھار کی اجازت الگ سے ایڈمن منظور کرے گا۔ کوئی خودکار کریڈٹ حد یا مقررہ تاریخ نہیں۔</p>
-  <input id="scStoreName" maxlength="120" placeholder="دکان کا نام *">
-  <input id="scStoreMobile" maxlength="30" placeholder="موبائل نمبر (اختیاری)">
-  <input id="scStoreAddress" maxlength="250" placeholder="پتہ (اختیاری)">
-  <button onclick="saveBusinessStore()">دکان شامل کریں</button>
- </section>
- <section class="card">
-  <h3>دکانوں کی منظوری اور بقایا</h3>
-  <div id="scStoreList" class="muted">لوڈ ہو رہا ہے...</div>
- </section>
- <section class="card">
-  <h3>ادھار کی جزوی یا مکمل وصولی</h3>
-  <p class="muted">وصولی منتخب سیل کے کھاتے میں لگے گی؛ بقایا سے زیادہ رقم قبول نہیں ہوگی۔</p>
-  <select id="scStoreSelect" onchange="filterStoreCreditSales()"><option value="">دکان منتخب کریں</option></select>
-  <select id="scSaleSelect" onchange="updateStoreCreditDue()"><option value="">بقایا والی سیل منتخب کریں</option></select>
-  <div id="scSaleDue" class="stat">سیل کا بقایا منتخب کریں۔</div>
-  <input id="scPayDate" type="date" value="${today()}">
-  <input id="scPayAmount" type="number" min="0.01" step="0.01" placeholder="وصول شدہ رقم (روپے) *">
-  <select id="scPayMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select>
-  <input id="scPayDetails" maxlength="300" placeholder="رسید / تفصیل (اختیاری)">
-  <button id="scPayButton" onclick="saveStoreCreditPayment()">وصولی محفوظ کریں</button>
- </section>
- <section class="card"><h3>ادھار سیلز کی مکمل ہسٹری</h3><div id="scCreditHistory" class="muted">لوڈ ہو رہا ہے...</div></section>
- <section class="card"><h3>ادھار وصولیوں کی ہسٹری</h3><div id="scPaymentHistory" class="muted">لوڈ ہو رہا ہے...</div></section>`;
- await loadStoreCreditData();
-}
-async function saveBusinessStore(){
- const store_name=$("scStoreName").value.trim();
- const mobile=$("scStoreMobile").value.trim();
- const address=$("scStoreAddress").value.trim();
- if(store_name.length<2){msg("دکان کا درست نام درج کریں۔");return;}
- if(mobile&& (mobile.length<7||mobile.length>30)){msg("موبائل نمبر درست درج کریں۔");return;}
- if(!confirm("کیا یہ دکان شامل کرنی ہے؟ ادھار کی منظوری ابھی بند رہے گی۔"))return;
- const {data,error}=await db.from("business_stores").insert({
-  store_name,mobile:mobile||null,address:address||null,is_active:true,credit_approved:false
- }).select("id").single();
- if(error){msg("دکان محفوظ نہیں ہوئی: "+error.message);return;}
- $("scStoreName").value="";$("scStoreMobile").value="";$("scStoreAddress").value="";
- msg("دکان شامل ہوگئی؛ ادھار دینے سے پہلے منظوری فعال کریں۔",true);
- await loadStoreCreditData();await loadApprovedCreditStores();
-}
-async function setStoreCreditApproval(storeId,next){
- const s=storeCreditStores.find(x=>Number(x.store_id)===Number(storeId));
- if(!s)return;
- if(!confirm("کیا "+s.store_name+" کے لیے ادھار "+(next?"منظور":"بند")+" کرنا ہے؟"))return;
- const {error}=await db.from("business_stores").update({credit_approved:next}).eq("id",storeId);
- if(error){msg("منظوری تبدیل نہیں ہوئی: "+error.message);return;}
- await loadStoreCreditData();await loadApprovedCreditStores();
-}
-async function setBusinessStoreActive(storeId,next){
- const s=storeCreditStores.find(x=>Number(x.store_id)===Number(storeId));
- if(!s)return;
- if(!confirm("کیا "+s.store_name+" کو "+(next?"دوبارہ فعال":"غیر فعال")+" کرنا ہے؟ موجودہ بقایا محفوظ رہے گا۔"))return;
- const {error}=await db.from("business_stores").update({is_active:next}).eq("id",storeId);
- if(error){msg("دکان کی حیثیت تبدیل نہیں ہوئی: "+error.message);return;}
- await loadStoreCreditData();await loadApprovedCreditStores();
-}
-async function loadStoreCreditData(){
- const [storesRes,salesRes,paymentsRes]=await Promise.all([
-  db.from("business_store_credit_balances").select("*").order("store_name"),
-  db.from("store_credit_sale_balances").select("*").order("sale_date",{ascending:false}).order("sale_id",{ascending:false}),
-  db.from("store_credit_payments").select("id,sale_id,payment_date,amount,payment_method,details").order("payment_date",{ascending:false}).order("id",{ascending:false}).limit(100)
- ]);
- if(storesRes.error){$("scStoreList").textContent="دکانیں لوڈ نہیں ہوئیں: "+storesRes.error.message;return;}
- if(salesRes.error){$("scCreditHistory").textContent="ادھار سیل ہسٹری لوڈ نہیں ہوئی: "+salesRes.error.message;return;}
- if(paymentsRes.error){$("scPaymentHistory").textContent="وصولی ہسٹری لوڈ نہیں ہوئی: "+paymentsRes.error.message;return;}
- storeCreditStores=storesRes.data||[];
- storeCreditSalesAll=salesRes.data||[];
- storeCreditSales=storeCreditSalesAll.filter(s=>Number(s.balance_due)>0);
- storeCreditPayments=paymentsRes.data||[];
- $("scStoreList").innerHTML=storeCreditStores.length?storeCreditStores.map(s=>`
-  <article class="worker-summary-card">
-   <h3>${esc(s.store_name)}</h3>
-   <p class="muted">${esc(s.mobile||"موبائل درج نہیں")} ${s.address?" — "+esc(s.address):""}</p>
-   <p>ادھار: <b>${s.credit_approved?"منظور":"منظور نہیں"}</b> — حیثیت: <b>${s.is_active?"فعال":"غیر فعال"}</b></p>
-   <p>کل بقایا: <b>${money(s.balance_due||0)}</b></p>
-   <button class="secondary" onclick="setStoreCreditApproval(${s.store_id},${!s.credit_approved})">${s.credit_approved?"ادھار منظوری بند کریں":"ادھار منظور کریں"}</button>
-   <button class="secondary" onclick="setBusinessStoreActive(${s.store_id},${!s.is_active})">${s.is_active?"دکان غیر فعال کریں":"دکان فعال کریں"}</button>
-  </article>`).join(""):'<p class="muted">ابھی کوئی دکان شامل نہیں۔</p>';
- const storeSel=$("scStoreSelect");
- if(storeSel){
-  const old=storeSel.value;
-  storeSel.innerHTML='<option value="">دکان منتخب کریں</option>'+storeCreditStores.map(s=>'<option value="'+s.store_id+'">'+esc(s.store_name)+'</option>').join("");
-  if(old&&storeCreditStores.some(s=>String(s.store_id)===old))storeSel.value=old;
-  filterStoreCreditSales();
- }
- $("scCreditHistory").innerHTML=storeCreditSalesAll.length?'<table><tr><th>تاریخ</th><th>دکان</th><th>سیل</th><th>کل</th><th>وصول</th><th>بقایا / حیثیت</th></tr>'+
- storeCreditSalesAll.map(s=>'<tr><td>'+esc(s.sale_date)+'</td><td>'+esc(s.store_name)+'</td><td>'+esc(s.product_type)+' — '+s.quantity+' '+esc(s.unit)+'</td><td>'+money(s.total_amount)+'</td><td>'+money(s.amount_paid)+'</td><td>'+money(s.balance_due)+(Number(s.balance_due)<=0?' — ادا':' — بقایا')+'</td></tr>').join("")+'</table>':'<p class="muted">ابھی کوئی ادھار سیل موجود نہیں۔</p>';
- const paymentSaleIds=[...new Set(storeCreditPayments.map(p=>p.sale_id))];
- let paymentSales={};
- if(paymentSaleIds.length){
-  const ps=await db.from("product_sales").select("id,credit_store_id,product_type,quantity,unit").in("id",paymentSaleIds);
-  if(ps.error){$("scPaymentHistory").textContent="وصولی سے متعلق سیلز لوڈ نہیں ہوئیں: "+ps.error.message;return;}
-  paymentSales=Object.fromEntries((ps.data||[]).map(s=>[s.id,s]));
- }
- const storeNames=Object.fromEntries(storeCreditStores.map(s=>[s.store_id,s.store_name]));
- const paymentMethods={cash:"نقد",bank:"بینک",jazzcash:"جاز کیش",easypaisa:"ایزی پیسہ",other:"دیگر"};
- $("scPaymentHistory").innerHTML=storeCreditPayments.length?'<table><tr><th>وصولی تاریخ</th><th>دکان</th><th>سیل</th><th>وصول رقم</th><th>طریقہ</th><th>تفصیل</th></tr>'+
- storeCreditPayments.map(p=>{const sale=paymentSales[p.sale_id]||{};return '<tr><td>'+esc(p.payment_date)+'</td><td>'+esc(storeNames[sale.credit_store_id]||"دکان")+'</td><td>'+esc(sale.product_type||"")+' — '+(sale.quantity||"")+' '+esc(sale.unit||"")+'</td><td>'+money(p.amount)+'</td><td>'+esc(paymentMethods[p.payment_method]||p.payment_method)+'</td><td>'+esc(p.details||"")+'</td></tr>';}).join("")+'</table>':'<p class="muted">ابھی کوئی ادھار وصولی درج نہیں۔</p>';
-}
-function filterStoreCreditSales(){
- const storeId=Number($("scStoreSelect")?.value)||0;
- const rows=storeCreditSales.filter(s=>Number(s.store_id)===storeId);
- const sel=$("scSaleSelect");
- if(!sel)return;
- sel.innerHTML='<option value="">بقایا والی سیل منتخب کریں</option>'+rows.map(s=>'<option value="'+s.sale_id+'">'+esc(s.sale_date)+' — '+esc(s.product_type)+' '+s.quantity+' '+esc(s.unit)+' — بقایا '+money(s.balance_due)+'</option>').join("");
- updateStoreCreditDue();
-}
-function updateStoreCreditDue(){
- const saleId=Number($("scSaleSelect")?.value)||0;
- const s=storeCreditSales.find(x=>Number(x.sale_id)===saleId);
- $("scSaleDue").textContent=s?"سیل کی کل رقم: "+money(s.total_amount)+" — وصول: "+money(s.amount_paid)+" — بقایا: "+money(s.balance_due):"سیل کا بقایا منتخب کریں۔";
- if($("scPayAmount"))$("scPayAmount").max=s?String(s.balance_due):"";
-}
-async function saveStoreCreditPayment(){
- const saleId=Number($("scSaleSelect").value)||0;
- const paymentDate=$("scPayDate").value,amount=Number($("scPayAmount").value);
- const paymentMethod=$("scPayMethod").value,details=$("scPayDetails").value.trim();
- const sale=storeCreditSales.find(x=>Number(x.sale_id)===saleId);
- if(!saleId||!sale){msg("بقایا والی ادھار سیل منتخب کریں۔");return;}
- if(!paymentDate||!Number.isFinite(amount)||amount<=0){msg("تاریخ اور مثبت وصولی رقم درج کریں۔");return;}
- if(amount>Number(sale.balance_due)){msg("وصولی موجودہ بقایا سے زیادہ نہیں ہو سکتی۔");return;}
- if(!confirmLargeEntry("ادھار وصولی",amount,1000))return;
- const button=$("scPayButton");if(button?.disabled)return;if(button)button.disabled=true;
- try{
-  const signature=[saleId,paymentDate,amount,paymentMethod,details].join("|");
-  const requestId=mpwPendingRequestId("store-credit-payment",signature);
-  const {data,error}=await db.rpc("record_store_credit_payment",{
-   p_sale_id:saleId,p_payment_date:paymentDate,p_amount:amount,
-   p_payment_method:paymentMethod,p_request_id:requestId,p_details:details||null
-  });
-  if(error)throw error;
-  if(!data||!data.payment_id)throw new Error("ادھار وصولی کی تصدیق موصول نہیں ہوئی۔");
-  mpwClearPendingRequestId("store-credit-payment");
-  $("scPayAmount").value="";$("scPayDetails").value="";
-  msg("وصولی محفوظ ہوگئی؛ نیا بقایا: "+money(data.remaining_due),true);
-  await loadStoreCreditData();await loadExecutiveDashboard();await loadTodaySummary();
- }catch(e){msg("وصولی محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
- finally{if(button)button.disabled=false;}
-}
-
 async function salesModule(){
  setTitle("سیل / مال کا اخراج");
  $("moduleBody").innerHTML='<p class="muted">قیمتوں کی سیٹنگز لوڈ ہو رہی ہیں...</p>';
  const {data:settings,error:settingsError}=await db.from("product_settings")
-  .select("product_type,default_rate,special_100_rate,is_active").eq("is_active",true);
+  .select("product_type,default_rate,is_active").eq("is_active",true);
  if(settingsError){$("moduleBody").textContent="قیمتوں کی سیٹنگز لوڈ نہیں ہوئیں: "+settingsError.message;return;}
  saleSettings=Object.fromEntries((settings||[]).map(p=>[p.product_type,p]));
+ const {data:activeStores,error:storeError}=await db.from("business_stores").select("id,store_name").eq("is_active",true).order("store_name");
+ if(storeError){$("moduleBody").textContent="دکانوں کی فہرست لوڈ نہیں ہوئی: "+storeError.message;return;}
+ saleStoreCache=activeStores||[];
  if(!saleSettings["500ml"]||!saleSettings["1.5L"]||!saleSettings["6L"]){
   $("moduleBody").textContent="ضروری پروڈکٹ قیمتیں موجود یا فعال نہیں؛ سیل روک دی گئی۔";return;
  }
  const default500=Number(saleSettings["500ml"].default_rate);
  $("moduleBody").innerHTML=`
  <input id="saleDate" type="date" value="${today()}">
- <select id="saleType" onchange="salePricePreview(true)">
+ <div id="saleStockSummary" class="muted">آج کا دستیاب تیار اسٹاک لوڈ ہو رہا ہے...</div><div id="saleSelectedStock" class="muted"></div><button class="secondary" onclick="refreshSaleStockSummary()">اسٹاک تازہ کریں</button>
+ <select id="saleType" onchange="salePricePreview(true);saleStockPreview()">
  <option value="500ml">500ml کارٹن</option><option value="1.5L">1.5L کارٹن</option><option value="6L">6L بوتل</option></select>
+ <label for="saleStore">دکان / خریدار (اختیاری)</label>
+ <select id="saleStore"><option value="">عام فروخت — دکان منسلک نہیں</option>${(activeStores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")}</select>
  <select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
- <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false)">
+ <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false);saleStockPreview()">
  <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
- <select id="salePaymentMethod" onchange="toggleSaleCreditFields()"><option value="cash">نقد وصولی</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option><option value="credit">ادھار — منظور شدہ دکان</option></select><div id="saleCreditFields" class="hidden"><select id="saleCreditStore" required><option value="">منظور شدہ دکان منتخب کریں</option></select><p class="muted">ادھار صرف فعال اور ایڈمن سے منظور شدہ دکان کو دیا جا سکتا ہے؛ کوئی خودکار کریڈٹ حد نہیں۔ وصولی اسی سیل کے کھاتے میں درج ہوگی۔</p></div>
+ <div id="salePriceReasonWrap" class="hidden"><label for="salePriceReason">خصوصی قیمت کی وجہ (55 روپے سے کم 6L قیمت پر لازمی)</label><input id="salePriceReason" maxlength="200" placeholder="مثلاً دکان کو خصوصی رعایتی نرخ"></div>
+ <select id="salePaymentMethod"><option value="cash">نقد وصولی</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select>
  <div class="stat">فی یونٹ قیمت: <b id="salePrice">—</b></div>
  <div class="stat" id="saleSpecialNote">ہر سیل کی اصل قیمت آپ خود درج کر سکتے ہیں؛ کم از کم Rs.280 فی کارٹن۔</div>
  <div class="total">کل رقم: <span id="saleTotal">Rs. 0</span></div>
- <p class="muted">500ml: 24 بوتلیں فی کارٹن؛ 1.5L: 12 بوتلیں فی کارٹن۔ دونوں کی کم از کم قیمت Rs.280 فی کارٹن ہے۔ ہر سیل میں Rs.280، Rs.290، Rs.300 یا اس سے زیادہ اصل قیمت درج کی جا سکتی ہے۔ 6L کے لیے صرف بوتلوں کی تعداد اور اصل فی بوتل قیمت درج کریں؛ کل رقم خودکار بنے گی۔</p>
+ <p class="muted">500ml: 24 بوتلیں فی کارٹن؛ 1.5L: 12 بوتلیں فی کارٹن۔ دونوں کی کم از کم قیمت Rs.280 فی کارٹن ہے۔ 6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم خصوصی قیمت صرف وجہ درج کرنے پر محفوظ ہوگی، اور وجہ سیل کے ریکارڈ میں رہے گی۔</p>
  <button onclick="saveSale()">سیل محفوظ کریں</button>
- <button class="secondary" onclick="loadSales()">سیل ریکارڈ تازہ کریں</button><button class="secondary" onclick="storeCreditModule()">منظور شدہ دکانیں / ادھار وصولی</button>`;
+ <button class="secondary" onclick="loadSales()">سیل ریکارڈ تازہ کریں</button>`;
  salePricePreview(true);
+ await refreshSaleStockSummary();
  await loadSales();
- await loadApprovedCreditStores();
- toggleSaleCreditFields();
  const {data:workers,error:workerError}=await db.from("workers").select("id,full_name,is_owner,work_categories").eq("is_active",true).order("full_name");
  if(workerError){$("moduleMsg").textContent="ورکر فہرست لوڈ نہیں ہوئی: "+workerError.message;return;}
  const eligible=(workers||[]).filter(w=>w.is_owner||(w.work_categories||[]).includes("carton loading/unloading"));
@@ -3650,32 +3998,44 @@ function salePricePreview(resetDefault=false){
  const type=$("saleType").value,is6=type==="6L";
  $("saleWorker").classList.toggle("hidden",is6);
  $("saleUnitPrice").disabled=false;
- $("saleUnitPrice").min=is6?"0.01":"280";
+ $("saleUnitPrice").min=is6?"1":"280";
  if(resetDefault)$("saleUnitPrice").value="";
  const rawPrice=$("saleUnitPrice").value.trim();
  const c=getSaleCalc();
+ const special6L=is6&&rawPrice!==""&&Number(rawPrice)<55;
+ $("salePriceReasonWrap")?.classList.toggle("hidden",!special6L);
+ if($("salePriceReason"))$("salePriceReason").required=special6L;
  $("salePrice").textContent=rawPrice===""?"—":money(c.price);
  $("saleTotal").textContent=money(c.total);
  $("saleSpecialNote").textContent=is6
-  ?"6L کی فی بوتل قیمت ایڈمن اپنی اصل طے شدہ قیمت درج کرے؛ کوئی مقررہ کم از کم حد نہیں۔"
+  ?(special6L?"55 روپے سے کم خصوصی قیمت ہے؛ وجہ درج کرنا لازمی ہے۔ وجہ آڈٹ ریکارڈ میں محفوظ ہوگی۔":"عام کم از کم Rs.55 فی بوتل؛ کم قیمت پر خصوصی وجہ درج کریں۔")
   :"کم از کم Rs.280 فی کارٹن؛ اس سے زیادہ اصل قیمت آپ خود درج کریں۔";
+ saleStockPreview();
 }
 
 async function saveSale(){
  const c=getSaleCalc(),button=document.querySelector('button[onclick="saveSale()"]');
  if(!Number.isInteger(c.qty)||c.qty<=0){msg("کارٹن یا 6L بوتلوں کی مقدار مکمل عدد میں درج کریں۔");return}
- if((c.type==="6L"&&(!Number.isFinite(c.price)||c.price<=0))||(c.type!=="6L"&&(!Number.isFinite(c.price)||c.price<280))){msg(c.type==="6L"?"6L کی فی بوتل قیمت صفر سے زیادہ درج کریں؛ قیمت ایڈمن خود منتخب کرے گا۔":"500ml اور 1.5L کی قیمت کم از کم 280 روپے فی کارٹن ہونی چاہیے۔");return}
+ const priceReason=$("salePriceReason")?.value.trim()||"";
+ if((c.type==="6L"&&(!Number.isFinite(c.price)||c.price<=0))||(c.type!=="6L"&&(!Number.isFinite(c.price)||c.price<280))){msg(c.type==="6L"?"6L کی فی بوتل قیمت صفر سے زیادہ درج کریں۔":"500ml اور 1.5L کی قیمت کم از کم 280 روپے فی کارٹن ہونی چاہیے۔");return}
+ if(c.type==="6L"&&c.price<55&&!priceReason){msg("55 روپے سے کم 6L خصوصی قیمت کے لیے وجہ درج کریں۔");$("salePriceReason")?.focus();return}
+ const saleDate=$("saleDate").value;
+ const currentStock=saleStockMap[c.type];
+ if(saleDate===today()&&currentStock&&c.qty>Number(currentStock.available_quantity)){
+  const unit=currentStock.unit==="bottle"?"بوتل":"کارٹن";
+  msg("آج اس پروڈکٹ کا دستیاب اسٹاک صرف "+(Number(currentStock.available_quantity)||0)+" "+unit+" ہے۔ پہلے پیداوار درج کریں یا اسٹاک تازہ کریں۔");
+  return;
+ }
  if(!confirmLargeEntry("فروخت کی مقدار",c.qty,100)||!confirmLargeEntry("فروخت کی کل رقم (روپے)",c.total,1000))return;
  if(button)button.disabled=true;
  try{
-  const saleDate=$("saleDate").value;
   const saleWorkerId=c.type==="6L"?null:(Number($("saleWorker").value)||null);
   const salePaymentMethod=$("salePaymentMethod").value;
-  const creditStoreId=salePaymentMethod==="credit"?(Number($("saleCreditStore")?.value)||null):null;
-  if(salePaymentMethod==="credit"&&!creditStoreId){msg("ادھار سیل کے لیے منظور شدہ دکان منتخب کریں۔");return;}
-  const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,creditStoreId||""].join("|");
+  if(salePaymentMethod==="credit"){msg("اس کاروبار میں دکانوں کو ادھار سیل کی اجازت نہیں ہے۔");return;}
+  const storeId=Number($("saleStore").value)||null;
+  const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,storeId||"",priceReason].join("|");
   const requestId=mpwPendingRequestId("product-sale",requestSignature);
-  const {data,error}=await db.rpc("record_product_sale",{
+  const {data,error}=await db.rpc("record_product_sale_for_store",{
    p_sale_date:saleDate,
    p_product_type:c.type,
    p_quantity:c.qty,
@@ -3683,30 +4043,44 @@ async function saveSale(){
    p_unit_price:c.price,
    p_payment_method:salePaymentMethod,
    p_request_id:requestId,
-   p_credit_store_id:creditStoreId
+   p_store_id:storeId,
+   p_price_reason:priceReason||null
   });
   if(error)throw error;
   if(!data||!data.sale_id)throw new Error("ڈیٹابیس سے سیل کی تصدیق موصول نہیں ہوئی۔");
   mpwClearPendingRequestId("product-sale");
   const ownerSelected=$("saleWorker")?.selectedOptions?.[0]?.dataset.owner==="true";
-  msg("سیل محفوظ ہوگئی: "+money(data.total_amount)+(salePaymentMethod==="credit"?"۔ ادھار بقایا: "+money(data.receivable_amount||data.total_amount):"")+(ownerSelected?"۔ مالک کی ممکنہ بچت: "+money(data.owner_saved_labor||0):(data.labor_amount?"۔ ورکر کی واجب الادا مزدوری: "+money(data.labor_amount):"۔ ورکر منتخب نہیں، اس لیے مزدوری درج نہیں ہوئی۔")),true);
-  $("saleQty").value="";salePricePreview();
-  await loadSales();await loadTodaySummary();
+  msg("سیل محفوظ ہوگئی: "+money(data.total_amount)+(ownerSelected?"۔ مالک کی ممکنہ بچت: "+money(data.owner_saved_labor||0):(data.labor_amount?"۔ ورکر کی واجب الادا مزدوری: "+money(data.labor_amount):"۔ ورکر منتخب نہیں، اس لیے مزدوری درج نہیں ہوئی۔")),true);
+  $("saleQty").value="";$("salePriceReason").value="";salePricePreview();
+  await refreshSaleStockSummary();await loadSales();await loadTodaySummary();
  }catch(e){msg("سیل محفوظ نہیں ہوئی: "+(e?.message||String(e)))}
  finally{if(button)button.disabled=false}
 }
 async function loadSales(){
  const {data,error}=await db.from("product_sales").select("*").order("sale_date",{ascending:false}).limit(100);
  if(error){$("moduleTable").textContent=error.message;return}
- const storeIds=[...new Set((data||[]).map(r=>r.credit_store_id).filter(Boolean))];
+ const storeIds=[...new Set((data||[]).flatMap(r=>[r.store_id,r.credit_store_id]).filter(Boolean))];
  let storeNames={};
  if(storeIds.length){
   const sr=await db.from("business_stores").select("id,store_name").in("id",storeIds);
   if(sr.error){$("moduleTable").textContent="دکانوں کے نام لوڈ نہیں ہوئے: "+sr.error.message;return;}
   storeNames=Object.fromEntries((sr.data||[]).map(s=>[s.id,s.store_name]));
  }
- $("moduleTable").innerHTML="<table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>فی یونٹ</th><th>کل</th><th>ادائیگی / دکان</th></tr>"+
- (data||[]).map(r=>`<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${r.payment_method==="credit"?"ادھار — "+esc(storeNames[r.credit_store_id]||"دکان"):esc(r.payment_method||"cash")}</td></tr>`).join("")+"</table>";
+ $("moduleTable").innerHTML="<div class='tablewrap'><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>فی یونٹ</th><th>کل</th><th>ادائیگی / دکان</th><th>خصوصی قیمت کی وجہ</th></tr>"+
+ (data||[]).map(r=>{
+  const payment=r.payment_method==="credit"?"ادھار":esc(r.payment_method||"cash");
+  const linkedStore=r.store_id||r.credit_store_id;
+  const storeCell=linkedStore?payment+" — "+esc(storeNames[linkedStore]||"دکان"):(saleStoreCache.length?payment+'<select id="saleStoreLink_'+Number(r.id)+'"><option value="">دکان منسلک کریں</option>'+saleStoreCache.map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")+'</select><button class="secondary" onclick="linkExistingSaleToStore('+Number(r.id)+')">محفوظ کریں</button>':payment+" — دکان منسلک نہیں");
+  const priceReason=r.notes?esc(r.notes):(r.product_type==="6L"&&Number(r.unit_price)<55?"پرانے ریکارڈ میں وجہ درج نہیں":"—");
+  return `<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${storeCell}</td><td>${priceReason}</td></tr>`;
+ }).join("")+"</table></div>";
+}
+async function linkExistingSaleToStore(saleId){
+ const storeId=Number($("saleStoreLink_"+saleId)?.value)||null;
+ if(!storeId){msg("دکان منتخب کریں۔");return;}
+ const {data,error}=await db.rpc("link_product_sale_store",{p_sale_id:saleId,p_store_id:storeId});
+ if(error||!data?.linked){msg("پرانی فروخت دکان سے منسلک نہیں ہوئی: "+(error?.message||"تصدیق موصول نہیں ہوئی"));return;}
+ msg("پرانی فروخت دکان سے منسلک ہوگئی۔",true);await loadSales();
 }
 
 /* اخراجات اور آمدن */
@@ -3718,8 +4092,8 @@ async function moneyModule(type){
  $("moduleBody").innerHTML=`
  <p class="muted">${exp?"صرف روزمرہ کاروباری اخراجات درج کریں۔ ورکر کی کمائی ورکر لیجر سے خود شمار ہوتی ہے؛ وہی مزدوری یہاں دوبارہ درج نہ کریں۔ خام مال، ٹینکر، پروڈکشن اور مشینری کی خریداری اپنے مخصوص بٹن سے درج کریں۔ پیٹرول/مرمت اگر 19L ڈیلیوری موٹر سائیکل کا ہو تو سیکشن 19L منتخب کریں؛ اگر مشترکہ ہو تو عمومی خرچ، اور اگر تیار مال کی ترسیل کا ہو تو تیار مال منتخب کریں۔":"یہاں صرف دوسری غیر فروخت آمدن درج کریں۔ غیر منسلک 19L سپلائی کی وصولی مخصوص سپلائی ماڈیول سے خودکار طور پر درج ہوتی ہے؛ اسے یہاں دوبارہ درج نہ کریں۔ 19L ڈلیوری یا پروڈکٹ سیل کی اصل آمدن یہاں دوبارہ درج نہ کریں۔"}</p>
  <input id="mDate" type="date" value="${today()}">
- ${exp?'<input id="mCategory" list="expenseCategoryOptions" maxlength="100" placeholder="خرچ کی مد منتخب یا نئی مد لکھیں"><datalist id="expenseCategoryOptions"><option value="گھر کا سامان"><option value="پیٹرول / ٹرانسپورٹ"><option value="مزدوری"><option value="چائے / کھانا"><option value="بجلی کا بل"><option value="پانی کا بل"><option value="کرایہ"><option value="فون / انٹرنیٹ"><option value="مرمت / دیکھ بھال"><option value="دیگر عمومی خرچ"></datalist>':'<select id="mCategory"><option value="">آمدن کی مد منتخب کریں</option><option value="دیگر غیر فروخت آمدن">دیگر غیر فروخت آمدن (پروڈکٹ سیل / ڈلیوری کے علاوہ)</option></select>'}
- ${exp?'<select id="mSegment"><option value="general">مشترکہ خرچ — کرایہ / بجلی وغیرہ</option><option value="19L">19L گھریلو ڈیلیوری</option><option value="finished_goods">500ml / 1.5L / 6L ترسیل</option></select>':''}
+ ${exp?'<input id="mCategory" list="expenseCategoryOptions" maxlength="100" placeholder="خرچ کی مد منتخب یا نئی مد لکھیں"><datalist id="expenseCategoryOptions"><option value="گھر کا سامان"><option value="پیٹرول / ٹرانسپورٹ"><option value="چائے / کھانا"><option value="کرایہ"><option value="فون / انٹرنیٹ"><option value="مرمت / دیکھ بھال"><option value="دیگر عمومی خرچ"></datalist>':'<select id="mCategory"><option value="">آمدن کی مد منتخب کریں</option><option value="دیگر غیر فروخت آمدن">دیگر غیر فروخت آمدن (پروڈکٹ سیل / ڈلیوری کے علاوہ)</option></select>'}
+ ${exp?'<select id="mSegment"><option value="general">مشترکہ عمومی خرچ</option><option value="19L">19L گھریلو ڈیلیوری</option><option value="finished_goods">500ml / 1.5L / 6L ترسیل</option></select>':''}
  <label for="mMethod">رقم وصول / ادا کرنے کا طریقہ</label><select id="mMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select>
  <input id="mAmount" type="number" min="1" placeholder="رقم">
  <textarea id="mDetails" placeholder="تفصیل (اختیاری)"></textarea>
@@ -3731,11 +4105,11 @@ async function moneyModule(type){
 function cancelMoneyEdit(type){moneyEditingId=null;moneyEditingOriginalCategory=null;const legacyOption=$("mCategory").querySelector("option[data-legacy-income=\"true\"]");if(legacyOption)legacyOption.remove();$("mDate").value=today();$("mCategory").value="";$("mAmount").value="";$("mDetails").value="";if(type==="expenses")$("mSegment").value="general";$("mMethod").value="cash";$("moneySaveButton").textContent="محفوظ کریں";msg("نیا ریکارڈ درج کیا جا سکتا ہے۔",true);}
 async function saveMoney(type){
  const exp=type==="expenses",table=exp?"business_expenses":"business_income",amount=Number($("mAmount").value),category=$("mCategory").value.trim();
- const reservedExpenseCategories=["خام مال","ٹینکر","پروڈکشن","سیل","ڈلیوری","ورکر مزدوری"];
+ const reservedExpenseCategories=["خام مال","raw material","raw_material","ٹینکر","tanker","water purchase","پروڈکشن","production","سیل","sales","ڈلیوری مزدوری","delivery labor","delivery wage","ورکر مزدوری","worker wage","worker wages","مزدوری","اجرت","wages","salary","labor","labour","صفائی مزدوری","دھلائی مزدوری","بجلی","electricity","power bill","پانی","water","water bill","مشینری خرید","machine purchase","machinery purchase","depreciation","فرسودگی","قرض","loan","interest","سرمایہ","capital","مالک کی نکاسی","owner withdrawal","ذاتی نکاسی","packaging","tape","ٹیپ","sticker","اسٹیکر","cap","ڈھکن","bottle","بوتل"];
  const allowedIncomeCategories=["دیگر غیر فروخت آمدن"];
  const reservedMatch=exp&&reservedExpenseCategories.some(x=>category.toLowerCase().includes(x.toLowerCase()));
  if(!category||amount<=0||!$("mDate").value){msg("تاریخ، مد اور درست رقم درج کریں۔");return}
- if(reservedMatch){msg("خام مال، ٹینکر، پروڈکشن، سیل، ڈلیوری اور ورکر مزدوری اپنے مخصوص حصے میں درج کریں۔");return}
+ if(reservedMatch){msg("خام مال، ٹینکر، پروڈکشن، سیل، ڈلیوری اور مزدوری مخصوص ماڈیولز سے شمار ہوتی ہے؛ بجلی، پانی اور مشینری کی خرید اس کاروبار کے اخراجات میں درج نہ کریں۔");return}
  if(!exp&&!allowedIncomeCategories.includes(category)&&!(moneyEditingId&&category===moneyEditingOriginalCategory)){msg("یہاں صرف دوسری غیر فروخت آمدن درج کریں۔ پروڈکٹ سیل، 19L ڈلیوری اور کاؤنٹر فروخت اپنے مخصوص بٹن سے خود حساب ہوں گی۔");return}
  if(category==="دیگر عمومی خرچ"&&!$("mDetails").value.trim()){msg("دیگر عمومی خرچ کے لیے تفصیل لازمی لکھیں۔");return}
  if(!confirmLargeEntry("رقم (روپے)",amount,1000))return;
@@ -3897,7 +4271,7 @@ async function loadTodaySummary(){
    '<div class="stat">کاؤنٹر پانی کی تخمینی لاگت: <b>'+money(water.estimated_counter_water_cost||0)+'</b></div>'+
    (dailyReport.missing_costs?.length?'<div class="warning">لاگت کی کمی: '+dailyReport.missing_costs.map(esc).join("، ")+'</div>':"")+
    (dailyReport.notes?'<div class="warning">'+esc(dailyReport.notes)+'</div>':"")+
-   (Number(water.one_time_delivery_receivable||0)>0?'<div class="warning">ایک وقتی سپلائی کا بقایا: <b>'+money(water.one_time_delivery_receivable)+' روپے</b>۔ وصولی ملنے پر مخصوص سپلائی ماڈیول میں اسی اندراج کے تحت رقم درج کریں؛ مالی وصولی خودکار شامل ہوگی اور منافع دوبارہ نہیں بڑھے گا۔</div>':"")+
+   (Number(water.unassigned_delivery_receivable||0)>0?'<div class="warning">ایک وقتی سپلائی کا بقایا: <b>'+money(water.unassigned_delivery_receivable)+' روپے</b>۔ وصولی ملنے پر مخصوص سپلائی ماڈیول میں اسی اندراج کے تحت رقم درج کریں؛ مالی وصولی خودکار شامل ہوگی اور منافع دوبارہ نہیں بڑھے گا۔</div>':"")+
    (expensesR.rows.length===0&&!expensesR.error?'<div class="warning">آج اخراجات کی کوئی انٹری موجود نہیں۔ اگر پیٹرول، مرمت، کھانا یا کوئی اور خرچ ہوا ہے تو درج کریں؛ ورنہ تصدیق کریں کہ واقعی خرچ صفر تھا۔</div>':"");
  }
  const errorHtml=dailyErrors.length?'<div class="warning">کچھ معلومات لوڈ نہیں ہوئیں: '+dailyErrors.map(([name,error])=>esc(name)+': '+esc(error.message||"خرابی")).join("؛ ")+'۔ باقی دستیاب سرگرمی دکھائی جا رہی ہے۔</div>':"";
@@ -3910,10 +4284,10 @@ async function loadTodaySummary(){
   '<div class="stat">بوتلوں کا فرق: <b>'+shown(difference)+'</b></div>'+
   '<div class="stat">کسٹمر 19L ڈلیوری مزدوری: <b>'+shown(deliveryLabor,money)+'</b></div>'+
   '<div class="stat">بغیر گاہک سپلائی: <b>'+(unassignedBottles===null?"ریکارڈ دستیاب نہیں":unassignedBottles+" بوتلیں — مزدوری "+money(unassignedLabor))+'</b></div>'+
-  '<div class="stat">19L سپلائی سے وصولی: <b>'+shown(collectionTotal,money)+'</b></div>'+
+  '<div class="stat">غیر منسلک سپلائی کی وصولی (یہ رقم مجموعی کاؤنٹر وصولی میں شامل ہو سکتی ہے): <b>'+shown(collectionTotal,money)+'</b></div>'+
   '<div class="stat">500ml / 1.5L / 6L فروخت: <b>'+shown(sales,money)+'</b></div>'+
   '<div class="stat">19L کاؤنٹر فروخت: <b>'+(counterLitres===null?"ریکارڈ دستیاب نہیں":money(counterAmount)+" — "+counterBottles.toLocaleString("en-PK",{maximumFractionDigits:2})+" بوتلیں (تخمینہ)، "+counterLitres.toLocaleString("en-PK",{maximumFractionDigits:2})+" لیٹر پانی (تخمینہ)")+'</b></div>'+
-  '<div class="stat">آج کی مجموعی 19L وصولی (کاؤنٹر + غیر منسلک سپلائی): <b>'+(hasNewCounterEntry?money(counterGross):"نیا مجموعی ریکارڈ ابھی درج نہیں")+'</b></div>'+
+  '<div class="stat">آج کی مجموعی کاؤنٹر وصولی (غیر منسلک سپلائی سمیت): <b>'+(hasNewCounterEntry?money(counterGross):"نیا مجموعی ریکارڈ ابھی درج نہیں")+'</b></div>'+
   '<div class="stat">آج پانی کی خریداری: <b>'+(tankerQuantity===null?"ریکارڈ دستیاب نہیں":Number(tankerQuantity).toLocaleString("en-PK",{maximumFractionDigits:3})+" ٹینکر — "+(Number(tankerQuantity)*1000).toLocaleString("en-PK")+" لیٹر — "+money(tankerSpend))+'</b></div>'+
   '<div class="stat">پروڈکشن: <b>'+productionDisplay+'</b></div>'+
   '<div class="stat">خام مال کی خریداری: <b>'+(rawPurchaseAmount===null?"ریکارڈ دستیاب نہیں":money(rawPurchaseAmount)+" ("+rawPurchaseRows.length+" خریداری)")+'</b></div>'+
@@ -3966,8 +4340,8 @@ async function loadExecutiveDashboard(){
   const report=data?.profit_and_loss||{},segments=report.segments||{};
   const water=segments["19L"]||{},finished=segments.finished_goods||{},shared=segments.shared||{};
   const fmt=n=>money(Number(n)||0),fmtNullable=n=>n==null?"—":fmt(n);
-  const unassignedCashflowWarning=Number(water.one_time_delivery_receivable||0)>0
-   ?'<div class="warning"><b>ایک وقتی سپلائی کا بقایا باقی ہے:</b> '+fmt(water.one_time_delivery_receivable)+' کا بقایا ابھی وصول نہیں ہوا۔ رقم ملنے پر مخصوص سپلائی ماڈیول میں اسی سپلائی کے ریکارڈ کے تحت وصولی درج کریں؛ اسے آمدن میں الگ سے دوبارہ درج نہ کریں۔</div>'
+  const unassignedCashflowWarning=Number(water.unassigned_delivery_receivable||0)>0
+   ?'<div class="warning"><b>ایک وقتی سپلائی کا بقایا باقی ہے:</b> '+fmt(water.unassigned_delivery_receivable)+' کا بقایا ابھی وصول نہیں ہوا۔ رقم ملنے پر مخصوص سپلائی ماڈیول میں اسی سپلائی کے ریکارڈ کے تحت وصولی درج کریں؛ اسے آمدن میں الگ سے دوبارہ درج نہ کریں۔</div>'
    :"";
   const revenue=Number(water.revenue||0)+Number(finished.revenue||0);
   const net=Number(segments.net_profit||0);
@@ -3978,6 +4352,8 @@ async function loadExecutiveDashboard(){
   const margin=revenue>0?(net/revenue*100):null;
   const missing=Array.isArray(report.missing_costs)?report.missing_costs:[];
   const stock=report.stock_estimate||{};
+  const waterUsage=report.water_usage||{};
+  const waterRecon=report.water_reconciliation||{},productTankRecon=waterRecon.product_filling||{};
   const shopWaterRate=water.water_rate_per_litre==null?null:Number(water.water_rate_per_litre);
   const fillWaterRate=finished.filling_water_rate_per_litre==null?null:Number(finished.filling_water_rate_per_litre);
   const shopWaterRemainingValue=shopWaterRate===null?null:Number(stock.water_shop_pool_remaining_litres||0)*shopWaterRate;
@@ -3994,9 +4370,9 @@ async function loadExecutiveDashboard(){
    ["کل فروخت / آمدن",fmt(revenue),"19L + تیار مال کی فروخت"],
    ["سیکشن کنٹریبیوشن",fmt(contribution),"براہِ راست سیکشن اخراجات کے بعد"],
    ["تخمینی خالص منافع / نقصان",fmt(net),report.net_profit_is_estimated?"کاؤنٹر پانی کے لیٹر کے تخمینے سمیت":"درج شدہ اعداد کے مطابق"],
-   ["کل قابلِ وصول",fmt(data.receivables),"گاہک بل، ایک وقتی و ماہانہ 19L کھاتے، پرانے غیر درجہ بند ریکارڈ، دکانوں کا ادھار اور دیے گئے قرض؛ بوتل ضمانت الگ"],
-   ["مدت کی وصولیاں",fmt(data.recorded_collections),"نقد فروخت، کسٹمر/دکان ادھار وصولی، بوتل ضمانت اور دیگر درج شدہ وصولیاں"],
-   ["مالکین کی نکاسی",fmt(data.owner_withdrawals),"منافع کے خرچ میں شامل نہیں"]
+   ["کل قابلِ وصول",fmt(data.receivables),"گاہکوں کے بل اور 19L کے ایک وقتی و ماہانہ کھاتے؛ بوتل ضمانت الگ"],
+   ["مدت کی وصولیاں",fmt(data.recorded_collections),"نقد فروخت، کسٹمر وصولیاں، بوتل ضمانت اور دیگر درج شدہ وصولیاں"],
+   ["مالکان/دیگر وصول کنندگان کی نکاسی",fmt(data.owner_withdrawals),"منافع کے خرچ میں شامل نہیں"]
   ];
   const productRows=Object.entries(products).map(([name,r])=>`<tr><td>${esc(name)}</td><td>${Number(r.quantity)||0}</td><td>${fmt(r.revenue)}</td><td>${fmtNullable(r.unit_cost)}</td><td>${fmtNullable(r.direct_unit_cost)}</td><td>${fmtNullable(r.average_sale_price)}</td><td>${fmtNullable(r.unit_contribution)}</td><td>${fmt(r.material_cost)}</td><td>${fmt(r.production_labor)}</td></tr>`).join("");
   const stockRows=[
@@ -4015,9 +4391,33 @@ async function loadExecutiveDashboard(){
    ["سرخ ٹیپ بنڈل",stock.tape_bundles],
    ["500ml اسٹیکر",stock.stickers_500ml],
    ["1.5L / 6L مشترکہ اسٹیکر",stock.stickers_1_5l_6l],
-   ["دکان والی ٹنکی — باقی پانی (اندازاً لیٹر)",stock.water_shop_pool_remaining_litres],
-   ["پروڈکشن والی ٹنکی — 500ml / 1.5L باقی پانی (لیٹر)",stock.water_product_filling_litres]
-  ].map(([label,value])=>`<div class="exec-stock-item"><span>${label}</span><b>${Number(value??0).toLocaleString("ur-PK",{maximumFractionDigits:2})}</b></div>`).join("");
+   ["دکان ٹنکی — آخری پیمائش کے بعد حساب شدہ موجودہ بیلنس (لیٹر)",stock.water_shop_pool_remaining_litres],
+   ["دکان ٹنکی — پیمائش کے وقت فزیکل مقدار (لیٹر)",waterRecon.measured_litres],
+   ["دکان ٹنکی — پیمائش کے وقت لیجر (لیٹر)",waterRecon.ledger_litres_at_measurement],
+   ["دکان ٹنکی — لیجر سے پیمائش کا فرق (لیٹر)",stock.water_shop_pool_measurement_variance_litres],
+   ["پروڈکشن ٹنکی — آخری پیمائش کے بعد حساب شدہ موجودہ بیلنس (لیٹر)",stock.water_product_filling_litres],
+   ["پروڈکشن ٹنکی — پیمائش کے وقت فزیکل مقدار (لیٹر)",productTankRecon.measured_litres],
+   ["پروڈکشن ٹنکی — پیمائش کے وقت لیجر (لیٹر)",productTankRecon.ledger_litres_at_measurement],
+   ["پروڈکشن ٹنکی — پیمائش کے بعد استعمال (لیٹر)",productTankRecon.water_used_after_measurement],
+   ["پروڈکشن ٹنکی — لیجر کے مطابق باقی پانی (لیٹر)",stock.water_product_filling_ledger_litres],
+   ["پروڈکشن ٹنکی — لیجر سے پیمائش کا فرق (لیٹر)",stock.water_product_filling_measurement_variance_litres],
+   ["دونوں ٹنکیوں کا مجموعی باقی پانی (لیٹر)",stock.water_litres],
+   ["تیار مال کی مجموعی تخمینی مالیت (روپے)",stock.finished_goods_value_estimate],
+   ["تیار مال میں شامل باقی مزدوری (روپے)",stock.finished_goods_labor_value]
+  ].map(([label,value])=>`<div class="exec-stock-item"><span>${label}</span><b>${value==null?"—":Number(value).toLocaleString("ur-PK",{maximumFractionDigits:2})}</b></div>`).join("");
+  const waterUsageRows=[
+   ["دکان ٹنکی کے ٹینکر",waterUsage.shop_tanker_count,"ٹینکر"],
+   ["دکان ٹنکی میں ٹینکر پانی",waterUsage.shop_tanker_litres,"لیٹر"],
+   ["پروڈکشن ٹنکی کے ٹینکر",waterUsage.product_filling_tanker_count,"ٹینکر"],
+   ["پروڈکشن ٹنکی میں ٹینکر پانی",waterUsage.product_filling_tanker_litres,"لیٹر"],
+   ["کل ٹینکر",waterUsage.total_tanker_count,"ٹینکر"],
+   ["19L سپلائی میں استعمال",waterUsage.nineteen_litre_delivery_litres,"لیٹر"],
+   ["19L کاؤنٹر میں استعمال (تخمینہ)",waterUsage.counter_water_litres,"لیٹر"],
+   ["6L پیداوار میں استعمال",waterUsage.six_litre_production_litres,"لیٹر"],
+   ["دکان ٹنکی کا کل استعمال",waterUsage.shop_total_water_used_litres,"لیٹر"],
+   ["500ml / 1.5L فلنگ میں استعمال",waterUsage.product_filling_used_litres,"لیٹر"],
+   ["دونوں ٹنکیوں کا کل استعمال",waterUsage.total_water_used_litres,"لیٹر"]
+  ].map(([label,value,unit])=>`<div class="exec-stock-item"><span>${label}</span><b>${value==null?"—":Number(value).toLocaleString("ur-PK",{maximumFractionDigits:2})+" "+unit}</b></div>`).join("");
   const productChartRows=Object.entries(products).map(([name,r])=>({name,revenue:Number(r.revenue)||0})).filter(x=>x.revenue>0);
    const productChartMax=Math.max(1,...productChartRows.map(x=>x.revenue));
    const productChart=productChartRows.map(x=>`<div class="exec-bar-row"><div class="exec-bar-label"><span>${esc(x.name)}</span><b>${fmt(x.revenue)}</b></div><div class="exec-bar-track"><i style="width:${Math.max(2,x.revenue/productChartMax*100)}%"></i></div></div>`).join("");
@@ -4044,8 +4444,10 @@ async function loadExecutiveDashboard(){
      <div class="exec-line"><span>کاؤنٹر پانی کے لیٹر (آپ کا تخمینہ)</span><b>${Number(water.counter_water_litres)||0} لیٹر</b></div>
      <div class="exec-line"><span>پانی کی اوسط لاگت فی لیٹر</span><b>${fmt(water.water_rate_per_litre)}</b></div>\n     <div class="exec-line"><span>پروڈکشن ٹنکی کی لاگت فی لیٹر</span><b>${fmtNullable(finished.filling_water_rate_per_litre)}</b></div>
      <div class="exec-line"><span>19L آمدن فی کامیاب بوتل</span><b>${fmtNullable(water.delivery_revenue_per_successful_bottle)}</b></div>
+     <div class="exec-line"><span>ورکر کے ذریعے دی گئی بوتلوں پر فی بوتل مزدوری</span><b>${fmtNullable(water.delivery_labor_per_worker_bottle)}</b></div>
+     <div class="exec-line"><span>مالک کے کام سے بچائی گئی مزدوری (نقد خرچ نہیں)</span><b>${fmt(water.owner_labor_saving)}</b></div>
      <div class="exec-line"><span>19L پانی کی لاگت فی روانہ بوتل</span><b>${fmtNullable(water.delivery_water_cost_per_bottle_delivered)}</b></div>
-     <div class="exec-line"><span>19L مزدوری فی کامیاب بوتل</span><b>${fmtNullable(water.delivery_labor_per_successful_bottle)}</b></div>
+     <div class="exec-line"><span>اوسط نقد مزدوری فی تمام کامیاب بوتل</span><b>${fmtNullable(water.delivery_labor_per_successful_bottle)}</b></div>
      <div class="exec-line"><span>19L براہ راست بچت فی کامیاب بوتل — سیکشن خرچ سے پہلے</span><b>${fmtNullable(water.delivery_contribution_per_successful_bottle)}</b></div>
      <div class="exec-line"><span>کاؤنٹر اوسط قیمت فی تخمینی لیٹر</span><b>${fmtNullable(water.counter_average_price_per_estimated_litre)}</b></div>
      <div class="exec-line"><span>کاؤنٹر بچت فی تخمینی لیٹر — پانی کی لاگت کے بعد</span><b>${fmtNullable(water.counter_contribution_per_estimated_litre)}</b></div>
@@ -4062,10 +4464,11 @@ async function loadExecutiveDashboard(){
      <div class="exec-line exec-net"><span>تخمینی خالص نتیجہ</span><b>${fmt(net)}</b></div>
      <p class="muted">گزشتہ مہینہ: فروخت ${fmt(previousRevenue)} · خالص نتیجہ ${fmt(previousNet)} · فرق ${fmt(net-previousNet)}</p>
     </section>
-    <section class="exec-panel"><h3>نقدی کی حرکت اور کاروباری پوزیشن</h3>
-     <div class="exec-line"><span>درج شدہ نقد/بینک آمدن</span><b>${fmt(data.recorded_collections)}</b></div>
-     <div class="exec-line"><span>درج شدہ نقد/بینک اخراجات</span><b>${fmt(data.recorded_cash_outflows)}</b></div>
-     <div class="exec-line exec-net"><span>درج شدہ خالص نقد/بینک حرکت</span><b>${fmt(data.recorded_net_cash_movement)}</b></div>
+    <section class="exec-panel"><h3>مجموعی مالی حرکت اور کاروباری پوزیشن</h3>
+     <div class="exec-line"><span>درج شدہ مجموعی وصولیاں (تمام ذرائع)</span><b>${fmt(data.recorded_collections)}</b></div>
+     <div class="exec-line"><span>درج شدہ مجموعی ادائیگیاں (تمام ذرائع)</span><b>${fmt(data.recorded_cash_outflows)}</b></div>
+     <div class="exec-line exec-net"><span>مجموعی وصولی و ادائیگی کا فرق (مالک کی نکاسی سمیت)</span><b>${fmt(data.recorded_net_cash_movement)}</b></div>
+     <div class="exec-line"><span>مالکان/دیگر وصول کنندگان کی نکاسی (کاروباری خرچ نہیں)</span><b>${fmt(data.owner_withdrawals||0)}</b></div>
      <div class="exec-line"><span>ایک وقتی 19L بقایا</span><b>${fmt(data.unassigned_receivables)}</b></div>
      <div class="exec-line"><span>رجسٹرڈ گاہکوں کا بقایا</span><b>${fmt(data.registered_customer_receivables)}</b></div>
      <div class="exec-line"><span>رجسٹرڈ گاہکوں سے وصولی</span><b>${fmt(water.registered_customer_cash_collected)}</b></div>
@@ -4075,28 +4478,25 @@ async function loadExecutiveDashboard(){
      <div class="exec-line"><span>پرانے غیر درجہ بند 19L بقایا</span><b>${fmt(data.historical_pending_19l_receivables)}</b></div>
      <div class="exec-line"><span>کل 19L بقایا</span><b>${fmt(water.total_19l_receivable)}</b></div>
      <div class="exec-line"><span>کل 19L وصولی</span><b>${fmt(water.total_19l_cash_collected)}</b></div>
-     <div class="exec-line"><span>درج شدہ واجب الادا (ورکر + قرض)</span><b>${fmt(data.payables)}</b></div>
-     <div class="exec-line"><span>ورکر بقایا</span><b>${fmt(data.worker_payables)}</b></div>
+     <div class="exec-line"><span>درج شدہ ورکر واجب الادا</span><b>${fmt(data.worker_payables)}</b></div>
      <div class="exec-line"><span>فعال گاہک</span><b>${Number(data.active_customers)||0}</b></div>
      <div class="exec-line"><span>اس مہینے کے بل باقی</span><b>${Number(data.unbilled_customers)||0}</b></div>
      <div class="exec-line"><span>بقایا رکھنے والے گاہک</span><b>${Number(data.customers_with_due)||0}</b></div>
-     <div class="exec-line"><span>منظور شدہ دکانوں کا ادھار</span><b>${fmt(data.store_credit_receivables||0)}</b></div>
-     <div class="exec-line"><span>اس مدت میں دکانوں سے وصولی</span><b>${fmt(data.store_credit_collections||0)}</b></div>
      <div class="exec-line"><span>کسٹمر کمپنی بوتل ضمانت (بل سے الگ)</span><b>${fmt(data.customer_bottle_deposit_held||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت وصول</span><b>${fmt(data.customer_bottle_deposit_received||0)}</b></div>
      <div class="exec-line"><span>اس مدت میں ضمانت ریفنڈ</span><b>${fmt(data.customer_bottle_deposit_refunded||0)}</b></div>
-     <p class="muted">قابل وصول میں کسٹمر بل، غیر منسلک 19L سپلائی، منظور شدہ دکانوں کا ادھار اور درج شدہ قرض شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے اور ماہانہ بل میں شامل نہیں۔ واجب الادا میں ورکر لیجر اور درج شدہ قرض شامل ہیں؛ سپلائر ادھار/کریڈٹ خریداری ابھی اس حساب میں شامل نہیں۔</p>
+     <p class="muted">خالص نقد/بینک حرکت میں مالکان اور دیگر وصول کنندگان کی نکاسی بھی شامل ہے اور اسے الگ واضح دکھایا گیا ہے؛ نکاسی کاروباری خرچ یا منافع میں کمی نہیں۔ یہ رقم ابتدائی نقد/بینک بیلنس کے بغیر اختتامی کیش بیلنس نہیں بتاتی۔ قابلِ وصول میں کسٹمر بل، ایک وقتی 19L سپلائی اور ماہانہ کھاتے شامل ہیں۔ بوتل ضمانت الگ قابلِ واپسی رقم ہے۔ واجب الادا میں ورکر لیجر کا بقایا دکھایا جاتا ہے۔</p>
      <p class="warning">${esc(data.cash_balance_note||"نقد بیلنس کی تصدیق دستیاب نہیں۔")}</p>
     </section>
    </div>
    <div class="exec-two-col">
-    <section class="exec-panel"><h3>پروڈکٹ کارکردگی</h3><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>مواد/پیکنگ فی یونٹ</th><th>بنیادی براہ راست لاگت</th><th>اوسط فروخت قیمت</th><th>ابتدائی فی یونٹ بچت</th><th>کل مواد</th><th>مزدوری</th></tr>${productRows||"<tr><td colspan='9'>ابھی فروخت درج نہیں۔</td></tr>"}</table></div><p class="muted">بنیادی براہ راست لاگت میں خام مال/پیکنگ، پیداواری مزدوری اور پانی شامل ہیں۔ اس ابتدائی فی یونٹ بچت میں ریٹرن/متبادل نقصان، صفائی و لوڈنگ جیسی معاون مزدوری، سیکشن خرچ اور مشترکہ اخراجات (کرایہ، بجلی، پیٹرول) شامل نہیں؛ یہ سب مجموعی منافع و نقصان میں الگ منہا ہوتے ہیں۔ کسی بنیادی لاگت کا اندراج نہ ہو تو لاگت خالی رہے گی، صفر فرض نہیں ہوگی۔</p></section>
-    <section class="exec-panel"><h3>اسٹاک کا خلاصہ</h3><div class="exec-stock-grid">${stockRows}</div><div class="exec-line"><span>دکان والی ٹنکی کے باقی پانی کی مالیت (تخمینی)</span><b>${fmtNullable(shopWaterRemainingValue)}</b></div><div class="exec-line"><span>پروڈکشن ٹنکی کے باقی پانی کی مالیت</span><b>${fmtNullable(fillWaterRemainingValue)}</b></div><p class="muted">ٹنکی کی باقی مالیت = باقی لیٹر × اس ٹنکی کی اوسط فی لیٹر لاگت۔ دکان والی ٹنکی کے لیٹر آپ کے تخمینے کی وجہ سے اس کی مالیت بھی تخمینی ہے۔</p><p class="muted">اسٹاک کے اعداد موجودہ ماڈل کے تخمینے ہیں؛ مفت کلیم بوتلوں کی مکمل مقدار درج نہ ہونے پر کچھ خام مال کا تخمینہ محدود ہے۔</p></section>
+    <section class="exec-panel"><h3>پروڈکٹ کارکردگی</h3><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>مواد/پیکنگ فی یونٹ</th><th>بنیادی براہ راست لاگت</th><th>اوسط فروخت قیمت</th><th>ابتدائی فی یونٹ بچت</th><th>کل مواد</th><th>مزدوری</th></tr>${productRows||"<tr><td colspan='9'>ابھی فروخت درج نہیں۔</td></tr>"}</table></div><p class="muted">بنیادی براہ راست لاگت میں خام مال/پیکنگ، پیداواری مزدوری اور پانی شامل ہیں۔ اس ابتدائی فی یونٹ بچت میں ریٹرن/متبادل نقصان، صفائی و لوڈنگ جیسی معاون مزدوری، سیکشن خرچ اور مشترکہ اخراجات (کرایہ، پیٹرول اور دیگر خرچ) شامل نہیں؛ یہ سب مجموعی منافع و نقصان میں الگ منہا ہوتے ہیں۔ کسی بنیادی لاگت کا اندراج نہ ہو تو لاگت خالی رہے گی، صفر فرض نہیں ہوگی۔</p></section>
+    <section class="exec-panel"><h3>اسٹاک کا خلاصہ</h3><div class="exec-stock-grid">${stockRows}</div><h4>پانی کی خریداری اور استعمال</h4><div class="exec-stock-grid">${waterUsageRows}</div><div class="exec-line"><span>دکان والی ٹنکی کے باقی پانی کی مالیت (تخمینی)</span><b>${fmtNullable(shopWaterRemainingValue)}</b></div><div class="exec-line"><span>پروڈکشن ٹنکی کے باقی پانی کی مالیت</span><b>${fmtNullable(fillWaterRemainingValue)}</b></div><p class="muted">ٹنکی کی باقی مالیت = باقی لیٹر × اس ٹنکی کی اوسط فی لیٹر لاگت۔ جہاں فزیکل پیمائش موجود ہے وہاں اس کے بعد درج شدہ آمد و استعمال شامل ہیں؛ آخری پیمائش کے بعد کا بیلنس تخمینی ہے۔</p><p class="muted">اسٹاک کے اعداد موجودہ ماڈل کے تخمینے ہیں؛ مفت کلیم بوتلوں کی مکمل مقدار درج نہ ہونے پر کچھ خام مال کا تخمینہ محدود ہے۔</p></section>
    </div>
    ${productCostGaps.length?'<div class="warning"><b>مصنوعات کی فی یونٹ لاگت ابھی دستیاب نہیں:</b> '+esc(productCostGaps.join("، "))+'۔ متعلقہ بوتل، ڈھکن، اسٹیکر اور پروڈکشن ٹنکی کے اصل ابتدائی اسٹاک/قیمت درج ہونے تک ان مصنوعات کی پیداوار یا فروخت کا منافع حتمی نہ سمجھیں۔</div>':""}
    ${report.notes?'<div class="warning"><b>حساب کی اہم حد:</b> '+esc(report.notes)+'</div>':""}
    ${unassignedCashflowWarning}
-   ${Number(report.expense_entry_count||0)===0?'<div class="warning"><b>اس مدت میں اخراجات کی کوئی انٹری نہیں:</b> تصدیق کریں کہ واقعی کوئی کاروباری خرچ نہیں ہوا؛ اگر پیٹرول، مرمت، بجلی یا دوسرا خرچ ہوا ہے تو درج کیے بغیر منافع حتمی نہیں ہوگا۔</div>':'<p class="muted">اس مدت میں اخراجات کی محفوظ انٹریاں: '+Number(report.expense_entry_count)+'</p>'}
+   ${Number(report.expense_entry_count||0)===0?'<div class="warning"><b>اس مدت میں اخراجات کی کوئی انٹری نہیں:</b> تصدیق کریں کہ واقعی کوئی کاروباری خرچ نہیں ہوا؛ اگر پیٹرول، مرمت یا دوسرا کاروباری خرچ ہوا ہے تو درج کیے بغیر منافع حتمی نہیں ہوگا۔</div>':'<p class="muted">اس مدت میں اخراجات کی محفوظ انٹریاں: '+Number(report.expense_entry_count)+'</p>'}
    ${missing.length?'<div class="warning"><b>لاگت کی کمی — کلوزنگ سے پہلے درست کریں</b><ul>'+missing.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':""}
    ${quality.length?'<div class="muted exec-quality">'+quality.map(x=>esc(x)).join(" · ")+'</div>':""}
    ${report.has_activity===false?'<div class="warning">اس مدت میں ابھی کوئی کاروباری سرگرمی درج نہیں؛ اعداد صفر ہیں، یہ حقیقی منافع کی تصدیق نہیں۔</div>':""}
@@ -4155,7 +4555,7 @@ async function previewMonthClose(){
 }
 async function closeSelectedMonth(){
  const month=$("closeMonth")?.value||"";
- if(!month||!confirm("کیا آپ نے اس مہینے کے تمام حقیقی اخراجات، مثلاً پٹرول، مزدوری، مرمت، بجلی اور دیگر خرچ درج کر لیے ہیں؟ اگر واقعی کوئی خرچ نہیں ہوا تو کیا آپ صفر اخراجات کی تصدیق کرتے ہیں؟"))return;
+ if(!month||!confirm("کیا آپ نے اس مہینے کے تمام حقیقی اخراجات، مثلاً پٹرول، مزدوری، مرمت اور دیگر کاروباری خرچ درج کر لیے ہیں؟ اگر واقعی کوئی خرچ نہیں ہوا تو کیا آپ صفر اخراجات کی تصدیق کرتے ہیں؟"))return;
  if(!confirm("آخری تصدیق: اس مہینے کی رپورٹ محفوظ ہوگی اور اصل مالی اندراجات میں تبدیلی بند ہو جائے گی۔ کیا آگے بڑھیں؟"))return;
  const button=$("closeMonthButton");if(button)button.disabled=true;
  try{
@@ -4179,8 +4579,8 @@ async function reportsModule(){
  $("moduleBody").innerHTML=
  '<div class="card"><h3>آپ کے کاروبار کا حساب</h3><p class="muted">مدت منتخب کریں، باقی حساب خود ہوگا۔</p><div class="grid"><button class="secondary" onclick="setReportPeriod(&quot;day&quot;)">آج</button><button class="secondary" onclick="setReportPeriod(&quot;month&quot;)">اس ماہ</button><button class="secondary" onclick="setReportPeriod(&quot;year&quot;)">اس سال</button></div><div class="grid"><input id="rStart" type="date" value="'+monthStart+'"><input id="rEnd" type="date" value="'+today()+'"></div><button onclick="runReport()">حساب دکھائیں</button></div>'+
  '<div id="reportResult"><div class="card muted">حساب تیار ہو رہا ہے...</div></div>'+
- '<details class="card"><summary><b>مزید مالی اختیارات</b></summary><p class="muted">یہ اندراجات صرف حقیقی سرمایہ، قرض، مالک کی نکاسی، اثاثوں اور مالی لاگت/آمدن کے لیے ہیں۔ خام مال اور پانی کی خرید اپنے مخصوص اسٹاک ماڈیول میں درج کریں، یہاں دوبارہ نہیں۔ نقد حرکت کے لیے اصل نقد/بینک طریقہ منتخب کریں؛ ادھار یہاں نقد وصولی یا ادائیگی نہیں سمجھا جائے گا۔ فرسودگی اور اسٹاک نقصان غیر نقد ایڈجسٹمنٹ ہیں۔</p>'+
- '<h3>سرمایہ، قرض اور دیگر مالی اندراجات</h3><input id="finDate" type="date" value="'+today()+'"><select id="finType"><option value="capital_in">مالک نے سرمایہ لگایا</option><option value="loan_received">کاروبار نے قرض لیا</option><option value="loan_repaid">قرض کی اصل رقم واپس کی</option><option value="loan_given">کسی کو قرض / ادھار دیا</option><option value="loan_collected">دوسروں سے قرض / ادھار وصول کیا</option><option value="inventory_loss">اسٹاک ضائع / خراب ہوا</option><option value="fixed_asset_purchase">مشینری / گاڑی / سامان خریدا</option><option value="fixed_asset_sale">مشینری / اثاثہ فروخت کیا</option><option value="depreciation_expense">مشینری / سامان کی فرسودگی</option><option value="interest_expense">قرض کی مالی لاگت</option><option value="interest_income">مالی آمدن</option></select>'+
+ '<details class="card"><summary><b>مزید مالی اختیارات</b></summary><p class="muted">یہاں صرف حقیقی کاروباری سرمایہ یا اسٹاک کے ضائع ہونے کا اندراج کریں۔ مالک کی ذاتی نکاسی الگ ماڈیول میں ہے؛ خام مال اور پانی کی خرید اپنے مخصوص اسٹاک ماڈیول میں درج کریں۔ اس کاروبار میں قرض، دکانوں کا ادھار، سود، مشینری کی خرید یا فرسودگی درج نہیں کی جاتی۔</p>'+
+ '<h3>سرمایہ اور اسٹاک نقصان</h3><input id="finDate" type="date" value="'+today()+'"><select id="finType"><option value="capital_in">مالک نے کاروبار میں سرمایہ لگایا</option><option value="inventory_loss">اسٹاک ضائع / خراب ہوا</option></select>'+
  '<input id="finAmount" type="number" min="0.01" step="0.01" placeholder="رقم روپے میں"><input id="finCategory" maxlength="100" placeholder="مختصر تفصیل"><input id="finItem" maxlength="120" placeholder="سامان کا نام (اختیاری)"><div class="grid"><input id="finQty" type="number" min="0" step="0.001" placeholder="مقدار (اختیاری)"><input id="finUnit" maxlength="30" placeholder="یونٹ"></div>'+
  '<input id="finParty" maxlength="120" placeholder="کس سے / کس کو"><select id="finMethod"><option value="">ادائیگی کا طریقہ</option><option>نقد</option><option>بینک</option><option>جاز کیش</option><option>ایزی پیسہ</option><option>دیگر</option></select><textarea id="finDetails" maxlength="500" placeholder="اضافی تفصیل (اختیاری)"></textarea><button id="finSaveButton" onclick="saveFinanceEntry()">محفوظ کریں</button></details>'+
  '<details class="card"><summary><b>محفوظ ماہانہ رپورٹس</b></summary><div id="monthlySnapshots" class="muted">رپورٹس لوڈ ہو رہی ہیں...</div><button class="secondary" onclick="loadMonthlySnapshots()">تازہ کریں</button></details>'+
@@ -4200,7 +4600,7 @@ async function loadMonthlySnapshots(){
   const missing=(r.missing_costs||[]).length?"<p class='warning'>نامکمل لاگت: "+(r.missing_costs||[]).map(esc).join("، ")+"</p>":"";
   const notes=r.notes?"<p class='warning'>اہم حد: "+esc(r.notes)+"</p>":"";
   return "<div class='audit-card'><div class='audit-card-top'><b>"+esc(row.month_start)+" تا "+esc(row.month_end)+"</b><span>"+(r.complete?"لاگت کے درج شدہ اجزا دستیاب":"حساب عارضی")+"</span></div>"+
-   "<div class='worker-summary-grid'><div><small>19L شعبہ</small><b>"+money(seg["19L"]?.profit_before_shared||0)+"</b></div><div><small>مصنوعات کا شعبہ</small><b>"+money(seg.finished_goods?.profit_before_shared||0)+"</b></div><div><small>مجموعی نتیجہ</small><b>"+result+"</b></div><div><small>مالکان کی ذاتی نکاسی</small><b>"+money(owners.total||0)+"</b></div></div>"+
+   "<div class='worker-summary-grid'><div><small>19L شعبہ</small><b>"+money(seg["19L"]?.profit_before_shared||0)+"</b></div><div><small>مصنوعات کا شعبہ</small><b>"+money(seg.finished_goods?.profit_before_shared||0)+"</b></div><div><small>مجموعی نتیجہ</small><b>"+result+"</b></div><div><small>مالکان/دیگر وصول کنندگان کی نکاسی</small><b>"+money(owners.total||0)+"</b></div></div>"+
    "<div class='stat'>500ml فروخت: "+money((r.products?.["500ml"]?.revenue)||0)+" — 1.5L فروخت: "+money((r.products?.["1.5L"]?.revenue)||0)+" — 6L فروخت: "+money((r.products?.["6L"]?.revenue)||0)+"</div>"+
    missing+notes+
    "<p class='muted'>موجودہ محفوظ اسٹاک تخمینہ: 500ml "+(stock.finished_500ml_cartons||0)+" کارٹن، 1.5L "+(stock.finished_1_5l_cartons||0)+" کارٹن، 6L "+(stock.finished_6l_bottles||0)+" بوتلیں۔ دکان والی ٹنکی: "+(stock.water_shop_pool_remaining_litres||0)+" لیٹر؛ پروڈکشن والی ٹنکی: "+(stock.water_product_filling_litres||0)+" لیٹر۔</p>"+
@@ -4215,8 +4615,10 @@ function isValidFinanceEntryPaymentMethod(entryType,paymentMethod){
  if(FINANCE_CASHFLOW_TYPES.has(entryType))return FINANCE_PAYMENT_METHODS.has(paymentMethod);
  return !paymentMethod||FINANCE_PAYMENT_METHODS.has(paymentMethod);
 }
+const ALLOWED_FINANCE_ENTRY_TYPES=new Set(["capital_in","inventory_loss"]);
 async function saveFinanceEntry(){
  const entry_date=$("finDate").value,entry_type=$("finType").value,amount=Number($("finAmount").value),category=$("finCategory").value.trim(),item_name=$("finItem").value.trim(),quantity=$("finQty").value===""?null:Number($("finQty").value),unit=$("finUnit").value.trim(),counterparty=$("finParty").value.trim(),payment_method=$("finMethod").value,details=$("finDetails").value.trim();
+ if(!ALLOWED_FINANCE_ENTRY_TYPES.has(entry_type)){msg("صرف کاروباری سرمایہ یا اسٹاک نقصان درج کیا جا سکتا ہے۔");return;}
  if(!isValidFinanceEntryPaymentMethod(entry_type,payment_method)){msg("اس مالی اندراج کے لیے درست نقد/بینک طریقہ منتخب کریں۔ ادھار کو نقد حرکت کے طور پر درج نہیں کیا جا سکتا۔");return;}
  if(!entry_date||!Number.isFinite(amount)||amount<=0){msg("تاریخ اور درست رقم لازمی درج کریں۔");return}
  if(quantity!==null&&(!Number.isFinite(quantity)||quantity<=0)){msg("مقدار درست درج کریں یا خالی چھوڑ دیں۔");return}
@@ -4272,6 +4674,8 @@ async function runReport(){
   if(!r)throw new Error("سرور سے مکمل رپورٹ موصول نہیں ہوئی۔");
   const seg=r.segments||{},water=seg["19L"]||{},products=seg.finished_goods||{},shared=seg.shared||{};
   const product=r.products||{},owners=r.owner_withdrawals||{},loans=r.capital_and_loans||{},stock=r.stock_estimate||{};
+  const waterUsage=r.water_usage||{};
+  const waterRecon=r.water_reconciliation||{},productTankRecon=waterRecon.product_filling||{};
   const fmt=v=>money(Number(v)||0),net=Number(seg.net_profit)||0;
   const revenue=(Number(water.revenue)||0)+(Number(products.revenue)||0);
   const estimated=Boolean(r.net_profit_is_estimated||r.counter_water_usage_is_estimated);
@@ -4294,9 +4698,40 @@ async function runReport(){
    ["سرخ ٹیپ بنڈل",stock.tape_bundles,"بنڈل"],["500ml اسٹیکر",stock.stickers_500ml,"عدد"],["1.5L / 6L مشترکہ اسٹیکر",stock.stickers_1_5l_6l,"عدد"],
    ["تیار 500ml",stock.finished_500ml_cartons,"کارٹن"],["تیار 1.5L",stock.finished_1_5l_cartons,"کارٹن"],
    ["تیار 6L",stock.finished_6l_bottles,"بوتل"],
-   ["دکان والی ٹنکی — 19L / 6L باقی پانی",stock.water_shop_pool_remaining_litres,"لیٹر"],
-   ["پروڈکشن والی ٹنکی — 500ml / 1.5L باقی پانی",stock.water_product_filling_litres,"لیٹر"]
-  ].map(([label,value,unit])=>"<div class='exec-stock-item'><span>"+label+"</span><b>"+(value==null?"—":Number(value).toLocaleString("ur-PK")+" "+unit)+"</b></div>").join("");
+   ["دکان والی ٹنکی — 19L / 6L باقی پانی (پیمائش کے بعد تخمینہ)",stock.water_shop_pool_remaining_litres,"لیٹر"],
+   ["دکان ٹنکی — فزیکل پیمائش کی تاریخ",stock.water_shop_pool_measurement_at,"تاریخ"],
+   ["دکان ٹنکی — پیمائش کے وقت فزیکل مقدار",waterRecon.measured_litres,"لیٹر"],
+   ["دکان ٹنکی — پیمائش کے وقت لیجر",waterRecon.ledger_litres_at_measurement,"لیٹر"],
+   ["دکان ٹنکی — پیمائش کے وقت فرق",stock.water_shop_pool_measurement_variance_litres,"لیٹر"],
+   ["پروڈکشن والی ٹنکی — 500ml / 1.5L باقی پانی (پیمائش کے بعد تخمینہ)",stock.water_product_filling_litres,"لیٹر"],
+   ["پروڈکشن ٹنکی — فزیکل پیمائش کی تاریخ",stock.water_product_filling_measurement_at,"تاریخ"],
+   ["پروڈکشن ٹنکی — لیجر کے مطابق مہینے کے آخر کا بیلنس",stock.water_product_filling_ledger_litres,"لیٹر"],
+   ["پروڈکشن ٹنکی — پیمائش کے وقت فزیکل مقدار",productTankRecon.measured_litres,"لیٹر"],
+   ["پروڈکشن ٹنکی — پیمائش کے وقت لیجر",productTankRecon.ledger_litres_at_measurement,"لیٹر"],
+   ["پروڈکشن ٹنکی — پیمائش کے بعد استعمال",productTankRecon.water_used_after_measurement,"لیٹر"],
+   ["پروڈکشن ٹنکی — پیمائش کے بعد خریداری",productTankRecon.water_purchased_after_measurement,"لیٹر"],
+   ["پروڈکشن ٹنکی — پیمائش کے بعد افتتاحی اضافہ",productTankRecon.opening_stock_added_after_measurement,"لیٹر"],
+   ["پروڈکشن ٹنکی — پیمائش کے وقت فرق",stock.water_product_filling_measurement_variance_litres,"لیٹر"],
+   ["دونوں ٹنکیوں میں مجموعی باقی پانی",stock.water_litres,"لیٹر"],
+   ["تیار مال کی مجموعی تخمینی مالیت",stock.finished_goods_value_estimate,"روپے"],
+   ["تیار مال میں شامل باقی مزدوری",stock.finished_goods_labor_value,"روپے"],
+   ["تیار 500ml کی تخمینی مالیت",stock.finished_500ml_value_estimate,"روپے"],
+   ["تیار 1.5L کی تخمینی مالیت",stock.finished_1_5l_value_estimate,"روپے"],
+   ["تیار 6L کی تخمینی مالیت",stock.finished_6l_value_estimate,"روپے"]
+  ].filter(([label,value])=>value!==null&&value!==undefined).map(([label,value,unit])=>"<div class='exec-stock-item'><span>"+label+"</span><b>"+(value==null?"—":unit==="تاریخ"?new Date(value).toLocaleString("ur-PK"):Number(value).toLocaleString("ur-PK")+" "+unit)+"</b></div>").join("");
+  const waterUsageRows=[
+   ["دکان ٹنکی کے ٹینکر",waterUsage.shop_tanker_count,"ٹینکر"],
+   ["دکان ٹنکی میں ٹینکر پانی",waterUsage.shop_tanker_litres,"لیٹر"],
+   ["پروڈکشن ٹنکی کے ٹینکر",waterUsage.product_filling_tanker_count,"ٹینکر"],
+   ["پروڈکشن ٹنکی میں ٹینکر پانی",waterUsage.product_filling_tanker_litres,"لیٹر"],
+   ["کل ٹینکر",waterUsage.total_tanker_count,"ٹینکر"],
+   ["19L سپلائی میں استعمال",waterUsage.nineteen_litre_delivery_litres,"لیٹر"],
+   ["19L کاؤنٹر میں استعمال (تخمینہ)",waterUsage.counter_water_litres,"لیٹر"],
+   ["6L پیداوار میں استعمال",waterUsage.six_litre_production_litres,"لیٹر"],
+   ["دکان ٹنکی کا کل استعمال",waterUsage.shop_total_water_used_litres,"لیٹر"],
+   ["500ml / 1.5L فلنگ میں استعمال",waterUsage.product_filling_used_litres,"لیٹر"],
+   ["دونوں ٹنکیوں کا کل استعمال",waterUsage.total_water_used_litres,"لیٹر"]
+  ].map(([label,value,unit])=>`<div class="exec-stock-item"><span>${label}</span><b>${value==null?"—":Number(value).toLocaleString("ur-PK",{maximumFractionDigits:2})+" "+unit}</b></div>`).join("");
   const previous=Number(data.previous_period?.segments?.net_profit)||0;
   box.innerHTML=
    "<div class='exec-kpi-grid'>"+
@@ -4305,36 +4740,44 @@ async function runReport(){
     kpi("دیگر آمدن",fmt((Number(shared.other_income)||0))+" روپے")+
     kpi("19L شعبہ",fmt(water.profit_before_shared)+" روپے")+
     kpi("مصنوعات کا شعبہ",fmt(products.profit_before_shared)+" روپے")+
-    kpi("مالکان کی نکاسی",fmt(owners.total)+" روپے")+
+    kpi("مالکان/دیگر وصول کنندگان کی نکاسی",fmt(owners.total)+" روپے")+
    "</div>"+
    "<div class='exec-panel'><h3>حساب کی حیثیت</h3><p>"+esc(status)+"</p>"+
     (missing?"<div class='warning'>حتمی حساب سے پہلے یہ لاگتیں درج کریں:<ul>"+missing+"</ul></div>":estimated?"<div class='warning'>درج شدہ مخصوص لاگتیں دستیاب ہیں، لیکن پانی/کاؤنٹر کے استعمال کا تخمینہ موجود ہے؛ اس لیے یہ نتیجہ حتمی نہیں۔</div>":"<p class='success'>حساب میں استعمال ہونے والی مخصوص لاگتیں دستیاب ہیں۔</p>")+(noExpenses?"<div class='warning'>اس مدت میں کوئی کاروباری خرچ درج نہیں ہوا۔ اگر واقعی کوئی خرچ نہیں ہوا تو درست؛ ورنہ حتمی حساب سے پہلے تمام اخراجات درج کریں۔</div>":"")+(r.notes?"<div class='warning'><b>اہم حد:</b> "+esc(r.notes)+"</div>":"")+
     "<p class='muted'>یہ کاروباری انتظامی رپورٹ ہے؛ مکمل ڈبل انٹری جنرل لیجر یا قانونی مالیاتی اسٹیٹمنٹ نہیں۔</p></div>"+
+   "<details class='card'><summary><b>تمام ذرائع کی مجموعی وصولیاں و ادائیگیاں — منافع سے الگ</b></summary>"+
+    line("مدت کی درج شدہ مجموعی وصولیاں",fmt(data.recorded_collections))+
+    line("مدت کی درج شدہ مجموعی ادائیگیاں",fmt(data.recorded_cash_outflows))+
+    line("مجموعی وصولی و ادائیگی کا فرق",fmt(data.recorded_net_cash_movement))+
+    line("مالکان/دیگر وصول کنندگان کی نکاسی (اوپر کی مجموعی ادائیگیوں میں شامل؛ الگ وضاحت)",fmt(data.owner_withdrawals))+
+    "<p class='muted'>"+esc(data.cash_balance_note||"ابتدائی نقد/بینک بیلنس موجود نہیں؛ حقیقی اختتامی نقد بیلنس دستیاب نہیں۔")+"</p></details>"+
    "<details class='card'><summary><b>تفصیلی آمدن اور اخراجات</b></summary>"+
     "<div class='exec-two-col'><section class='exec-panel'><h3>19L شعبہ</h3>"+
-     line("کسٹمر 19L آمدن",fmt(water.customer_delivery_revenue))+line("بغیر کسٹمر سپلائی آمدن (خراب ڈھکن سمیت)",fmt(water.unassigned_delivery_revenue))+line("کسٹمر کے خراب ڈھکنوں کی وصولی",fmt(water.customer_damaged_cap_revenue))+line("کاؤنٹر پانی کی آمدن",fmt(water.counter_water_revenue))+line("کل آمدن",fmt(water.revenue))+line("19L ڈلیوری پانی کی لاگت",fmt(water.water_cost))+line("کاؤنٹر پانی کی لاگت",fmt(water.counter_water_cost))+line("اوسط پانی لاگت فی لیٹر",fmt(water.water_rate_per_litre))+line("خراب ڈھکنوں کی لاگت",fmt(water.cap_cost))+line("کسٹمر ڈلیوری مزدوری",fmt(water.customer_delivery_labor))+line("بغیر کسٹمر سپلائی مزدوری",fmt(water.unassigned_delivery_labor))+line("شعبہ جاتی خرچ",fmt(water.segment_expenses))+line("شعبے کا نتیجہ",fmt(water.profit_before_shared))+
+     line("کسٹمر 19L آمدن",fmt(water.customer_delivery_revenue))+line("بغیر کسٹمر سپلائی آمدن (خراب ڈھکن سمیت)",fmt(water.unassigned_delivery_revenue))+line("غیر منسلک سپلائی کی وصولی",fmt(water.unassigned_delivery_cash_collected))+line("غیر منسلک سپلائی کا بقایا",fmt(water.unassigned_delivery_receivable))+line("کسٹمر کے خراب ڈھکنوں کی وصولی",fmt(water.customer_damaged_cap_revenue))+line("کاؤنٹر پانی کی آمدن",fmt(water.counter_water_revenue))+line("کل آمدن",fmt(water.revenue))+line("19L ڈلیوری پانی کی لاگت",fmt(water.water_cost))+line("کاؤنٹر پانی کی لاگت",fmt(water.counter_water_cost))+line("اوسط پانی لاگت فی لیٹر",fmt(water.water_rate_per_litre))+line("خراب ڈھکنوں کی لاگت",fmt(water.cap_cost))+line("کسٹمر ڈلیوری مزدوری",fmt(water.customer_delivery_labor))+line("ورکر کی مزدوری فی ورکر بوتل",fmtNullable(water.delivery_labor_per_worker_bottle))+line("مالک کے کام سے بچائی گئی مزدوری (نقد خرچ نہیں)",fmt(water.owner_labor_saving))+line("بغیر کسٹمر سپلائی مزدوری",fmt(water.unassigned_delivery_labor))+line("شعبہ جاتی خرچ",fmt(water.segment_expenses))+line("شعبے کا نتیجہ",fmt(water.profit_before_shared))+
     "</section><section class='exec-panel'><h3>تیار مصنوعات</h3>"+
      line("فروخت",fmt(products.revenue))+line("خام مال و پیکنگ",fmt(products.material_packaging_cost))+line("متبادل مال کا نقصان",fmt(products.replacement_loss))+line("پروڈکشن مزدوری",fmt(products.production_labor))+line("معاون مزدوری",fmt(products.support_labor))+line("فلنگ پانی",fmt(products.filling_water_cost))+line("6L پانی",fmt(products.shop_water_cost_for_6l))+line("شعبہ جاتی خرچ",fmt(products.segment_expenses))+line("شعبے کا نتیجہ",fmt(products.profit_before_shared))+
+    "<p class='muted'>پروڈکشن مزدوری میں جہاں اصل رقم درج نہ ہو وہاں محفوظ شدہ فی کارٹن شرح استعمال ہوتی ہے؛ اس میں مالک کے تیار کردہ کارٹن بھی شامل ہو سکتے ہیں۔ مالک کے کام کی ممکنہ بچت الگ دکھائی جاتی ہے، یہ لازماً نقد ادائیگی نہیں۔</p>"+
     "</section></div><section class='exec-panel'><h3>مشترکہ حساب</h3>"+
      line("عمومی اخراجات",fmt(shared.general_expenses))+line("مالی لاگت",fmt(shared.interest_expense))+line("فرسودگی",fmt(shared.depreciation))+line("اسٹاک نقصان",fmt(shared.inventory_loss))+line("دیگر آمدن",fmt(shared.other_income))+line("مجموعی نتیجہ",fmt(net))+
     "</section></details>"+
-   "<details class='card'><summary><b>پروڈکٹ وار فروخت اور لاگت</b></summary><div class='tablewrap'><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>فی یونٹ لاگت</th><th>مزدوری</th></tr>"+productRows+"</table></div></details>"+
-   "<details class='card'><summary><b>مالکان کی ذاتی نکاسی</b></summary>"+(ownerRows||"کوئی نکاسی درج نہیں") +line("کل نکاسی",fmt(owners.total))+"</details>"+
-   "<details class='card'><summary><b>سرمایہ اور قرض</b></summary>"+
-    line("درج شدہ سرمایہ",fmt(loans.capital))+line("قرض وصول",fmt(loans.loan_received))+line("قرض واپس",fmt(loans.loan_repaid))+line("باقی قرض",fmt(loans.loan_balance))+line("دوسروں کو دیا قرض",fmt(loans.loan_given))+line("واپس وصول",fmt(loans.loan_collected))+line("قابل وصول باقی",fmt(loans.receivable_balance))+
+   "<details class='card'><summary><b>پروڈکٹ وار فروخت اور لاگت</b></summary><p class='muted'>فی یونٹ لاگت درج شدہ ابتدائی اسٹاک اور خام مال کی اصل خریداری کے اوسط نرخ سے بنتی ہے؛ مقررہ معیاری ریٹ اس حساب میں لاگو نہیں ہیں۔</p><div class='tablewrap'><table><tr><th>پروڈکٹ</th><th>مقدار</th><th>فروخت</th><th>فی یونٹ لاگت</th><th>مزدوری</th></tr>"+productRows+"</table></div></details>"+
+   "<details class='card'><summary><b>مالکان/دیگر وصول کنندگان کی نکاسی</b></summary>"+(ownerRows||"کوئی نکاسی درج نہیں") +line("کل نکاسی",fmt(owners.total))+"</details>"+
+   "<details class='card'><summary><b>کاروباری سرمایہ</b></summary>"+
+    line("درج شدہ سرمایہ",fmt(loans.capital))+
    "</details>"+
+   "<details class='card'><summary><b>پانی کی خریداری اور استعمال</b></summary><div class='exec-stock-grid'>"+waterUsageRows+"</div></details>"+
    "<details class='card'><summary><b>اسٹاک کی موجودہ مقدار</b></summary><div class='exec-stock-grid'>"+stockRows+"</div><p class='muted'>"+esc(r.notes||"")+"</p></details>";
  }catch(e){
   box.innerHTML="<div class='warning'>رپورٹ تیار نہیں ہوئی: "+esc(e?.message||String(e))+"</div>";
  }
 }
 /* مالک کی ذاتی نکاسی — کاروباری خرچ سے الگ */
-const OWNER_WITHDRAWAL_RECIPIENTS=Object.freeze(["M. Muzamil Mughal","M.Taqi Mughal","M.Usama Mughal","M. Rafi Mughal"]);
+const OWNER_WITHDRAWAL_RECIPIENTS=Object.freeze(["M. Muzamil Mughal","M. Taqi Mughal","M. Usama Mughal","M. Rafi Mughal"]);
 async function ownerWithdrawalsModule(){
- setTitle("مالکان کی ذاتی نکاسی");
+ setTitle("مالکان/دیگر وصول کنندگان کی نکاسی");
  const opts=OWNER_WITHDRAWAL_RECIPIENTS.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");
  $("moduleBody").innerHTML=
- '<div class="owner-withdrawal-hero"><div><span class="owner-eyebrow">OWNER WITHDRAWALS</span><h3>مالکان کی ذاتی نکاسی</h3><p>یہ کاروباری خرچ نہیں۔ نکالی گئی رقم منافع و نقصان سے الگ رہے گی۔</p></div><div class="owner-hero-mark">↗</div></div>'+
+ '<div class="owner-withdrawal-hero"><div><span class="owner-eyebrow">OWNER WITHDRAWALS</span><h3>مالکان/دیگر وصول کنندگان کی نکاسی</h3><p>یہ کاروباری خرچ نہیں۔ نکالی گئی رقم منافع و نقصان سے الگ رہے گی۔</p></div><div class="owner-hero-mark">↗</div></div>'+
  '<div class="card owner-entry-card"><h3>نکاسی کا نیا اندراج</h3><p class="muted">ہر نکاسی الگ درج کریں۔ پہلے تاریخ، وصول کنندہ، رقم اور وجہ چیک کریں۔</p>'+
  '<label for="owDate">تاریخ</label><input id="owDate" type="date" value="'+today()+'">'+
  '<label for="owOwner">رقم کس نے وصول کی؟</label><select id="owOwner">'+opts+'</select><p class="muted">یہاں صرف رقم وصول کرنے والے کا نام منتخب کریں۔</p>'+
@@ -4800,7 +5243,7 @@ function auditTableLabel(value){
 }
 function auditActionLabel(value){return ({INSERT:"نیا ریکارڈ بنایا",UPDATE:"ریکارڈ میں تبدیلی",DELETE:"ریکارڈ حذف کیا"})[value]||"ریکارڈ اپڈیٹ ہوا";}
 function auditFieldLabel(key){
- return ({default_rate:"مقررہ قیمت",special_100_rate:"خصوصی قیمت",labor_per_unit:"مزدوری",units_per_pack:"پیک میں تعداد",product_type:"پروڈکٹ",full_name:"نام",mobile:"موبائل نمبر",is_active:"فعال حیثیت",category:"مد",details:"تفصیل",work_categories:"کام کی اقسام",amount:"رقم",entry_type:"اندراج کی قسم",work_category:"کام",status:"حیثیت",admin_note:"ایڈمن کا جواب",bottles_delivered:"دی گئی بوتلیں",empty_bottles_returned:"واپس خالی بوتلیں",damaged_caps:"خراب ڈھکن"})[key]||key.replaceAll("_"," ");
+ return ({default_rate:"مقررہ قیمت",special_100_rate:"پرانا خصوصی نرخ (اب غیر فعال)",labor_per_unit:"مزدوری",units_per_pack:"پیک میں تعداد",product_type:"پروڈکٹ",full_name:"نام",mobile:"موبائل نمبر",is_active:"فعال حیثیت",category:"مد",details:"تفصیل",work_categories:"کام کی اقسام",amount:"رقم",entry_type:"اندراج کی قسم",work_category:"کام",status:"حیثیت",admin_note:"ایڈمن کا جواب",bottles_delivered:"دی گئی بوتلیں",empty_bottles_returned:"واپس خالی بوتلیں",damaged_caps:"خراب ڈھکن"})[key]||key.replaceAll("_"," ");
 }
 function auditValue(value){
  if(value===null||value===undefined)return "خالی";
@@ -4828,7 +5271,7 @@ async function settingsModule(){
  setTitle("ترتیبات / کنٹرول سینٹر");
  $("moduleBody").innerHTML='<p class="muted">کاروباری قواعد، قیمتوں اور نظامی اختیارات کا محفوظ کنٹرول سینٹر۔ ہر قیمت کی تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔</p><div id="settingsStatus">ترتیبات لوڈ ہو رہی ہیں...</div>';
  const [{data:products,error:pe},{data:admins,error:ae},{data:workers,error:we}]=await Promise.all([
-  db.from("product_settings").select("id,product_type,unit_type,units_per_pack,default_rate,special_100_rate,labor_per_unit,is_active").order("product_type"),
+  db.from("product_settings").select("id,product_type,unit_type,units_per_pack,default_rate,labor_per_unit,is_active").order("product_type"),
   db.from("profiles").select("id,full_name,role").eq("role","admin").order("full_name"),
   db.from("workers").select("id,full_name,is_active,is_owner").order("full_name")
  ]);
@@ -4839,35 +5282,25 @@ async function settingsModule(){
    <td>${esc(p.product_type)}</td>
    <td>${p.units_per_pack} ${esc(p.unit_type)}</td>
    <td>${carton?`<input type="number" min="280" step="1" id="psDefault_${Number(p.id)}" value="${Number(p.default_rate)}" style="max-width:110px">`:"ایڈمن فی سیل طے کرے گا"}</td>
-   <td>${carton?`<input type="number" min="280" step="1" id="psSpecial_${Number(p.id)}" value="${p.special_100_rate==null?"":Number(p.special_100_rate)}" style="max-width:110px">`:"لاگو نہیں"}</td>
    <td>${money(p.labor_per_unit)}</td>
    <td>${p.is_active?"ہاں":"نہیں"}</td>
    <td>${carton?`<button onclick="saveProductSettings(${Number(p.id)},'${esc(p.product_type)}')">قیمت محفوظ کریں</button>`:"مقررہ"}</td>
   </tr>`;
  }).join("");
- $("settingsStatus").innerHTML='<h3>مقررہ کاروباری قواعد</h3><div class="stat">19L کامیاب بوتل: <b>Rs. 100</b> + فی بوتل ڈلیوری مزدوری <b>Rs. 20</b></div><div class="stat">خراب ڈھکن: <b>Rs. 10</b> فی عدد</div><div class="stat">500ml اور 1.5L کارٹن کی کم از کم قیمت: <b>Rs. 280</b> فی کارٹن؛ ہر سیل میں زیادہ قیمت درج ہوسکتی ہے</div><h3>پروڈکٹ قیمتوں کا کنٹرول</h3><p class="muted">عمومی اور خصوصی دونوں کارٹن قیمتیں Rs.280 سے کم نہیں ہوسکتیں۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرسکتا ہے۔ 6L کی فروخت قیمت ہر سیل میں منتظم خود منتخب کرے گا؛ کوئی مقررہ کم از کم حد نہیں، صرف صفر سے زیادہ قیمت درج ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>پیک</th><th>قیمت کا طریقہ</th><th>خصوصی قیمت</th><th>مزدوری</th><th>فعال</th><th>عمل</th></tr>'+productRows+'</table></div><h3>ایڈمن اکاؤنٹس</h3><p>مستقل ایڈمن: <b>'+(admins||[]).length+'</b></p><ul>'+(admins||[]).map(a=>'<li>'+esc(a.full_name||a.id)+'</li>').join("")+'</ul><h3>ورکرز</h3><p>فعال ورکرز: <b>'+(workers||[]).filter(w=>w.is_active).length+'</b> — مالک: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p class="muted">غیر فعال ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی کے لیے محفوظ رہتے ہیں؛ نئی ڈلیوری یا سیل میں منتخب نہیں ہوتے۔</p><p class="muted">ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔</p>';
+ $("settingsStatus").innerHTML='<h3>مقررہ کاروباری قواعد</h3><div class="stat">19L کامیاب بوتل: <b>Rs. 100</b> + فی بوتل ڈلیوری مزدوری <b>Rs. 20</b></div><div class="stat">خراب ڈھکن: <b>Rs. 10</b> فی عدد</div><div class="stat">500ml اور 1.5L کارٹن کی کم از کم قیمت: <b>Rs. 280</b> فی کارٹن؛ ہر سیل میں زیادہ قیمت درج ہوسکتی ہے</div><h3>پروڈکٹ قیمتوں کا کنٹرول</h3><p class="muted">500ml اور 1.5L کے لیے ایک ہی فی کارٹن قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>پیک</th><th>قیمت کا طریقہ</th><th>مزدوری</th><th>فعال</th><th>عمل</th></tr>'+productRows+'</table></div><h3>ایڈمن اکاؤنٹس</h3><p>مستقل ایڈمن: <b>'+(admins||[]).length+'</b></p><ul>'+(admins||[]).map(a=>'<li>'+esc(a.full_name||a.id)+'</li>').join("")+'</ul><h3>ورکرز</h3><p>فعال ورکرز: <b>'+(workers||[]).filter(w=>w.is_active).length+'</b> — مالک: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p class="muted">غیر فعال ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی کے لیے محفوظ رہتے ہیں؛ نئی ڈلیوری یا سیل میں منتخب نہیں ہوتے۔</p><p class="muted">ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔</p>';
 }
 
 async function saveProductSettings(id,productType){
  const defaultInput=$("psDefault_"+id);
- const specialInput=$("psSpecial_"+id);
  if(!defaultInput)return;
  const defaultRate=Number(defaultInput.value);
- const specialRate=specialInput&&specialInput.value.trim()!==""?Number(specialInput.value):null;
  if(productType==="6L"){msg("6L کی قیمت ہر فروخت کے وقت درج ہوتی ہے؛ اس عمومی ترتیبات سے تبدیل نہیں ہوتی۔");return;}
  const floor=280;
  if(!Number.isFinite(defaultRate)||defaultRate<floor){
   msg(productType+" کی قیمت کم از کم Rs."+floor+" ہونی چاہیے۔");return;
  }
- if(specialRate!==null&&(!Number.isFinite(specialRate)||specialRate<280)){
-  msg("500ml اور 1.5L کی خصوصی قیمت Rs.280 سے کم نہیں ہوسکتی۔");return;
- }
- if(specialRate!==null&&specialRate>defaultRate){
-  msg("100 یا زیادہ کارٹن کی خصوصی قیمت طے شدہ قیمت سے زیادہ نہیں ہوسکتی۔");return;
- }
  const changes={default_rate:defaultRate};
- if(productType!=="6L")changes.special_100_rate=specialRate;
- if(!confirm(productType+" کی نئی طے شدہ قیمت Rs."+defaultRate+(productType==="6L"?"":" اور خصوصی قیمت "+(specialRate===null?"ختم":("Rs."+specialRate)))+" محفوظ کریں؟"))return;
+ if(!confirm(productType+" کی نئی طے شدہ قیمت Rs."+defaultRate+" محفوظ کریں؟"))return;
  const {error}=await db.from("product_settings").update(changes).eq("id",id).eq("product_type",productType);
  if(error){msg("قیمت محفوظ نہیں ہوئی: "+error.message);return;}
  msg("پروڈکٹ کی قیمت محفوظ ہوگئی اور آڈٹ لاگ میں درج ہوگئی۔",true);

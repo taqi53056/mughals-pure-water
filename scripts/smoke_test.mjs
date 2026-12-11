@@ -16,6 +16,147 @@ const mime = {
 
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
 const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
+const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"), "utf8");
+const tankApprovalMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132632_add_approved_tank_measurement_workflow.sql"), "utf8");
+const counterPaymentSplitMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132643_add_counter_payment_channel_splits.sql"), "utf8");
+const dailyCashCloseMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132655_add_daily_cash_closing_workflow.sql"), "utf8");
+for (const required of [
+  "alter table public.product_sales",
+  "add column if not exists store_id bigint",
+  "add column if not exists original_sale_id bigint",
+  "private.enforce_product_sale_minimum_price()",
+  "mpw.special_6l_price_reason",
+  "new.notes:=v_reason",
+  "p_price_reason text",
+  "private.record_product_sale_for_store",
+  "private.record_product_return_for_store",
+  "defective_status text not null default 'pending_inspection'",
+  "private.update_product_return_disposition",
+  "returned_to_supplier",
+  "disposed",
+  "grant execute on function public.update_product_return_disposition",
+  "private.link_product_sale_store",
+  "private.link_product_return_store",
+  "auth.uid() is null or not public.is_admin()",
+  "grant execute on function public.record_product_sale_for_store",
+  "grant execute on function public.record_product_return_for_store"
+]) {
+  if (!storeLinkMigrationSource.toLowerCase().includes(required.toLowerCase())) {
+    throw new Error("Store-linked sale/return migration is incomplete: " + required);
+  }
+}
+for (const required of [
+  "create table public.water_tank_measurement_requests",
+  "alter table public.water_tank_measurement_requests enable row level security",
+  "drop policy if exists \"Admins insert water tank measurements\"",
+  "revoke insert on public.water_tank_measurements from public, anon, authenticated",
+  "revoke all on sequence public.water_tank_measurement_requests_id_seq from public, anon, authenticated",
+  "public.submit_water_tank_measurement_request",
+  "public.approve_water_tank_measurement_request",
+  "public.reject_water_tank_measurement_request",
+  "auth.uid() is null or not public.is_admin()",
+  "m.measured_at >= v_request.measured_at",
+  "grant execute on function public.approve_water_tank_measurement_request"
+]) {
+  if (!tankApprovalMigrationSource.toLowerCase().includes(required.toLowerCase())) {
+    throw new Error("Tank measurement approval migration is incomplete: " + required);
+  }
+}
+for (const required of [
+  "async function saveWaterTankMeasurement()",
+  'db.rpc("submit_water_tank_measurement_request"',
+  'db.rpc("approve_water_tank_measurement_request"',
+  'db.rpc("reject_water_tank_measurement_request"',
+  "water_tank_measurement_requests",
+  "منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا",
+  "صرف منظور شدہ پیمائش موجودہ ٹنکی بیلنس کی بنیاد بنتی ہے"
+]) {
+  if (!appSource.includes(required)) throw new Error("Tank measurement approval UI is incomplete: " + required);
+}
+if (appSource.includes('db.from("water_tank_measurements").insert(')) {
+  throw new Error("Physical tank measurements must not bypass the admin approval RPC");
+}
+for (const required of [
+  "cash_received_amount numeric(14,2)",
+  "bank_received_amount numeric(14,2)",
+  "jazzcash_received_amount numeric(14,2)",
+  "easypaisa_received_amount numeric(14,2)",
+  "other_received_amount numeric(14,2)",
+  "counter_water_sales_payment_split_check",
+  "num_nonnulls(",
+  ") not valid"
+]) {
+  if (!counterPaymentSplitMigrationSource.toLowerCase().includes(required.toLowerCase())) {
+    throw new Error("Counter payment split migration is incomplete: " + required);
+  }
+}
+for (const required of [
+  'id="counterCashReceived"',
+  'id="counterBankReceived"',
+  'id="counterJazzcashReceived"',
+  'id="counterEasypaisaReceived"',
+  'id="counterOtherReceived"',
+  "function updateCounterPaymentPreview()",
+  "پانچوں رقوم کا مجموعہ اوپر درج مجموعی وصولی کے برابر ہونا لازمی ہے",
+  "splitTotal-gross",
+  "cash_received_amount:split[0]",
+  "payment_method=used.length===1?used[0]:" 
+]) {
+  if (!appSource.includes(required)) throw new Error("Counter payment channel split UI is incomplete: " + required);
+}
+for (const required of [
+  "create table public.daily_cash_closings",
+  "alter table public.daily_cash_closings enable row level security",
+  "private.get_daily_cash_movement",
+  "public.submit_daily_cash_close",
+  "public.approve_daily_cash_close",
+  "unallocated_transaction_count",
+  "source_snapshot",
+  "status='approved'",
+  "auth.uid() is null or not public.is_admin()",
+  "grant execute on function public.approve_daily_cash_close"
+]) {
+  if (!dailyCashCloseMigrationSource.toLowerCase().includes(required.toLowerCase())) {
+    throw new Error("Daily cash closing migration is incomplete: " + required);
+  }
+}
+for (const required of [
+  "const DAILY_CASH_CHANNELS=",
+  "async function dailyCashCloseModule()",
+  "async function submitDailyCashClose()",
+  "async function approveDailyCashClose(id)",
+  "function dailyCashSourceLabel(source)",
+  "اصل مالی اندراجات کی تفصیل",
+  'db.rpc("submit_daily_cash_close"',
+  'db.rpc("approve_daily_cash_close"',
+  'if(name==="dailyCashClose")return dailyCashCloseModule()',
+  'onclick="openModule(\'dailyCashClose\')"',
+  "پہلی کلوزنگ کے افتتاحی بیلنس",
+  "پچھلی منظور شدہ کلوزنگ"
+]) {
+  if (!appSource.includes(required)) throw new Error("Daily cash closing UI is incomplete: " + required);
+}
+if (appSource.includes('db.from("daily_cash_closings").insert(') ||
+    appSource.includes('db.from("daily_cash_closings").update(')) {
+  throw new Error("Daily cash closings must be written only through protected RPCs");
+}
+for (const required of [
+  "async function storesModule()",
+  "async function saveBusinessStore()",
+  'if(name==="stores")return storesModule()',
+  'id="saleStore"',
+  'record_product_sale_for_store',
+  'id="returnOriginalSale"',
+  'record_product_return_for_store',
+  'updateProductReturnDisposition',
+  'update_product_return_disposition',
+  'id="returnDisposition_',
+  'زیرِ جانچ / الگ رکھا',
+  'link_product_sale_store',
+  'link_product_return_store'
+]) {
+  if (!appSource.includes(required)) throw new Error("Store register workflow is incomplete: " + required);
+}
 for (const required of [
   "CREATE OR REPLACE FUNCTION private.log_customer_archive_job_changes()",
   "SECURITY DEFINER",
@@ -41,8 +182,10 @@ if (appSource.includes('id="finOwner"') || appSource.includes("toggleOwnerWithdr
     !appSource.includes('if(name==="ownerWithdrawals")return ownerWithdrawalsModule()')) {
   throw new Error("Owner withdrawals must have one dedicated entry module; duplicate finance-form controls must be removed");
 }
-if (!appSource.includes("<h3>سرمایہ، قرض اور دیگر مالی اندراجات</h3>") || appSource.includes("<h3>سرمایہ، قرض یا مالک کی رقم</h3>")) {
-  throw new Error("Finance form heading must not imply owner withdrawals are entered twice");
+if (!appSource.includes("<h3>سرمایہ اور اسٹاک نقصان</h3>") ||
+    appSource.includes("<h3>سرمایہ، قرض اور دیگر مالی اندراجات</h3>") ||
+    appSource.includes("<h3>سرمایہ، قرض یا مالک کی رقم</h3>")) {
+  throw new Error("Finance form must be limited to business capital and inventory loss; owner withdrawals remain separate");
 }
 if (appSource.includes("product_cost_rates") || appSource.includes("saveProductCostRate") || appSource.includes("loadCostRateHistory")) {
   throw new Error("Unused product-cost override/history code must not duplicate purchase-derived product costing");
@@ -91,7 +234,29 @@ if (!pendingReviewSource.includes('unassigned_19l_delivery_collections') ||
 const adminHomeStart = appSource.indexOf('<div id="homeTiles"');
 const adminHomeEnd = appSource.indexOf('<div id="dashboard"', adminHomeStart);
 if (adminHomeStart < 0 || adminHomeEnd < 0) {
-  throw new Error("Admin home navigation or dashboard is missing");
+  throw new Error("Admin home navigation or executive dashboard is missing");
+}
+for (const forbidden of [
+  '<option value="credit">',
+  'onclick="storeCreditModule()"',
+  '<option value="loan_received">',
+  '<option value="loan_repaid">',
+  '<option value="loan_given">',
+  '<option value="loan_collected">',
+  '<option value="fixed_asset_purchase">',
+  '<option value="depreciation_expense">',
+  '<option value="interest_expense">',
+  '<option value="بجلی کا بل">',
+  '<option value="پانی کا بل">',
+  '<option value="مزدوری">'
+]) {
+  if (appSource.includes(forbidden)) {
+    throw new Error("An unused or disallowed business entry path is still exposed: " + forbidden);
+  }
+}
+if (!appSource.includes('ALLOWED_FINANCE_ENTRY_TYPES=new Set(["capital_in","inventory_loss"])') ||
+    !["مزدوری","اجرت","labor","labour","electricity","water","tanker","raw material","loan","interest","machine purchase"].every(term => appSource.includes('"'+term+'"'))) {
+  throw new Error("Finance and expense safeguards do not match the approved business rules");
 }
 const adminHome = appSource.slice(adminHomeStart, adminHomeEnd);
 const adminQuickSearchChecks = [
@@ -106,14 +271,20 @@ for (const required of adminQuickSearchChecks) {
   if (!appSource.includes(required)) throw new Error("Admin quick search is missing: " + required);
 }
 const adminTiles = adminHome.match(/class="tile /g) || [];
-if (adminTiles.length !== 21) {
-  throw new Error("Admin home must expose 21 distinct modules after adding monthly unregistered accounts; found " + adminTiles.length);
+if (adminTiles.length !== 25) {
+  throw new Error("Admin home must expose 25 distinct modules after adding the admin-only Copilot; found " + adminTiles.length);
 }
 const tileElements = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(match => match[0]);
-if (tileElements.length !== 21 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
+if (tileElements.length !== 25 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
   throw new Error("Every admin module tile must support keyboard activation");
 }
 for (const required of [
+  "onclick=\"openModule('copilot')\"",
+  "async function businessCopilotModule()",
+  "async function askBusinessCopilot(",
+  'db.rpc("is_assistant_admin")',
+  'db.functions.invoke("business-copilot-read"',
+  'if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;',
   "function refreshTodaySummaryIfDateChanged()",
   "window.__mpwTodaySummaryLoadedDate!==currentDate",
   'window.setInterval(refreshTodaySummaryIfDateChanged,60000)',
@@ -141,15 +312,15 @@ const categoryCounts = tileCategories.reduce((counts, category) => {
   counts[category] = (counts[category] || 0) + 1;
   return counts;
 }, {});
-if (categoryCounts.operations !== 6 || categoryCounts.inventory !== 4 ||
-    categoryCounts.finance !== 4 || categoryCounts.management !== 7) {
-  throw new Error("Admin modules must be grouped into 6 daily, 4 stock, 4 finance and 7 management actions");
+if (categoryCounts.operations !== 6 || categoryCounts.inventory !== 5 ||
+    categoryCounts.finance !== 5 || categoryCounts.management !== 9) {
+  throw new Error("Admin modules must be grouped into 6 daily, 5 stock, 5 finance and 9 management actions");
 }
 const expectedModulesByCategory = {
   operations: ["delivery", "monthlyAccounts", "sales", "labor", "counterWater", "unassigned19l"],
-  inventory: ["raw", "finished", "tanker", "returns"],
-  finance: ["finance", "expenses", "income", "ownerWithdrawals"],
-  management: ["customers", "billing", "workers", "complaints", "audit", "settings", "monthClose"]
+  inventory: ["raw", "finished", "tanker", "returns", "lowStock"],
+  finance: ["finance", "expenses", "income", "ownerWithdrawals", "dailyCashClose"],
+  management: ["customers", "stores", "billing", "workers", "complaints", "audit", "settings", "monthClose", "copilot"]
 };
 const tileElementsForMapping = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(([tile]) => tile);
 const tileModulePairs = tileElementsForMapping.map(tile => {
@@ -200,7 +371,7 @@ const reportShortcuts = adminHome.match(/onclick="openModule\('(finance|reports)
 if (reportShortcuts.length !== 1) {
   throw new Error("Profit/loss and detailed reports must not appear as duplicate shortcuts");
 }
-const todayActivityPosition = appSource.indexOf('<div class="executive-today">');
+const todayActivityPosition = appSource.indexOf('<section class="executive-today">');
 const monthlyReportPosition = appSource.indexOf('<div id="execDashboard">');
 if (todayActivityPosition < 0 || monthlyReportPosition < 0 || todayActivityPosition > monthlyReportPosition) {
   throw new Error("Today's activity must appear before the longer monthly dashboard report");
@@ -399,8 +570,8 @@ if (supplierReturnMigration.includes("get_finished_stock_balance")) {
 }
 for (const required of [
   "سپلائر کو واپس",
-  "سپلائر سے موصول ہونے پر",
-  "نہ ہی دکان کے تیار مال کے اسٹاک سے دوبارہ کمی ہوگی"
+  "خراب بوتلیں قابلِ فروخت اسٹاک میں واپس شامل نہیں ہوں گی",
+  "سپلائر سے مال کی تبدیلی اس فارم میں درج نہ کریں"
 ]) {
   if (!appSource.includes(required)) {
     throw new Error("Supplier replacement return guidance is missing: " + required);
@@ -426,18 +597,21 @@ for (const required of [
     throw new Error("Approved-store credit accounting migration is incomplete: " + required);
   }
 }
-for (const required of [
+for (const forbidden of [
   'value="credit">ادھار — منظور شدہ دکان',
-  'p_credit_store_id:creditStoreId',
   "function storeCreditModule()",
   "function saveStoreCreditPayment()",
-  "record_store_credit_payment",
-  "منظور شدہ دکانیں / ادھار وصولی",
-  "منظور شدہ دکانوں کا ادھار"
+  "function loadApprovedCreditStores()",
+  "function toggleSaleCreditFields()",
+  "منظور شدہ دکانیں / ادھار وصولی"
 ]) {
-  if (!appSource.includes(required)) {
-    throw new Error("Approved-store credit UI is incomplete: " + required);
+  if (appSource.includes(forbidden)) {
+    throw new Error("Retail credit entry UI must remain disabled: " + forbidden);
   }
+}
+if (!appSource.includes('if(salePaymentMethod==="credit"){msg("اس کاروبار میں دکانوں کو ادھار سیل کی اجازت نہیں ہے۔");return;}') ||
+    !appSource.includes('r.payment_method==="credit"')) {
+  throw new Error("Retail credit must be blocked for new sales while old sale history remains readable");
 }
 const storeCreditIndexMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261113132500_index_store_credit_foreign_keys_and_optimize_rls.sql"),
@@ -452,15 +626,9 @@ for (const required of [
     throw new Error("Store credit RLS/index optimization is incomplete: " + required);
   }
 }
-for (const required of [
-  "storeCreditSalesAll",
-  "storeCreditPayments",
-  "ادھار وصولیوں کی ہسٹری",
-  "store_credit_payments"
-]) {
-  if (!appSource.includes(required)) {
-    throw new Error("Store credit history display is incomplete: " + required);
-  }
+if (appSource.includes("storeCreditSalesAll") || appSource.includes("storeCreditPayments") ||
+    appSource.includes("store_credit_payments") || appSource.includes("ادھار وصولیوں کی ہسٹری")) {
+  throw new Error("Inactive retail credit screens must not remain in the application UI");
 }
 const companyBottleDepositMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261113140000_add_company_bottle_deposit_and_refund_ledger.sql"),
@@ -583,11 +751,10 @@ if (monthlyRetryMigration.includes("extract(day from v_today)>3")) {
 for (const required of [
   "data.unassigned_receivables",
   "data.worker_payables",
-  "data.payables",
-  "درج شدہ واجب الادا (ورکر + قرض)"
+  "درج شدہ ورکر واجب الادا"
 ]) {
   if (!appSource.includes(required)) {
-    throw new Error("Executive cashflow dashboard is missing balance display: " + required);
+    throw new Error("Executive cashflow dashboard is missing the approved receivable/payable display: " + required);
   }
 }
 const cashflowReceivablesMigration = await readFile(
@@ -797,16 +964,16 @@ try {
       const filters = [...document.querySelectorAll("#homeTiles .admin-module-filter [data-filter]")].map(button => button.dataset.filter);
       filterAdminModules("operations");
       const operations = tiles.filter(tile => tile.style.display !== "none");
-      const operationsCorrect = operations.length === 6 && operations.every(tile => tile.dataset.category === "operations");
+      const operationsCorrect = operations.length === 7 && operations.filter(tile => tile.id !== "businessCopilotTile").length === 6 && operations.some(tile => tile.id === "businessCopilotTile");
       filterAdminModules("inventory");
       const inventory = tiles.filter(tile => tile.style.display !== "none");
-      const inventoryCorrect = inventory.length === 4 && inventory.every(tile => tile.dataset.category === "inventory");
+      const inventoryCorrect = inventory.length === 6 && inventory.filter(tile => tile.id !== "businessCopilotTile").length === 5 && inventory.some(tile => tile.id === "businessCopilotTile");
       filterAdminModules("finance");
       const finance = tiles.filter(tile => tile.style.display !== "none");
-      const financeCorrect = finance.length === 4 && finance.every(tile => tile.dataset.category === "finance");
+      const financeCorrect = finance.length === 6 && finance.filter(tile => tile.id !== "businessCopilotTile").length === 5 && finance.some(tile => tile.id === "businessCopilotTile");
       filterAdminModules("management");
       const management = tiles.filter(tile => tile.style.display !== "none");
-      const managementCorrect = management.length === 7 && management.every(tile => tile.dataset.category === "management");
+      const managementCorrect = management.length === 9 && management.filter(tile => tile.id !== "businessCopilotTile").length === 8 && management.some(tile => tile.id === "businessCopilotTile");
       filterAdminModules("all");
       const all = tiles.filter(tile => tile.style.display !== "none");
       return {
@@ -815,6 +982,7 @@ try {
         inventoryCorrect,
         financeCorrect,
         managementCorrect,
+        copilotVisibleInDefaultFilter: operations.some(tile => tile.id === "businessCopilotTile"),
         allVisible: all.length,
         allRestored: all.every(tile => tile.getAttribute("aria-hidden") === "false")
       };
@@ -822,7 +990,7 @@ try {
     if (navigationFilterResult.filters !== "operations,inventory,finance,management,all" ||
         !navigationFilterResult.operationsCorrect || !navigationFilterResult.inventoryCorrect ||
         !navigationFilterResult.financeCorrect || !navigationFilterResult.managementCorrect ||
-        navigationFilterResult.allVisible !== 21 || !navigationFilterResult.allRestored) {
+        !navigationFilterResult.copilotVisibleInDefaultFilter || navigationFilterResult.allVisible !== 25 || !navigationFilterResult.allRestored) {
       failures.push(`Admin navigation filters do not correctly show all category modules: ${JSON.stringify(navigationFilterResult)}`);
     }
 
@@ -1251,6 +1419,115 @@ try {
       failures.push("Desktop admin navigation rail should remain visible and sticky");
     }
 
+    const copilotUi = await page.evaluate(async () => {
+      const originalDb = window.db;
+      const originalUser = user;
+      const originalCustomer = myCustomer;
+      const app = document.querySelector("#app");
+      const originalPortal = app?.dataset.portal || "";
+      const calls = [];
+      try {
+        user = { id: "smoke-copilot-admin" };
+        myCustomer = null;
+        if (app) app.dataset.portal = "admin";
+        window.db = {
+          rpc: async name => {
+            calls.push({ type: "rpc", name });
+            return name === "is_assistant_admin" ? { data: true, error: null } : { data: null, error: { message: "Unexpected RPC" } };
+          },
+          functions: {
+            invoke: async (name, options) => {
+              calls.push({ type: "function", name, text: options?.body?.text || "" });
+              if (options?.body?.text === "open 19l delivery") {
+                return { data: { status: "navigate", module: "delivery", title: "19L ڈلیوری" }, error: null };
+              }
+              if (options?.body?.text === "موجودہ تیار مال کا اسٹاک") {
+                return {
+                  data: {
+                    status: "answer",
+                    intent: "finished_stock",
+                    as_of_date: "2026-12-11",
+                    time_zone: "Asia/Karachi",
+                    data: [
+                      { product_type: "500ml", unit: "carton", available_quantity: 2 },
+                      { product_type: "1.5L", unit: "carton", available_quantity: 0 },
+                      { product_type: "6L", unit: "bottle", available_quantity: 0 }
+                    ]
+                  },
+                  error: null
+                };
+              }
+              return {
+                data: {
+                  status: "answer",
+                  intent: "monthly_business_review",
+                  period: { start: "2026-12-01", end: "2026-12-31" },
+                  data: {
+                    profit_and_loss: {
+                      net_profit: 1234,
+                      net_profit_is_estimated: true,
+                      counter_water_usage_is_estimated: true,
+                      missing_costs: ["Missing cost test <img src=x onerror=alert(1)>"],
+                      products: {}
+                    },
+                    recorded_collections: 5000,
+                    recorded_cash_outflows: 3000,
+                    recorded_net_cash_movement: 2000,
+                    receivables: 800,
+                    payables: 400,
+                    owner_withdrawals: 250,
+                    month_closed: false,
+                    cash_balance_available: false,
+                    cash_balance_note: "ابتدائی بیلنس دستیاب نہیں۔",
+                    quality_flags: ["Data quality test flag <script>alert(1)</script>"]
+                  }
+                },
+                error: null
+              };
+            }
+          }
+        };
+        await businessCopilotModule();
+        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton"));
+        await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
+        const stockText = document.querySelector("#copilotAnswer")?.textContent || "";
+        await askBusinessCopilot("اس مہینے کا منافع");
+        const monthlyText = document.querySelector("#copilotAnswer")?.textContent || "";
+        const reportWarningsEscaped = monthlyText.includes("Missing cost test") &&
+          monthlyText.includes("Data quality test flag") &&
+          !document.querySelector("#copilotAnswer script, #copilotAnswer img");
+        let navigationTarget = null;
+        const originalOpenModule = window.openModule;
+        window.openModule = async moduleName => { navigationTarget = moduleName; };
+        await askBusinessCopilot("open 19l delivery");
+        window.openModule = originalOpenModule;
+        const beforeCustomerAttempt = calls.filter(call => call.type === "function").length;
+        myCustomer = { id: 7 };
+        await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
+        const afterCustomerAttempt = calls.filter(call => call.type === "function").length;
+        return {
+          formVisible,
+          stockRendered: stockText.includes("500ml") && stockText.includes("2"),
+          monthlyRendered: monthlyText.includes("نقدی کی خالص حرکت") && monthlyText.includes("Rs 1,234"),
+          reportWarningsEscaped,
+          navigationTarget,
+          callsOnlyExpectedEndpoint: calls.filter(call => call.type === "function").every(call => call.name === "business-copilot-read"),
+          customerAttemptBlocked: afterCustomerAttempt === beforeCustomerAttempt,
+          membershipChecks: calls.filter(call => call.type === "rpc" && call.name === "is_assistant_admin").length
+        };
+      } finally {
+        window.db = originalDb;
+        user = originalUser;
+        myCustomer = originalCustomer;
+        if (app) app.dataset.portal = originalPortal;
+      }
+    });
+    if (!copilotUi.formVisible || !copilotUi.stockRendered || !copilotUi.monthlyRendered ||
+        !copilotUi.reportWarningsEscaped || copilotUi.navigationTarget !== "delivery" || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
+        copilotUi.membershipChecks < 2) {
+      failures.push("Admin-only Copilot UI did not render its read-only stock/monthly answers or block a customer call: " + JSON.stringify(copilotUi));
+    }
+
     const deliveryMath = await page.evaluate(() => {
       const fixture = document.createElement("div");
       fixture.innerHTML = `
@@ -1302,17 +1579,33 @@ try {
     const settingsResult = await page.evaluate(async () => {
       const mockData = {
         product_settings: [
-          { id: 1, product_type: "500ml", unit_type: "carton", units_per_pack: 24, default_rate: 280, special_100_rate: 280, labor_per_unit: 10, is_active: true },
-          { id: 2, product_type: "1.5L", unit_type: "carton", units_per_pack: 12, default_rate: 280, special_100_rate: 280, labor_per_unit: 10, is_active: true },
-          { id: 3, product_type: "6L", unit_type: "bottle", units_per_pack: 1, default_rate: 0, special_100_rate: null, labor_per_unit: 0, is_active: true }
+          { id: 1, product_type: "500ml", unit_type: "carton", units_per_pack: 24, default_rate: 280, labor_per_unit: 10, is_active: true },
+          { id: 2, product_type: "1.5L", unit_type: "carton", units_per_pack: 12, default_rate: 280, labor_per_unit: 10, is_active: true },
+          { id: 3, product_type: "6L", unit_type: "bottle", units_per_pack: 1, default_rate: 0, labor_per_unit: 0, is_active: true }
         ],
         profiles: [{ id: "admin-test", full_name: "Admin Test", role: "admin" }],
         workers: [{ id: 1, full_name: "Owner", is_active: true, is_owner: true }]
       };
       const updates = [];
       let saleRpcCalls = 0;
+      let stockSummaryCalls = 0;
+      let saleRpcArguments = [];
       window.db = {
-        rpc() { saleRpcCalls += 1; return Promise.resolve({ data: { sale_id: 1, total_amount: 60 }, error: null }); },
+        rpc(name,args) {
+          if (name === "get_finished_stock_summary") {
+            stockSummaryCalls += 1;
+            return Promise.resolve({ data: [
+              { product_type: "500ml", unit: "carton", available_quantity: 2 },
+              { product_type: "1.5L", unit: "carton", available_quantity: 0 },
+              { product_type: "6L", unit: "bottle", available_quantity: stockSummaryCalls === 1 ? 0 : 100 }
+            ], error: null });
+          }
+          if (name === "record_product_sale_for_store") {
+            saleRpcCalls += 1; saleRpcArguments.push({name,args});
+            return Promise.resolve({ data: { sale_id: 1, total_amount: 60 }, error: null });
+          }
+          return Promise.resolve({ data: [], error: null });
+        },
         from(table) {
           const chain = {
             select() { return chain; },
@@ -1328,19 +1621,16 @@ try {
       };
       window.confirm = () => true;
       await window.settingsModule();
-      const rendered = Boolean(document.querySelector("#psDefault_1") && document.querySelector("#psSpecial_1"));
-      const sixLiterSettingsNoFloor = document.querySelector("#settingsStatus")?.textContent.includes("کوئی مقررہ کم از کم حد نہیں") && document.querySelector("#settingsStatus")?.textContent.includes("ایڈمن فی سیل طے کرے گا");
+      const rendered = Boolean(document.querySelector("#psDefault_1") && !document.querySelector("#psSpecial_1"));
+      const sixLiterSettingsNoFloor = document.querySelector("#settingsStatus")?.textContent.includes("عام کم از کم قیمت Rs.55") && document.querySelector("#settingsStatus")?.textContent.includes("خصوصی وجہ درج کرکے");
       document.querySelector("#psDefault_1").value = "279";
       await window.saveProductSettings(1, "500ml");
       const belowFloorBlocked = updates.length === 0;
       document.querySelector("#psDefault_1").value = "300";
-      document.querySelector("#psSpecial_1").value = "310";
       await window.saveProductSettings(1, "500ml");
-      const specialAboveDefaultBlocked = updates.length === 0;
-      document.querySelector("#psSpecial_1").value = "290";
-      await window.saveProductSettings(1, "500ml");
+      const standardPriceSaved = updates.length === 1 && updates[0].values.default_rate === 300 &&
+        !Object.prototype.hasOwnProperty.call(updates[0].values, "special_100_rate");
       mockData.product_settings[0].default_rate = 300;
-      mockData.product_settings[0].special_100_rate = 290;
       await window.salesModule();
 
       const initialPrice = document.querySelector("#saleUnitPrice").value;
@@ -1359,8 +1649,24 @@ try {
       const sixLiterMinAttribute = document.querySelector("#saleUnitPrice").min;
       document.querySelector("#saleQty").value = "1";
       document.querySelector("#saleUnitPrice").value = "54.99";
+      window.salePricePreview(false);
       await window.saveSale();
-      const sixLiterFlexiblePriceAccepted = saleRpcCalls >= 1;
+      const sixLiterBelowMinimumBlocked = saleRpcCalls === 0;
+      const sixLiterBelowMinimumMessage = document.querySelector("#moduleMsg")?.textContent || "";
+      const initialZeroStockSummary = document.querySelector("#saleStockSummary")?.textContent || "";
+      document.querySelector("#salePriceReason").value = "QA: مجاز خصوصی رعایتی قیمت";
+      await window.saveSale();
+      const sixLiterZeroStockBlocked = saleRpcCalls === 0 &&
+        (document.querySelector("#moduleMsg")?.textContent || "").includes("پہلے پیداوار درج کریں");
+      await window.refreshSaleStockSummary();
+      await window.saveSale();
+      const sixLiterSpecialPriceAccepted = saleRpcCalls === 1 &&
+        saleRpcArguments[0]?.name === "record_product_sale_for_store" &&
+        saleRpcArguments[0]?.args?.p_price_reason === "QA: مجاز خصوصی رعایتی قیمت";
+      document.querySelector("#saleQty").value = "1";
+      document.querySelector("#saleUnitPrice").value = "55";
+      await window.saveSale();
+      const sixLiterMinimumPriceAccepted = saleRpcCalls >= 2;
       document.querySelector("#saleUnitPrice").value = "60";
       window.salePricePreview(false);
       const sixLiterCustomPrice = document.querySelector("#saleUnitPrice").value;
@@ -1368,17 +1674,24 @@ try {
         rendered,
         sixLiterSettingsNoFloor,
         belowFloorBlocked,
-        specialAboveDefaultBlocked,
+        specialControlAbsent: !document.querySelector("#psSpecial_1") && !document.querySelector("#settingsStatus")?.textContent.includes("خصوصی قیمت"),
+        standardPriceSaved,
         saved: updates.length === 1 && updates[0].table === "product_settings",
         savedDefault: updates[0]?.values?.default_rate,
-        savedSpecial: updates[0]?.values?.special_100_rate,
         initialPrice,
         enteredPrice,
         retainedPriceAfterQuantityChange,
         sixLiterPriceStartsBlank,
         sixLiterDisabled,
         sixLiterMinAttribute,
-        sixLiterFlexiblePriceAccepted,
+        sixLiterBelowMinimumBlocked,
+        sixLiterBelowMinimumMessage,
+        initialZeroStockSummary,
+        sixLiterZeroStockBlocked,
+        sixLiterSpecialPriceAccepted,
+        sixLiterMinimumPriceAccepted,
+        saleStockSummary: document.querySelector("#saleStockSummary")?.textContent || "",
+        saleSelectedStock: document.querySelector("#saleSelectedStock")?.textContent || "",
         sixLiterSaleMessage: document.querySelector("#moduleMsg")?.textContent || "",
         sixLiterSaleDate: document.querySelector("#saleDate")?.value || "",
         sixLiterCustomPrice
@@ -1386,20 +1699,29 @@ try {
     });
     console.log("6L flexible-price diagnostics:", JSON.stringify(settingsResult));
     if (!settingsResult.rendered) failures.push("Admin settings price controls did not render");
-    if (!settingsResult.sixLiterSettingsNoFloor) failures.push("6L settings must show admin-selected per-sale pricing without a fixed minimum");
+    if (!settingsResult.sixLiterSettingsNoFloor) failures.push("6L settings must show Rs.55 standard price and require a reason for special discounts");
     if (!settingsResult.belowFloorBlocked) failures.push("Admin settings allowed a carton price below Rs.280");
-    if (!settingsResult.specialAboveDefaultBlocked) failures.push("Admin settings allowed a bulk special price above the default price");
-    if (!settingsResult.saved || settingsResult.savedDefault !== 300 || settingsResult.savedSpecial !== 290) {
-      failures.push("Admin settings did not save valid price changes correctly");
+    if (!settingsResult.specialControlAbsent || !settingsResult.standardPriceSaved) {
+      failures.push("Admin settings must not expose or save a 100-carton special price");
+    }
+    if (!settingsResult.saved || settingsResult.savedDefault !== 300) {
+      failures.push("Admin settings did not save the standard price correctly");
     }
     if (settingsResult.initialPrice !== "") failures.push("Sale price must start blank so the admin enters the actual transaction price");
     if (settingsResult.enteredPrice !== "290" || settingsResult.retainedPriceAfterQuantityChange !== "290") {
       failures.push("Changing carton quantity must not overwrite the manually entered sale price");
     }
     if (!settingsResult.sixLiterPriceStartsBlank || settingsResult.sixLiterDisabled ||
-        settingsResult.sixLiterMinAttribute !== "0.01" || !settingsResult.sixLiterFlexiblePriceAccepted ||
-        !settingsResult.sixLiterSaleMessage.includes("سیل محفوظ ہوگئی") || settingsResult.sixLiterCustomPrice !== "60") {
-      failures.push("6L sale must accept admin-selected positive prices below or above Rs.55");
+        settingsResult.sixLiterMinAttribute !== "1" || !settingsResult.sixLiterBelowMinimumBlocked ||
+        !settingsResult.sixLiterBelowMinimumMessage.includes("وجہ درج کریں") ||
+        !settingsResult.initialZeroStockSummary.includes("6L: 0") ||
+        !settingsResult.sixLiterZeroStockBlocked ||
+        !settingsResult.sixLiterSpecialPriceAccepted ||
+        !settingsResult.sixLiterMinimumPriceAccepted ||
+        !settingsResult.sixLiterSaleMessage.includes("سیل محفوظ ہوگئی") || settingsResult.sixLiterCustomPrice !== "60" ||
+        !settingsResult.saleStockSummary.includes("6L: 100") ||
+        !settingsResult.saleSelectedStock.includes("100 بوتل")) {
+      failures.push("6L sales below Rs.55 must require and store a special-price reason; live stock must be shown in the sales form");
     }
 
     const monthlyAccountResult = await page.evaluate(async () => {
@@ -1768,18 +2090,18 @@ try {
     const financePaymentValidation = await page.evaluate(() => ({
       capitalRequiresMethod: !isValidFinanceEntryPaymentMethod("capital_in", ""),
       capitalAcceptsCash: isValidFinanceEntryPaymentMethod("capital_in", "نقد"),
-      interestAcceptsBank: isValidFinanceEntryPaymentMethod("interest_income", "بینک"),
+      inventoryLossCanOmitMethod: isValidFinanceEntryPaymentMethod("inventory_loss", ""),
       ownerWithdrawalAcceptsCash: isValidFinanceEntryPaymentMethod("owner_withdrawal", "cash"),
-      nonCashAdjustmentCanOmitMethod: isValidFinanceEntryPaymentMethod("depreciation_expense", ""),
-      creditIsRejected: !isValidFinanceEntryPaymentMethod("loan_given", "ادھار")
+      loanTypesBlocked: !ALLOWED_FINANCE_ENTRY_TYPES.has("loan_given") && !ALLOWED_FINANCE_ENTRY_TYPES.has("loan_received"),
+      interestTypesBlocked: !ALLOWED_FINANCE_ENTRY_TYPES.has("interest_income") && !ALLOWED_FINANCE_ENTRY_TYPES.has("interest_expense")
     }));
     if (!financePaymentValidation.capitalRequiresMethod ||
         !financePaymentValidation.capitalAcceptsCash ||
-        !financePaymentValidation.interestAcceptsBank ||
+        !financePaymentValidation.inventoryLossCanOmitMethod ||
         !financePaymentValidation.ownerWithdrawalAcceptsCash ||
-        !financePaymentValidation.nonCashAdjustmentCanOmitMethod ||
-        !financePaymentValidation.creditIsRejected) {
-      failures.push("Finance entries do not validate cash/bank methods consistently");
+        !financePaymentValidation.loanTypesBlocked ||
+        !financePaymentValidation.interestTypesBlocked) {
+      failures.push("Finance entries do not enforce the approved capital-only and inventory-loss rules");
     }
 
     const serviceWorkerCacheResult = await page.evaluate(async () => {
