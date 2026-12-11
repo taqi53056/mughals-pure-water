@@ -1490,6 +1490,14 @@ try {
         };
         await businessCopilotModule();
         const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton"));
+        document.querySelector(".copilot-menu-button")?.click();
+        const menuOpens = !document.querySelector("#copilotDrawer")?.classList.contains("hidden");
+        document.querySelector("#copilotDrawer button:nth-of-type(3)")?.click();
+        const settingsPageWorks = !document.querySelector("#copilotSettingsView")?.classList.contains("hidden");
+        document.querySelector(".copilot-menu-button")?.click();
+        document.querySelector("#copilotDrawer button:nth-of-type(4)")?.click();
+        const profilePageWorks = !document.querySelector("#copilotProfileView")?.classList.contains("hidden");
+        showCopilotView("chat");
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
         const stockText = document.querySelector("#copilotAnswer")?.textContent || "";
         await askBusinessCopilot("اس مہینے کا منافع");
@@ -1506,8 +1514,15 @@ try {
         myCustomer = { id: 7 };
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
         const afterCustomerAttempt = calls.filter(call => call.type === "function").length;
+        startNewCopilotChat();
+        const newChatWorks = (document.querySelector("#copilotAnswer")?.children.length||0)===0 &&
+          !document.querySelector("#copilotWelcome")?.classList.contains("is-dismissed");
         return {
           formVisible,
+          menuOpens,
+          settingsPageWorks,
+          profilePageWorks,
+          newChatWorks,
           stockRendered: stockText.includes("500ml") && stockText.includes("2"),
           monthlyRendered: monthlyText.includes("نقدی کی خالص حرکت") && monthlyText.includes("Rs 1,234"),
           reportWarningsEscaped,
@@ -1523,8 +1538,9 @@ try {
         if (app) app.dataset.portal = originalPortal;
       }
     });
-    if (!copilotUi.formVisible || !copilotUi.stockRendered || !copilotUi.monthlyRendered ||
-        !copilotUi.reportWarningsEscaped || copilotUi.navigationTarget !== "delivery" || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
+    if (!copilotUi.formVisible || !copilotUi.menuOpens || !copilotUi.settingsPageWorks || !copilotUi.profilePageWorks || !copilotUi.newChatWorks ||
+        !copilotUi.stockRendered || !copilotUi.monthlyRendered || !copilotUi.reportWarningsEscaped ||
+        copilotUi.navigationTarget !== "delivery" || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
         copilotUi.membershipChecks < 2) {
       failures.push("Admin-only Copilot UI did not render its read-only stock/monthly answers or block a customer call: " + JSON.stringify(copilotUi));
     }
