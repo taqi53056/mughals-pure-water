@@ -511,13 +511,15 @@ for required in (
     "easypaisa_received_amount:",
     "other_received_amount:",
     "The five channel amounts must equal the original gross receipt",
-    "original gross receipt is not edited",
-    "server revalidates linked one-time collections and stock rules",
+    "original gross receipt will not be edited",
+    "server will revalidate linked collections and stock rules",
 ):
     if required not in legacy_allocation_fn:
         fail("Legacy payment allocation is missing a safety check or channel field: " + required)
 if "reported_total_amount:" in legacy_allocation_fn or "total_amount:" in legacy_allocation_fn or "counter_water_litres:" in legacy_allocation_fn:
     fail("Legacy payment allocation must not rewrite the original gross receipt or stock calculations.")
+if "original gross receipt is not edited" not in source or "server revalidates linked one-time collections and stock rules" not in source:
+    fail("Legacy allocation guidance must explain gross preservation and server-side revalidation.")
 
 print("PASS: app shell files, unique IDs, local assets, onclick handlers, manifest JSON, inline JavaScript, Service Worker syntax, legacy branding, and 19L delivery UX guards.")
 
