@@ -445,6 +445,8 @@ input:focus,select:focus,textarea:focus{border-color:#b18a3d!important;box-shado
 
 
 .copilot-shell{display:grid;gap:12px}.copilot-suggestions{display:flex;flex-wrap:wrap;gap:8px}.copilot-suggestions button{width:auto;min-height:40px;margin:0}.copilot-answer{margin-top:10px;line-height:1.8}.copilot-result{display:grid;gap:10px}.copilot-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:10px 0}.copilot-metric{min-width:0;padding:12px;border:1px solid #e3e9e5;border-radius:12px;background:#fff}.copilot-metric span{display:block;font-size:12px;color:#53645b}.copilot-metric strong{display:block;margin-top:4px;font-size:18px;overflow-wrap:anywhere}.copilot-metric small{display:block;margin-top:4px;color:#64746b;line-height:1.5}.copilot-notes{padding:12px;border:1px solid #e3e9e5;border-radius:12px}.copilot-notes summary{font-weight:750;cursor:pointer}
+
+.copilot-entry-actions{display:flex;justify-content:flex-start}.copilot-purchase-panel{padding:12px;border:1px solid #e2e8e4;border-radius:14px;background:#fff}.copilot-purchase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}.copilot-purchase-grid label{display:grid;gap:5px;font-size:13px;font-weight:650}.copilot-purchase-grid input,.copilot-purchase-grid select,.copilot-purchase-grid textarea{width:100%;min-width:0}.copilot-purchase-grid .wide{grid-column:1/-1}.copilot-purchase-note{font-size:12px;color:#53645b;line-height:1.7}.copilot-draft-list{display:grid;gap:9px}.copilot-draft-card{padding:12px;border:1px solid #e2e8e4;border-radius:12px;background:#fff}.copilot-draft-card h4{margin:0 0 8px}.copilot-draft-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;font-size:13px}.copilot-draft-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.copilot-draft-actions button{width:auto;min-height:40px;margin:0}
 </style>
 
 <style id="owner-withdrawal-premium">
@@ -1736,8 +1738,14 @@ async function businessCopilotModule(){
      <button class="secondary" type="button" onclick="askBusinessCopilot('پچھلے مہینے کی رپورٹ')">پچھلے مہینے کی رپورٹ</button>
     </div>
     <div id="copilotAnswer" class="copilot-answer" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="copilot-entry-actions">
+     <button class="secondary" type="button" onclick="toggleCopilotPurchaseDraft()">خام مال کی خریداری تیار کریں</button>
+    </div>
+    <div id="copilotPurchaseDraftPanel" class="copilot-purchase-panel" hidden></div>
+    <div id="copilotPurchaseDraftList" class="copilot-draft-list" aria-live="polite"></div>
    </div>
    <div class="card"><strong>اہم حد</strong><p class="muted">منافع، وصولیاں، نقد اخراجات، بقایا اور مالکان کی نکاسی الگ الگ دکھائے جائیں گے۔ نقدی کی حرکت کو منافع نہ سمجھیں۔ جہاں رپورٹ تخمینی ہو، وہاں واضح نشاندہی ہوگی۔</p></div>`;
+  await loadCopilotRawMaterialDrafts();
  }catch(error){
   $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے کوپائلٹ بند رکھا گیا ہے۔</div>';
  }
