@@ -1000,6 +1000,58 @@ if (englishTranslationProbe.direction !== "ltr" ||
   failures.push("English-first translation must run in a real browser page, including existing text, dynamically added text and placeholders: " + JSON.stringify(englishTranslationProbe));
 }
 await englishProbe.close();
+
+const shellProbe = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+await shellProbe.addInitScript(() => {
+  Object.defineProperty(Navigator.prototype, "webdriver", { configurable: true, get: () => false });
+});
+await shellProbe.route("https://cdn.jsdelivr.net/**", route =>
+  route.fulfill({ status: 200, contentType: "application/javascript", body: "window.supabase = { createClient: () => ({}) };" })
+);
+await shellProbe.goto("http://localhost:4173/index.html", { waitUntil: "load" });
+const desktopShell = await shellProbe.evaluate(() => {
+  document.body.classList.add("admin-view");
+  const nav = document.querySelector("#adminBottomNav");
+  const main = document.querySelector("main.wrap");
+  const style = getComputedStyle(nav);
+  return {
+    navPosition: style.position,
+    navWidth: Math.round(nav.getBoundingClientRect().width),
+    navColumns: style.gridTemplateColumns,
+    mainMarginLeft: Math.round(parseFloat(getComputedStyle(main).marginLeft)),
+    navVisible: style.display !== "none"
+  };
+});
+if (desktopShell.navPosition !== "fixed" || desktopShell.navWidth < 70 ||
+    desktopShell.navColumns.split(" ").length !== 1 ||
+    desktopShell.mainMarginLeft < 100 || !desktopShell.navVisible) {
+  failures.push("Desktop admin navigation must use a fixed left app rail with reserved content space: " + JSON.stringify(desktopShell));
+}
+await shellProbe.setViewportSize({ width: 390, height: 844 });
+const mobileShell = await shellProbe.evaluate(() => {
+  const nav = document.querySelector("#adminBottomNav");
+  const buttons = [...nav.querySelectorAll("button")];
+  const home = buttons.find(button => button.dataset.adminTab === "home");
+  const profile = buttons.find(button => button.dataset.adminTab === "profile");
+  const style = getComputedStyle(nav);
+  return {
+    position: style.position,
+    direction: style.direction,
+    homeRight: home.getBoundingClientRect().right,
+    profileRight: profile.getBoundingClientRect().right
+  };
+});
+if (mobileShell.position !== "fixed" || mobileShell.direction !== "rtl" ||
+    mobileShell.homeRight <= mobileShell.profileRight) {
+  failures.push("Mobile admin navigation must keep Home at the right edge: " + JSON.stringify(mobileShell));
+}
+const customerShell = await shellProbe.evaluate(() => {
+  document.body.classList.add("customer-portal");
+  return getComputedStyle(document.querySelector("#adminBottomNav")).display;
+});
+if (customerShell !== "none") failures.push("Customer portal must never display admin navigation");
+await shellProbe.close();
+
 const billLockMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261111132842_serialize_customer_bill_recalculation.sql"),
   "utf8"
