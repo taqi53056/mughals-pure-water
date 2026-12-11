@@ -2407,6 +2407,9 @@ try {
   // This catches module startup exceptions without reading or changing production data.
   const moduleAuditPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   moduleAuditPage.on("pageerror", error => failures.push(`module-render page error: ${error.message}`));
+  await moduleAuditPage.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "webdriver", { configurable: true, get: () => false });
+  });
   await moduleAuditPage.route("https://cdn.jsdelivr.net/**", route =>
     route.fulfill({
       status: 200,
@@ -2536,7 +2539,15 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     window.__mpwResponsiveModuleRestore = () => { db = originalDb; delete window.__mpwResponsiveModuleRestore; delete window.__mpwResponsiveModuleOpen; };
     window.__mpwResponsiveModuleOpen = async route => {
       await openModule(route);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const root = document.querySelector("#module");
+      const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+      const remainingUrdu = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const text = (node.nodeValue || "").trim();
+        if (text && /[\\u0600-\\u06FF]/u.test(text) && node.parentElement?.getClientRects().length) remainingUrdu.push(text.slice(0, 90));
+      }
       const controls = [...(root?.querySelectorAll('button,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea,summary') || [])]
         .filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
       const smallTargets = controls.filter(element => element.getBoundingClientRect().height < 47.5)
@@ -2552,7 +2563,8 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
         moduleWidth: Math.round(root?.getBoundingClientRect().width || 0),
         smallTargets,
-        clippedControls
+        clippedControls,
+        remainingUrdu: [...new Set(remainingUrdu)].slice(0, 12)
       };
     };
     return [...document.querySelectorAll("#homeTiles .tile")]
@@ -2570,6 +2582,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         if (result.moduleWidth > width + 1) moduleViewportFailures.push({ width, route, issue: "module panel wider than viewport", moduleWidth: result.moduleWidth });
         if (result.smallTargets.length) moduleViewportFailures.push({ width, route, issue: "interactive controls below 48px", controls: result.smallTargets });
         if (result.clippedControls.length) moduleViewportFailures.push({ width, route, issue: "interactive controls clipped outside viewport", controls: result.clippedControls });
+        if (result.remainingUrdu.length) moduleViewportFailures.push({ width, route, issue: "visible Urdu UI text remains in English mode", text: result.remainingUrdu });
       } catch (error) {
         moduleViewportFailures.push({ width, route, issue: "module threw during responsive render", error: error?.message || String(error) });
       }
