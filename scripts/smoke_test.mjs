@@ -1010,6 +1010,10 @@ await shellProbe.route("https://cdn.jsdelivr.net/**", route =>
 );
 await shellProbe.goto("http://localhost:4173/index.html", { waitUntil: "load" });
 const desktopShell = await shellProbe.evaluate(() => {
+  const app = document.querySelector("#app");
+  app.classList.remove("hidden");
+  app.dataset.portal = "admin";
+  document.querySelector("#adminPanel").classList.remove("hidden");
   document.body.classList.add("admin-view");
   const nav = document.querySelector("#adminBottomNav");
   const main = document.querySelector("main.wrap");
