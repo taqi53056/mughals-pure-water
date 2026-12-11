@@ -946,6 +946,11 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 .copilot-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0;border-bottom:1px solid #edf0eb}.copilot-setting-row>div{display:grid;gap:5px}.copilot-setting-row b{font-size:14px;color:#2c4234}.copilot-setting-row small{font-size:12px;color:#7c8980;line-height:1.6}.copilot-setting-row select{width:auto;min-width:155px;margin:0}.copilot-setting-value{padding:6px 10px;border-radius:20px;background:#edf4ed;color:#28583c;font-size:11px;font-weight:800;white-space:nowrap}.copilot-settings-note{margin-top:20px;padding:13px;border-radius:12px;background:#fff7e7;border:1px solid #f0e1be;color:#765c2b;font-size:12px;line-height:1.8}
 .copilot-profile-card{display:flex;align-items:center;gap:13px;padding:17px;margin-bottom:12px;border:1px solid #e5eae3;border-radius:15px;background:#f8faf7}.copilot-profile-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#183e2e;color:#f1dcae;font-size:23px}.copilot-profile-card>div:last-child{display:grid;gap:4px}.copilot-profile-card b{color:#263e30}.copilot-profile-card small{color:#7c8980;font-size:12px}.copilot-profile-value{max-width:55%;overflow-wrap:anywhere;text-align:left;color:#33483a;font-size:12px}
 @media(max-width:699px){.copilot-chat{min-height:calc(100dvh - 135px)}.copilot-chat-header{gap:8px;padding:11px}.copilot-brand-mark{width:36px;height:36px;flex:0 0 36px}.copilot-brand-copy strong{font-size:11px}.copilot-brand-copy span{font-size:11px}#app .copilot-new-chat{font-size:0;min-width:38px;width:38px;padding:0}#app .copilot-new-chat:first-letter{font-size:18px}.copilot-subpage{padding:17px;min-height:420px}.copilot-setting-row{align-items:flex-start;flex-direction:column;gap:9px}.copilot-setting-row select{width:100%}.copilot-profile-value{max-width:100%;text-align:right}}
+
+/* Show the existing business charts on tablet and mobile too. */
+#adminPanel .exec-visual-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+#adminPanel .exec-visual-panel{min-width:0;padding:14px;border:1px solid #e1e9df;border-radius:16px;background:#fff;box-shadow:0 5px 16px #183b2b08}
+@media(max-width:699px){#adminPanel .exec-visual-grid{grid-template-columns:1fr;gap:9px}#adminPanel .exec-visual-panel{padding:12px}}
 </style>
 </head>
 <body>
@@ -1909,6 +1914,8 @@ async function businessCopilotModule(){
      <div class="copilot-setting-row"><div><b>اجازت</b><small>ڈیٹابیس میں ایڈمن ممبرشپ دوبارہ چیک ہوتی ہے۔</small></div><span class="copilot-setting-value">Admin only</span></div>
     </section>
    </section>`;
+  const voiceLanguageSelect=$("copilotVoiceLanguage");
+  if(voiceLanguageSelect){try{const saved=localStorage.getItem("mpw.ai.voiceLanguage");if(["ur-PK","en-US"].includes(saved))voiceLanguageSelect.value=saved;}catch(error){}}
   const voiceButton=$("copilotVoiceButton");
   if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){
    voiceButton.disabled=true;
@@ -1986,7 +1993,7 @@ function startCopilotVoiceInput(){
  try{
   const recognition=new SpeechAPI();
   copilotRecognition=recognition;
-  recognition.lang=localStorage.getItem("mpw.ai.voiceLanguage")||"ur-PK";
+  let voiceLanguage="ur-PK";try{const savedLanguage=localStorage.getItem("mpw.ai.voiceLanguage");if(["ur-PK","en-US"].includes(savedLanguage))voiceLanguage=savedLanguage;}catch(error){}recognition.lang=voiceLanguage;
   recognition.interimResults=false;
   recognition.maxAlternatives=1;
   $("copilotVoiceButton").classList.add("is-listening");
