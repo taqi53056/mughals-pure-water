@@ -143,3 +143,49 @@ Repository scan of `index.html` on `app-quality-audit-dec2026` found:
 ### Consequence for implementation
 
 Do not wire a language model directly to the existing Supabase client. First create an RPC inventory recording each candidate's exact SQL signature, grants, authorization checks, idempotency behavior, audit coverage, and business invariants. Only then expose a small allowlist. The first working milestone should be read-only, using existing report/query functions; no AI-generated writes should be enabled until this review is complete.
+
+
+## Owner clarification — strict admin-only access and assistant product direction
+
+The owner explicitly requires that the AI assistant be available to **admins only**. This is a hard security boundary, not a UI preference.
+
+### Admin-only enforcement
+- Render the assistant entry point only inside the authenticated admin dashboard.
+- Every Edge Function request must validate the Supabase access token, resolve the user through Supabase Auth, and verify current admin status server-side using the existing authoritative admin check / admin membership source.
+- Never trust a client-supplied role, profile name, user ID, hidden button, route, local storage value, or conversation history as proof of admin status.
+- Customer portal users, workers, store users, unauthenticated visitors, and any non-admin account must receive a generic forbidden response and no assistant data. Do not reveal whether an admin account or private record exists.
+- Recheck admin status for every read, preview, confirmation, and follow-up request. Revocation of admin access must take effect without waiting for a new chat session.
+- Do not hardcode admin names as the security mechanism. The database's authoritative admin authorization is the source of truth; the current named admin profiles are business records, not an authorization substitute.
+- Add automated negative tests for every non-admin portal/account type, expired token, revoked admin role, missing token, and forged client role.
+- Do not create a customer-facing assistant or expose the admin assistant endpoint to the public app.
+
+### Preferred product: AI Business Copilot, not a generic chatbot
+
+The assistant should be a controlled operational copilot with five modes:
+
+1. **Ask & explain:** answer questions from approved read-only reports, show the period and source, and disclose missing/unallocated/estimated data.
+2. **Prepare an entry:** convert a typed or transcribed instruction into a structured draft; never save until the admin reviews and explicitly confirms.
+3. **Check & alert:** identify data-quality and reconciliation exceptions using deterministic rules, then explain the evidence. It must not silently repair records.
+4. **Monthly business review:** produce a month-end explanation from the existing P&L and cash/stock reports, clearly distinguishing profit, cash movement, withdrawals, receivables, and physical stock.
+5. **Guide & navigate:** explain where to perform a task and, where safe, open the relevant existing admin module. Navigation must not bypass the module's permissions or validation.
+
+### Interaction design
+- Urdu-first RTL interface; understand Urdu script and common Roman Urdu phrases.
+- Always retain a normal text input. Voice is an optional input method, not a required dependency.
+- Show recognized speech as editable text before parsing. Financial figures, dates, units, customer/store identity, and payment method must be visibly reviewed.
+- Use short, unambiguous confirmation language tied to one specific draft. Do not infer confirmation from silence, a generic acknowledgement, or an ambiguous voice transcript.
+- Present each result with a clear state: answer, draft, needs clarification, awaiting confirmation, saved, rejected, or failed.
+- After a successful write, show the database-confirmed result identifier and a link to the existing record/module when available.
+- Offer undo only if a separately designed, audited compensating transaction exists; never promise that an immutable financial record can be erased.
+
+### Additional operational safeguards
+- The assistant is not an authority for financial truth: existing database reports and approved accounting logic remain authoritative.
+- Do not make autonomous changes, run background transactions, approve closures, approve tank readings, change settings, grant access, or delete records.
+- Never make up a missing opening balance, payment channel, stock quantity, cost, date, or customer allocation.
+- If a request is ambiguous, ask one short clarifying question instead of guessing.
+- AI-generated advice must distinguish verified facts from estimates, warnings, and suggestions.
+- Keep provider data processing minimal and disclose the chosen provider and data handling before enabling an external LLM.
+- No provider, paid plan, or recurring spend is authorized by this clarification. Keep provider-backed generation disabled until an explicit cost/provider decision is made.
+
+### Product acceptance test
+A non-admin must be unable to discover, call, or retrieve any assistant function or data even by manually crafting HTTP requests. An admin must be able to ask a read-only question and get a source-grounded answer; any write must remain a preview until explicit confirmation, pass server-side business validation, and produce one auditable database result. All tests must run on a staging/test dataset, not by inserting fake transactions into production.
