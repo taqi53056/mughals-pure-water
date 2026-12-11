@@ -17,9 +17,9 @@ const mime = {
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
 const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
 const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"), "utf8");
-const tankApprovalMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211030000_add_approved_tank_measurement_workflow.sql"), "utf8");
-const counterPaymentSplitMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211040000_add_counter_payment_channel_splits.sql"), "utf8");
-const dailyCashCloseMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211050000_add_daily_cash_closing_workflow.sql"), "utf8");
+const tankApprovalMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132632_add_approved_tank_measurement_workflow.sql"), "utf8");
+const counterPaymentSplitMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132643_add_counter_payment_channel_splits.sql"), "utf8");
+const dailyCashCloseMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132655_add_daily_cash_closing_workflow.sql"), "utf8");
 for (const required of [
   "alter table public.product_sales",
   "add column if not exists store_id bigint",
