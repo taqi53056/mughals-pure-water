@@ -3961,7 +3961,7 @@ async function loadCounterWaterForDate(){
      '</div><button type="button" onclick="saveLegacyCounterPaymentSplit('+id+','+gross+')">Save allocation</button></div>';
    }).join("")+'</section>'
   :'<div class="success">All historical counter receipts have a known payment-channel allocation.</div>';
- $("moduleTable").innerHTML='<h3>Daily Counter Receipts</h3><p class="muted">Historical records are preserved. Use the reconciliation section below to allocate old mixed receipts without changing their original gross amount or stock calculations.</p>'+legacyWarning+legacyAllocationPanel+
+ $("moduleTable").innerHTML='<h3>Daily Counter Receipts</h3><p class="muted">Historical records are preserved. Use the reconciliation section below to allocate old mixed receipts without manually editing the original gross amount. The server revalidates related collections and stock rules.</p>'+legacyWarning+legacyAllocationPanel+
   '<h3>Counter Receipt History</h3><div class="tablewrap"><table><tr><th>Date</th><th>Gross Receipts</th><th>Payment Allocation</th><th>Unassigned Collections</th><th>19L Counter Amount</th><th>Estimated Bottles / Litres</th><th>Action</th></tr>'+
   (history||[]).map(r=>{
    const isLegacy=r.reported_total_amount===null||r.reported_total_amount===undefined;
@@ -3998,7 +3998,7 @@ async function saveLegacyCounterPaymentSplit(id,gross){
   const {data,error}=await db.from("counter_water_sales").update(payload).eq("id",Number(id)).is("cash_received_amount",null).select("id").maybeSingle();
   if(error)throw error;
   if(!data?.id)throw new Error("This receipt was already updated. Reload the history and try again.");
-  msg("Historical payment allocation saved. The original gross receipt and stock calculation were preserved.",true);
+  msg("Historical payment allocation saved. The original gross receipt was not edited; related collections and stock rules were revalidated.",true);
   await loadCounterWaterForDate();
  }catch(error){msg("Payment allocation could not be saved: "+(error?.message||String(error)));}
  finally{if(button)button.disabled=false;}
