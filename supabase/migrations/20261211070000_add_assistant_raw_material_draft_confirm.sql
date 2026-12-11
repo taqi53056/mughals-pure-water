@@ -85,6 +85,37 @@ begin
 end;
 $function$;
 
+create or replace function private.guard_assistant_copilot_draft_immutable()
+returns trigger
+language plpgsql
+set search_path to ''
+as $function$
+begin
+  if new.id is distinct from old.id
+     or new.created_by is distinct from old.created_by
+     or new.intent is distinct from old.intent
+     or new.payload is distinct from old.payload
+     or new.preview is distinct from old.preview
+     or new.request_id is distinct from old.request_id
+     or new.cap_request_id is distinct from old.cap_request_id
+     or new.created_at is distinct from old.created_at
+     or new.expires_at is distinct from old.expires_at then
+    raise exception 'ڈرافٹ کی اصل تفصیل تبدیل نہیں کی جا سکتی۔' using errcode='55000';
+  end if;
+
+  if old.status <> 'awaiting_confirmation'
+     or new.status not in ('saved','expired','cancelled') then
+    raise exception 'ڈرافٹ کی موجودہ حالت سے یہ تبدیلی اجازت یافتہ نہیں۔' using errcode='55000';
+  end if;
+
+  return new;
+end;
+$function$;
+
+create trigger assistant_copilot_draft_immutable_guard
+before update on private.assistant_copilot_drafts
+for each row execute function private.guard_assistant_copilot_draft_immutable();
+
 create trigger assistant_copilot_draft_audit
 after insert or update of status on private.assistant_copilot_drafts
 for each row execute function private.audit_assistant_copilot_draft();
