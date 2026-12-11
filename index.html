@@ -1083,6 +1083,38 @@ html[lang="en"] #app .copilot-drawer>button{
 
 </style>
 
+<style id="mpw-admin-mobile-audit">
+/* Use stable route-based icons; positional selectors drift when search/filter controls are inserted. */
+#adminPanel #homeTiles .tile[onclick*="openModule('delivery')"]::before{content:"🚚"}
+#adminPanel #homeTiles .tile[onclick*="openModule('unassigned19l')"]::before{content:"↗"}
+#adminPanel #homeTiles .tile[onclick*="openModule('monthlyAccounts')"]::before{content:"▤"}
+#adminPanel #homeTiles .tile[onclick*="openModule('counterWater')"]::before{content:"◉"}
+#adminPanel #homeTiles .tile[onclick*="openModule('sales')"]::before{content:"▣"}
+#adminPanel #homeTiles .tile[onclick*="openModule('labor')"]::before{content:"⚒"}
+#adminPanel #homeTiles .tile[onclick*="openModule('tanker')"]::before{content:"💧"}
+#adminPanel #homeTiles .tile[onclick*="openModule('raw')"]::before{content:"▧"}
+#adminPanel #homeTiles .tile[onclick*="openModule('finished')"]::before{content:"📦"}
+#adminPanel #homeTiles .tile[onclick*="openModule('lowStock')"]::before{content:"⚠"}
+#adminPanel #homeTiles .tile[onclick*="openModule('returns')"]::before{content:"↩"}
+#adminPanel #homeTiles .tile[onclick*="openModule('finance')"]::before{content:"📊"}
+#adminPanel #homeTiles .tile[onclick*="openModule('expenses')"]::before{content:"−"}
+#adminPanel #homeTiles .tile[onclick*="openModule('income')"]::before{content:"＋"}
+#adminPanel #homeTiles .tile[onclick*="openModule('ownerWithdrawals')"]::before{content:"⇢"}
+#adminPanel #homeTiles .tile[onclick*="openModule('dailyCashClose')"]::before{content:"💳"}
+#adminPanel #homeTiles .tile[onclick*="openModule('customers')"]::before{content:"♙"}
+#adminPanel #homeTiles .tile[onclick*="openModule('billing')"]::before{content:"▤"}
+#adminPanel #homeTiles .tile[onclick*="openModule('workers')"]::before{content:"♟"}
+#adminPanel #homeTiles .tile[onclick*="openModule('complaints')"]::before{content:"✉"}
+#adminPanel #homeTiles .tile[onclick*="openModule('audit')"]::before{content:"☷"}
+#adminPanel #homeTiles .tile[onclick*="openModule('settings')"]::before{content:"⚙"}
+#adminPanel #homeTiles .tile[onclick*="openModule('monthClose')"]::before{content:"◷"}
+#adminPanel #homeTiles .tile[onclick*="openModule('stores')"]::before{content:"▦"}
+
+/* Keep the search and category controls in separate sticky rows while browsing modules. */
+#adminPanel #homeTiles .admin-module-filter button{min-height:48px!important}
+#adminPanel[data-view="modules"] #homeTiles .admin-module-filter{top:61px!important;z-index:13}
+</style>
+
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
