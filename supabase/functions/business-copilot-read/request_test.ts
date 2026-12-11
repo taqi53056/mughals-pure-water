@@ -228,3 +228,28 @@ Deno.test("does not misroute raw material stock questions to finished goods stoc
   assert(response.status === 200 && body.status === "needs_clarification", "Ambiguous raw material stock must request clarification");
   assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/assistant_get_finished_stock_summary")), "Raw material stock must not call the finished goods report");
 });
+
+Deno.test("returns allowlisted navigation without reading business records", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "open 19l delivery" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "navigate", "Explicit navigation request must return navigate");
+  assert(body.module === "delivery", "Navigation target must be the approved delivery module");
+  assert(!mock.calls.some(url => url.includes("assistant_get_")), "Navigation must not read business report data");
+});
+
+Deno.test("does not guess when a navigation request names multiple modules", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "open sales and expenses" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(body.status === "needs_clarification", "Multiple module targets must request clarification");
+  assert(!mock.calls.some(url => url.includes("assistant_get_")), "Ambiguous navigation must not read report data");
+});
