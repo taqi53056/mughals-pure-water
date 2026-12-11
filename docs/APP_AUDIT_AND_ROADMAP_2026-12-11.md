@@ -99,3 +99,12 @@ Migration: `supabase/migrations/20261211050000_add_daily_cash_closing_workflow.s
 - The 10 December test showed the Rs.640 legacy mixed counter amount as unallocated and the separate cash product sales, including the Rs.2,080 6L sale, as cash inflows. No replacement stock entry was counted as a receipt.
 - The first CI run for this new UI passed static validation but the browser smoke test failed because the expected admin tile count was still 23; the new tile made it 24. The smoke-test expectation was updated to 24. A subsequent run is still required to confirm the corrected test.
 - No production migration was applied, no production data was changed, and the branch remains unmerged/undeployed.
+
+
+### Follow-up test corrections and UI audit detail
+- The first browser run exposed two stale smoke-test expectations after adding the finance tile: the overall module count and finance category count. Both expectations were updated (24 total modules; 5 finance modules).
+- GitHub Actions run #1352 passed static release checks and desktop/mobile browser smoke tests for the branch state at commit `abe44c5b5f16d52c2dee4eaa39386762a839cd94`.
+- The UI now also provides an expandable list of the source transactions behind each draft, with source type, payment channel, direction, and amount. It displays a warning when unresolved/unallocated or anomalous source rows block approval.
+- Source snapshots now use deterministic sorting, and counter-receipt duplicate exclusion is limited to one-time delivery collections only.
+- The migration was again tested in a rolled-back transaction after these SQL refinements. Production verification still shows no `daily_cash_closings` table, no counter split columns, and the six historical tank measurements unchanged.
+- A further CI run is required for the latest source-detail UI and final migration edits.
