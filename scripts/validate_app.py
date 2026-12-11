@@ -32,6 +32,7 @@ CUSTOMER_NOTIFICATION_REALTIME_MIGRATION = ROOT / "supabase/migrations/202611291
 CASHFLOW_MIGRATION = ROOT / "supabase/migrations/20261211132525_include_unassigned_collections_in_cashflow.sql"
 PRODUCT_RULES_MIGRATION = ROOT / "supabase/migrations/20261211132549_remove_special_100_carton_price_and_store_credit.sql"
 STORE_LINK_MIGRATION = ROOT / "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"
+SIX_LITRE_SPECIAL_PRICE_TRIGGER_MIGRATION = ROOT / "supabase/migrations/20261211140000_fix_reasoned_6l_sale_price_trigger.sql"
 COPILOT_MEMBERSHIP_MIGRATION = ROOT / "supabase/migrations/20261211132707_add_assistant_admin_membership.sql"
 ADMIN_WORKFLOW_INDEX_MIGRATION = ROOT / "supabase/migrations/20261211132833_index_new_admin_workflow_foreign_keys.sql"
 ADMIN_WORKFLOW_SECURITY_MIGRATION = ROOT / "supabase/migrations/20261211133019_move_admin_workflow_definers_to_private.sql"
@@ -417,6 +418,24 @@ if '$("saleUnitPrice").min=is6?"1":"280";' not in source or 'c.price<55&&!priceR
     fail("The 6L sale form must require a stored reason for prices below Rs.55 and preserve the Rs.280 carton minimum.")
 if 'saleDate===today()&&currentStock&&c.qty>Number(currentStock.available_quantity)' not in source:
     fail("Same-day sales must be blocked when the selected finished stock is insufficient.")
+
+six_litre_special_price_trigger_migration = SIX_LITRE_SPECIAL_PRICE_TRIGGER_MIGRATION.read_text(encoding="utf-8").lower()
+if "create or replace function public.enforce_product_sale_price_floor()" not in six_litre_special_price_trigger_migration:
+    fail("The 6L special-price fix must update the existing public product-sale trigger function.")
+trigger_body = six_litre_special_price_trigger_migration.split("create or replace function public.enforce_product_sale_price_floor()", 1)[1]
+if "or new.unit_price < 55" in trigger_body or "or new.unit_price<55" in trigger_body:
+    fail("The public product-sale trigger must not reapply an unconditional Rs.55 floor.")
+if "if new.unit_price < 55 then" not in trigger_body or "current_setting('mpw.special_6l_price_reason',true)" not in trigger_body:
+    fail("The public product-sale trigger must require the transaction-local reason for 6L discounts below Rs.55.")
+for required in (
+    "new.unit_price <= 0",
+    "new.unit_price < 280",
+    "new.total_amount := new.quantity * new.unit_price",
+    "private.enforce_product_sale_minimum_price()",
+    "special prices below rs.55",
+):
+    if required not in six_litre_special_price_trigger_migration:
+        fail("The 6L special-price trigger fix is incomplete: " + required)
 
 store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
 for required in (
