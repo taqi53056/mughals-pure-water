@@ -3945,7 +3945,7 @@ async function loadCounterWaterForDate(){
  const unallocatedLegacyCount=unallocatedLegacyRows.length;
  const legacyWarning=unallocatedLegacyCount?'<div class="warning"><b>Unallocated historical receipts: '+unallocatedLegacyCount+'.</b> Their payment channels are unknown. Do not estimate or guess. Daily Cash Closing cannot be approved until each record is reconciled using the original receipt or payment evidence.</div>':"";
  const legacyAllocationPanel=unallocatedLegacyCount
-  ?'<section class="card"><h3>Reconcile legacy payment allocations</h3><p class="muted">For each historical mixed receipt, enter the actual amount received through each channel. The five amounts must equal the original gross receipt. Saving changes only the channel split; the original gross receipt, counter sales and stock values are preserved. Use the original cashbook, bank statement or wallet history. Do not estimate.</p>'+
+  ?'<section class="card"><h3>Reconcile legacy payment allocations</h3><p class="muted">For each historical mixed receipt, enter the actual amount received through each channel. The five amounts must equal the original gross receipt. Saving changes only the payment-channel allocation; the original gross receipt is not edited. The server revalidates linked one-time collections and stock rules. Use the original cashbook, bank statement or wallet history. Do not estimate.</p>'+
    unallocatedLegacyRows.map(r=>{
     const id=Number(r.id),gross=r.reported_total_amount===null||r.reported_total_amount===undefined?null:Number(r.reported_total_amount);
     const heading=esc(r.sale_date)+' — '+(gross===null?'Original total unavailable':money(gross));
@@ -3985,7 +3985,7 @@ async function saveLegacyCounterPaymentSplit(id,gross){
  if(amounts.some(value=>!Number.isFinite(value)||value<0)){msg("Each payment amount must be zero or greater.");return;}
  const total=amounts.reduce((sum,value)=>sum+value,0);
  if(Math.round(total*100)!==Math.round(Number(gross)*100)){msg("The five channel amounts must equal the original gross receipt of "+money(gross)+". Difference: "+money(total-Number(gross)));return;}
- if(!confirm("Save the actual payment allocation for "+card.querySelector("h4")?.textContent+"? The original gross receipt and stock values will remain unchanged."))return;
+ if(!confirm("Save the actual payment allocation for "+card.querySelector("h4")?.textContent+"? The original gross receipt will not be edited. The server will revalidate linked collections and stock rules."))return;
  const button=card.querySelector("button");if(button?.disabled)return;if(button)button.disabled=true;
  try{
   const payload={
