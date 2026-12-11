@@ -6660,10 +6660,13 @@ function showAdminProfile(){
   "مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔":"Labour and pack sizes are fixed by business rules."
  });
 
+
+ Object.assign(dictionary,{"؛":";","۔":"."});
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
-  if((phrase.split(/\s+/u).length>=2||["صفائی","پروڈکشن"].includes(phrase))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value.trimEnd();
+  if((phrase.split(/\s+/u).length>=2||["صفائی","پروڈکشن","؛","۔"].includes(phrase))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value.trimEnd();
  }
  const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length);
  const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
