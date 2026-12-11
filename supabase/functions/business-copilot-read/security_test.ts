@@ -43,6 +43,11 @@ Deno.test("Membership migration is isolated from app-wide admin authorization", 
 
 Deno.test("Membership migration has durable per-user request limiting", () => {
   assert(migrationSource.includes("public.claim_assistant_request_slot()"), "Rate-limit RPC is missing");
+  const rateLimitDefinition = migrationSource.slice(
+    migrationSource.indexOf("create or replace function public.claim_assistant_request_slot()"),
+    migrationSource.indexOf("comment on table private.assistant_admin_memberships"),
+  );
+  assert(rateLimitDefinition.includes("public.is_admin()"), "Rate limiting must require current app-admin status");
   assert(migrationSource.includes("pg_advisory_xact_lock"), "Concurrent request serialization is missing");
   assert(migrationSource.includes("v_count > 30"), "30 requests per minute limit is missing");
 });
