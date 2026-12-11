@@ -499,6 +499,28 @@ for required in (
 if "مالکان اور دیگر وصول کنندگان کی نکاسی بھی شامل ہے" not in source or "مالک کی نکاسی سے پہلے" in source:
     fail("Cashflow UI must accurately explain owner withdrawals are included in cash movement but are not profit expenses.")
 
+if "Reconcile legacy payment allocations" not in source or "unallocatedLegacyRows" not in source:
+    fail("Counter history must expose all unresolved historical payment allocations.")
+legacy_allocation_fn = source[source.find("async function saveLegacyCounterPaymentSplit"):source.find("function updateCounterPaymentPreview")]
+if not legacy_allocation_fn or '.is("cash_received_amount",null)' not in legacy_allocation_fn:
+    fail("Legacy payment allocation must update only a still-unallocated counter receipt.")
+for required in (
+    "cash_received_amount:",
+    "bank_received_amount:",
+    "jazzcash_received_amount:",
+    "easypaisa_received_amount:",
+    "other_received_amount:",
+    "The five channel amounts must equal the original gross receipt",
+    "original gross receipt will not be edited",
+    "server will revalidate linked collections and stock rules",
+):
+    if required not in legacy_allocation_fn:
+        fail("Legacy payment allocation is missing a safety check or channel field: " + required)
+if "reported_total_amount:" in legacy_allocation_fn or "total_amount:" in legacy_allocation_fn or "counter_water_litres:" in legacy_allocation_fn:
+    fail("Legacy payment allocation must not rewrite the original gross receipt or stock calculations.")
+if "original gross receipt is not edited" not in source or "server revalidates linked one-time collections and stock rules" not in source:
+    fail("Legacy allocation guidance must explain gross preservation and server-side revalidation.")
+
 print("PASS: app shell files, unique IDs, local assets, onclick handlers, manifest JSON, inline JavaScript, Service Worker syntax, legacy branding, and 19L delivery UX guards.")
 
 if "const customerProfileSaveInFlight=new Set();" not in source or "customerProfileSaveInFlight.delete(customerId)" not in source:

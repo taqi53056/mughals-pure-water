@@ -3936,12 +3936,33 @@ async function loadCounterWaterForDate(){
  updateCounterPaymentPreview();
  const saveButton=$("counterSaveButton");
  if(saveButton)saveButton.textContent=data?"روزانہ مجموعی وصولی اپڈیٹ کریں":"روزانہ وصولی محفوظ کریں";
- const {data:history,error:historyError}=await db.from("counter_water_sales").select("sale_date,total_amount,total_litres,reported_total_amount,unassigned_receipts_included,product_sales_receipts_included,counter_bottles_estimated,counter_water_litres,payment_method,cash_received_amount,bank_received_amount,jazzcash_received_amount,easypaisa_received_amount,other_received_amount").order("sale_date",{ascending:false}).limit(30);
+ let history=[],historyError=null;
+ try{
+  history=await mpwFetchAllPages(()=>db.from("counter_water_sales").select("id,sale_date,total_amount,total_litres,reported_total_amount,unassigned_receipts_included,product_sales_receipts_included,counter_bottles_estimated,counter_water_litres,payment_method,cash_received_amount,bank_received_amount,jazzcash_received_amount,easypaisa_received_amount,other_received_amount").order("sale_date",{ascending:false}));
+ }catch(error){historyError=error;}
  if(historyError){$("moduleTable").innerHTML='<p class="warning">ہسٹری لوڈ نہیں ہوئی: '+esc(historyError.message)+'</p>';return;}
- const unallocatedLegacyCount=(history||[]).filter(r=>(r.cash_received_amount===null||r.cash_received_amount===undefined)&&(!["cash","bank","jazzcash","easypaisa","other"].includes(r.payment_method))).length;
- const legacyWarning=unallocatedLegacyCount?'<div class="warning"><b>اس فہرست میں '+unallocatedLegacyCount+' پرانے ریکارڈ کی ادائیگی تقسیم نامعلوم ہے۔</b> Mixed یا نامعلوم ذریعہ خودکار تقسیم نہیں ہوگا؛ اصل ریکارڈ دیکھ کر درستگی کریں۔ ان اندراجات کی وجہ سے روزانہ کلوزنگ منظور نہیں ہو سکتی۔</div>':"";
- $("moduleTable").innerHTML='<h3>روزانہ کاؤنٹر وصولی کا ریکارڈ</h3><p class="muted">پرانے ریکارڈ محفوظ ہیں۔ پرانی تاریخ کا نیا خودکار حساب درج کرنے کے لیے تاریخ منتخب کرکے آج کی مجموعی وصولی دوبارہ درج کریں۔</p>'+legacyWarning+
-  '<div class="tablewrap"><table><tr><th>تاریخ</th><th>مجموعی وصولی</th><th>ادائیگی کی تقسیم</th><th>غیر منسلک وصولی</th><th>19L کاؤنٹر رقم</th><th>تخمینی بوتلیں / لیٹر</th><th>اصلاح</th></tr>'+
+ const unallocatedLegacyRows=(history||[]).filter(r=>(r.cash_received_amount===null||r.cash_received_amount===undefined)&&(!["cash","bank","jazzcash","easypaisa","other"].includes(r.payment_method)));
+ const unallocatedLegacyCount=unallocatedLegacyRows.length;
+ const legacyWarning=unallocatedLegacyCount?'<div class="warning"><b>Unallocated historical receipts: '+unallocatedLegacyCount+'.</b> Their payment channels are unknown. Do not estimate or guess. Daily Cash Closing cannot be approved until each record is reconciled using the original receipt or payment evidence.</div>':"";
+ const legacyAllocationPanel=unallocatedLegacyCount
+  ?'<section class="card"><h3>Reconcile legacy payment allocations</h3><p class="muted">For each historical mixed receipt, enter the actual amount received through each channel. The five amounts must equal the original gross receipt. Saving changes only the payment-channel allocation; the original gross receipt is not edited. The server revalidates linked one-time collections and stock rules. Use the original cashbook, bank statement or wallet history. Do not estimate.</p>'+
+   unallocatedLegacyRows.map(r=>{
+    const id=Number(r.id),gross=r.reported_total_amount===null||r.reported_total_amount===undefined?null:Number(r.reported_total_amount);
+    const heading=esc(r.sale_date)+' — '+(gross===null?'Original total unavailable':money(gross));
+    if(!Number.isSafeInteger(id)||gross===null||!Number.isFinite(gross)||gross<0){
+     return '<div class="card"><h4>'+heading+'</h4><p class="warning">This record cannot be allocated automatically because its original reported total is missing or invalid. Verify the source record before making any correction.</p></div>';
+    }
+    return '<div class="card legacy-counter-allocation" data-counter-allocation="'+id+'"><h4>'+heading+'</h4><div class="grid">'+
+     '<div><label for="legacyCounterCash_'+id+'">Cash (PKR)</label><input id="legacyCounterCash_'+id+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>'+
+     '<div><label for="legacyCounterBank_'+id+'">Bank (PKR)</label><input id="legacyCounterBank_'+id+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>'+
+     '<div><label for="legacyCounterJazzcash_'+id+'">JazzCash (PKR)</label><input id="legacyCounterJazzcash_'+id+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>'+
+     '<div><label for="legacyCounterEasypaisa_'+id+'">Easypaisa (PKR)</label><input id="legacyCounterEasypaisa_'+id+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>'+
+     '<div><label for="legacyCounterOther_'+id+'">Other (PKR)</label><input id="legacyCounterOther_'+id+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>'+
+     '</div><button type="button" onclick="saveLegacyCounterPaymentSplit('+id+','+gross+')">Save allocation</button></div>';
+   }).join("")+'</section>'
+  :'<div class="success">All historical counter receipts have a known payment-channel allocation.</div>';
+ $("moduleTable").innerHTML='<h3>Daily Counter Receipts</h3><p class="muted">Historical records are preserved. Use the reconciliation section below to allocate old mixed receipts without manually editing the original gross amount. The server revalidates related collections and stock rules.</p>'+legacyWarning+legacyAllocationPanel+
+  '<h3>Counter Receipt History</h3><div class="tablewrap"><table><tr><th>Date</th><th>Gross Receipts</th><th>Payment Allocation</th><th>Unassigned Collections</th><th>19L Counter Amount</th><th>Estimated Bottles / Litres</th><th>Action</th></tr>'+
   (history||[]).map(r=>{
    const isLegacy=r.reported_total_amount===null||r.reported_total_amount===undefined;
    const estimate=isLegacy?"پرانا ریکارڈ — "+Number(r.total_litres||0).toLocaleString("en-PK")+" پرانے کل لیٹر":Number(r.counter_bottles_estimated||0).toLocaleString("en-PK",{maximumFractionDigits:2})+" بوتلیں / "+Number(r.counter_water_litres||0).toLocaleString("en-PK",{maximumFractionDigits:2})+" لیٹر";
@@ -3953,6 +3974,34 @@ async function loadCounterWaterForDate(){
     "پرانا ریکارڈ — ادائیگی کا ذریعہ نامعلوم";
    return '<tr><td>'+esc(r.sale_date)+'</td><td>'+(isLegacy?"پرانا ریکارڈ":money(r.reported_total_amount))+'</td><td>'+splitText+'</td><td>'+(isLegacy?"—":money(r.unassigned_receipts_included))+'</td><td>'+money(r.total_amount)+'</td><td>'+estimate+'</td><td><button class="secondary" onclick="editCounterWaterSale(\''+esc(r.sale_date)+'\')">درست کریں</button></td></tr>';
   }).join("")+'</table></div>';
+}
+async function saveLegacyCounterPaymentSplit(id,gross){
+ const card=document.querySelector('[data-counter-allocation="'+Number(id)+'"]');
+ if(!card||!Number.isSafeInteger(Number(id))||!Number.isFinite(Number(gross))||Number(gross)<0){msg("The historical receipt could not be identified.");return;}
+ const ids=["legacyCounterCash_","legacyCounterBank_","legacyCounterJazzcash_","legacyCounterEasypaisa_","legacyCounterOther_"];
+ const values=ids.map(prefix=>card.querySelector("#"+prefix+Number(id))?.value.trim()??"");
+ if(values.some(value=>value==="")){msg("Enter an amount or 0 for all five payment channels.");return;}
+ const amounts=values.map(Number);
+ if(amounts.some(value=>!Number.isFinite(value)||value<0)){msg("Each payment amount must be zero or greater.");return;}
+ const total=amounts.reduce((sum,value)=>sum+value,0);
+ if(Math.round(total*100)!==Math.round(Number(gross)*100)){msg("The five channel amounts must equal the original gross receipt of "+money(gross)+". Difference: "+money(total-Number(gross)));return;}
+ if(!confirm("Save the actual payment allocation for "+card.querySelector("h4")?.textContent+"? The original gross receipt will not be edited. The server will revalidate linked collections and stock rules."))return;
+ const button=card.querySelector("button");if(button?.disabled)return;if(button)button.disabled=true;
+ try{
+  const payload={
+   cash_received_amount:Math.round(amounts[0]*100)/100,
+   bank_received_amount:Math.round(amounts[1]*100)/100,
+   jazzcash_received_amount:Math.round(amounts[2]*100)/100,
+   easypaisa_received_amount:Math.round(amounts[3]*100)/100,
+   other_received_amount:Math.round(amounts[4]*100)/100
+  };
+  const {data,error}=await db.from("counter_water_sales").update(payload).eq("id",Number(id)).is("cash_received_amount",null).select("id").maybeSingle();
+  if(error)throw error;
+  if(!data?.id)throw new Error("This receipt was already updated. Reload the history and try again.");
+  msg("Historical payment allocation saved. The original gross receipt was not edited; related collections and stock rules were revalidated.",true);
+  await loadCounterWaterForDate();
+ }catch(error){msg("Payment allocation could not be saved: "+(error?.message||String(error)));}
+ finally{if(button)button.disabled=false;}
 }
 function updateCounterPaymentPreview(){
  const ids=["counterCashReceived","counterBankReceived","counterJazzcashReceived","counterEasypaisaReceived","counterOtherReceived"];
