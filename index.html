@@ -3943,7 +3943,7 @@ async function loadCounterWaterForDate(){
  if(historyError){$("moduleTable").innerHTML='<p class="warning">ہسٹری لوڈ نہیں ہوئی: '+esc(historyError.message)+'</p>';return;}
  const unallocatedLegacyRows=(history||[]).filter(r=>(r.cash_received_amount===null||r.cash_received_amount===undefined)&&(!["cash","bank","jazzcash","easypaisa","other"].includes(r.payment_method)));
  const unallocatedLegacyCount=unallocatedLegacyRows.length;
- const legacyWarning=unallocatedLegacyCount?'<div class="warning"><b>Unallocated historical receipts: '+unallocatedLegacyCount+'.</b> Their payment channels are unknown. Do not estimate or guess. Daily Cash Closing approval remains blocked until each record is reconciled using the original receipt or payment evidence.</div>':"";
+ const legacyWarning=unallocatedLegacyCount?'<div class="warning"><b>Unallocated historical receipts: '+unallocatedLegacyCount+'.</b> Their payment channels are unknown. Do not estimate or guess. Daily Cash Closing cannot be approved until each record is reconciled using the original receipt or payment evidence.</div>':"";
  const legacyAllocationPanel=unallocatedLegacyCount
   ?'<section class="card"><h3>Reconcile legacy payment allocations</h3><p class="muted">For each historical mixed receipt, enter the actual amount received through each channel. The five amounts must equal the original gross receipt. Saving changes only the channel split; the original gross receipt, counter sales and stock values are preserved. Use the original cashbook, bank statement or wallet history. Do not estimate.</p>'+
    unallocatedLegacyRows.map(r=>{
