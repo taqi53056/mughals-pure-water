@@ -2707,7 +2707,8 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     const result = {
       knownCashChannelShown: html.includes("پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: نقد"),
       mixedLegacyMarkedUnallocated: html.includes("پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم"),
-      approvalWarningShown: html.includes("روزانہ کلوزنگ منظور نہیں ہو سکتی")
+      approvalWarningShown: html.includes("روزانہ کلوزنگ منظور نہیں ہو سکتی"),
+      renderedHistoryHtml: html.slice(0, 2600)
     };
     db = originalDb;
     return result;
