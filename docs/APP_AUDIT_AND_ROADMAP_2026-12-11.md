@@ -50,3 +50,16 @@
 - Low-stock and tank-approval migration SQL were executed inside test transactions and rolled back; follow-up catalog checks confirmed `public.stock_reorder_levels` and `public.water_tank_measurement_requests` do not exist in production. No threshold values, pending measurement requests, tank readings, or business data were written.
 - Test transactions left no test business rows. PostgreSQL sequences are non-transactional, so they advanced despite rollback: next generated IDs are expected to be sale #93, return #12, and store #10. This creates ID gaps only; it does not represent saved sales, returns, or stores.
 - Before deployment: apply the migrations in order, verify the new RPCs, then publish the matching app build. Do not deploy the UI before the migration is applied.
+
+
+## Daily cash/bank close — follow-up audit (11 December 2026)
+
+A fresh production read-only audit corrected and expanded the earlier cash reconciliation findings:
+
+- There are **20** legacy `counter_water_sales` rows with `payment_method='mixed'`, not 19. The newest is dated 2026-12-10. Their channel split columns do not exist in production yet; the split migration remains staged on the app branch.
+- There are 19 `unassigned_19l_delivery_collections` rows totaling Rs.2,800, and each is linked by `business_income_id` to a matching `business_income` row with the same date, amount, and payment method. These are two representations of the same receipt, not two cash inflows. A cashbook source query must choose one canonical representation (prefer the collection record for collection detail) and exclude the linked duplicate income row.
+- Some counter records explicitly include one-time delivery receipts in `reported_total_amount` via `unassigned_receipts_included` (observed amounts include Rs.100, Rs.200, and Rs.300). A daily cashbook must not add those linked collection rows again on those dates. The counter gross and one-time collections need a per-row reconciliation rule, not a blanket sum.
+- The 20 mixed rows currently have no reliable per-channel allocation. A daily close must show those dates as unreconciled / blocked for verified channel balances unless an admin supplies a documented correction; it must not infer cash vs bank/e-wallet from the generic `mixed` label.
+- Confirmed recorded channel data in current production includes: cash counter sales, cash product sales, cash/JazzCash tanker purchases, cash expenses, cash owner withdrawals, and cash worker-payment rows. Worker earning/accrual rows without an actual payment record are not cash outflows.
+- Opening balances for cash, bank, JazzCash, Easypaisa, and any other channel remain unknown. The first closing period must require actual opening balances; later periods may carry forward the previous approved closing by channel.
+- No daily close table, RPC, or UI was created in production. The next implementation should be staged on `app-quality-audit-dec2026`, with immutable close snapshots, admin-only approval, date-continuity checks, source reconciliation warnings, and no automatic rewrite of historical transactions.
