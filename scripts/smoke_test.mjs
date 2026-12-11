@@ -973,7 +973,7 @@ try {
       const financeCorrect = finance.length === 5 && finance.every(tile => tile.dataset.category === "finance");
       filterAdminModules("management");
       const management = tiles.filter(tile => tile.style.display !== "none");
-      const managementCorrect = management.length === 8 && management.every(tile => tile.dataset.category === "management");
+      const managementCorrect = management.length === 9 && management.every(tile => tile.dataset.category === "management");
       filterAdminModules("all");
       const all = tiles.filter(tile => tile.style.display !== "none");
       return {
@@ -989,7 +989,7 @@ try {
     if (navigationFilterResult.filters !== "operations,inventory,finance,management,all" ||
         !navigationFilterResult.operationsCorrect || !navigationFilterResult.inventoryCorrect ||
         !navigationFilterResult.financeCorrect || !navigationFilterResult.managementCorrect ||
-        navigationFilterResult.allVisible !== 24 || !navigationFilterResult.allRestored) {
+        navigationFilterResult.allVisible !== 25 || !navigationFilterResult.allRestored) {
       failures.push(`Admin navigation filters do not correctly show all category modules: ${JSON.stringify(navigationFilterResult)}`);
     }
 
