@@ -2240,6 +2240,99 @@ try {
 
     await page.close();
   }
+
+  // Exercise the actual admin shell at narrow phones, tablets and desktop widths.
+  for (const viewport of [
+    { width: 320, height: 720 },
+    { width: 360, height: 800 },
+    { width: 430, height: 932 },
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 }
+  ]) {
+    const auditPage = await browser.newPage({ viewport });
+    auditPage.on("pageerror", error => failures.push(`admin ${viewport.width}px page error: ${error.message}`));
+    await auditPage.route("https://cdn.jsdelivr.net/**", route =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/javascript",
+        body: "window.supabase = { createClient: () => ({}) };"
+      })
+    );
+    await auditPage.goto("http://localhost:4173/index.html", { waitUntil: "load" });
+    await auditPage.evaluate(() => {
+      user = { id: "responsive-audit-admin", email: "audit@example.test" };
+      myCustomer = null;
+      document.querySelector("#app").classList.remove("hidden");
+      setPortalMode("admin");
+      document.querySelector("#adminPanel").classList.remove("hidden");
+      document.querySelector("#dashboard").classList.remove("hidden");
+      document.querySelector("#module").classList.add("hidden");
+      setAdminView("home");
+    });
+    const homeLayout = await auditPage.evaluate(() => {
+      const rect = element => {
+        const r = element.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+      };
+      const nav = document.querySelector("#adminBottomNav");
+      const home = nav?.querySelector('[data-admin-tab="home"]');
+      const modules = nav?.querySelector('[data-admin-tab="modules"]');
+      const quick = [...document.querySelectorAll(".mpw-home-actions button")];
+      return {
+        viewport: innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        dashboard: rect(document.querySelector("#dashboard")),
+        navVisible: !!nav && getComputedStyle(nav).display !== "none",
+        homeButton: home ? rect(home) : null,
+        modulesButton: modules ? rect(modules) : null,
+        navTargetsAtLeast48: [...(nav?.querySelectorAll("button") || [])].every(button => rect(button).height >= 48),
+        quickActionsAtLeast48: quick.length === 4 && quick.every(button => rect(button).height >= 48),
+        quickActionsInsideViewport: quick.every(button => rect(button).left >= -1 && rect(button).right <= innerWidth + 1)
+      };
+    });
+    if (homeLayout.documentWidth > viewport.width + 1) failures.push(`Admin Home has horizontal overflow at ${viewport.width}px: ${JSON.stringify(homeLayout)}`);
+    if (!homeLayout.navVisible || !homeLayout.navTargetsAtLeast48) failures.push(`Admin bottom navigation is missing or has undersized touch targets at ${viewport.width}px`);
+    if (!homeLayout.homeButton || !homeLayout.modulesButton || homeLayout.homeButton.left <= homeLayout.modulesButton.left) failures.push(`Home is not the right-most bottom navigation item at ${viewport.width}px`);
+    if (!homeLayout.quickActionsAtLeast48 || !homeLayout.quickActionsInsideViewport) failures.push(`Dashboard quick actions are too small or clipped at ${viewport.width}px`);
+
+    await auditPage.evaluate(() => {
+      setAdminView("modules");
+      document.querySelector("#dashboard").classList.add("hidden");
+      document.querySelector("#module").classList.add("hidden");
+      document.querySelector("#homeTiles").classList.remove("hidden");
+      filterAdminModules("all");
+      window.scrollTo(0, 650);
+    });
+    await auditPage.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const moduleLayout = await auditPage.evaluate(() => {
+      const tiles = [...document.querySelectorAll("#homeTiles .tile")];
+      const rect = element => {
+        const r = element.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+      };
+      const search = document.querySelector("#homeTiles .admin-command-search");
+      const filters = document.querySelector("#homeTiles .admin-module-filter");
+      const icons = tiles.map(tile => getComputedStyle(tile, "::before").content);
+      return {
+        viewport: innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        visibleTiles: tiles.filter(tile => !tile.hidden && tile.style.display !== "none").length,
+        tileCount: tiles.length,
+        tilesInsideViewport: tiles.every(tile => rect(tile).left >= -1 && rect(tile).right <= innerWidth + 1),
+        allTilesHaveIcons: icons.length === 24 && icons.every(icon => icon && icon !== "none" && icon !== '""'),
+        filterTargetsAtLeast48: [...(filters?.querySelectorAll("button") || [])].every(button => rect(button).height >= 48),
+        searchRect: search ? rect(search) : null,
+        filterRect: filters ? rect(filters) : null,
+        stickyRowsDoNotOverlap: !!search && !!filters && rect(filters).top >= rect(search).bottom - 1
+      };
+    });
+    if (moduleLayout.documentWidth > viewport.width + 1) failures.push(`Admin Modules has horizontal overflow at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
+    if (moduleLayout.tileCount !== 24 || moduleLayout.visibleTiles !== 24 || !moduleLayout.tilesInsideViewport) failures.push(`Admin module tiles are missing or clipped at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
+    if (!moduleLayout.allTilesHaveIcons) failures.push(`One or more admin module tiles have no route-specific icon at ${viewport.width}px`);
+    if (!moduleLayout.filterTargetsAtLeast48) failures.push(`Admin module filter touch targets are below 48px at ${viewport.width}px`);
+    if (!moduleLayout.stickyRowsDoNotOverlap) failures.push(`Admin module search and category filters overlap while scrolling at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
+    await auditPage.close();
+  }
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
