@@ -1,4 +1,4 @@
-const CACHE_NAME = "mughals-pure-water-v2026-app-shell-refresh";
+const CACHE_NAME = "mughals-pure-water-v2026-english-interface";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./logo.svg"];
 const APP_SHELL_PATHS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).pathname));
 
@@ -53,14 +53,14 @@ self.addEventListener("push", event => {
   catch (_) { payload = { body: event.data ? event.data.text() : "" }; }
   const title = String(payload.title || "MUGHAL'S PURE WATER");
   const options = {
-    body: String(payload.body || "آپ کے اکاؤنٹ میں نئی اطلاع موجود ہے۔"),
+    body: String(payload.body || "You have a new notification in your account."),
     icon: "./logo.svg",
     badge: "./logo.svg",
     tag: String(payload.tag || "mpw-customer-notification"),
     renotify: true,
     data: { url: String(payload.url || "./") },
-    dir: "rtl",
-    lang: "ur"
+    dir: "ltr",
+    lang: "en"
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
