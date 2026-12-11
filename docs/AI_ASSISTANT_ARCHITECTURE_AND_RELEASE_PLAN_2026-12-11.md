@@ -400,7 +400,7 @@ A first admin-only Copilot panel is now present in the working branch's admin da
 
 - A dedicated **بزنس کوپائلٹ** tile is grouped under administrative controls. It is not part of the customer portal.
 - Opening the panel checks `is_assistant_admin()`; every question checks membership again before calling the Edge Function. The UI also refuses to run from a customer portal or a non-admin session.
-- The browser calls only `business-copilot-read`. It does not query business tables directly and has no insert/update/delete path.
+- The browser calls only `business-copilot-read`. It does not query business tables directly and has no insert/update/delete path. Explicit navigation phrases can open only a fixed allowlist of existing admin modules; multiple or unknown targets produce a clarification instead of a guess.
 - The panel displays finished-goods stock and the existing monthly management report. It keeps net profit separate from recorded cash movement, collections, outflows, receivables, payables, and owner withdrawals.
 - It marks estimated profit/counter water usage, displays missing-cost and quality flags, and explicitly states when a real cash balance is unavailable.
 - Output is escaped before being rendered; absent numeric values remain unavailable rather than being silently displayed as zero.
@@ -408,7 +408,7 @@ A first admin-only Copilot panel is now present in the working branch's admin da
 
 ### Latest CI evidence
 
-- **Copilot read endpoint validation #19 — passed:** Deno type-check plus 31 tests (14 Urdu/Roman Urdu/date/intent tests, 12 mocked HTTP-handler tests, and 5 security source tests), 0 failures.
+- **Copilot read endpoint validation #23 — passed:** Deno type-check plus 40 tests (14 Urdu/Roman Urdu/date/intent tests, 7 navigation tests, 14 mocked HTTP-handler tests, and 5 security source tests), 0 failures.
 - **App static validation #1404 — passed:** static release validation plus desktop and mobile Playwright smoke tests. The browser tests exercise the mocked Copilot UI, stock and monthly report rendering, admin membership checks, endpoint-only invocation, and rejection of a customer-session attempt.
 - These are source/UI tests and rollback-only SQL tests. They do not replace deployment-time tests against an isolated staging Supabase environment.
 
@@ -417,3 +417,6 @@ The same current-app-admin plus Copilot-membership condition is enforced by the 
 
 
 The Edge Function request handler now accepts an injectable fetcher/environment for isolated testing while production still serves the same handler through `Deno.serve`. The mocked HTTP tests cover missing/invalid JWTs, non-admin denial before report access, disallowed CORS origins, protected finished-stock RPC use, protected monthly-report RPC use, ambiguous periods, raw-material-vs-finished-stock ambiguity, rate limiting, unknown JSON fields, invalid content type, and oversized request bodies. No real Supabase account or live transaction is used by these HTTP tests.
+
+
+Navigation is deliberately an explicit action: the server requires phrases such as “open” / “کھولیں”, resolves one target from a finite module allowlist, and returns a navigation instruction only. The browser independently checks that the returned module is in its own allowlist before calling the existing admin-only `openModule()` router. No form is submitted and no business record is changed by navigation.
