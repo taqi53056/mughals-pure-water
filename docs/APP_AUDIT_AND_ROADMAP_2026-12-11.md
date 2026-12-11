@@ -76,3 +76,26 @@ Additional actual payment-source tables confirmed by schema inspection:
 - Existing monthly dashboard cash-outflow logic also includes tanker purchases, actual worker payments/advances (excluding those already represented in `labor_payments`), owner withdrawals and selected finance-ledger outflows. The channel-based close must preserve the same source exclusions and avoid treating worker earning/accrual entries as paid cash.
 
 **Implementation consequence:** daily closing needs a channel-normalized transaction ledger, not a reuse of the current monthly aggregate fields. It must distinguish cash, bank, JazzCash, Easypaisa, and other; retain an explicit unallocated bucket; exclude linked duplicate receipt representations; include actual raw-material purchases; and prevent an approved close from being edited silently. The monthly dashboard wording should also be corrected separately so its aggregate movement is not mistaken for physical cash.
+
+
+## Daily cash and bank closing workflow — staged (11 December 2026)
+
+Migration: `supabase/migrations/20261211050000_add_daily_cash_closing_workflow.sql`
+
+- Adds an admin-only `daily_cash_closings` table with RLS, audit trigger, draft/approved state, channel-level opening/inflow/outflow/expected/count/variance snapshots, source snapshot, and reviewer metadata.
+- Adds protected RPCs `submit_daily_cash_close` and `approve_daily_cash_close`; direct client inserts/updates are not granted.
+- The first close requires five actual opening balances (cash, bank, JazzCash, Easypaisa, other). Later close periods automatically carry forward the latest approved counted balances and cover the days since that close, including any skipped calendar days.
+- Only one draft may exist at a time. A later close cannot be approved out of sequence. Approved closes cannot be edited or re-approved.
+- Approval recomputes the source snapshot and blocks if any source transaction changed after draft creation, if any transaction has an unallocated channel, or if counter receipt reconciliation has an anomaly. A non-zero channel variance requires a review explanation.
+- Source aggregation includes counter sales, non-credit product sales, customer payments/refunds, store-credit receipts, bottle-deposit receipts/refunds, business income/expenses, raw-material purchases (purchase records only), tanker purchases, labor payments, actual worker payments/advances (excluding labor rows already represented in `labor_payments`), selected capital/finance ledger inflows and outflows, and net unregistered monthly receipts after allocated collection deductions.
+- It deliberately excludes worker earnings/accruals as cash outflows and avoids adding the one-time collection rows again when they are already included in a new counter gross split. Legacy counter rows use their counter-only `total_amount`; their separate one-time collection remains represented by the linked `business_income` row.
+- Legacy counter `mixed` entries without channel splits are recorded as unallocated and prevent approval if they fall inside the closing period. New counter split columns are read individually.
+- Channel normalization recognizes cash, bank transfer, JazzCash, Easypaisa and other; unknown labels remain unallocated. The current production audit has no bank or Easypaisa rows, so no historical channel amounts are inferred.
+- The admin dashboard now exposes a dedicated “روزانہ کلوزنگ” tile. It captures counted closing balances and notes, displays the channel reconciliation table, and sends all writes through the protected RPCs.
+
+### Validation performed
+- The new daily-close migration was combined with the preceding counter payment-split migration and executed inside a transaction against the production schema; a read-only movement calculation was run for 18 November and 10 December 2026, then the transaction was rolled back.
+- The 18 November test showed Rs.1,060 counter-only amount as unallocated, Rs.300 linked one-time collection as cash, and Rs.1,200 tanker purchase as cash outflow. The Rs.300 was not double-counted.
+- The 10 December test showed the Rs.640 legacy mixed counter amount as unallocated and the separate cash product sales, including the Rs.2,080 6L sale, as cash inflows. No replacement stock entry was counted as a receipt.
+- The first CI run for this new UI passed static validation but the browser smoke test failed because the expected admin tile count was still 23; the new tile made it 24. The smoke-test expectation was updated to 24. A subsequent run is still required to confirm the corrected test.
+- No production migration was applied, no production data was changed, and the branch remains unmerged/undeployed.
