@@ -131,7 +131,7 @@ with tx as (
 
   union all
   select 'inflow',private.normalize_cash_channel(p.payment_method),p.amount,
-         'store_credit_payments',p.id::text,false
+         'legacy_store_receipts',p.id::text,false
     from public.store_credit_payments p
    where p.payment_date between p_start and p_end and p.amount>0
 
