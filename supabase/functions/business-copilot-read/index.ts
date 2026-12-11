@@ -65,8 +65,8 @@ function isStockQuestion(text: string): boolean {
 }
 
 function isMonthlyReportQuestion(text: string): boolean {
-  return /\b(profit|p&l|monthly review|monthly report|business review|last month report|previous month report|munafa|munafah|hisab|mahine ka hisab|pichlay mahine|pichle mahine|guzishta mahine)\b/.test(text) ||
-    /(منافع|ماہانہ رپورٹ|ماہانہ جائزہ|کاروباری رپورٹ|اس ماہ کی رپورٹ|اس مہینے کا حساب|پچھلے مہینے کی رپورٹ|پچھلے ماہ کی رپورٹ|گزشتہ ماہ کی رپورٹ|گزشتہ مہینے کی رپورٹ)/.test(text);
+  return /\b(profit|p&l|monthly review|monthly report|business review|this month report|current month report|last month report|previous month report|is mahine ki report|iss mahine ki report|munafa|munafah|hisab|mahine ka hisab|pichlay mahine|pichle mahine|guzishta mahine)\b/.test(text) ||
+    /(منافع|ماہانہ رپورٹ|ماہانہ جائزہ|کاروباری رپورٹ|اس ماہ کی رپورٹ|اس مہینے کی رپورٹ|اس مہینے کا حساب|پچھلے مہینے کی رپورٹ|پچھلے ماہ کی رپورٹ|گزشتہ ماہ کی رپورٹ|گزشتہ مہینے کی رپورٹ)/.test(text);
 }
 
 function resolveRequestedMonth(text: string) {
