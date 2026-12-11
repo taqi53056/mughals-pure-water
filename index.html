@@ -443,6 +443,8 @@ input:focus,select:focus,textarea:focus{border-color:#b18a3d!important;box-shado
  body{background:#f7f6f2;color:#191919}
 }
 
+
+.copilot-shell{display:grid;gap:12px}.copilot-suggestions{display:flex;flex-wrap:wrap;gap:8px}.copilot-suggestions button{width:auto;min-height:40px;margin:0}.copilot-answer{margin-top:10px;line-height:1.8}.copilot-result{display:grid;gap:10px}.copilot-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:10px 0}.copilot-metric{min-width:0;padding:12px;border:1px solid #e3e9e5;border-radius:12px;background:#fff}.copilot-metric span{display:block;font-size:12px;color:#53645b}.copilot-metric strong{display:block;margin-top:4px;font-size:18px;overflow-wrap:anywhere}.copilot-metric small{display:block;margin-top:4px;color:#64746b;line-height:1.5}.copilot-notes{padding:12px;border:1px solid #e3e9e5;border-radius:12px}.copilot-notes summary{font-weight:750;cursor:pointer}
 </style>
 
 <style id="owner-withdrawal-premium">
@@ -918,7 +920,8 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <div class="tile gray" role="button" tabindex="0" aria-label="سکیورٹی / آڈٹ لاگ" title="تبدیلیوں کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('audit')" data-category="management"><span class="tile-title">آڈٹ لاگ</span><small>تبدیلیوں کا ریکارڈ</small></div>
 <div class="tile teal" role="button" tabindex="0" aria-label="ترتیبات / کنٹرول سینٹر" title="قیمتیں اور بنیادی سیٹنگز" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('settings')" data-category="management"><span class="tile-title">ترتیبات</span><small>قیمتیں اور بنیادی سیٹنگز</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="ماہانہ کلوزنگ" title="حساب کی جانچ، رپورٹ اور مہینہ بند کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthClose')" data-category="management"><span class="tile-title">ماہانہ کلوزنگ</span><small>حساب کی جانچ، رپورٹ اور مہینہ بند کریں</small></div>
-<div class="tile gold" role="button" tabindex="0" aria-label="دکانوں کا رجسٹر" title="دکانوں کے نام، رابطہ اور ان سے منسلک سیل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('stores')" data-category="management"><span class="tile-title">دکانوں کا رجسٹر</span><small>دکان، سیل اور واپسی کا تعلق</small></div></div>
+<div class="tile gold" role="button" tabindex="0" aria-label="دکانوں کا رجسٹر" title="دکانوں کے نام، رابطہ اور ان سے منسلک سیل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('stores')" data-category="management"><span class="tile-title">دکانوں کا رجسٹر</span><small>دکان، سیل اور واپسی کا تعلق</small></div>
+<div class="tile gold" role="button" tabindex="0" aria-label="ایڈمن بزنس کوپائلٹ" title="صرف ایڈمن کے لیے کاروباری سوالات اور رپورٹس" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('copilot')" data-category="management"><span class="tile-title">AI بزنس کوپائلٹ</span><small>صرف ایڈمن — رپورٹس اور کاروباری سوالات</small></div></div>
 
 <div id="dashboard" class="card">
  <section class="executive-today">
@@ -1696,6 +1699,127 @@ async function approveDailyCashClose(id){
  const button=$("dailyCashApproveButton");if(button?.disabled)return;const note=$("dailyCashReviewNote")?.value.trim()||null;if(!confirm("کیا آپ نے پانچوں ذرائع کے اصل بیلنس اور فرق کی جانچ کر لی ہے؟ منظوری کے بعد یہ ریکارڈ تبدیل نہیں ہوگا۔"))return;if(button)button.disabled=true;
  try{const {error}=await db.rpc("approve_daily_cash_close",{p_close_id:id,p_review_note:note});if(error)throw error;msg("روزانہ کلوزنگ منظور ہوگئی۔ اگلی کلوزنگ کا افتتاحی بیلنس اسی سے آئے گا۔",true);await dailyCashCloseModule();}catch(error){msg("کلوزنگ منظور نہیں ہوئی: "+(error?.message||String(error)));}finally{if(button)button.disabled=false;}
 }
+/* Admin-only, read-only Business Copilot UI. All report data remains database-authoritative. */
+function copilotMoney(value){
+ const amount=Number(value);
+ if(!Number.isFinite(amount))return "—";
+ return "Rs "+amount.toLocaleString("en-PK",{minimumFractionDigits:0,maximumFractionDigits:2});
+}
+function copilotQuantity(value){
+ const amount=Number(value);
+ if(!Number.isFinite(amount))return "—";
+ return amount.toLocaleString("en-PK",{maximumFractionDigits:2});
+}
+function copilotMetric(label,value,note=""){
+ return '<div class="copilot-metric"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+(note?'<small>'+esc(note)+'</small>':"")+'</div>';
+}
+async function businessCopilotModule(){
+ setTitle("AI بزنس کوپائلٹ");
+ $("moduleBody").innerHTML='<div class="card"><p class="muted">یہ سہولت صرف مجاز ایڈمن اکاؤنٹس کے لیے ہے۔ فی الحال یہ صرف موجودہ اسٹاک اور ماہانہ انتظامی رپورٹ پڑھتی ہے؛ کوئی سیل، وصولی، خرچ یا دوسرا اندراج خود محفوظ نہیں کرتی۔</p><div id="copilotAccessStatus" class="warning">ایڈمن اجازت کی دوبارہ تصدیق ہو رہی ہے...</div></div>';
+ try{
+  const {data,error}=await db.rpc("is_assistant_admin");
+  if(error||data!==true){
+   $("copilotAccessStatus").textContent="اس اکاؤنٹ کو بزنس کوپائلٹ کی اجازت نہیں۔ رسائی روک دی گئی ہے۔";
+   return;
+  }
+  $("moduleBody").innerHTML=`
+   <div class="card copilot-shell">
+    <div><h3>کاروبار سے متعلق سوال پوچھیں</h3><p class="muted">اردو یا Roman Urdu میں مختصر سوال لکھیں۔ جواب موجودہ منظور شدہ رپورٹ سے آئے گا۔</p></div>
+    <label for="copilotQuestion">آپ کا سوال</label>
+    <textarea id="copilotQuestion" rows="3" maxlength="2000" placeholder="مثلاً: اس مہینے کا منافع بتائیں"></textarea>
+    <button id="copilotAskButton" type="button" onclick="askBusinessCopilot()">جواب حاصل کریں</button>
+    <div class="copilot-suggestions">
+     <button class="secondary" type="button" onclick="askBusinessCopilot('موجودہ تیار مال کا اسٹاک')">موجودہ تیار مال کا اسٹاک</button>
+     <button class="secondary" type="button" onclick="askBusinessCopilot('اس مہینے کا منافع')">اس مہینے کا منافع</button>
+     <button class="secondary" type="button" onclick="askBusinessCopilot('پچھلے مہینے کی رپورٹ')">پچھلے مہینے کی رپورٹ</button>
+    </div>
+    <div id="copilotAnswer" class="copilot-answer" role="status" aria-live="polite" aria-atomic="true"></div>
+   </div>
+   <div class="card"><strong>اہم حد</strong><p class="muted">منافع، وصولیاں، نقد اخراجات، بقایا اور مالکان کی نکاسی الگ الگ دکھائے جائیں گے۔ نقدی کی حرکت کو منافع نہ سمجھیں۔ جہاں رپورٹ تخمینی ہو، وہاں واضح نشاندہی ہوگی۔</p></div>`;
+ }catch(error){
+  $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے کوپائلٹ بند رکھا گیا ہے۔</div>';
+ }
+}
+function renderCopilotStock(payload){
+ const rows=Array.isArray(payload.data)?payload.data:[];
+ if(!rows.length)return '<div class="warning">اسٹاک رپورٹ میں کوئی قطار موصول نہیں ہوئی۔</div>';
+ const names={"500ml":"500ml","1.5L":"1.5L","6L":"6L"};
+ return '<div class="copilot-result"><h3>موجودہ تیار مال</h3><p class="muted">رپورٹ کی تاریخ: '+esc(payload.as_of_date||"—")+' ('+esc(payload.time_zone||"") +')</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>دستیاب مقدار</th><th>اکائی</th></tr>'+
+ rows.map(row=>'<tr><td>'+esc(names[row.product_type]||row.product_type||"—")+'</td><td><strong>'+esc(copilotQuantity(row.available_quantity))+'</strong></td><td>'+esc(row.unit||"—")+'</td></tr>').join("")+
+ '</table></div><p class="muted">یہ مقدار ڈیٹابیس کے موجودہ تیار مال کے حساب سے ہے۔</p></div>';
+}
+function renderCopilotMonthly(payload){
+ const d=payload.data||{},pnl=d.profit_and_loss||{};
+ const period=payload.period||{};
+ const estimate=pnl.net_profit_is_estimated===true?"تخمینی منافع":"رپورٹ شدہ منافع";
+ let html='<div class="copilot-result"><h3>ماہانہ انتظامی رپورٹ</h3><p class="muted">مدت: '+esc(period.start||"—")+' تا '+esc(period.end||"—")+'</p>';
+ html+='<div class="copilot-result-grid">';
+ html+=copilotMetric(estimate,copilotMoney(pnl.net_profit));
+ html+=copilotMetric("درج شدہ وصولیاں",copilotMoney(d.recorded_collections));
+ html+=copilotMetric("درج شدہ نقد اخراجات",copilotMoney(d.recorded_cash_outflows));
+ html+=copilotMetric("نقدی کی خالص حرکت",copilotMoney(d.recorded_net_cash_movement),"یہ منافع نہیں ہے۔");
+ html+=copilotMetric("کل بقایا / وصول طلب",copilotMoney(d.receivables));
+ html+=copilotMetric("کل واجبات",copilotMoney(d.payables));
+ html+=copilotMetric("مالکان کی نکاسی",copilotMoney(d.owner_withdrawals),"خرچ یا منافع میں کمی کے طور پر دوبارہ شمار نہیں۔");
+ html+=copilotMetric("مہینے کی حیثیت",d.month_closed===true?"بند شدہ":"ابھی بند نہیں");
+ html+='</div>';
+ if(pnl.products&&typeof pnl.products==="object"){
+  const productRows=Object.entries(pnl.products).map(([name,row])=>'<tr><td>'+esc(name)+'</td><td>'+esc(copilotQuantity(row.quantity))+'</td><td>'+esc(copilotMoney(row.revenue))+'</td><td>'+esc(copilotMoney(row.average_sale_price))+'</td></tr>').join("");
+  if(productRows)html+='<h4>پیک شدہ مصنوعات کی رپورٹ</h4><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>فروخت مقدار</th><th>آمدن</th><th>اوسط قیمت</th></tr>'+productRows+'</table></div>';
+ }
+ if(pnl.net_profit_is_estimated===true||pnl.counter_water_usage_is_estimated===true){
+  html+='<div class="warning"><strong>تخمینے کی وضاحت</strong><p>اس رپورٹ میں ایک یا زیادہ اعداد تخمینی ہیں۔ اسے حتمی یا مکمل حساب نہ سمجھیں۔</p></div>';
+ }
+ if(Array.isArray(pnl.missing_costs)&&pnl.missing_costs.length){
+  html+='<div class="warning"><strong>نامکمل لاگتیں</strong><ul>'+pnl.missing_costs.map(item=>'<li>'+esc(typeof item==="string"?item:JSON.stringify(item))+'</li>').join("")+'</ul></div>';
+ }
+ if(d.cash_balance_available===false&&d.cash_balance_note){
+  html+='<div class="warning"><strong>نقد بیلنس دستیاب نہیں</strong><p>'+esc(d.cash_balance_note)+'</p></div>';
+ }
+ if(Array.isArray(d.quality_flags)&&d.quality_flags.length){
+  html+='<div class="card"><strong>رپورٹ کی حدود</strong><ul>'+d.quality_flags.map(flag=>'<li>'+esc(flag)+'</li>').join("")+'</ul></div>';
+ }
+ if(pnl.notes)html+='<details class="copilot-notes"><summary>رپورٹ کی تفصیلی وضاحت</summary><p>'+esc(pnl.notes)+'</p></details>';
+ html+='<p class="muted">ماخذ: موجودہ انتظامی ڈیش بورڈ اور موجودہ P&L رپورٹ۔ کوپائلٹ نے الگ حسابی نظام نہیں بنایا۔</p></div>';
+ return html;
+}
+async function askBusinessCopilot(suggestedQuestion=null){
+ const input=$("copilotQuestion");
+ const question=String(suggestedQuestion??input?.value??"").trim();
+ if(!question){$("copilotAnswer").textContent="پہلے اپنا سوال لکھیں۔";input?.focus();return;}
+ if(question.length>2000){$("copilotAnswer").textContent="سوال 2000 حروف سے کم رکھیں۔";return;}
+ if(input&&suggestedQuestion)input.value=question;
+ const button=$("copilotAskButton"),answer=$("copilotAnswer");
+ if(button?.disabled)return;
+ if(button)button.disabled=true;
+ answer.textContent="رپورٹ محفوظ طریقے سے حاصل کی جا رہی ہے...";
+ try{
+  const {data:membership,error:membershipError}=await db.rpc("is_assistant_admin");
+  if(membershipError||membership!==true)throw new Error("ACCESS_DENIED");
+  const {data,error}=await db.functions.invoke("business-copilot-read",{body:{text:question}});
+  if(error){
+   const status=error.context?.status||error.status||0;
+   if(status===403)throw new Error("ACCESS_DENIED");
+   if(status===429)throw new Error("RATE_LIMITED");
+   throw new Error("SERVICE_UNAVAILABLE");
+  }
+  if(!data||typeof data!=="object")throw new Error("INVALID_RESPONSE");
+  if(data.status==="needs_clarification"){
+   answer.innerHTML='<div class="warning">'+esc(data.message||"مزید وضاحت درکار ہے۔")+'</div>';
+   return;
+  }
+  if(data.status!=="answer")throw new Error("INVALID_RESPONSE");
+  if(data.intent==="finished_stock")answer.innerHTML=renderCopilotStock(data);
+  else if(data.intent==="monthly_business_review")answer.innerHTML=renderCopilotMonthly(data);
+  else answer.textContent="یہ جواب اس وقت دستیاب نہیں۔";
+ }catch(error){
+  const code=error?.message||"";
+  answer.textContent=code==="ACCESS_DENIED"?"اس اکاؤنٹ کی کوپائلٹ اجازت فعال نہیں۔":code==="RATE_LIMITED"?"درخواستوں کی حد پوری ہوگئی؛ ایک منٹ بعد دوبارہ کوشش کریں۔":"جواب دستیاب نہیں۔ سروس ابھی فعال نہ ہونے یا نیٹ ورک مسئلے کی وجہ سے درخواست مکمل نہیں ہوئی۔";
+ }finally{
+  if(button)button.disabled=false;
+ }
+}
+
 async function openModule(name){
  // Admin modules must never open from a customer session, even if called manually.
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"){console.warn("Blocked admin module access outside an admin session.");return;}
@@ -1726,6 +1850,7 @@ async function openModule(name){
  if(name==="ownerWithdrawals")return ownerWithdrawalsModule();
  if(name==="monthClose")return monthCloseModule();
  if(name==="dailyCashClose")return dailyCashCloseModule();
+ if(name==="copilot")return businessCopilotModule();
 }
 
 /* دکانوں کا رجسٹر — صرف نقد/فوری فروخت کی شناخت؛ ادھار کی سہولت نہیں */
