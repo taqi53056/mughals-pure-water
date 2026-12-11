@@ -2446,6 +2446,85 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       JSON.stringify({ total: moduleRenderAudit.results.length, failures: moduleFailures, undersizedModuleButtons,
         touchTargets: moduleRenderAudit.touchTargets, tables: moduleRenderAudit.queriedTables, rpcs: moduleRenderAudit.calledRpcs }));
   }
+  // Re-open all 24 admin modules at phone and tablet widths. Earlier
+  // responsive checks covered the dashboard and module catalogue; this extends
+  // the same viewport checks to every actual module form and table.
+  const responsiveModuleRoutes = await moduleAuditPage.evaluate(() => {
+    const originalDb = db;
+    const makeQuery = () => {
+      let query;
+      query = new Proxy({}, {
+        get(_target, property) {
+          if (property === "then") return (resolve, reject) =>
+            Promise.resolve({ data: [], error: null, count: 0 }).then(resolve, reject);
+          if (property === "maybeSingle" || property === "single") return async () => ({ data: null, error: null });
+          if (property === "csv") return async () => "";
+          return () => query;
+        }
+      });
+      return query;
+    };
+    db = {
+      from() { return makeQuery(); },
+      async rpc(name) { return { data: name === "is_admin" || name === "is_assistant_admin", error: null }; },
+      auth: {
+        async getUser() { return { data: { user: { id: "responsive-module-admin", email: "audit@example.test" } }, error: null }; },
+        async getSession() { return { data: { session: { user: { id: "responsive-module-admin" } } }, error: null }; }
+      },
+      functions: { async invoke() { return { data: {}, error: null }; } }
+    };
+    user = { id: "responsive-module-admin", email: "audit@example.test" };
+    myCustomer = null;
+    document.querySelector("#app").classList.remove("hidden");
+    setPortalMode("admin");
+    window.__mpwResponsiveModuleRestore = () => { db = originalDb; delete window.__mpwResponsiveModuleRestore; delete window.__mpwResponsiveModuleOpen; };
+    window.__mpwResponsiveModuleOpen = async route => {
+      await openModule(route);
+      const root = document.querySelector("#module");
+      const controls = [...(root?.querySelectorAll('button,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea,summary') || [])]
+        .filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
+      const smallTargets = controls.filter(element => element.getBoundingClientRect().height < 47.5)
+        .map(element => ({ tag: element.tagName, id: element.id || "", text: (element.innerText || element.getAttribute("aria-label") || "").trim().slice(0, 45), height: Math.round(element.getBoundingClientRect().height) }));
+      const clippedControls = controls.filter(element => !element.closest(".tablewrap")).filter(element => {
+        const rect = element.getBoundingClientRect();
+        return rect.left < -1 || rect.right > innerWidth + 1;
+      }).map(element => ({ tag: element.tagName, id: element.id || "", text: (element.innerText || element.getAttribute("aria-label") || "").trim().slice(0, 45) }));
+      return {
+        title: document.querySelector("#moduleTitle")?.textContent?.trim() || "",
+        bodyLength: (document.querySelector("#moduleBody")?.innerHTML || "").length + (document.querySelector("#moduleTable")?.innerHTML || "").length,
+        viewport: innerWidth,
+        documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+        moduleWidth: Math.round(root?.getBoundingClientRect().width || 0),
+        smallTargets,
+        clippedControls
+      };
+    };
+    return [...document.querySelectorAll("#homeTiles .tile")]
+      .map(tile => (tile.getAttribute("onclick") || "").match(/openModule\\('([^']+)'\\)/)?.[1])
+      .filter(Boolean);
+  });
+  const moduleViewportFailures = [];
+  for (const width of [320, 360, 390, 430, 768, 1024]) {
+    await moduleAuditPage.setViewportSize({ width, height: 844 });
+    for (const route of responsiveModuleRoutes) {
+      try {
+        const result = await moduleAuditPage.evaluate(route => window.__mpwResponsiveModuleOpen(route), route);
+        if (!result.title || !result.bodyLength) moduleViewportFailures.push({ width, route, issue: "module did not render", title: result.title });
+        if (result.documentWidth > width + 1) moduleViewportFailures.push({ width, route, issue: "horizontal page overflow", documentWidth: result.documentWidth });
+        if (result.moduleWidth > width + 1) moduleViewportFailures.push({ width, route, issue: "module panel wider than viewport", moduleWidth: result.moduleWidth });
+        if (result.smallTargets.length) moduleViewportFailures.push({ width, route, issue: "interactive controls below 48px", controls: result.smallTargets });
+        if (result.clippedControls.length) moduleViewportFailures.push({ width, route, issue: "interactive controls clipped outside viewport", controls: result.clippedControls });
+      } catch (error) {
+        moduleViewportFailures.push({ width, route, issue: "module threw during responsive render", error: error?.message || String(error) });
+      }
+    }
+  }
+  await moduleAuditPage.evaluate(() => window.__mpwResponsiveModuleRestore?.());
+  if (responsiveModuleRoutes.length !== 24 || moduleViewportFailures.length) {
+    failures.push("One or more admin modules fail the 320/360/390/430/768/1024px responsive audit: " +
+      JSON.stringify({ moduleCount: responsiveModuleRoutes.length, viewportCount: 6, checkedRenders: responsiveModuleRoutes.length * 6, failures: moduleViewportFailures }));
+  }
+
   // Verify that historical single-channel counter rows are distinguished from
   // legacy mixed rows whose payment-channel allocation is genuinely unknown.
   const counterHistoryAudit = await moduleAuditPage.evaluate(async () => {
