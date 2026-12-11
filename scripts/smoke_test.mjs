@@ -2546,7 +2546,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       while (walker.nextNode()) {
         const node = walker.currentNode;
         const text = (node.nodeValue || "").trim();
-        if (text && /[\\u0600-\\u06FF]/u.test(text) && node.parentElement?.getClientRects().length) remainingUrdu.push(text.slice(0, 90));
+        if (text && /[\u0600-\u06FF]/u.test(text) && node.parentElement?.getClientRects().length) remainingUrdu.push(text.slice(0, 90));
       }
       const controls = [...(root?.querySelectorAll('button,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea,summary') || [])]
         .filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
