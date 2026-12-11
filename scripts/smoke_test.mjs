@@ -19,6 +19,7 @@ const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migra
 const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211010000_add_store_linked_sales_and_returns.sql"), "utf8");
 const tankApprovalMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211030000_add_approved_tank_measurement_workflow.sql"), "utf8");
 const counterPaymentSplitMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211040000_add_counter_payment_channel_splits.sql"), "utf8");
+const dailyCashCloseMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211050000_add_daily_cash_closing_workflow.sql"), "utf8");
 for (const required of [
   "alter table public.product_sales",
   "add column if not exists store_id bigint",
@@ -102,6 +103,40 @@ for (const required of [
   "payment_method=used.length===1?used[0]:" 
 ]) {
   if (!appSource.includes(required)) throw new Error("Counter payment channel split UI is incomplete: " + required);
+}
+for (const required of [
+  "create table public.daily_cash_closings",
+  "alter table public.daily_cash_closings enable row level security",
+  "private.get_daily_cash_movement",
+  "public.submit_daily_cash_close",
+  "public.approve_daily_cash_close",
+  "unallocated_transaction_count",
+  "source_snapshot",
+  "status='approved'",
+  "auth.uid() is null or not public.is_admin()",
+  "grant execute on function public.approve_daily_cash_close"
+]) {
+  if (!dailyCashCloseMigrationSource.toLowerCase().includes(required.toLowerCase())) {
+    throw new Error("Daily cash closing migration is incomplete: " + required);
+  }
+}
+for (const required of [
+  "const DAILY_CASH_CHANNELS=",
+  "async function dailyCashCloseModule()",
+  "async function submitDailyCashClose()",
+  "async function approveDailyCashClose(id)",
+  'db.rpc("submit_daily_cash_close"',
+  'db.rpc("approve_daily_cash_close"',
+  'if(name==="dailyCashClose")return dailyCashCloseModule()',
+  'onclick="openModule(\'dailyCashClose\')"',
+  "پہلی کلوزنگ کے افتتاحی بیلنس",
+  "پچھلی منظور شدہ کلوزنگ"
+]) {
+  if (!appSource.includes(required)) throw new Error("Daily cash closing UI is incomplete: " + required);
+}
+if (appSource.includes('db.from("daily_cash_closings").insert(') ||
+    appSource.includes('db.from("daily_cash_closings").update(')) {
+  throw new Error("Daily cash closings must be written only through protected RPCs");
 }
 for (const required of [
   "async function storesModule()",
