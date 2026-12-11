@@ -6733,6 +6733,17 @@ function showAdminProfile(){
   "جن فونز پر Push فعال ہے":"to phones with push enabled"
  });
 
+
+ Object.assign(dictionary,{
+  "موبائل, پتہ, Email اور Password دے کر ایپ کے رجسٹریشن فارم سے درخواست بھیجے گا":"using their mobile number, address, email and password through the app sign-up form",
+  "تمام بل, لاگتیں اور اسٹاک کی جانچ کریں":"Review all bills, costs and stock",
+  "بل, لاگت اور اسٹاک کی جانچ ہوگی":"Bills, costs and stock are reviewed",
+  "بند مہینے کے اصل ریکارڈ میں تبدیلی نہیں ہوگی":"Original records in a closed month cannot be changed",
+  "اصلاح موجودہ مہینے میں الگ اندراج سے ہوگی":"Corrections must be recorded separately in the current month",
+  "مہینہ بند ہوتے ہی رجسٹرڈ گاہکوں کے بل کی موبائل Push قطار میں جائے گی":"When a month is closed, registered customers' bills are queued for mobile push notifications",
+  "ترسیل صرف ان فونز پر ہوگی جن پر Push فعال ہے":"Delivery occurs only on phones where push notifications are enabled"
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
