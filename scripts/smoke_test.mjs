@@ -1418,6 +1418,101 @@ try {
       failures.push("Desktop admin navigation rail should remain visible and sticky");
     }
 
+    const copilotUi = await page.evaluate(async () => {
+      const originalDb = window.db;
+      const originalUser = user;
+      const originalCustomer = myCustomer;
+      const app = document.querySelector("#app");
+      const originalPortal = app?.dataset.portal || "";
+      const calls = [];
+      try {
+        user = { id: "smoke-copilot-admin" };
+        myCustomer = null;
+        if (app) app.dataset.portal = "admin";
+        window.db = {
+          rpc: async name => {
+            calls.push({ type: "rpc", name });
+            return name === "is_assistant_admin" ? { data: true, error: null } : { data: null, error: { message: "Unexpected RPC" } };
+          },
+          functions: {
+            invoke: async (name, options) => {
+              calls.push({ type: "function", name, text: options?.body?.text || "" });
+              if (options?.body?.text === "موجودہ تیار مال کا اسٹاک") {
+                return {
+                  data: {
+                    status: "answer",
+                    intent: "finished_stock",
+                    as_of_date: "2026-12-11",
+                    time_zone: "Asia/Karachi",
+                    data: [
+                      { product_type: "500ml", unit: "carton", available_quantity: 2 },
+                      { product_type: "1.5L", unit: "carton", available_quantity: 0 },
+                      { product_type: "6L", unit: "bottle", available_quantity: 0 }
+                    ]
+                  },
+                  error: null
+                };
+              }
+              return {
+                data: {
+                  status: "answer",
+                  intent: "monthly_business_review",
+                  period: { start: "2026-12-01", end: "2026-12-31" },
+                  data: {
+                    profit_and_loss: {
+                      net_profit: 1234,
+                      net_profit_is_estimated: true,
+                      counter_water_usage_is_estimated: true,
+                      products: {}
+                    },
+                    recorded_collections: 5000,
+                    recorded_cash_outflows: 3000,
+                    recorded_net_cash_movement: 2000,
+                    receivables: 800,
+                    payables: 400,
+                    owner_withdrawals: 250,
+                    month_closed: false,
+                    cash_balance_available: false,
+                    cash_balance_note: "ابتدائی بیلنس دستیاب نہیں۔",
+                    quality_flags: []
+                  }
+                },
+                error: null
+              };
+            }
+          }
+        };
+        await businessCopilotModule();
+        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton"));
+        await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
+        const stockText = document.querySelector("#copilotAnswer")?.textContent || "";
+        await askBusinessCopilot("اس مہینے کا منافع");
+        const monthlyText = document.querySelector("#copilotAnswer")?.textContent || "";
+        const beforeCustomerAttempt = calls.filter(call => call.type === "function").length;
+        myCustomer = { id: 7 };
+        await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
+        const afterCustomerAttempt = calls.filter(call => call.type === "function").length;
+        return {
+          formVisible,
+          stockRendered: stockText.includes("500ml") && stockText.includes("2"),
+          monthlyRendered: monthlyText.includes("نقدی کی خالص حرکت") && monthlyText.includes("Rs 1,234"),
+          callsOnlyExpectedEndpoint: calls.filter(call => call.type === "function").every(call => call.name === "business-copilot-read"),
+          customerAttemptBlocked: afterCustomerAttempt === beforeCustomerAttempt,
+          membershipChecks: calls.filter(call => call.type === "rpc" && call.name === "is_assistant_admin").length
+        };
+      } finally {
+        window.db = originalDb;
+        user = originalUser;
+        myCustomer = originalCustomer;
+        if (app) app.dataset.portal = originalPortal;
+      }
+    });
+    if (!copilotUi.formVisible || !copilotUi.stockRendered || !copilotUi.monthlyRendered ||
+        !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
+        copilotUi.membershipChecks < 2) {
+      failures.push("Admin-only Copilot UI did not render its read-only stock/monthly answers or block a customer call: " + JSON.stringify(copilotUi));
+    }
+
     const deliveryMath = await page.evaluate(() => {
       const fixture = document.createElement("div");
       fixture.innerHTML = `
