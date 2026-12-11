@@ -6640,10 +6640,18 @@ function showAdminProfile(){
   "کل مالیت":"Total Value","فی یونٹ / فی کلو ریٹ":"Rate per Unit / kg"
  });
 
+
+ Object.assign(dictionary,{
+  "پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم؛ کلوزنگ میں Unallocated":"Legacy mixed record — payment-channel allocation unknown; unallocated for closing",
+  "کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔":"Minimum Rs.280. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons.",
+  "6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔":"The normal minimum price for 6L is Rs.55 per bottle. A lower price can be saved only with a required special reason.",
+  "مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"Labour and pack sizes remain governed by business rules."
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
-  if(phrase.split(/\s+/u).length>=2&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value.trimEnd();
+  if((phrase.split(/\s+/u).length>=2||["صفائی","پروڈکشن"].includes(phrase))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value.trimEnd();
  }
  const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length);
  const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
