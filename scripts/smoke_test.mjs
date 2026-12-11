@@ -924,6 +924,53 @@ const server = createServer(async (req, res) => {
 await new Promise(resolveListen => server.listen(4173, "0.0.0.0", resolveListen));
 const browser = await chromium.launch({ headless: true });
 const failures = [];
+
+const englishProbe = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await englishProbe.addInitScript(() => {
+  Object.defineProperty(Navigator.prototype, "webdriver", {
+    configurable: true,
+    get: () => false
+  });
+});
+await englishProbe.route("https://cdn.jsdelivr.net/**", route =>
+  route.fulfill({
+    status: 200,
+    contentType: "application/javascript",
+    body: "window.supabase = { createClient: () => ({}) };"
+  })
+);
+await englishProbe.goto("http://localhost:4173/index.html", { waitUntil: "load" });
+await englishProbe.locator("#loginForm").waitFor({ state: "visible" });
+const englishTranslationProbe = await englishProbe.evaluate(async () => {
+  const navText = document.querySelector("#adminBottomNav")?.textContent || "";
+  const staticTranslated = navText.includes("Home") && navText.includes("Modules") && navText.includes("Settings");
+  const dynamic = document.createElement("span");
+  dynamic.textContent = "ہوم";
+  document.body.appendChild(dynamic);
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const dynamicTranslated = dynamic.textContent === "Home";
+  const attribute = document.createElement("input");
+  attribute.placeholder = "ای میل";
+  document.body.appendChild(attribute);
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return {
+    direction: document.documentElement.dir,
+    language: document.documentElement.lang,
+    translatorAvailable: typeof window.__mpwTranslateEnglishText === "function",
+    staticTranslated,
+    dynamicTranslated,
+    attributeTranslated: attribute.placeholder === "Email"
+  };
+});
+if (englishTranslationProbe.direction !== "ltr" ||
+    englishTranslationProbe.language !== "en" ||
+    !englishTranslationProbe.translatorAvailable ||
+    !englishTranslationProbe.staticTranslated ||
+    !englishTranslationProbe.dynamicTranslated ||
+    !englishTranslationProbe.attributeTranslated) {
+  failures.push("English-first translation must run in a real browser page, including existing text, dynamically added text and placeholders: " + JSON.stringify(englishTranslationProbe));
+}
+await englishProbe.close();
 const billLockMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261111132842_serialize_customer_bill_recalculation.sql"),
   "utf8"
