@@ -511,7 +511,8 @@ for required in (
     "easypaisa_received_amount:",
     "other_received_amount:",
     "The five channel amounts must equal the original gross receipt",
-    "original gross receipt and stock values will remain unchanged",
+    "original gross receipt is not edited",
+    "server revalidates linked one-time collections and stock rules",
 ):
     if required not in legacy_allocation_fn:
         fail("Legacy payment allocation is missing a safety check or channel field: " + required)
