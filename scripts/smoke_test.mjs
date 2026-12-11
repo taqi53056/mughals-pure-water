@@ -2653,18 +2653,31 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
           const rect = element.getBoundingClientRect();
           return rect.left < -1 || rect.right > innerWidth + 1;
         }).map(element => ({ tag: element.tagName, text: (element.innerText || element.getAttribute("aria-label") || "").trim().slice(0, 45) }));
+        const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+        const remainingUrdu = [];
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          const value = (node.nodeValue || "").trim();
+          if (value && /[\\u0600-\\u06FF]/u.test(value) && node.parentElement?.getClientRects().length) remainingUrdu.push(value.slice(0, 220));
+        }
+        const attributeUrdu = [...(root?.querySelectorAll("input,textarea,select,button,[aria-label],[title]") || [])]
+          .filter(element => element.getClientRects().length)
+          .flatMap(element => ["placeholder","aria-label","title"].map(name => element.getAttribute(name)).filter(Boolean))
+          .filter(value => /[\\u0600-\\u06FF]/u.test(value));
         return {
           title: document.querySelector("#customerGreeting")?.textContent || "",
           bodyLength: root?.innerHTML.length || 0,
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
           panelWidth: Math.round(root?.getBoundingClientRect().width || 0),
-          smallTargets, clippedControls
+          smallTargets, clippedControls,
+          remainingUrdu: [...new Set([...remainingUrdu, ...attributeUrdu])].slice(0, 20)
         };
       });
       if (!result.title.includes("Responsive Test Customer") || !result.bodyLength) customerPortalFailures.push({ width, issue: "customer portal did not render" });
       if (result.documentWidth > width + 1 || result.panelWidth > width + 1) customerPortalFailures.push({ width, issue: "customer portal horizontal overflow", documentWidth: result.documentWidth, panelWidth: result.panelWidth });
       if (result.smallTargets.length) customerPortalFailures.push({ width, issue: "customer controls below 48px", controls: result.smallTargets });
       if (result.clippedControls.length) customerPortalFailures.push({ width, issue: "customer controls clipped", controls: result.clippedControls });
+      if (result.remainingUrdu.length) customerPortalFailures.push({ width, issue: "visible Urdu UI text remains in English mode", text: result.remainingUrdu });
     } catch (error) {
       customerPortalFailures.push({ width, issue: "customer portal render exception", error: error?.message || String(error) });
     }
