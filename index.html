@@ -952,6 +952,103 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 #adminPanel .exec-visual-panel{min-width:0;padding:14px;border:1px solid #e1e9df;border-radius:16px;background:#fff;box-shadow:0 5px 16px #183b2b08}
 @media(max-width:699px){#adminPanel .exec-visual-grid{grid-template-columns:1fr;gap:9px}#adminPanel .exec-visual-panel{padding:12px}}
 </style>
+<style id="mpw-app-shell-refresh">
+/* MPW app-shell refresh: compact mobile-first navigation and task-focused screens */
+body.admin-workspace .brand-header{display:none!important}
+body.admin-home .brand-header{display:block!important}
+body.customer-portal .brand-header,body.customer-portal .session-bar,body.customer-portal #adminBottomNav{display:none!important}
+body.admin-workspace:not(.admin-home) #app>.session-bar{display:none!important}
+body.admin-home #app>.session-bar{display:flex!important}
+#app{min-height:100dvh}
+#app.admin-view{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+#adminPanel[data-view="home"] #homeTiles{display:none!important}
+#adminPanel[data-view="home"] #dashboard{display:block!important;grid-column:1/-1!important;grid-row:auto!important}
+#adminPanel[data-view="modules"] #homeTiles{display:grid!important;grid-column:1/-1!important;grid-row:auto!important;position:static!important;max-height:none!important;overflow:visible!important}
+#adminPanel[data-view="modules"] #dashboard,#adminPanel[data-view="modules"] #module{display:none!important}
+#adminPanel[data-view="module"] #homeTiles,#adminPanel[data-view="ai"] #homeTiles{display:none!important}
+#adminPanel[data-view="module"] #dashboard,#adminPanel[data-view="ai"] #dashboard{display:none!important}
+#adminPanel[data-view="module"] #module,#adminPanel[data-view="ai"] #module{display:block!important;grid-column:1/-1!important;grid-row:auto!important;min-height:calc(100dvh - 116px)}
+#adminPanel[data-view="ai"] #module{padding:0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#adminPanel[data-view="ai"] #module>button:first-child,#adminPanel[data-view="ai"] #moduleTitle,#adminPanel[data-view="ai"] #moduleHelp,#adminPanel[data-view="ai"] #moduleMsg,#adminPanel[data-view="ai"] #moduleTable{display:none!important}
+#adminPanel[data-view="profile"] #homeTiles,#adminPanel[data-view="profile"] #dashboard{display:none!important}
+#adminPanel[data-view="profile"] #module{display:block!important;grid-column:1/-1!important}
+#adminPanel[data-view="modules"] #homeTiles .admin-module-filter{position:sticky;top:0;z-index:12;display:flex!important;overflow-x:auto;grid-template-columns:none!important;gap:7px;padding:8px;background:#f5f8f4}
+#adminPanel[data-view="modules"] #homeTiles .admin-module-filter button{flex:0 0 auto;width:auto;white-space:nowrap}
+#adminPanel[data-view="modules"] #homeTiles .admin-module-filter button:last-child{grid-column:auto}
+#adminPanel[data-view="modules"] #homeTiles .tile{min-height:82px}
+#adminPanel[data-view="modules"] #homeTiles .admin-command-search{position:sticky;top:0;z-index:14;background:#f5f8f4;padding:7px 0}
+#adminPanel[data-view="home"] #dashboard{margin:0!important}
+.mpw-home-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 17px}
+.mpw-home-actions button{min-width:0;width:100%;min-height:68px;margin:0;padding:10px 7px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;box-shadow:none}
+.mpw-home-actions button span{font-size:20px;line-height:1.2}
+#adminBottomNav{position:fixed;z-index:9998;inset:auto 0 0;width:100%;display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #dfe7df;box-shadow:0 -8px 26px #14271b12;backdrop-filter:blur(16px)}
+body.admin-view #adminBottomNav{display:grid}
+#adminBottomNav button{width:100%;min-width:0;min-height:54px;margin:0;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0!important;border-radius:12px;background:transparent!important;color:#718078!important;box-shadow:none!important;font-size:10px;font-weight:750}
+#adminBottomNav button .nav-icon{font-size:19px;line-height:1.2}
+#adminBottomNav button[aria-current="page"]{background:#edf4ed!important;color:#0c6046!important}
+#adminBottomNav button[aria-current="page"] .nav-icon{color:#a47e36}
+#adminPanel[data-view="home"] #dashboard{max-width:none}
+#adminPanel[data-view="home"] .executive-today{margin-top:14px}
+#adminPanel[data-view="home"] .executive-section-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#adminPanel[data-view="home"] .executive-section-title label{margin-inline-start:auto}
+.customer-hero{position:relative}
+.customer-hero #customerLogoutButton{position:absolute;top:15px;left:15px;width:auto;min-width:76px;min-height:36px;margin:0;padding:6px 11px;border-radius:10px;background:#ffffff18!important;color:#fff!important;border:1px solid #ffffff40!important;box-shadow:none!important;font-size:12px}
+.copilot-chat{width:100%;max-width:none;min-height:calc(100dvh - 100px);height:calc(100dvh - 100px);display:flex;flex-direction:column;border:0;border-radius:0;background:transparent;box-shadow:none}
+.copilot-chat-header,.copilot-drawer,.copilot-limit-note{display:none!important}
+.copilot-chat-content{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:18px 14px 8px;overflow:auto}
+.copilot-welcome{width:100%;max-width:760px;margin:auto;padding:12px 10px;text-align:center}
+.copilot-welcome-symbol{display:none!important}
+.copilot-welcome h2{margin:0;color:#3b5144;font-size:clamp(18px,2.5vw,25px);font-weight:650;line-height:1.6}
+.copilot-welcome p,.copilot-prompt-grid{display:none!important}
+.copilot-messages{width:100%;max-width:850px;margin:0 auto;padding:8px 0 20px}
+.copilot-composer-wrap{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:30;width:100%;max-width:900px;margin:0 auto;padding:10px 12px 12px;background:linear-gradient(180deg,transparent,#f3f6f2 22%)}
+.copilot-composer{min-height:60px;display:flex;align-items:center;gap:7px;padding:6px 8px 6px 13px;border:1px solid #d7e1d8;border-radius:22px;background:#fff;box-shadow:0 7px 28px #173d2b12}
+.copilot-composer textarea{min-height:42px;max-height:120px;margin:0;padding:9px 4px;border:0!important;box-shadow:none!important;resize:none;background:transparent;font-size:16px}
+.copilot-composer textarea:focus{outline:none!important}
+#app .copilot-icon-button,#app .copilot-send-button{flex:0 0 42px;width:42px;min-width:42px;height:42px;min-height:42px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;box-shadow:none!important}
+#app .copilot-icon-button{background:#edf3ed!important;color:#24513b!important;border:1px solid #e0e8df!important;font-size:19px}
+#app .copilot-send-button{background:#145b43!important;color:#fff!important;border:1px solid #145b43!important;font-size:18px}
+.copilot-composer-foot{display:none!important}
+.copilot-message{max-width:min(88%,720px)}
+.copilot-message.from-user{margin-inline-start:auto}
+.copilot-message.from-assistant{margin-inline-end:auto}
+#adminPanel[data-view="ai"] #moduleBody{min-height:100%}
+#adminPanel[data-view="ai"] .copilot-subpage{min-height:calc(100dvh - 180px);border-radius:18px}
+#adminPanel[data-view="profile"] #moduleBody .card{max-width:720px}
+@media(min-width:700px){
+ #app.admin-view{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ #adminBottomNav{inset:auto 50% 12px auto;transform:translateX(50%);width:min(620px,calc(100% - 36px));border:1px solid #dfe7df;border-radius:18px;padding:7px 10px;box-shadow:0 12px 34px #14271b20}
+ #adminPanel[data-view="modules"] #homeTiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #adminPanel[data-view="modules"] #homeTiles .admin-command-search,#adminPanel[data-view="modules"] #homeTiles .admin-module-filter{grid-column:1/-1}
+ #adminPanel[data-view="modules"] #homeTiles .admin-module-filter{position:sticky;top:0}
+ #adminPanel[data-view="home"] #dashboard{padding:clamp(20px,3vw,34px)}
+ .mpw-home-actions{max-width:780px}
+ .copilot-chat{min-height:calc(100dvh - 115px);height:calc(100dvh - 115px)}
+ .copilot-composer-wrap{bottom:calc(86px + env(safe-area-inset-bottom))}
+}
+@media(max-width:520px){
+ body.admin-home .brand-header{padding:14px 12px}
+ body.admin-home .brand-header .brand-logo{width:42px;height:42px}
+ body.admin-home .brand-header h1{font-size:18px}
+ body.admin-home .brand-header .brand-copy>div{font-size:11px}
+ #app.admin-view{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .mpw-home-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .mpw-home-actions button{min-height:62px;font-size:10px;padding:7px 3px}
+ .mpw-home-actions button span{font-size:18px}
+ #adminPanel[data-view="modules"] #homeTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #adminPanel[data-view="modules"] #homeTiles .tile{min-height:76px;padding:9px;font-size:13px}
+ #adminBottomNav{padding-inline:5px}
+ #adminBottomNav button{min-height:51px;font-size:9px}
+ .copilot-chat{height:calc(100dvh - 82px);min-height:calc(100dvh - 82px)}
+ .copilot-chat-content{padding:10px 8px 5px}
+ .copilot-welcome h2{font-size:18px}
+ .copilot-composer-wrap{bottom:calc(66px + env(safe-area-inset-bottom));padding:8px 8px 10px}
+ .copilot-composer{min-height:56px;border-radius:19px}
+ .copilot-composer textarea{font-size:16px}
+ #app .copilot-icon-button,#app .copilot-send-button{flex-basis:39px;width:39px;min-width:39px;height:39px;min-height:39px}
+}
+@media(prefers-reduced-motion:reduce){#adminBottomNav button,.mpw-home-actions button{transition:none!important}}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -1055,6 +1152,13 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 </div>
 
 <div id="dashboard" class="card">
+ <div class="mpw-home-actions" aria-label="فوری کام">
+ <button type="button" onclick="openModule('delivery')"><span>🚚</span>ڈلیوری</button>
+ <button type="button" onclick="openModule('sales')"><span>🧾</span>سیل</button>
+ <button type="button" onclick="openModule('customers')"><span>👤</span>گاہک</button>
+ <button type="button" onclick="openModule('finished')"><span>📦</span>اسٹاک</button>
+</div>
+
  <section class="executive-today">
   <div class="executive-section-title">
    <h3>آج کی کاروباری سرگرمی</h3>
@@ -1092,6 +1196,7 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
  <h2 id="customerGreeting">السلام علیکم</h2>
  <p class="muted">آپ کا ذاتی MUGHAL'S PURE WATER اکاؤنٹ</p>
  <span class="customer-id-pill">کسٹمر آئی ڈی: <b id="customerHeroCode">—</b></span>
+ <button id="customerLogoutButton" type="button" onclick="logout()">لاگ آؤٹ</button>
  <button id="enablePushButton" type="button" class="secondary" onclick="enableCustomerPush()">موبائل پر اطلاعات فعال کریں</button><p id="pushStatus" class="customer-bottle-note">موبائل پر فوری اطلاع فعال کریں۔</p>
 </div>
 <div id="customerStats" class="customer-stats"></div>
@@ -1112,6 +1217,13 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
  <details><summary>شکایت / مسئلہ درج کریں</summary><div id="complaintForm"></div><div id="myComplaints"></div></details>
 </div>
 </div>
+<nav id="adminBottomNav" aria-label="ایپ نیویگیشن">
+ <button type="button" data-admin-tab="home" aria-current="page" onclick="showAdminHome()"><span class="nav-icon">⌂</span><span>ہوم</span></button>
+ <button type="button" data-admin-tab="modules" onclick="showAdminModules()"><span class="nav-icon">▦</span><span>ماڈیولز</span></button>
+ <button type="button" data-admin-tab="ai" onclick="openModule('copilot')"><span class="nav-icon">✦</span><span>AI معاون</span></button>
+ <button type="button" data-admin-tab="settings" onclick="showAdminSettings()"><span class="nav-icon">⚙</span><span>سیٹنگز</span></button>
+ <button type="button" data-admin-tab="profile" onclick="showAdminProfile()"><span class="nav-icon">◉</span><span>پروفائل</span></button>
+</nav>
 </section>
 </main>
 
@@ -1242,6 +1354,9 @@ function setPortalMode(mode){
  if(!app||!admin||!customer)return;
  const valid=mode==="admin"||mode==="customer"?mode:"none";
  app.dataset.portal=valid;
+ document.body.classList.remove("admin-view","admin-home","admin-workspace","customer-portal");
+ if(valid==="admin")setAdminView("home");
+ if(valid==="customer")document.body.classList.add("customer-portal");
  app.classList.toggle("customer-view",valid==="customer");
  app.classList.toggle("admin-view",valid==="admin");
  admin.classList.toggle("hidden",valid!=="admin");
@@ -1722,6 +1837,7 @@ function filterAdminModules(category){
 }
 
 function backHome(){
+ setAdminView("home");
  $("adminPanel").classList.remove("module-open");$("module").classList.add("hidden");$("homeTiles").classList.remove("hidden");$("dashboard").classList.remove("hidden");editingId=null;
  Promise.all([loadTodaySummary(),loadExecutiveDashboard()]);
 }
@@ -1859,31 +1975,13 @@ async function businessCopilotModule(){
   }
   $("moduleBody").innerHTML=`
    <section class="copilot-chat" aria-label="کاروباری AI معاون">
-    <header class="copilot-chat-header">
-     <button class="copilot-menu-button" type="button" onclick="toggleCopilotMenu()" aria-label="AI مینو کھولیں" title="مینو">☰</button>
-     <div class="copilot-brand-mark" aria-hidden="true">✦</div>
-     <div class="copilot-brand-copy"><strong>MPW BUSINESS AI</strong><span>آپ کا انتظامی معاون</span></div>
-     <button class="copilot-new-chat" type="button" onclick="startNewCopilotChat()">＋ نئی گفتگو</button>
-    </header>
-    <nav id="copilotDrawer" class="copilot-drawer hidden" aria-label="AI معاون نیویگیشن">
-     <div class="copilot-drawer-heading"><b>MPW AI</b><button type="button" onclick="toggleCopilotMenu()" aria-label="مینو بند کریں">×</button></div>
-     <button type="button" onclick="showCopilotView('chat')">✦ گفتگو</button>
-     <button type="button" onclick="startNewCopilotChat()">＋ نئی گفتگو</button>
-     <button type="button" onclick="showCopilotView('settings')">⚙ ترتیبات</button>
-     <button type="button" onclick="showCopilotView('profile')">◉ ایڈمن پروفائل</button>
-     <div class="copilot-drawer-note">صرف مجاز ایڈمن اکاؤنٹس</div>
-    </nav>
-    <div id="copilotChatView" class="copilot-page">
+   <div id="copilotChatView" class="copilot-page">
     <div class="copilot-chat-content">
      <div class="copilot-welcome" id="copilotWelcome">
       <div class="copilot-welcome-symbol" aria-hidden="true">✧</div>
-      <h2>آج کاروبار کے بارے میں کیا جاننا ہے؟</h2>
-      <p>اردو یا Roman Urdu میں اپنا سوال لکھیں۔ میں دستیاب انتظامی رپورٹ سے معلومات نکالنے میں مدد کروں گا۔</p>
-      <div class="copilot-prompt-grid">
-       <button class="copilot-prompt" type="button" onclick="askBusinessCopilot('موجودہ تیار مال کا اسٹاک')"><span>📦</span><b>موجودہ تیار اسٹاک</b><small>دستیاب مقدار معلوم کریں</small></button>
-       <button class="copilot-prompt" type="button" onclick="askBusinessCopilot('اس مہینے کا منافع')"><span>📊</span><b>اس مہینے کی رپورٹ</b><small>کاروباری کارکردگی دیکھیں</small></button>
-       <button class="copilot-prompt" type="button" onclick="askBusinessCopilot('پچھلے مہینے کی رپورٹ')"><span>🗓️</span><b>پچھلے مہینے کا جائزہ</b><small>پچھلی مدت کا حساب دیکھیں</small></button>
-      </div>
+      <h2>آج کاروبار کے کس حصے میں مدد چاہیے؟</h2>
+      
+
      </div>
      <div id="copilotAnswer" class="copilot-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
     </div>
@@ -1895,7 +1993,7 @@ async function businessCopilotModule(){
      </div>
      <div class="copilot-composer-foot"><span id="copilotVoiceStatus">مائیک کی سہولت براؤزر کے مطابق دستیاب ہوگی۔</span><span>Enter سے بھیجیں · Shift + Enter نئی لائن</span></div>
     </div>
-    <div class="copilot-limit-note"><span>ⓘ</span> یہ read-only کاروباری معاون ہے: دستیاب اسٹاک اور ماہانہ رپورٹ پڑھتا ہے، خود کوئی کاروباری اندراج محفوظ نہیں کرتا۔ آواز کی شناخت براؤزر کی سروس سے ہو سکتی ہے؛ مائیک صرف آپ کے بٹن دبانے پر چلے گا، اور ریکارڈنگ ہمارے ڈیٹابیس میں محفوظ نہیں ہوتی۔</div>
+
     </div>
     <section id="copilotSettingsView" class="copilot-subpage hidden">
      <button class="copilot-back-link" type="button" onclick="showCopilotView('chat')">← گفتگو پر واپس</button>
@@ -1937,6 +2035,8 @@ function showCopilotView(view){
  $("copilotChatView")?.classList.toggle("hidden",selected!=="chat");
  $("copilotSettingsView")?.classList.toggle("hidden",selected!=="settings");
  $("copilotProfileView")?.classList.toggle("hidden",selected!=="profile");
+ const activeTab=selected==="settings"?"settings":selected==="profile"?"profile":"ai";
+ document.querySelectorAll("#adminBottomNav [data-admin-tab]").forEach(tab=>tab.setAttribute("aria-current",tab.dataset.adminTab===activeTab?"page":"false"));
 }
 function setCopilotVoiceLanguage(language){
  const allowed=["ur-PK","en-US"];
@@ -2120,6 +2220,7 @@ async function openModule(name){
  // Admin modules must never open from a customer session, even if called manually.
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"){console.warn("Blocked admin module access outside an admin session.");return;}
  currentModule=name;editingId=null;
+ setAdminView(name==="copilot"?"ai":"module");
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
  setTitle("");
  if(name==="customers")return customersModule();
@@ -5688,6 +5789,62 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   navigator.serviceWorker.register("./SW.js").catch(err => console.error("PWA setup:", err));
  }, {once:true});
 }
+
+/* MPW application shell controller: presentation only; all existing server authorization remains authoritative. */
+function setAdminView(view){
+ const allowed=["home","modules","module","ai","profile"];
+ const selected=allowed.includes(view)?view:"home";
+ const app=$("app"),admin=$("adminPanel");
+ if(!app||!admin)return;
+ app.dataset.adminView=selected;
+ admin.dataset.view=selected;
+ document.body.classList.toggle("admin-view",app.dataset.portal==="admin");
+ document.body.classList.toggle("admin-home",app.dataset.portal==="admin"&&selected==="home");
+ document.body.classList.toggle("admin-workspace",app.dataset.portal==="admin"&&selected!=="home");
+ const tabs=document.querySelectorAll("#adminBottomNav [data-admin-tab]");
+ tabs.forEach(tab=>{
+  const active=tab.dataset.adminTab===selected || (selected==="module"&&tab.dataset.adminTab==="modules") || (selected==="profile"&&tab.dataset.adminTab==="profile");
+  tab.setAttribute("aria-current",active?"page":"false");
+ });
+}
+function showAdminHome(){
+ if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
+ currentModule="";
+ setAdminView("home");
+ $("adminPanel")?.classList.remove("module-open");
+ $("module")?.classList.add("hidden");
+ $("dashboard")?.classList.remove("hidden");
+ $("homeTiles")?.classList.remove("hidden");
+ Promise.all([loadTodaySummary(),loadExecutiveDashboard()]);
+}
+function showAdminModules(){
+ if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
+ currentModule="";
+ setAdminView("modules");
+ $("adminPanel")?.classList.remove("module-open");
+ $("module")?.classList.add("hidden");
+ $("dashboard")?.classList.add("hidden");
+ $("homeTiles")?.classList.remove("hidden");
+ filterAdminModules("operations");
+}
+function showAdminSettings(){
+ if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
+ if(currentModule==="copilot"&&$("copilotSettingsView")){showCopilotView("settings");return;}
+ openModule("settings");
+}
+function showAdminProfile(){
+ if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
+ if(currentModule==="copilot"&&$("copilotProfileView")){showCopilotView("profile");return;}
+ currentModule="profile";
+ setAdminView("profile");
+ $("adminPanel")?.classList.add("module-open");
+ $("dashboard")?.classList.add("hidden");
+ $("homeTiles")?.classList.add("hidden");
+ $("module")?.classList.remove("hidden");
+ setTitle("ایڈمن پروفائل");
+ $("moduleBody").innerHTML='<div class="card"><h3>اکاؤنٹ کی معلومات</h3><div class="stat"><small class="muted">لاگ اِن ای میل</small><strong>'+esc(user?.email||"دستیاب نہیں")+'</strong></div><div class="stat"><small class="muted">رسائی</small><strong>تصدیق شدہ ایڈمن</strong></div><p class="muted">ایڈمن ماڈیولز تک رسائی ڈیٹابیس کی اجازت سے کنٹرول ہوتی ہے۔</p><button type="button" class="secondary" onclick="logout()">لاگ آؤٹ</button></div>';
+}
+
 </script>
 </body>
 </html>
