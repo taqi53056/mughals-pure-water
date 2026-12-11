@@ -29,9 +29,9 @@ MONTHLY_REPORT_FIX_MIGRATION = ROOT / "supabase/migrations/20261125221500_fix_mo
 SHARED_STICKER_YIELD_MIGRATION = ROOT / "supabase/migrations/20261125221700_align_shared_sticker_yield_1100.sql"
 REGISTERED_RECEIVABLE_REPORT_MIGRATION = ROOT / "supabase/migrations/20261125222000_complete_registered_customer_receivable_reporting.sql"
 CUSTOMER_NOTIFICATION_REALTIME_MIGRATION = ROOT / "supabase/migrations/20261129133352_enable_customer_notifications_realtime.sql"
-CASHFLOW_MIGRATION = ROOT / "supabase/migrations/20261207020000_include_unassigned_collections_in_cashflow.sql"
-PRODUCT_RULES_MIGRATION = ROOT / "supabase/migrations/20261207030000_remove_special_100_carton_price_and_store_credit.sql"
-STORE_LINK_MIGRATION = ROOT / "supabase/migrations/20261211010000_add_store_linked_sales_and_returns.sql"
+CASHFLOW_MIGRATION = ROOT / "supabase/migrations/20261211132525_include_unassigned_collections_in_cashflow.sql"
+PRODUCT_RULES_MIGRATION = ROOT / "supabase/migrations/20261211132549_remove_special_100_carton_price_and_store_credit.sql"
+STORE_LINK_MIGRATION = ROOT / "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
