@@ -1,7 +1,7 @@
 # MUGHAL'S PURE WATER — AI Assistant Architecture & Delivery Plan
 **Prepared:** 11 December 2026  
 **Target branch:** `app-quality-audit-dec2026`  
-**Current status (11 December 2026):** The admin-only, deterministic, read-only Copilot backend is deployed to Supabase. Its UI is staged on `app-quality-audit-dec2026` pending GitHub Pages release. No generative-model provider, voice workflow, or assistant write/draft flow is enabled.
+**Current status (11 December 2026):** The admin-only, deterministic, read-only Copilot backend is deployed to Supabase. Its UI was merged into `main` at commit `85f16b38831325a0cbc94878963ee614a68e0dca`; GitHub Pages build/deployment run #784 completed successfully. No generative-model provider, voice workflow, or assistant write/draft flow is enabled.
 
 > The design and validation notes below include the original pre-release audit history. Those historical statements are superseded by this current status.
 
