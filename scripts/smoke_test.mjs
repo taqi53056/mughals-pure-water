@@ -2680,9 +2680,9 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
   const counterHistoryAudit = await moduleAuditPage.evaluate(async () => {
     const originalDb = db;
     const counterRows = [
-      { sale_date: "2026-12-10", payment_method: "cash", cash_received_amount: null,
+      { id: 1, sale_date: "2026-12-10", payment_method: "cash", cash_received_amount: null,
         reported_total_amount: 1000, total_amount: 1000, total_litres: 0, counter_bottles_estimated: 0, counter_water_litres: 0 },
-      { sale_date: "2026-12-09", payment_method: "mixed", cash_received_amount: null,
+      { id: 2, sale_date: "2026-12-09", payment_method: "mixed", cash_received_amount: null,
         reported_total_amount: 1200, total_amount: 1200, total_litres: 0, counter_bottles_estimated: 0, counter_water_litres: 0 }
     ];
     const counts = new Map();
@@ -2708,14 +2708,20 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       knownCashChannelShown: html.includes("Counter payment channel: Cash"),
       mixedLegacyMarkedUnallocated: html.includes("Legacy mixed record — payment-channel allocation unknown"),
       approvalWarningShown: html.includes("Daily Cash Closing cannot be approved"),
-      renderedHistoryHtml: html.slice(0, 2600)
+      allocationPanelShown: html.includes("Reconcile legacy payment allocations"),
+      allocationInputsShown: html.includes('id="legacyCounterCash_2"') && html.includes('id="legacyCounterOther_2"'),
+      grossPreservationExplained: html.includes("original gross receipt, counter sales and stock values are preserved"),
+      renderedHistoryHtml: html.slice(0, 4200)
     };
     db = originalDb;
     return result;
   });
   if (!counterHistoryAudit.knownCashChannelShown ||
       !counterHistoryAudit.mixedLegacyMarkedUnallocated ||
-      !counterHistoryAudit.approvalWarningShown) {
+      !counterHistoryAudit.approvalWarningShown ||
+      !counterHistoryAudit.allocationPanelShown ||
+      !counterHistoryAudit.allocationInputsShown ||
+      !counterHistoryAudit.grossPreservationExplained) {
     failures.push("Legacy counter history does not accurately distinguish known cash from unallocated mixed receipts: " +
       JSON.stringify(counterHistoryAudit));
   }
