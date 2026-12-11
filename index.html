@@ -1654,11 +1654,14 @@ async function dailyCashCloseModule(){
  setTitle("روزانہ نقد، بینک اور والٹ کلوزنگ");
  dailyCashCloseLatestApproved=null;
  $("moduleBody").innerHTML="<p class='muted'>ہر ذریعہ کا اصل اختتامی بیلنس درج کریں۔ پہلی کلوزنگ میں حقیقی افتتاحی بیلنس درکار ہے؛ بعد کی کلوزنگ پچھلی منظور شدہ گنتی سے خودکار شروع ہوگی۔</p><div class='card'><h3>نئی روزانہ کلوزنگ</h3><label for='dailyCashDate'>کلوزنگ کی تاریخ *</label><input id='dailyCashDate' type='date' value='"+today()+"'><div id='dailyCashOpeningArea'></div><h3>اصل اختتامی بیلنس — ہر ذریعہ کی گنتی *</h3><div class='grid'>"+DAILY_CASH_CHANNELS.map(c=>"<div><label for='dailyCashCount_"+c.key+"'>"+esc(c.label)+" (روپے)</label><input id='dailyCashCount_"+c.key+"' type='number' min='0' step='0.01' inputmode='decimal' placeholder='0.00'></div>").join("")+"</div><label for='dailyCashNotes'>وضاحت / نوٹ</label><textarea id='dailyCashNotes' rows='2' maxlength='500' placeholder='اختیاری'></textarea><button id='dailyCashSubmitButton' onclick='submitDailyCashClose()'>حساب تیار کریں</button><p class='muted'>ڈرافٹ بننے کے بعد ذرائع کے ریکارڈ بدل جائیں تو منظوری روک دی جائے گی۔ غیر مختص ادائیگی یا دوہری گنتی کے شبہے کی صورت میں بھی منظوری نہیں ہوگی۔</p></div><div class='card' id='dailyCashDraft'><p class='muted'>کلوزنگ لوڈ ہو رہی ہے...</p></div><div class='card'><h3>حالیہ کلوزنگ ریکارڈ</h3><div id='dailyCashHistory'>لوڈ ہو رہا ہے...</div></div>";
- const [latestResult,historyResult]=await Promise.all([
-  db.from("daily_cash_closings").select("*").eq("status","approved").order("close_date",{ascending:false}).limit(1).maybeSingle(),
-  db.from("daily_cash_closings").select("id,close_date,period_start,status,variance,unallocated_transaction_count,unallocated_inflows,unallocated_outflows").order("close_date",{ascending:false}).limit(12)
- ]);
- if(latestResult.error)throw latestResult.error;if(historyResult.error)throw historyResult.error;
+ let latestResult,historyResult;
+ try{
+  [latestResult,historyResult]=await Promise.all([
+   db.from("daily_cash_closings").select("*").eq("status","approved").order("close_date",{ascending:false}).limit(1).maybeSingle(),
+   db.from("daily_cash_closings").select("id,close_date,period_start,status,variance,unallocated_transaction_count,unallocated_inflows,unallocated_outflows").order("close_date",{ascending:false}).limit(12)
+  ]);
+ }catch(error){$("dailyCashHistory").innerHTML="<p class='warning'>کلوزنگ ریکارڈ لوڈ نہیں ہوا: "+esc(error?.message||String(error))+"</p>";return;}
+ if(latestResult.error||historyResult.error){const error=latestResult.error||historyResult.error;$("dailyCashHistory").innerHTML="<p class='warning'>کلوزنگ ریکارڈ لوڈ نہیں ہوا: "+esc(error.message)+"</p>";return;}
  dailyCashCloseLatestApproved=latestResult.data||null;
  const dateInput=$("dailyCashDate");
  if(dailyCashCloseLatestApproved){
@@ -1667,8 +1670,10 @@ async function dailyCashCloseModule(){
  }else{
   $("dailyCashOpeningArea").innerHTML="<h3>پہلی کلوزنگ کے افتتاحی بیلنس *</h3><p class='warning'>یہ بیلنس کاروبار کے اصل ریکارڈ/والٹ سے دیکھ کر درج کریں۔ اندازہ نہ لگائیں۔</p><div class='grid'>"+DAILY_CASH_CHANNELS.map(c=>"<div><label for='dailyCashOpen_"+c.key+"'>"+esc(c.label)+" افتتاحی (روپے)</label><input id='dailyCashOpen_"+c.key+"' type='number' min='0' step='0.01' inputmode='decimal' placeholder='0.00'></div>").join("")+"</div>";
  }
- const draftResult=await db.from("daily_cash_closings").select("*").eq("status","draft").order("close_date",{ascending:false}).limit(1).maybeSingle();
- if(draftResult.error)throw draftResult.error;
+ let draftResult;
+ try{draftResult=await db.from("daily_cash_closings").select("*").eq("status","draft").order("close_date",{ascending:false}).limit(1).maybeSingle();}
+ catch(error){$("dailyCashDraft").innerHTML="<p class='warning'>ڈرافٹ لوڈ نہیں ہوا: "+esc(error?.message||String(error))+"</p>";return;}
+ if(draftResult.error){$("dailyCashDraft").innerHTML="<p class='warning'>ڈرافٹ لوڈ نہیں ہوا: "+esc(draftResult.error.message)+"</p>";return;}
  if(draftResult.data){dateInput.value=draftResult.data.close_date;}
  renderDailyCashCloseDraft(draftResult.data||null);
  const rows=historyResult.data||[];
