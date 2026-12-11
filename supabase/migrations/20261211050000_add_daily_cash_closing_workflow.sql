@@ -268,7 +268,7 @@ select jsonb_build_object(
   'source_count',(select count(*) from tx),
   'source_rows',(select coalesce(jsonb_agg(jsonb_build_object(
      'direction',direction,'channel',channel,'amount',amount,'source',source,'source_id',source_id,'anomaly',anomaly
-   ) order by source,source_id),'[]'::jsonb) from tx)
+   ) order by source,source_id,channel,direction,amount),'[]'::jsonb) from tx)
 )
 from channels;
 $function$;
