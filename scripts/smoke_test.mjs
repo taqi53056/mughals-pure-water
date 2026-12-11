@@ -2705,9 +2705,9 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     await counterWaterModule();
     const html = document.querySelector("#moduleTable")?.innerHTML || "";
     const result = {
-      knownCashChannelShown: html.includes("پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: نقد"),
-      mixedLegacyMarkedUnallocated: html.includes("پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم"),
-      approvalWarningShown: html.includes("روزانہ کلوزنگ منظور نہیں ہو سکتی"),
+      knownCashChannelShown: html.includes("Counter payment channel: Cash"),
+      mixedLegacyMarkedUnallocated: html.includes("Legacy mixed record — payment-channel allocation unknown"),
+      approvalWarningShown: html.includes("Daily Cash Closing cannot be approved"),
       renderedHistoryHtml: html.slice(0, 2600)
     };
     db = originalDb;
