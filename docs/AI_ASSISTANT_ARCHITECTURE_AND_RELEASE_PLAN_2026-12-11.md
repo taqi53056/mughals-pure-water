@@ -408,7 +408,7 @@ A first admin-only Copilot panel is now present in the working branch's admin da
 
 ### Latest CI evidence
 
-- **Copilot read endpoint validation #17 — passed:** Deno type-check plus 29 tests (12 Urdu/Roman Urdu/date/intent tests, 12 mocked HTTP-handler tests, and 5 security source tests), 0 failures.
+- **Copilot read endpoint validation #19 — passed:** Deno type-check plus 31 tests (14 Urdu/Roman Urdu/date/intent tests, 12 mocked HTTP-handler tests, and 5 security source tests), 0 failures.
 - **App static validation #1404 — passed:** static release validation plus desktop and mobile Playwright smoke tests. The browser tests exercise the mocked Copilot UI, stock and monthly report rendering, admin membership checks, endpoint-only invocation, and rejection of a customer-session attempt.
 - These are source/UI tests and rollback-only SQL tests. They do not replace deployment-time tests against an isolated staging Supabase environment.
 
