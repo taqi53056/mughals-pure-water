@@ -1,7 +1,9 @@
 # MUGHAL'S PURE WATER — App Audit & Improvement Roadmap
 **Audit date:** 11 December 2026  
 **Working branch:** `app-quality-audit-dec2026`  
-**Production status:** No merge, migration application, or deployment was performed.
+**Current production status (11 December 2026):** Supabase schema migrations are applied and the read-only Copilot Edge Function is active with JWT verification. The app UI is still on `app-quality-audit-dec2026` pending GitHub Pages release.
+
+> The later sections preserve the original pre-release audit history. Where they describe the database as unchanged or the branch as undeployed, those statements are historical and superseded by this current status.
 
 ## Phase 1 changes prepared on the working branch
 
