@@ -1,7 +1,9 @@
 # MUGHAL'S PURE WATER — AI Assistant Architecture & Delivery Plan
 **Prepared:** 11 December 2026  
 **Target branch:** `app-quality-audit-dec2026`  
-**Status:** Design specification only. No production schema, app, authentication, or business data changed.
+**Current status (11 December 2026):** The admin-only, deterministic, read-only Copilot backend is deployed to Supabase. Its UI is staged on `app-quality-audit-dec2026` pending GitHub Pages release. No generative-model provider, voice workflow, or assistant write/draft flow is enabled.
+
+> The design and validation notes below include the original pre-release audit history. Those historical statements are superseded by this current status.
 
 ## Product goal
 
@@ -428,7 +430,7 @@ The live write-RPC audit compared product sales, production, raw-material purcha
 
 ### Why product sales are not the first Copilot write
 
-The live `record_product_sale` RPC does have important safeguards: it checks the existing admin allowlist, requires a request UUID, rejects request-ID reuse with different sale details, serializes finished-stock changes, checks future-dated stock effects, validates worker eligibility, and uses an atomic insert. However, the current live 6L price trigger only requires a positive price; it does not require the business rule's Rs55 floor override reason. The working branch's store-linked sale migration adds a dedicated RPC with the reason requirement, but that migration is not deployed. The current live sale RPC must therefore not be exposed to Copilot.
+The live `record_product_sale` RPC does have important safeguards: it checks the existing admin allowlist, requires a request UUID, rejects request-ID reuse with different sale details, serializes finished-stock changes, checks future-dated stock effects, validates worker eligibility, and uses an atomic insert. However, the current live 6L price trigger only requires a positive price; it does not require the business rule's Rs55 floor override reason. The store-linked sale migration is now deployed and adds a dedicated RPC with the reason requirement. Copilot still does not expose this as an AI write operation; the current Copilot remains read-only.
 
 ### Why production is deferred
 
