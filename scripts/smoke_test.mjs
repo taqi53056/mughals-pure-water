@@ -2500,7 +2500,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       };
     };
     return [...document.querySelectorAll("#homeTiles .tile")]
-      .map(tile => (tile.getAttribute("onclick") || "").match(/openModule\\('([^']+)'\\)/)?.[1])
+      .map(tile => (tile.getAttribute("onclick") || "").match(/openModule\('([^']+)'\)/)?.[1])
       .filter(Boolean);
   });
   const moduleViewportFailures = [];
