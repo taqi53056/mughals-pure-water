@@ -17,6 +17,7 @@ function jsonResponse(
   status: number,
   body: Record<string, unknown>,
   origin: string | null,
+  extraHeaders: Record<string, string> = {},
 ): Response {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
@@ -28,6 +29,7 @@ function jsonResponse(
     headers.set("Access-Control-Allow-Headers", "authorization, apikey, x-client-info, content-type");
     headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
   }
+  for (const [key, value] of Object.entries(extraHeaders)) headers.set(key, value);
   return new Response(JSON.stringify(body), { status, headers });
 }
 
@@ -45,7 +47,11 @@ async function readBodyLimited(req: Request): Promise<string> {
     if (done) break;
     totalBytes += value.byteLength;
     if (totalBytes > MAX_BODY_BYTES) {
-      await reader.cancel();
+      try {
+        await reader.cancel();
+      } catch {
+        // The request is already being rejected; cancellation failure is irrelevant.
+      }
       throw new Error("BODY_TOO_LARGE");
     }
     chunks.push(value);
@@ -163,7 +169,12 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(403, { error: "Forbidden" }, origin);
   }
   if (requestSlot === "rate_limited") {
-    return jsonResponse(429, { error: "Too many requests. Please wait one minute." }, origin);
+    return jsonResponse(
+      429,
+      { error: "Too many requests. Please wait one minute." },
+      origin,
+      { "Retry-After": "60" },
+    );
   }
   if (requestSlot !== "allowed") {
     return jsonResponse(503, { error: "Assistant service unavailable" }, origin);
