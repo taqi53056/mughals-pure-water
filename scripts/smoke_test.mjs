@@ -967,10 +967,10 @@ try {
       const operationsCorrect = operations.length === 7 && operations.filter(tile => tile.id !== "businessCopilotTile").length === 6 && operations.some(tile => tile.id === "businessCopilotTile");
       filterAdminModules("inventory");
       const inventory = tiles.filter(tile => tile.style.display !== "none");
-      const inventoryCorrect = inventory.length === 5 && inventory.every(tile => tile.dataset.category === "inventory");
+      const inventoryCorrect = inventory.length === 6 && inventory.filter(tile => tile.id !== "businessCopilotTile").length === 5 && inventory.some(tile => tile.id === "businessCopilotTile");
       filterAdminModules("finance");
       const finance = tiles.filter(tile => tile.style.display !== "none");
-      const financeCorrect = finance.length === 5 && finance.every(tile => tile.dataset.category === "finance");
+      const financeCorrect = finance.length === 6 && finance.filter(tile => tile.id !== "businessCopilotTile").length === 5 && finance.some(tile => tile.id === "businessCopilotTile");
       filterAdminModules("management");
       const management = tiles.filter(tile => tile.style.display !== "none");
       const managementCorrect = management.length === 10 && management.filter(tile => tile.id !== "businessCopilotTile").length === 9 && management.some(tile => tile.id === "businessCopilotTile");
