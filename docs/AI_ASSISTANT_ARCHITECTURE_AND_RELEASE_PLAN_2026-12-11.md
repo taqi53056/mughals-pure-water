@@ -337,17 +337,28 @@ A first deterministic, provider-free read endpoint has been added:
 - Source: `supabase/functions/business-copilot-read/index.ts`
 - Function config: `[functions.business-copilot-read] verify_jwt = true` in `supabase/config.toml`
 - It validates the bearer token with Supabase Auth, then calls `public.is_assistant_admin()` through the caller's user-scoped client on every request.
-- It contains no service-role key, no privileged client, no arbitrary SQL, no client-supplied user ID/role, and no write RPC.
+- It contains no service-role key, no privileged client, no arbitrary SQL, no client-supplied user ID/role, and no business-transaction write RPC.
 - The request accepts only a single `text` field, enforces a byte-size limit and text-length limit, and rejects unknown JSON fields.
-- Its only report calls are `get_finished_stock_summary()` and `get_management_dashboard(date,date)`.
+- Its only data reads are through the dedicated `assistant_get_finished_stock_summary()` and `assistant_get_management_dashboard(date,date)` wrappers. Each wrapper rechecks active Copilot membership inside the same database call that returns report data.
 - It supports a deliberately narrow set of Urdu/Roman Urdu/English phrases, explicit `YYYY-MM` or English month-year periods, current month, and previous month. Ambiguous periods produce a clarification response instead of a guess.
 - Finished-stock responses carry a server-derived Asia/Karachi as-of date.
 - Unknown requests return a clarification response. No model/provider is called; this is a deterministic read-only foundation, not yet a generative AI assistant.
 - Voice, draft entries, writes, autonomous actions, and provider integration are not implemented.
-- A durable per-user rate limiter and dedicated automated Edge Function tests remain required before production release.
+- The staged membership migration includes a durable per-user fixed-minute limiter (30 requests per minute), with per-user transaction serialization. Dedicated automated Edge Function tests remain required before production release.
 
 ### Environment and deployment gate
 
 The connected Supabase project currently lists no development branches. Its applied migration history ends at `20261204125602`; the 11 December working-branch migrations, including the new Copilot membership migration, are not applied. No separate staging project/branch is available in the current project context.
 
 Do not deploy this Edge Function or apply its membership migration to the live project. The endpoint will fail closed until `public.is_assistant_admin()` exists, which is intentional. A staging environment is required to validate membership revocation, non-admin denial, report access, CORS, and function behavior end to end. Creating a Supabase development branch may incur usage charges; none has been created or authorized.
+
+
+### Additional server-side request controls
+
+The staged membership migration now also provides:
+
+- `assistant_get_management_dashboard(date,date)` and `assistant_get_finished_stock_summary()`: invoker wrappers that check `auth.uid()` and current Copilot membership before invoking the existing admin report functions. The Edge Function calls only these wrappers, not the broader original report RPCs.
+- `claim_assistant_request_slot()`: checks current membership again and atomically limits each Copilot admin to 30 requests per fixed minute. A per-user advisory lock serializes concurrent calls; a non-member receives only `forbidden`.
+- The rate-limit table is private, RLS-enabled/forced, and inaccessible directly to client roles. The rate-limit RPC exposes only `allowed`, `rate_limited`, or `forbidden`.
+
+This is a request-metadata write only; it does not create or modify business transactions, stock, cash, P&L, customer records, or accounting ledgers.
