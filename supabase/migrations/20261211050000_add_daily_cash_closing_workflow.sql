@@ -78,7 +78,8 @@ as $function$
 with tx as (
   -- New counter entries have an explicit split of the gross receipt.
   select 'inflow'::text direction, v.channel, v.amount,
-         'counter_water_sales'::text source, c.id::text source_id, false anomaly
+         'counter_water_sales'::text source, c.id::text source_id,
+         coalesce(c.product_sales_receipts_included,0) > 0 anomaly
     from public.counter_water_sales c
     cross join lateral (values
       ('cash'::text,c.cash_received_amount),
@@ -302,13 +303,13 @@ begin
   if p_close_date is null or p_close_date > (now() at time zone 'Asia/Karachi')::date then
     raise exception 'کلوزنگ کی تاریخ درست منتخب کریں۔' using errcode='22023';
   end if;
-  if jsonb_typeof(p_counted_closing) <> 'object' then
+  if p_counted_closing is null or jsonb_typeof(p_counted_closing) <> 'object' then
     raise exception 'پانچوں ذرائع کے اختتامی بیلنس درج کریں۔' using errcode='22023';
   end if;
   foreach v_key in array array['cash','bank','jazzcash','easypaisa','other'] loop
     if not (p_counted_closing ? v_key)
        or (p_counted_closing->>v_key) is null
-       or (p_counted_closing->>v_key) !~ '^\\d+(\\.\\d{1,2})?$'
+       or (p_counted_closing->>v_key) !~ '^\d+(\.\d{1,2})?$'
        or (p_counted_closing->>v_key)::numeric < 0 then
       raise exception 'اختتامی بیلنس میں ہر ذریعہ کی صفر یا مثبت درست رقم ضروری ہے۔' using errcode='22023';
     end if;
@@ -327,13 +328,13 @@ begin
     end if;
   else
     v_period_start:=p_close_date;
-    if jsonb_typeof(p_opening_balances) <> 'object' then
+    if p_opening_balances is null or jsonb_typeof(p_opening_balances) <> 'object' then
       raise exception 'پہلی کلوزنگ کے لیے پانچوں ذرائع کے حقیقی افتتاحی بیلنس ضروری ہیں۔' using errcode='22023';
     end if;
     foreach v_key in array array['cash','bank','jazzcash','easypaisa','other'] loop
       if not (p_opening_balances ? v_key)
          or (p_opening_balances->>v_key) is null
-         or (p_opening_balances->>v_key) !~ '^\\d+(\\.\\d{1,2})?$'
+         or (p_opening_balances->>v_key) !~ '^\d+(\.\d{1,2})?$'
          or (p_opening_balances->>v_key)::numeric < 0 then
         raise exception 'پہلی کلوزنگ کے لیے ہر افتتاحی بیلنس صفر یا مثبت درست رقم میں درج کریں۔' using errcode='22023';
       end if;
