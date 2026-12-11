@@ -420,3 +420,38 @@ The Edge Function request handler now accepts an injectable fetcher/environment 
 
 
 Navigation is deliberately an explicit action: the server requires phrases such as “open” / “کھولیں”, resolves one target from a finite module allowlist, and returns a navigation instruction only. The browser independently checks that the returned module is in its own allowlist before calling the existing admin-only `openModule()` router. No form is submitted and no business record is changed by navigation.
+
+
+## First draft-and-confirm write candidate — raw-material purchase
+
+The live write-RPC audit compared product sales, production, raw-material purchases, and unregistered monthly-customer creation.
+
+### Why product sales are not the first Copilot write
+
+The live `record_product_sale` RPC does have important safeguards: it checks the existing admin allowlist, requires a request UUID, rejects request-ID reuse with different sale details, serializes finished-stock changes, checks future-dated stock effects, validates worker eligibility, and uses an atomic insert. However, the current live 6L price trigger only requires a positive price; it does not require the business rule's Rs55 floor override reason. The working branch's store-linked sale migration adds a dedicated RPC with the reason requirement, but that migration is not deployed. The current live sale RPC must therefore not be exposed to Copilot.
+
+### Why production is deferred
+
+`record_production_with_workers` is also idempotent and admin-only, but it consumes several shared resources, checks historical raw-material and water balances, serializes finished-stock and production-input pools, and validates worker allocations and labor. It is too consequential for the first draft workflow.
+
+### Preferred first write: raw-material purchase
+
+The existing `save_raw_material_purchase_atomic(jsonb,uuid,uuid)` path is a better first candidate:
+
+- Its public wrapper uses an empty search path and calls a private SECURITY DEFINER implementation that checks `auth.uid()` and `public.is_admin()`.
+- It requires a request UUID for purchases/free claims and verifies that a repeated UUID represents exactly the same payload.
+- Bottle purchases create the paired cap entry atomically with a separate idempotency UUID; the cap cost remains zero because it is included in the bottle amount.
+- It validates material type, unit, positive quantity, quantity precision, amount, supplier/details length, record type, and payment method.
+- Existing table triggers reject future dates and entries in closed periods. RLS is enabled and authenticated users have no direct insert/update/delete privilege on the raw-material purchase table.
+- The Copilot must not create or modify `opening_stock`. The first draft flow will be restricted to `purchase` and `free_claim` only.
+
+### Required draft workflow before any write is enabled
+
+1. A server-side prepare RPC validates and stores an immutable draft owned by the current admin, with server-generated request UUIDs and a short expiry.
+2. The UI displays material, date, quantity, unit, amount, supplier, payment channel, details, and any paired-cap effect for review.
+3. Only a dedicated explicit **Confirm and save** button may call the protected confirm RPC. No generic “yes”, silence, or free-form follow-up may confirm.
+4. The confirm RPC rechecks both app-admin status and Copilot membership, locks the draft row, uses the stored payload (never a client-resubmitted payload), and calls the existing atomic purchase RPC.
+5. Confirmation is idempotent: repeated confirmation of the same draft returns the same saved result; a different payload or nonce is rejected. The result must include the database-confirmed purchase ID and paired-cap ID where applicable.
+6. No business row is written during draft preparation. The actual purchase RPC is called only during explicit confirmation.
+
+This is an audit and implementation plan only. No raw-material purchase, draft table, draft RPC, or business transaction has been created or applied yet.
