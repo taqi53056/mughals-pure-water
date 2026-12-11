@@ -271,14 +271,20 @@ for (const required of adminQuickSearchChecks) {
   if (!appSource.includes(required)) throw new Error("Admin quick search is missing: " + required);
 }
 const adminTiles = adminHome.match(/class="tile /g) || [];
-if (adminTiles.length !== 24) {
-  throw new Error("Admin home must expose 24 distinct modules after adding low-stock alerts; found " + adminTiles.length);
+if (adminTiles.length !== 25) {
+  throw new Error("Admin home must expose 25 distinct modules after adding the admin-only Copilot; found " + adminTiles.length);
 }
 const tileElements = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(match => match[0]);
-if (tileElements.length !== 24 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
+if (tileElements.length !== 25 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
   throw new Error("Every admin module tile must support keyboard activation");
 }
 for (const required of [
+  "onclick=\"openModule('copilot')\"",
+  "async function businessCopilotModule()",
+  "async function askBusinessCopilot(",
+  'db.rpc("is_assistant_admin")',
+  'db.functions.invoke("business-copilot-read"',
+  'if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;',
   "function refreshTodaySummaryIfDateChanged()",
   "window.__mpwTodaySummaryLoadedDate!==currentDate",
   'window.setInterval(refreshTodaySummaryIfDateChanged,60000)',
