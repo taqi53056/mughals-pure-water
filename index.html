@@ -1138,6 +1138,53 @@ html[lang="en"] #app .copilot-drawer>button{
 }
 </style>
 
+
+<style id="mpw-professional-desktop-shell">
+/* Desktop: replace the floating bottom bar with a stable app navigation rail. */
+@media (min-width:1100px){
+ body.admin-view .brand-header .wrap,
+ body.admin-view main.wrap{
+  width:calc(100% - 132px);
+  max-width:1180px;
+  margin-left:112px;
+  margin-right:auto;
+ }
+ body.admin-view #adminBottomNav{
+  position:fixed;
+  inset:50% auto auto 16px;
+  transform:translateY(-50%);
+  width:78px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  padding:10px 7px;
+  border:1px solid #dfe7df;
+  border-radius:22px;
+  background:rgba(255,255,255,.97);
+  box-shadow:0 12px 34px #14271b20;
+  backdrop-filter:blur(16px);
+ }
+ body.admin-view #adminBottomNav button{
+  min-height:68px;
+  padding:7px 3px;
+  gap:5px;
+  border-radius:14px;
+  font-size:10px;
+ }
+ body.admin-view #adminBottomNav button .nav-icon{font-size:22px}
+ body.admin-view #app{padding-bottom:18px!important}
+ body.admin-view .session-bar{max-width:none}
+ body.admin-view #adminPanel[data-view="modules"] #homeTiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.admin-view #adminPanel[data-view="home"] #dashboard{padding:clamp(22px,2.4vw,36px)}
+}
+/* Tablet keeps the compact floating navigation; phone keeps the five-tab bottom bar. */
+@media (min-width:700px) and (max-width:1099px){
+ body.admin-view #adminBottomNav{width:min(680px,calc(100% - 40px))}
+}
+/* Keep the customer portal completely separate from admin navigation and shell. */
+body.customer-portal #adminBottomNav{display:none!important}
+</style>
+
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -6361,10 +6408,351 @@ function showAdminProfile(){
  "آمدن":"Income"
  });
 
+
+ Object.assign(dictionary,{
+  "← واپس":"← Back","اس حصے کی رہنمائی":"Help for this section","گاہک / وصول کنندہ *":"Customer / Recipient *",
+  "پہلے Select a customer or supply type.":"Select a customer or supply type first.","ڈلیوری کس نے کی؟":"Delivered By",
+  "واپس آنے والی کمپنی کی Empty Bottles (نہ ہوں تو 0)":"Company Empty Bottles Returned (enter 0 if none)",
+  "WhatsApp اور SMS اطلاع صرف رجسٹرڈ گاہک for دستیاب ہے۔":"WhatsApp and SMS notifications are available only for registered customers.",
+  "تمام ڈلیوریاں (نئی تاریخ پہلے)":"All Deliveries (Newest First)","کل بھری":"Total Filled","اپنی بوتلیں":"Customer-owned Bottles","کمپنی کی بوتلیں":"Company Bottles",
+  "وصولی کی تاریخ *":"Payment Date *","وصول شدہ رقم *":"Amount Received *","طریقہ *":"Method *",
+  "ماہانہ کھاتے سے منسلک ہونے والی سپلائیاں":"Supplies to Link to Monthly Accounts","سپلائی":"Supply","کس نے پہنچائیں":"Delivered By",
+  "گاہکوں کے مرکزی صفحے پر جائیں":"Go to Customers","کسی گاہک کو منتخب کرنے سے پہلے اس کی ذاتی تفصیل یا مالی ریکارڈ ظاہر نہیں ہوگا۔":"No personal or financial details are shown until a customer is selected.",
+  "ادائیگی کی مکمل تقسیم":"Payment Breakdown","Cash Received (روپے)":"Cash Received (PKR)","Bank Received (روپے)":"Bank Received (PKR)",
+  "JazzCash وصولی (روپے)":"JazzCash Received (PKR)","Easypaisa وصولی (روپے)":"Easypaisa Received (PKR)","Other Received (روپے)":"Other Received (PKR)",
+  "پانی کس کام for ہے؟":"Water Usage Purpose","ٹنکی کی حقیقی پیمائش کی درخواست":"Request a Physical Tank Measurement",
+  "خود ناپی ہوئی مقدار درج کریں۔ یہ درخواست بنے گی؛ منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا۔":"Enter the measured quantity. This creates a request; the current ledger and tank balance will not change until approval.",
+  "کس ٹنکی کی پیمائش ہے؟":"Which Tank Was Measured?","ناپی ہوئی مقدار (لیٹر)":"Measured Quantity (Litres)",
+  "دکان کی ٹنکی — فزیکل اسٹاک Not Available":"Shop Tank — Physical Stock Not Available","ابھی کوئی پیمائش Not Set ہوئی۔":"No measurement has been set yet.",
+  "Production Tank کا حساب Not Available":"Production Tank calculation is not available.",
+  "Raw Materials کا باقی اسٹاک اور لاگت":"Raw Material Stock & Cost","پہلے سے درج Opening Stock":"Previously Recorded Opening Stock",
+  "پروڈکشن سے تیار":"Produced","یونٹ":"Unit","پہلے سے موجود Opening Stock کا محفوظ ریکارڈ":"Saved Record of Existing Opening Stock",
+  "پروڈکشن کی تازہ انٹریاں":"Recent Production Entries","اسٹاک درستگی کی ہسٹری":"Stock Adjustment History","قسم":"Type","نقصان کی لاگت":"Loss Cost",
+  "Raw Materials کی Minimum Quantity":"Raw Material Minimum Quantity","وارننگ فعال":"Enable Alert","500ml خالی بوتل":"500ml Empty Bottle",
+  "حد درج کریں":"Enter Threshold","محفوظ":"Save","500ml ڈھکن":"500ml Cap","1.5L خالی بوتل":"1.5L Empty Bottle","1.5L ڈھکن":"1.5L Cap","6L خالی بوتل":"6L Empty Bottle",
+  "دکان / خریدار":"Store / Buyer","اصل فروخت منتخب کرنے سے واپسی اسی سیل نمبر سے منسلک ہوگی اور مقدار کی حد چیک ہوگی۔":"Select the original sale to link this return to its sale number and validate the quantity.",
+  "خرابی کی وجہ":"Reason for Damage","خراب بوتل واپسی اور مفت متبادل Save":"Save Damaged Bottle Return / Free Replacement",
+  "Damaged Goods / مفت متبادل کی ہسٹری":"Damaged Goods / Free Replacement History","خراب بوتلیں":"Damaged Bottles","متبادل":"Replacement","اصل سیل":"Original Sale",
+  "آپ کے Business Summary":"Your Business Summary","Select Period، باقی حساب خود ہوگا۔":"Select a period; the remaining calculations are automatic.",
+  "رپورٹ تیار نہیں ہوئی: سرور سے مکمل رپورٹ موصول نہیں ہوئی۔":"Report could not be prepared: the complete report was not received from the server.",
+  "Finance Entry کی تاریخ":"Finance Entry Date","زمرہ / وجہ":"Category / Reason","سامان کا نام (اختیاری)":"Item Name (Optional)",
+  "کس سے / کس کو رقم دی یا لی؟":"Who Was Paid / Who Paid?","اضافی Details (Optional)":"Additional Details (Optional)",
+  "آمدن / خرچ کی مد":"Income / Expense Category","خرچ کس شعبے سے متعلق ہے؟":"Which Business Area Is This Expense For?",
+  "رقم وصول / ادا کرنے کا طریقہ":"Payment / Receipt Method","ترمیم منسوخ / نیا ریکارڈ":"Cancel Edit / New Record",
+  "نکاسی کا نیا اندراج":"New Withdrawal","یہاں صرف رقم وصول کرنے والے کا نام Select۔":"Select only the recipient's name here.",
+  "500ml اور 1.5L کی سیل ایک ہی مشترکہ ماخذ شمار ہوگی۔":"500ml and 1.5L sales are treated as one shared source.",
+  "نکاسی کی وجہ":"Withdrawal Reason","0 اندراجات":"0 Entries","کاؤنٹر کی نقد دراز":"Counter Cash Drawer",
+  "500ml + 1.5L مشترکہ سیل":"Combined 500ml + 1.5L Sales","ماخذ Not Set":"Source Not Set",
+  "کلوزنگ کی تاریخ *":"Closing Date *","Cash Amount افتتاحی (روپے)":"Opening Cash Balance (PKR)",
+  "بینک افتتاحی (روپے)":"Opening Bank Balance (PKR)","JazzCash افتتاحی (روپے)":"Opening JazzCash Balance (PKR)",
+  "Easypaisa افتتاحی (روپے)":"Opening Easypaisa Balance (PKR)","دیگر افتتاحی (روپے)":"Other Opening Balance (PKR)",
+  "Cash Amount (روپے)":"Cash Amount (PKR)","بینک (روپے)":"Bank (PKR)",
+  "نیا گاہک / نیا کھاتہ":"New Customer / Account","اکاؤنٹ کی قسم *":"Account Type *",
+  "Pending Approval گاہک":"Customers Pending Approval","آرکائیو شدہ گاہک — صرف غیر شناختی مالی خلاصہ":"Archived Customers — Non-identifying Financial Summary Only",
+  "کوئی زیرِ تکمیل آرکائیو کام نہیں۔":"No archive tasks are pending.","ابھی کوئی کسٹمر آرکائیو نہیں ہوا۔":"No customers have been archived yet.",
+  "گاہک Search":"Search Customers","بوتل رقم:":"Bottle Amount:","ڈھکن رقم:":"Cap Amount:",
+  "پچھلا ایڈوانس استعمال:":"Previous Advance Used:","This Month کی خالص ادائیگیاں:":"Net Payments This Month:",
+  "موجودہ قابل ادائیگی:":"Current Amount Due:","بل WhatsApp پر بھیجیں":"Send Bill via WhatsApp","بل SMS کے ذریعے بھیجیں":"Send Bill via SMS",
+  "بل محفوظ اور اطلاع درج ہونے کے بعد ہی پیغام تیار ہوگا؛ Send آپ کریں گے۔":"The message is prepared only after the bill is saved and the notification is recorded. You send it yourself.",
+  "بل دوبارہ حساب کرکے Save":"Recalculate and Save Bill","نیا ورکر":"New Worker","صفائی":"Cleaning","پروڈکشن":"Production",
+  "بوتل دھلائی":"Bottle Washing","اجرت کا مہینہ":"Wage Month","لیجر Entry Type":"Ledger Entry Type","لیجر میں درج کریں":"Add to Ledger",
+  "قسم / تفصیل":"Type / Details","حیثیت اور جواب":"Status & Reply","کوئی Record not found۔":"No records found.",
+  "+ فی بوتل ڈلیوری مزدوری":"+ Delivery Labour per Bottle","فی عدد":"Per Unit","Per Carton؛ ہر سیل میں زیادہ قیمت درج ہوسکتی ہے":"Per Carton; a higher price may be entered for each sale.",
+  "پروڈکٹ قیمتوں کا کنٹرول":"Product Price Controls","پیک":"Pack","قیمت کا طریقہ":"Pricing Method","ایڈمن اکاؤنٹس":"Admin Accounts",
+  "مستقل ایڈمن:":"Permanent Admins:","فعال ورکرز:":"Active Workers:",
+  "جس مہینے کو بند کرنا ہے":"Month to Close","پہلے مکمل جانچ کریں":"Run a Full Review First","پہلے جانچ چلائیں۔":"Run the review first.",
+  "Monthly Report محفوظ کرکے Permanently Closed کریں":"Save Monthly Report and Permanently Close","پہلے بند کیے گئے مہینے":"Previously Closed Months",
+  "ابھی کوئی Close Month نہیں کیا گیا۔":"No months have been closed yet.","دکان کا نام *":"Store Name *","پتہ / علاقہ":"Address / Area",
+  "منسوخ / نیا اندراج":"Cancel / New Entry","دکانوں کی فہرست":"Store List",
+  "ابھی کوئی دکان Not Set۔ پہلی دکان اوپر والے فارم سے شامل کریں۔":"No stores are set up yet. Add the first store using the form above.",
+  "ایک ہی فارم سے رجسٹرڈ گاہک، ماہانہ کھاتہ یا عارضی ادھار Select۔ نظام خود درست مالی کھاتے میں اندراج کرے گا؛ کسٹمر پورٹل اور Monthly Bill الگ محفوظ رہیں گے۔":"Use one form to select a registered customer, monthly account or temporary credit. The system records the correct ledger automatically; the customer portal and monthly bill remain separate.",
+  "یہ صفحہ عارضی سپلائی کی وصولیوں اور ہسٹری for ہے۔ New Delivery روزانہ کے مشترکہ 19L Delivery سینٹر سے درج کریں۔":"This page manages temporary supply receipts and history. Enter new deliveries in the shared daily 19L Delivery Center.",
+  "Unassigned Supply کی رقم وصول کریں":"Receive Payment for Unassigned Supply",
+  "Related Supply Select، پھر وصولی کی تاریخ اور رقم درج کریں۔ جزوی وصولی بھی ممکن ہے۔":"Select a related supply, then enter the payment date and amount. Partial payments are supported.",
+  "درست گاہک منتخب کرکے اسی پرانی سپلائی کو ماہانہ کھاتے میں منتقل کریں۔ نئی سپلائی یا نئی وصولی نہیں بنے گی؛ اصل مالک/ورکر، بوتلیں، Empty Bottles اور مزدوری کا ریکارڈ برقرار رہے گا۔ منتقل شدہ ریکارڈ اس فہرست سے خود ہٹ جائے گا۔":"Select the correct customer to move this existing supply into their monthly account. No new supply or payment will be created. The original owner/worker, bottle, empty-bottle and labour records remain unchanged. The transferred record is removed from this list.",
+  "یہ ماہانہ گاہکوں کے الگ کھاتے ہیں جن کا ایپ Log In اکاؤنٹ نہیں۔ پہلے Select Customer؛ اس کے بعد صرف اسی کا حساب، ڈلیوریاں اور وصولیاں ظاہر ہوں گی۔":"These are separate monthly accounts for customers without an app login. Select a customer first; only that customer's balance, deliveries and receipts will then appear.",
+  "نیا ماہانہ کھاتہ بنانے for گاہکوں کے مرکزی صفحے میں اکاؤنٹ کی قسم Select۔ نئی روزانہ ڈلیوری مشترکہ 19L Delivery سینٹر سے درج کریں۔":"To create a monthly account, select the account type on the main Customers page. Enter daily deliveries through the shared 19L Delivery Center.",
+  "صرف آج کی مجموعی 19L Counter وصولی درج کریں۔ 500ml، 1.5L اور 6L کی الگ فروخت اس رقم سے منہا نہیں ہوگی۔ اسی دن وصول شدہ ایک وقتی سپلائی کی رقم اس مجموعی رقم میں لازماً شامل کریں؛ نظام اسے خود منہا کرے گا۔ ماہانہ کھاتے کی وصولی کاؤنٹر سے کبھی منہا نہیں ہوگی۔":"Enter only today's total 19L counter receipts. Sales of 500ml, 1.5L and 6L are not included in this amount. Include same-day receipts for one-time supplies; the system will deduct them automatically. Monthly-account receipts are never deducted from counter totals.",
+  "ہر چینل کی اصل وصول شدہ رقم درج کریں۔ جو ذریعہ استعمال نہیں ہوا، اس میں 0 لکھیں۔ پانچوں رقوم کا مجموعہ اوپر درج مجموعی وصولی کے برابر ہونا لازمی ہے۔":"Enter the actual amount received through each channel. Enter 0 for unused channels. The sum of all five amounts must equal the total receipts entered above.",
+  "Task Type، ورکر اور رقم درج کریں۔ مزدوری کا حساب رپورٹ میں خود شامل ہوگا۔":"Enter the task type, worker and amount. Labour is automatically included in reports.",
+  "مالک اور ہر مزدور کے سامنے صرف اسی کے بنائے ہوئے کارٹن درج کریں۔ سب کی تعداد کا مجموعہ کل پروڈکشن کے برابر ہونا چاہیے۔ مزدور کو Rs.10 Per Carton اجرت؛ مالک کے حصے کو الگ ممکنہ بچت سمجھا جائے گا۔":"Enter only the cartons produced by the owner or each worker. The combined quantity must equal total production. Workers earn Rs.10 per carton; the owner's share is tracked separately as potential savings.",
+  "ایک مکمل ٹینکر 1,000 لیٹر ہے۔ پانی کو دکان اور پروڈکشن میں الگ الگ درج کیا جا سکتا ہے۔ جزوی مقدار بھی درج کریں: 0.7 = 700 لیٹر، 0.3 = 300 لیٹر۔ دونوں اندراجات میں فی 1,000 لیٹر ایک ہی اصل ریٹ رکھیں؛ رقم خود تقسیم ہوگی۔":"One full tanker contains 1,000 litres. Record shop and production water separately. Partial quantities are supported: 0.7 = 700 litres, 0.3 = 300 litres. Use the same actual rate per 1,000 litres for both entries; the amount is calculated automatically.",
+  "ہر شے کی اپنی Minimum Quantity درج کریں۔ خالی یا Inactive حد پر کوئی وارننگ نہیں آئے گی۔ نظام کوئی مقدار خود مقرر نہیں کرتا؛ Finished Stock کارٹن/بوتل اور Raw Materials اپنی متعلقہ اکائی میں ناپا جاتا ہے۔":"Set a minimum quantity for each item. Blank or inactive limits do not trigger alerts. The system never invents a threshold; finished stock is measured in cartons/bottles and raw materials in their own units.",
+  "واپس آنے یا خراب ہونے والا Finished Stock درج کریں تاکہ اسٹاک اور نقصان درست رہے۔":"Record returned or damaged finished goods so stock and losses remain accurate.",
+  "یہ کاروباری خرچ نہیں۔ نکالی گئی رقم Profit & Loss سے الگ رہے گی۔":"This is not a business expense. Withdrawn amounts remain separate from Profit & Loss.",
+  "ہر ذریعہ کا Actual Closing Balance درج کریں۔ پہلی کلوزنگ میں حقیقی Opening Balance درکار ہے؛ بعد کی کلوزنگ پچھلی Approved گنتی سے خودکار شروع ہوگی۔":"Enter the actual closing balance for each payment channel. The first closing requires the real opening balance; later closings start from the previous approved count.",
+  "نئے رجسٹرڈ گاہک خود ایپ میں رجسٹریشن کریں گے؛ ماہانہ غیر رجسٹرڈ کھاتہ ایڈمن یہاں بنا سکتا ہے۔ دونوں کی ڈلیوری ایک ہی روزانہ 19L سینٹر سے درج ہوگی۔":"Registered customers sign up in the app. Admins can create unregistered monthly accounts here. Deliveries for both account types are entered through the same daily 19L center.",
+  "رجسٹرڈ کسٹمر اپنا نام، موبائل، پتہ، Email اور Password دے کر ایپ کے رجسٹریشن فارم سے درخواست بھیجے گا۔ درخواست یہاں منظوری for آئے گی؛ اس طرح اس کا Log In اور ذاتی پورٹل درست طور پر منسلک رہے گا۔":"Registered customers submit their name, mobile number, address, email and password through the app sign-up form. Their request appears here for approval, linking their login to their personal portal.",
+  "19L کامیاب بوتل Rs.100، Damaged Caps Rs.10۔ فعال اور پہلے سے Approved Inactive گاہکوں کے سابقہ بل/ادائیگیاں بھی یہاں دیکھی اور درست کی جا سکتی ہیں۔ Inactive اکاؤنٹ کو خودکار ایپ اطلاع نہیں بھیجی جائے گی۔":"Successful 19L bottle: Rs.100; damaged cap: Rs.10. Previous bills and payments for active and previously approved inactive customers can also be reviewed and corrected here. Inactive accounts do not receive automatic app notifications.",
+  "تمام باقاعدہ کمائی متعلقہ ڈلیوری، سیل، صفائی، دھلائی یا پروڈکشن ماڈیول سے خود آتی ہے؛ یہاں صرف ادائیگی، ایڈوانس، کٹوتی یا دستی درستگی درج کریں۔ Inactive ورکر کا پرانا بقایا بھی یہاں ادا یا درست کیا جا سکتا ہے۔":"All regular earnings are generated automatically from the relevant delivery, sales, cleaning, washing or production module. Use this page only for payments, advances, deductions or manual corrections. Previous balances for inactive workers can also be paid or corrected here.",
+  "Close Month کرنے سے پہلے تمام بل، لاگتیں اور اسٹاک کی جانچ کریں۔ Closed مہینے کے ریکارڈ میں عام تبدیلی نہیں ہو سکے گی۔":"Review all bills, costs and stock before closing a month. Regular edits are not allowed after a month is closed.",
+  "دکان/خریدار کا نام اور رابطہ":"Store/buyer name and contact details"
+ });
+
+
+ Object.assign(dictionary,{
+  "واپس کمپنی کی خالی":"Company Empties Returned","بل کے قابل":"Billable","ڈھکن رقم":"Cap Amount","مالک بچت":"Owner Savings","اصلاح":"Adjustment",
+  "ماہانہ کھاتہ":"Monthly Account","عارضی ادھار — زیرِ وصولی":"Temporary Credit — Outstanding",
+  "اس وقت کوئی زیرِ جائزہ Unassigned Supply موجود نہیں۔":"No unassigned supplies are awaiting review.",
+  "اس وقت کوئی بقایا ادھار نہیں۔":"There is no outstanding temporary credit.",
+  "مکمل وصول شدہ ہسٹری (0)":"Fully Paid History (0)","ابھی کوئی مکمل وصول شدہ سپلائی نہیں۔":"No fully paid supplies yet.",
+  "خودکار حساب":"Automatic Calculation","آج کی 19L سپلائی:":"Today's 19L Supply:","0 بوتلیں = 0 لیٹر":"0 bottles = 0 litres",
+  "آج وصول شدہ Unassigned Supply:":"Unassigned Supply Received Today:","Unassigned Supply کا غیر وصول شدہ بقایا:":"Unpaid Unassigned Supply Balance:",
+  "(آج منہا نہیں ہوگا)":"(Not deducted today)","صرف آج کی مجموعی کاؤنٹر وصولی درج کریں؛ باقی کٹوتیاں ایپ خود کرے گی۔":"Enter today's total counter receipts only; the app calculates all deductions automatically.",
+  "روزانہ Save Payment":"Record Daily Payment","Daily Counter Receipts کا ریکارڈ":"Daily Counter Receipts History",
+  "پرانے ریکارڈ محفوظ ہیں۔ پرانی تاریخ کا نیا خودکار حساب درج کرنے for تاریخ منتخب کرکے آج کی مجموعی وصولی دوبارہ درج کریں۔":"Previous records are retained. To calculate a past date, select that date and enter the total receipts again.",
+  "صفائی کی مزدوری":"Cleaning Labour","صفائی کی تاریخ":"Cleaning Date","صفائی کرنے والا ورکر":"Cleaning Worker",
+  "صفائی کی مزدوری (روپے)":"Cleaning Labour (PKR)","صفائی کا ریکارڈ Save":"Save Cleaning Record","تیار کی جانے والی پروڈکٹ":"Product to Produce",
+  "مقررہ مزدوری:":"Fixed Labour:","مالک اور ہر مزدور کے تیار کردہ کارٹن":"Cartons Produced by Owner and Each Worker",
+  "+ ایک اور مزدور شامل کریں":"+ Add Another Worker","کل تقسیم شدہ کارٹن:":"Total Cartons Allocated:",
+  "مزدوروں کی اجرت:":"Worker Wages:","فی 1,000 لیٹر ٹینکر کی قیمت":"Tanker Price per 1,000 Litres",
+  "Shop Tank — پرانا لیجر تخمینہ (غیر مصدقہ)":"Shop Tank — Previous Ledger Estimate (Unverified)","0 لیٹر":"0 Litres",
+  "کل درج دستیاب: 0 لیٹر — Recorded Usage: 0 لیٹر":"Total Recorded Available: 0 Litres — Recorded Usage: 0 Litres",
+  "Physical Measurement — منظوری اور مصالحت":"Physical Measurement — Approval & Reconciliation",
+  "فرق = فزیکل مقدار منفی لیجر بیلنس۔ Only an approved measurement updates the tank balance. Pending or rejected requests do not change the ledger.":"Difference = physical quantity minus ledger balance. Only an approved measurement updates the tank balance. Pending or rejected requests do not change the ledger.",
+  "وقت":"Time","ٹنکی":"Tank","فزیکل مقدار":"Physical Quantity","اس وقت لیجر":"Current Ledger","حالت / وجہ":"Status / Reason",
+  "Tanker Purchase اور ابتدائی پانی کی ہسٹری":"Tanker Purchase & Opening Water History","0 عدد":"0 Pieces","6L ڈھکن":"6L Cap",
+  "500ml کارٹن":"500ml Cartons","0 کارٹن":"0 Cartons","1.5L کارٹن":"1.5L Cartons","0 بنڈل":"0 Bundles","ایک بنڈل = 70 کارٹن":"One bundle = 70 cartons",
+  "Finished Stock کی Minimum Quantity":"Finished Stock Minimum Quantity","500ml تیار کارٹن":"Finished 500ml Cartons",
+  "1.5L تیار کارٹن":"Finished 1.5L Cartons","6L تیار بوتل":"Finished 6L Bottles",
+  "محفوظ کرنے کے بعد متعلقہ Raw Materials یا Finished Stock کے اسٹاک صفحے پر وارننگ نظر آئے گی۔":"After saving, alerts appear on the relevant Raw Materials or Finished Stock page.",
+  "وجہ / لنک":"Reason / Link","Damaged Goods کی حیثیت":"Damaged Goods Status",
+  "پہلی Monthly Report اگلے مہینے کی پہلی تاریخ کو خودکار طور پر تیار ہوگی۔":"The first monthly report will be generated automatically on the first day of the next month.",
+  "ابھی Business Capital یا اسٹاک نقصان کا کوئی اندراج موجود نہیں۔ Owner Withdrawals الگ ماڈیول میں دیکھی جا سکتی ہیں۔":"There are no business capital or stock-loss entries yet. Owner withdrawals can be reviewed in their separate module.",
+  "ماہانہ نکاسی":"Monthly Withdrawals","مطلوبہ مہینہ":"Select Month","مہینے کا View Report":"View Monthly Report",
+  "اس مہینے کوئی نکاسی Not Set ہوئی۔":"No withdrawals have been recorded this month.",
+  "وضاحت / نوٹ":"Explanation / Note",
+  "ڈرافٹ بننے کے بعد ذرائع کے ریکارڈ بدل جائیں تو منظوری روک دی جائے گی۔ Unallocated ادائیگی یا دوہری گنتی کے شبہے کی صورت میں بھی منظوری نہیں ہوگی۔":"If payment-channel records change after draft creation, approval will be blocked. Approval is also blocked if there is an unallocated payment or suspected double counting.",
+  "اس تاریخ کا کوئی ڈرافٹ موجود نہیں۔":"No draft exists for this date.","ابھی کوئی کلوزنگ محفوظ نہیں۔":"No closing has been saved yet.",
+  "نئی ادائیگی درج کریں":"Record New Payment","ادائیگی Save":"Save Payment",
+  "اس مہینے کی تاریخ وار ڈلیوری ہسٹری":"Date-wise Delivery History for This Month","Select Customer۔":"Select a Customer.",
+  "اس مہینے کی ادائیگیاں":"Payments This Month","ہر Worker Account الگ اور آسان انداز میں دکھایا گیا ہے۔":"Each worker account is displayed separately and clearly.",
+  "ابھی کوئی ورکر ریکارڈ موجود نہیں۔":"No worker records yet.","This Month کی انٹریاں":"Entries This Month","This Month کوئی انٹری نہیں۔":"No entries this month.",
+  "— مالک:":"— Owner:",
+  "Inactive ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی for محفوظ رہتے ہیں؛ New Delivery یا سیل میں منتخب نہیں ہوتے۔":"Inactive workers remain available only for previous-ledger and outstanding-balance payments or corrections; they cannot be selected for new deliveries or sales.",
+  "ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔":"Admin roles and fixed business rules cannot be changed from this screen. Every price change is saved after confirmation and recorded in the audit log.",
+  "نئی Daily Cash Closing":"New Daily Cash Closing","JazzCash (روپے)":"JazzCash (PKR)","Easypaisa (روپے)":"Easypaisa (PKR)","دیگر (روپے)":"Other (PKR)",
+  "بل نمبر / Additional Details (Optional)":"Invoice Number / Additional Details (Optional)",
+  "— مالک:":"— Owner:","مقررہ مزدوری:":"Fixed Labour:",
+  "صرف آج کی مجموعی 19L Counter وصولی درج کریں۔":"Enter only today's total 19L counter receipts.",
+  "ضروری پروڈکٹ قیمتیں موجود یا فعال نہیں؛ سیل روک دی گئی۔":"Required product prices are missing or inactive. Sale has been blocked.",
+  "ماہانہ کھاتے":"Monthly Accounts","وصولی کا طریقہ":"Payment Method","خالص وصولی":"Net Receipts"
+ });
+
+
+ Object.assign(dictionary,{
+  "ایک ہی فارم سے رجسٹرڈ گاہک، ماہانہ کھاتہ یا عارضی ادھار منتخب کریں۔ نظام خود درست مالی کھاتے میں اندراج کرے گا؛ کسٹمر پورٹل اور ماہانہ بل الگ محفوظ رہیں گے۔":"Use one form to select a registered customer, monthly account or temporary credit. The system records the correct ledger automatically; the customer portal and monthly bill remain separate.",
+  "درست گاہک منتخب کرکے اسی پرانی سپلائی کو ماہانہ کھاتے میں منتقل کریں۔ نئی سپلائی یا نئی وصولی نہیں بنے گی؛ اصل مالک/ورکر، بوتلیں، خالی بوتلیں اور مزدوری کا ریکارڈ برقرار رہے گا۔ منتقل شدہ ریکارڈ اس فہرست سے خود ہٹ جائے گا۔":"Select the correct customer to move this existing supply into their monthly account. No new supply or payment will be created. The original owner/worker, bottles, empty bottles and labour records remain unchanged. The transferred record is removed from this list.",
+  "یہ ماہانہ گاہکوں کے الگ کھاتے ہیں جن کا ایپ لاگ اِن اکاؤنٹ نہیں۔ پہلے گاہک منتخب کریں؛ اس کے بعد صرف اسی کا حساب، ڈلیوریاں اور وصولیاں ظاہر ہوں گی۔":"These are separate monthly accounts for customers without an app login. Select a customer first; only that customer's balance, deliveries and receipts will then appear.",
+  "نیا ماہانہ کھاتہ بنانے کے لیے گاہکوں کے مرکزی صفحے میں اکاؤنٹ کی قسم منتخب کریں۔ نئی روزانہ ڈلیوری مشترکہ 19L ڈلیوری سینٹر سے درج کریں۔":"To create a monthly account, select the account type on the main Customers page. Enter daily deliveries through the shared 19L Delivery Center.",
+  "کسی گاہک کو منتخب کرنے سے پہلے اس کی ذاتی تفصیل یا مالی ریکارڈ ظاہر نہیں ہوگا۔":"No personal or financial details are shown until a customer is selected.",
+  "صرف آج کی مجموعی 19L کاؤنٹر وصولی درج کریں۔ 500ml، 1.5L اور 6L کی الگ فروخت اس رقم سے منہا نہیں ہوگی۔ اسی دن وصول شدہ ایک وقتی سپلائی کی رقم اس مجموعی رقم میں لازماً شامل کریں؛ نظام اسے خود منہا کرے گا۔ ماہانہ کھاتے کی وصولی کاؤنٹر سے کبھی منہا نہیں ہوگی۔":"Enter only today's total 19L counter receipts. Sales of 500ml, 1.5L and 6L are not deducted from this amount. Include same-day receipts for one-time supplies; the system deducts them automatically. Monthly-account receipts are never deducted from counter totals.",
+  "آج کی مجموعی 19L کاؤنٹر وصولی (دکان کی فروخت + ایک وقتی وصول شدہ سپلائی، روپے)":"Today's Total 19L Counter Receipts (Store Sales + One-time Supply Receipts, PKR)",
+  "ہر چینل کی اصل وصول شدہ رقم درج کریں۔ جو ذریعہ استعمال نہیں ہوا، اس میں 0 لکھیں۔ پانچوں رقوم کا مجموعہ اوپر درج مجموعی وصولی کے برابر ہونا لازمی ہے۔":"Enter the actual amount received through each channel. Enter 0 for unused channels. The sum of all five amounts must equal the total receipts entered above.",
+  "پانچوں ادائیگی ذرائع درج کریں؛ استعمال نہ ہونے والے ذریعہ میں 0 لکھیں۔ پرانے ریکارڈ کی تقسیم خودکار نہیں ہوگی۔":"Enter all five payment channels; enter 0 for unused channels. Existing records will not be split automatically.",
+  "پرانے ریکارڈ محفوظ ہیں۔ پرانی تاریخ کا نیا خودکار حساب درج کرنے کے لیے تاریخ منتخب کرکے آج کی مجموعی وصولی دوبارہ درج کریں۔":"Previous records are retained. To calculate a past date, select the date and enter that day's total receipts again.",
+  "روزانہ کاؤنٹر وصولی کا ریکارڈ":"Daily Counter Receipts History","روزانہ مجموعی وصولی اپڈیٹ کریں":"Update Daily Total Receipts",
+  "باقی ادائیگی ذرائع میں بھی رقم یا 0 درج کریں۔":"Enter an amount or 0 for the remaining payment channels.",
+  "ہر ادائیگی رقم صفر یا اس سے زیادہ ہونی چاہیے۔":"Each payment amount must be zero or greater.",
+  "تقسیم کا مجموعہ: ":"Payment Split Total: "," — مجموعی وصولی: ":" — Total Receipts: "," — فرق: ":" — Difference: ",
+  "پروڈکٹ اور مقدار منتخب کریں، ہر سیل کی اصل فی یونٹ قیمت درج کریں؛ فروخت محفوظ ہوتے ہی اسٹاک کم ہوگا۔":"Choose a product and quantity, then enter the actual sale price per unit. Stock decreases when the sale is saved.",
+  "500ml اور 1.5L کارٹن کی کم از کم قیمت 280 روپے فی کارٹن ہے۔":"The minimum price for 500ml and 1.5L cartons is Rs.280 per carton.",
+  "صفائی کی مزدوری":"Cleaning Labour","صفائی کرنے والا ورکر":"Cleaning Worker","مزدوری کی رقم (روپے)":"Labour Amount (PKR)",
+  "صفائی کا ریکارڈ محفوظ کریں":"Save Cleaning Record","پروڈکشن":"Production","500ml کارٹن":"500ml Carton","1.5L کارٹن":"1.5L Carton","6L بوتل":"6L Bottle",
+  "کل تیار شدہ کارٹن / بوتلیں":"Total Cartons / Bottles Produced","مقررہ مزدوری:":"Fixed Labour:","مالک اور ہر مزدور کے تیار کردہ کارٹن":"Cartons Produced by Owner and Each Worker",
+  "مالک اور ہر مزدور کے سامنے صرف اسی کے بنائے ہوئے کارٹن درج کریں۔ سب کی تعداد کا مجموعہ کل پروڈکشن کے برابر ہونا چاہیے۔ مزدور کو Rs.10 فی کارٹن اجرت؛ مالک کے حصے کو الگ ممکنہ بچت سمجھا جائے گا۔":"Enter only the cartons produced by the owner or each worker. The combined quantity must equal total production. Workers earn Rs.10 per carton; the owner's share is tracked separately as potential savings.",
+  "+ ایک اور مزدور شامل کریں":"+ Add Another Worker","کل تقسیم شدہ کارٹن:":"Total Cartons Allocated:","مزدوروں کی اجرت:":"Worker Wages:","مالک کی ممکنہ بچت:":"Owner's Potential Savings:",
+  "6L کی پروڈکشن پر مزدوری صفر ہے۔":"No labour is charged for 6L production.",
+  "500ml اور 1.5L: Rs.10 فی تیار کارٹن۔ 6L: پروڈکشن مزدوری صفر۔ ورکر منتخب نہ ہو تو کسی ورکر کے لیجر میں رقم درج نہیں ہوگی۔":"500ml and 1.5L: Rs.10 per produced carton. 6L: no production labour. If no worker is selected, no amount is posted to a worker ledger.",
+  "بوتل دھلائی کی مزدوری":"Bottle Washing Labour","دھلائی کرنے والا ورکر":"Washing Worker","دھلائی کی مزدوری درج کریں":"Record Washing Labour",
+  "ایک مکمل ٹینکر 1,000 لیٹر ہے۔ پانی کو دکان اور پروڈکشن میں الگ الگ درج کیا جا سکتا ہے۔ جزوی مقدار بھی درج کریں: 0.7 = 700 لیٹر، 0.3 = 300 لیٹر۔ دونوں اندراجات میں فی 1,000 لیٹر ایک ہی اصل ریٹ رکھیں؛ رقم خود تقسیم ہوگی۔":"One full tanker contains 1,000 litres. Record shop and production water separately. Partial quantities are supported: 0.7 = 700 litres and 0.3 = 300 litres. Use the same actual rate per 1,000 litres for both entries; the amount is calculated automatically.",
+  "تاریخ، اندراج کی قسم، خام مال اور مقدار درج کریں۔ اسٹیکر وزن کلوگرام میں درج ہوگا: 500ml کے 1,900 اور مشترکہ 1.5L/6L کے 1,100 اسٹیکر فی کلو (30 گرام میں 33 اسٹیکر)۔ فی کلو قیمت درج کرنے پر کل رقم خود حساب ہوگی۔ ایک رسید میں کئی اشیاء ہوں تو ہر آئٹم الگ درج کریں۔ پہلے سے موجود ابتدائی اسٹاک میں مزید مقدار درج کرنے پر نئی مقدار اور مالیت اسی ریکارڈ میں جمع ہوگی؛ ڈپلیکیٹ ریکارڈ نہیں بنے گا۔ بوتل کے ساتھ متعلقہ ڈھکن بھی خود جمع ہوں گے۔":"Enter the date, entry type, raw material and quantity. Sticker weight is entered in kilograms: 1,900 stickers per kg for 500ml and 1,100 per kg for shared 1.5L/6L stickers (33 stickers per 30g). Entering the price per kg calculates the total automatically. Record each item separately when one invoice contains multiple items. Additional opening stock is added to the existing record, not duplicated. Matching caps are added automatically with bottles.",
+  "جہاں پیداوار سے استعمال کی مقدار معلوم ہے وہاں خودکار کمی ہوگی۔ ٹیپ کا ایک بنڈل 70 کارٹن کے حساب سے استعمال ہوگا۔ یہ مالیت اسٹاک کی قدر ہے، اسی دن کا خرچ نہیں۔ ابتدائی اسٹاک کی مالیت تخمینی ہو سکتی ہے؛ مفت کلیم صفر اضافی خریداری لاگت پر شمار ہوگا۔":"Where production usage is known, stock is deducted automatically. One tape bundle is counted as 70 cartons. This is stock valuation, not a same-day expense. Opening stock value may be estimated; free supplier claims carry no additional purchase cost.",
+  "ہر شے کی اپنی کم از کم مقدار درج کریں۔ خالی یا غیر فعال حد پر کوئی وارننگ نہیں آئے گی۔ نظام کوئی مقدار خود مقرر نہیں کرتا؛ تیار مال کارٹن/بوتل اور خام مال اپنی متعلقہ اکائی میں ناپا جاتا ہے۔":"Set a minimum quantity for each item. Blank or inactive limits do not trigger alerts. The system never invents a threshold; finished stock is measured in cartons/bottles and raw materials in their own units.",
+  "یہ فارم اس وقت استعمال کریں جب دکان/خریدار سے خراب بوتل واپس لے کر اپنی تیار اسٹاک سے اچھی بوتل مفت دیں۔ یہ نئی فروخت یا آمدن نہیں۔ متبادل بوتلیں تیار اسٹاک سے منہا ہوں گی؛ خراب بوتلیں قابلِ فروخت اسٹاک میں واپس شامل نہیں ہوں گی۔ خراب بوتلیں الگ زیرِ جانچ رہیں گی؛ ہسٹری میں بعد میں سپلائر کو واپس یا تلف کرنے کی حیثیت درج کریں۔ سپلائر سے مال کی تبدیلی اس فارم میں درج نہ کریں۔":"Use this form when a store/customer returns a damaged bottle and a good bottle is supplied free from Finished Stock. This is not a new sale or income. Replacement bottles are deducted from Finished Stock; damaged bottles are not added back to saleable stock. Damaged bottles remain under review; record later whether they were returned to the supplier or disposed of. Do not record supplier product exchanges here.",
+  "یہاں صرف حقیقی کاروباری سرمایہ یا اسٹاک کے ضائع ہونے کا اندراج کریں۔ مالک کی ذاتی نکاسی الگ ماڈیول میں ہے؛ خام مال اور پانی کی خرید اپنے مخصوص اسٹاک ماڈیول میں درج کریں۔ اس کاروبار میں قرض، دکانوں کا ادھار، سود، مشینری کی خرید یا فرسودگی درج نہیں کی جاتی۔":"Record only actual business capital or stock losses here. Owner withdrawals are handled in a separate module; raw materials and water purchases belong in their stock modules. Loans, store credit, interest, machinery purchases and depreciation are not recorded in this business.",
+  "ابھی کاروباری سرمایہ یا اسٹاک نقصان کا کوئی اندراج موجود نہیں۔ مالک کی نکاسی الگ ماڈیول میں دیکھی جا سکتی ہے۔":"There are no business capital or stock-loss entries yet. Owner withdrawals can be reviewed in their separate module.",
+  "صرف روزمرہ کاروباری اخراجات درج کریں۔ ورکر کی کمائی ورکر لیجر سے خود شمار ہوتی ہے؛ وہی مزدوری یہاں دوبارہ درج نہ کریں۔ خام مال، ٹینکر، پروڈکشن اور مشینری کی خریداری اپنے مخصوص بٹن سے درج کریں۔ پیٹرول/مرمت اگر 19L ڈیلیوری موٹر سائیکل کا ہو تو سیکشن 19L منتخب کریں؛ اگر مشترکہ ہو تو عمومی خرچ، اور اگر تیار مال کی ترسیل کا ہو تو تیار مال منتخب کریں۔":"Record routine business expenses only. Worker earnings are calculated from the Worker Ledger; do not enter the same labour twice. Record raw materials, tankers, production and machinery purchases in their dedicated modules. Select 19L for fuel/repairs for the 19L delivery motorcycle, General for shared costs, or Finished Goods for finished-product delivery.",
+  "یہاں صرف دوسری غیر فروخت آمدن درج کریں۔ غیر منسلک 19L سپلائی کی وصولی مخصوص سپلائی ماڈیول سے خودکار طور پر درج ہوتی ہے؛ اسے یہاں دوبارہ درج نہ کریں۔ 19L ڈلیوری یا پروڈکٹ سیل کی اصل آمدن یہاں دوبارہ درج نہ کریں۔":"Record non-sales income only. Receipts for unassigned 19L supplies are recorded automatically in their dedicated module; do not enter them again here. Do not re-enter actual 19L delivery or product-sale income here.",
+  "تین ایڈمن اور ایک الگ نکاسی شریک کا حساب؛ پرانے دیگر نام ہسٹری میں محفوظ رہیں گے":"Tracks three admins and one separate withdrawal recipient; other legacy names remain in history.",
+  "نیا گاہک شامل کریں، پرانا ریکارڈ دیکھیں یا معلومات درست کریں۔":"Add a new customer, review an existing record or correct customer details.",
+  "نئے رجسٹرڈ گاہک خود ایپ میں رجسٹریشن کریں گے؛ ماہانہ غیر رجسٹرڈ کھاتہ ایڈمن یہاں بنا سکتا ہے۔ دونوں کی ڈلیوری ایک ہی روزانہ 19L سینٹر سے درج ہوگی۔":"Registered customers sign up in the app. Admins can create unregistered monthly accounts here. Deliveries for both account types are entered through the same daily 19L center.",
+  "19L کامیاب بوتل Rs.100، خراب ڈھکن Rs.10۔ فعال اور پہلے سے منظور شدہ غیر فعال گاہکوں کے سابقہ بل/ادائیگیاں بھی یہاں دیکھی اور درست کی جا سکتی ہیں۔ غیر فعال اکاؤنٹ کو خودکار ایپ اطلاع نہیں بھیجی جائے گی۔":"Successful 19L bottle: Rs.100; damaged cap: Rs.10. Previous bills and payments for active and previously approved inactive customers can also be reviewed and corrected here. Inactive accounts do not receive automatic app notifications.",
+  "گاہک منتخب کریں۔":"Select a customer.","اس مہینے کی تاریخ وار ڈلیوری ہسٹری":"Date-wise Delivery History for This Month",
+  "یہاں صرف دکان/خریدار کا نام اور رابطہ محفوظ ہوگا تاکہ نقد یا فوری ادائیگی والی سیل اور بعد کی واپسی اسی دکان سے منسلک رہے۔ یہ ماڈیول ادھار یا کریڈٹ کھاتہ نہیں بناتا۔ دکان حذف نہیں ہوگی؛ ضرورت پر غیر فعال کی جائے گی۔":"Store/buyer names and contact details are saved here so cash or immediate-payment sales and later returns can be linked to the same store. This module does not create credit accounts. Stores are deactivated rather than deleted.",
+  "ماہانہ خلاصہ":"Monthly Summary","نکاسی کی مکمل ہسٹری":"Full Withdrawal History","مہینے کا حساب دکھائیں":"View Monthly Summary",
+  "ماہانہ کلوزنگ اور مالی کنٹرول":"Monthly Closing & Financial Controls","Close Month کرنے سے پہلے تمام بل، لاگتیں اور اسٹاک کی جانچ کریں۔ Closed مہینے کے ریکارڈ میں عام تبدیلی نہیں ہو سکے گی۔":"Review all bills, costs and stock before closing a month. Regular edits are not allowed after a month is closed."
+ });
+
+
+ Object.assign(dictionary,{
+  "مجموعی وصولی":"Total Receipts","ادائیگی کی تقسیم":"Payment Breakdown","غیر منسلک وصولی":"Unassigned Receipts","19L Counter رقم":"19L Counter Amount","تخمینی بوتلیں / لیٹر":"Estimated Bottles / Litres",
+  "ہر چینل کی اصل وصول شدہ رقم درج کریں۔ جو ذریعہ استعمال نہیں ہوا، اس میں 0 لکھیں۔ پانچوں رقوم کا مجموعہ اوپر درج مجموعی وصولی کے برابر ہونا لازمی ہے۔":"Enter the actual amount received through each channel. Enter 0 for unused channels. The sum of all five amounts must equal the total receipts entered above.",
+  "پروڈکشن Save":"Save Production","Bottle Washing کی تاریخ":"Bottle Washing Date","دھلائی کی مزدوری (روپے)":"Washing Labour (PKR)",
+  "مالک کے کام کی الگ رپورٹ":"Owner Work Summary","مالک کے پروڈکشن کارٹن:":"Owner Production Cartons:","— ممکنہ بچت:":"— Potential Savings:",
+  "مالک کی کامیاب 19L ڈیلیوریاں:":"Owner's Successful 19L Deliveries:","مالک کے سیل/کارٹن کام:":"Owner Sales / Carton Work:",
+  "مالک کی صفائی: ممکنہ بچت:":"Owner Cleaning: Potential Savings:","مالک کی بوتل دھلائی: ممکنہ بچت:":"Owner Bottle Washing: Potential Savings:",
+  "کل ممکنہ بچت:":"Total Potential Savings:","مالک کی صفائی / بوتل دھلائی":"Owner Cleaning / Bottle Washing",
+  "بوتل دھلائی":"Bottle Washing","صفائی":"Cleaning","کارٹن":"Cartons","مزدوروں کی واجب الادا اجرت":"Worker Wages Due",
+  "کل درج دستیاب:":"Total Recorded Available:","درج استعمال:":"Recorded Usage:","فرق = فزیکل مقدار منفی لیجر بیلنس۔ صرف منظور شدہ پیمائش موجودہ ٹنکی بیلنس کی بنیاد بنتی ہے؛ مسترد یا زیرِ التوا درخواست لیجر کو تبدیل نہیں کرتی۔":"Difference = physical quantity minus ledger balance. Only an approved measurement updates the current tank balance; rejected or pending requests do not change the ledger.",
+  "اندراج":"Entry","فی ٹینکر / مالیت":"Per Tanker / Value","ادائیگی / تفصیل":"Payment / Details","وقت":"Time","ٹنکی":"Tank","فزیکل مقدار":"Physical Quantity","اس وقت لیجر":"Current Ledger","فرق":"Difference","حالت / وجہ":"Status / Reason",
+  "مقررہ حد کے مطابق فی الحال کوئی کم اسٹاک وارننگ نہیں۔ جن اشیاء کی حد مقرر نہیں، وہ اس جانچ میں شامل نہیں۔":"There are currently no low-stock alerts for items with a defined threshold. Items without a threshold are excluded from this check.",
+  "0 بوتل":"0 Bottles","0 اسٹیکر":"0 Stickers","19L ڈھکن":"19L Caps","باقی:":"Remaining:","خریدے:":"Purchased:","استعمال:":"Used:",
+  "صرف کسٹمر اور بغیر کسٹمر سپلائی کے Damaged Caps":"Damaged caps from customer and unassigned supplies only",
+  "صرف موجودہ مثبت مقدار × اوسط درج شدہ فی اکائی لاگت؛ یہ رقم منافع میں دوبارہ خرچ نہیں کی گئی۔":"Current positive quantity × average recorded unit cost only; this amount is not counted again as an expense in Profit & Loss.",
+  "اسٹاک میں شامل مقدار (عدد/اکائی)":"Quantity Added to Stock (Units)","اوسط فی اکائی لاگت":"Average Unit Cost","استعمال":"Usage","باقی مالیت":"Remaining Value","لاگت Not Set":"Cost Not Set",
+  "یہ صفحہ صرف Finished Stock دیکھنے کے لیے ہے۔ نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"This page is for viewing Finished Stock only. Record new production in Production; stock increases here automatically when saved. Stock decreases automatically when a sale is recorded. No new entries or stock adjustments can be made on this page.",
+  "محفوظ ماہانہ رپورٹس":"Saved Monthly Reports",
+  "Carton Loading / اَن لوڈنگ":"Carton Loading / Unloading","2026-12 کا ورکر حساب":"Worker Summary for 2026-12",
+  "500ml اور 1.5L کی ایک ہی Per Carton قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"500ml and 1.5L share one minimum price of Rs.280 per carton. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons. The normal minimum price for 6L is Rs.55 per bottle. A lower special price can be saved only with a required reason. Labour and pack sizes remain governed by business rules.",
+  "Close Month کرنے سے پہلے بل، لاگت اور اسٹاک کی جانچ ہوگی۔ بند مہینے کے اصل Record Changed نہیں ہوگی؛ اصلاح موجودہ مہینے میں الگ اندراج سے ہوگی۔ Close Month ہوتے ہی رجسٹرڈ گاہکوں کے بل کی موبائل Push قطار میں جائے گی؛ ترسیل صرف ان فونز پر ہوگی جن پر Push فعال ہے۔":"Before closing a month, bills, costs and stock are reviewed. Original records in a closed month cannot be changed; corrections must be recorded separately in the current month. When a month is closed, registered customers' bills are queued for mobile push notifications. Delivery occurs only on phones where push notifications are enabled.",
+  "باقی: 0 Pieces":"Remaining: 0 Pieces","لاگت Not Set":"Cost Not Set",
+  "تاریخ":"Date","کام":"Task","ورکر":"Worker","رقم":"Amount","تفصیل":"Details","پروڈکٹ":"Product","مقدار":"Quantity","شرح":"Rate","تقسیم":"Allocation"
+ });
+
+
+ Object.assign(dictionary,{
+  "500ml اور 1.5L کارٹن کی کم از کم قیمت Rs.280 برقرار ہے۔":"The minimum price for 500ml and 1.5L cartons remains Rs.280.",
+  "ورکر کی صفائی اور بوتل دھلائی":"Worker Cleaning and Bottle Washing",
+  "خریداری، ابتدائی اسٹاک اور مفت کلیم کی ہسٹری":"Purchase, Opening Stock and Free Supplier Replacement History",
+  "کل مالیت":"Total Value","فی یونٹ / فی کلو ریٹ":"Rate per Unit / kg","شامل نہیں":"Not Included",
+  "0 اسٹیکر/عدد":"0 Stickers / Pieces","اسٹیکر/عدد":"Stickers / Pieces","خریدے:":"Purchased:","استعمال:":"Used:",
+  "صفائی":"Cleaning","پروڈکشن":"Production","بوتل دھلائی":"Bottle Washing",
+  "یہ صفحہ صرف تیار مال دیکھنے کے لیے ہے۔ نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"This page is for viewing Finished Stock only. Record new production in Production; stock increases here automatically when saved. Stock decreases automatically when a sale is recorded. No new entries or stock adjustments can be made on this page.",
+  "اس تاریخ سے پہلے کی سپلائی اس ماہانہ کھاتے میں شامل نہیں ہوگی۔":"Supplies dated before this date will not be included in this monthly account.",
+  "مقررہ حد کے مطابق فی الحال کوئی کم اسٹاک وارننگ نہیں۔ جن اشیاء کی حد مقرر نہیں، وہ اس جانچ میں شامل نہیں۔":"There are currently no low-stock alerts for items with a defined threshold. Items without a threshold are excluded from this check.",
+  "500ml اور 1.5L for ایک ہی Per Carton قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"500ml and 1.5L share one minimum price of Rs.280 per carton. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons. The normal minimum price for 6L is Rs.55 per bottle. A lower special price can be saved only with a required reason. Labour and pack sizes remain governed by business rules.",
+  "خریدے: 0 — استعمال: 0 (صرف کسٹمر اور بغیر کسٹمر سپلائی کے خراب ڈھکن)":"Purchased: 0 — Used: 0 (Damaged caps from customer and unassigned supplies only)",
+  "0 اسٹیکر/عدد":"0 Stickers / Pieces","فی یونٹ / فی کلو ریٹ":"Rate per Unit / kg",
+  "یہ صفحہ صرف Finished Stock دیکھنے کے لیے ہے۔ نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"This page is for viewing Finished Stock only. Record new production in Production; stock increases here automatically when saved. Stock decreases automatically when a sale is recorded. No new entries or stock adjustments can be made on this page."
+ });
+
+
+ Object.assign(dictionary,{
+  "کاؤنٹر رقم کا ذریعہ: نقد؛ ایک وقتی وصولی الگ درج ہے":"Counter payment channel: Cash; one-time supply receipts are recorded separately",
+  "منظور نہیں ہو سکتی":"cannot be approved",
+  "500ml اور 1.5L for ایک ہی Per Carton قیمت ہوگی":"500ml and 1.5L share one price per carton",
+  "نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"Record new production in Production; stock increases here automatically when saved. Stock decreases when a sale is recorded. No new entries or stock adjustments can be made on this page.",
+  "ورکر کی صفائی اور":"Worker Cleaning and",
+  "شامل نہیں":"Not Included","خریدے":"Purchased","صفائی":"Cleaning","پروڈکشن":"Production",
+  "0 اسٹیکر/عدد":"0 Stickers / Pieces","اسٹیکر/عدد":"Stickers / Pieces",
+  "خریداری، ابتدائی اسٹاک اور مفت کلیم کی ہسٹری":"Purchase, Opening Stock and Free Supplier Replacement History",
+  "کل مالیت":"Total Value","فی یونٹ / فی کلو ریٹ":"Rate per Unit / kg"
+ });
+
+
+ Object.assign(dictionary,{
+  "پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم؛ کلوزنگ میں Unallocated":"Legacy mixed record — payment-channel allocation unknown; unallocated for closing",
+  "کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔":"Minimum Rs.280. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons.",
+  "6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔":"The normal minimum price for 6L is Rs.55 per bottle. A lower price can be saved only with a required special reason.",
+  "مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"Labour and pack sizes remain governed by business rules."
+ });
+
+
+ Object.assign(dictionary,{
+  "تمام باقاعدہ کمائی":"All regular earnings",
+  "متعلقہ ڈلیوری، سیل، صفائی، دھلائی یا پروڈکشن ماڈیول سے خود آتی ہے":"are generated automatically by the relevant delivery, sales, cleaning, washing or production module",
+  "یہاں صرف ادائیگی، ایڈوانس، کٹوتی یا دستی درستگی درج کریں":"Use this page only for payments, advances, deductions or manual corrections",
+  "غیر فعال ورکر کا پرانا بقایا بھی یہاں ادا یا درست کیا جا سکتا ہے":"Previous balances for inactive workers can also be paid or corrected here",
+  "500ml اور 1.5L کے لیے ایک ہی فی کارٹن قیمت ہوگی، کم از کم Rs.280۔":"500ml and 1.5L share one minimum price of Rs.280 per carton.",
+  "ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔":"The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons.",
+  "6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔":"The normal minimum price for 6L is Rs.55 per bottle. A lower price can be saved only with a required special reason.",
+  "مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔":"Labour and pack sizes are fixed by business rules."
+ });
+
+
+
+
+ Object.assign(dictionary,{
+  "پرانا Mixed ریکارڈ":"Legacy mixed record",
+  "چینل تقسیم نامعلوم":"payment-channel allocation unknown",
+  "کلوزنگ میں Unallocated":"unallocated for closing"
+ });
+
+
+ Object.assign(dictionary,{
+  "WhatsApp اور SMS اطلاع صرف رجسٹرڈ گاہک":"WhatsApp and SMS notifications are available only to registered customers",
+  "یہ صفحہ عارضی سپلائی کی وصولیوں اور ہسٹری":"This page manages temporary supply receipts and history",
+  "New Delivery روزانہ کے مشترکہ 19L Delivery سینٹر سے درج کریں":"Record new deliveries through the shared daily 19L Delivery Center",
+  "Related Supply Select":"Select the related supply",
+  "پھر وصولی کی تاریخ اور رقم درج کریں":"then enter the receipt date and amount",
+  "جزوی وصولی بھی ممکن ہے":"Partial payments are supported",
+  "اس وقت کوئی زیرِ جائزہ Unassigned Supply موجود نہیں":"There are no unassigned supplies awaiting review",
+  "Task Type، ورکر اور رقم درج کریں":"Enter the task type, worker and amount",
+  "مزدوری کا حساب رپورٹ میں خود شامل ہوگا":"Labour is included automatically in reports",
+  "ابھی کوئی پیمائش Not Set ہوئی":"No measurement has been set yet",
+  "محفوظ کرنے کے بعد متعلقہ Raw Materials یا Finished Stock کے اسٹاک صفحے پر وارننگ نظر آئے گی":"After saving, alerts appear on the relevant Raw Materials or Finished Stock page",
+  "واپس آنے یا خراب ہونے والا Finished Stock درج کریں تاکہ اسٹاک اور نقصان درست رہے":"Record returned or damaged Finished Stock so inventory and losses remain accurate",
+  "Select Period، باقی حساب خود ہوگا":"Select a period; the remaining calculations are automatic",
+  "پہلی Monthly Report اگلے مہینے کی پہلی تاریخ کو خودکار طور پر تیار ہوگی":"The first monthly report will be generated automatically on the first day of the next month",
+  "یہ کاروباری خرچ نہیں":"This is not a business expense",
+  "نکالی گئی رقم Profit & Loss سے الگ رہے گی":"Withdrawn amounts remain separate from Profit & Loss",
+  "یہاں صرف رقم وصول کرنے والے کا نام Select":"Select only the recipient's name here",
+  "اس مہینے کوئی نکاسی Not Set ہوئی":"No withdrawals have been recorded this month",
+  "ہر ذریعہ کا Actual Closing Balance درج کریں":"Enter the actual closing balance for each payment channel",
+  "پہلی کلوزنگ میں حقیقی Opening Balance درکار ہے":"The first closing requires the actual opening balance",
+  "بعد کی کلوزنگ پچھلی Approved گنتی سے خودکار شروع ہوگی":"Later closings start automatically from the previous approved count",
+  "ڈرافٹ بننے کے بعد ذرائع کے ریکارڈ بدل جائیں تو منظوری روک دی جائے گی":"Approval will be blocked if payment-channel records change after the draft is created",
+  "Unallocated ادائیگی یا دوہری گنتی کے شبہے کی صورت میں بھی منظوری نہیں ہوگی":"Approval is also blocked if there is an unallocated payment or suspected double counting",
+  "رجسٹرڈ کسٹمر اپنا نام، موبائل، پتہ، Email اور Password دے کر ایپ کے رجسٹریشن فارم سے درخواست بھیجے گا":"Registered customers submit an application through the app sign-up form using their name, mobile number, address, email and password",
+  "درخواست یہاں منظوری for آئے گی":"The application will appear here for approval",
+  "اس طرح اس کا Log In اور ذاتی پورٹل درست طور پر منسلک رہے گا":"This links the customer's login to their personal portal",
+  "ہر Worker Account الگ اور آسان انداز میں دکھایا گیا ہے":"Each worker account is displayed separately and clearly",
+  "This Month کوئی انٹری نہیں":"There are no entries this month",
+  "کوئی Record not found":"No records found",
+  "Per Carton; ہر سیل میں زیادہ قیمت درج ہوسکتی ہے":"A higher price can be entered for each carton sale",
+  "Inactive ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی for محفوظ رہتے ہیں":"Inactive workers remain available only for previous ledger and outstanding-balance payments or corrections",
+  "New Delivery یا سیل میں منتخب نہیں ہوتے":"They cannot be selected for new deliveries or sales",
+  "Close Month کرنے سے پہلے تمام بل، لاگتیں اور اسٹاک کی جانچ کریں":"Review all bills, costs and stock before closing the month",
+  "Closed مہینے کے ریکارڈ میں عام تبدیلی نہیں ہو سکے گی":"Regular edits are not allowed to records in a closed month",
+  "Close Month کرنے سے پہلے بل، لاگت اور اسٹاک کی جانچ ہوگی":"Review bills, costs and stock before closing the month",
+  "بند مہینے کے اصل Record Changed نہیں ہوگی":"Original records in a closed month cannot be changed",
+  "اصلاح موجودہ مہینے میں الگ اندراج سے ہوگی":"Corrections must be recorded separately in the current month",
+  "Close Month ہوتے ہی رجسٹرڈ گاہکوں کے بل کی موبائل Push قطار میں جائے گی":"When a month is closed, registered customers' bills are queued for mobile push notifications",
+  "ترسیل صرف ان فونز پر ہوگی جن پر Push فعال ہے":"Notifications are delivered only to phones with push enabled",
+  "ابھی کوئی Close Month نہیں کیا گیا":"No month has been closed yet",
+  "ابھی کوئی دکان Not Set":"No stores have been set up yet",
+  "پہلی دکان اوپر والے فارم سے شامل کریں":"Add the first store using the form above"
+ });
+
+
+ Object.assign(dictionary,{
+  "registered customers for دستیاب ہے":"registered customers only.",
+  "history for ہے":"history.",
+  "Select the related supply، then enter the receipt date and amount":"Select the related supply, then enter the receipt date and amount"
+ });
+
+
+ Object.assign(dictionary,{
+  "ورکر اور رقم درج کریں":"worker and amount",
+  "باقی حساب خود ہوگا":"the remaining calculations are automatic",
+  "رجسٹرڈ کسٹمر اپنا نام":"Registered customers submit their name",
+  "موبائل، پتہ، Email اور Password دے کر ایپ کے رجسٹریشن فارم سے درخواست بھیجے گا":"using their mobile number, address, email and password through the app sign-up form",
+  "Close Month کرنے سے پہلے تمام بل، لاگتیں اور اسٹاک کی جانچ کریں":"Review all bills, costs and stock before closing the month",
+  "Close Month کرنے سے پہلے بل، لاگت اور اسٹاک کی جانچ ہوگی":"Bills, costs and stock are reviewed before closing the month",
+  "جن فونز پر Push فعال ہے":"to phones with push enabled"
+ });
+
+
+ Object.assign(dictionary,{
+  "موبائل, پتہ, Email اور Password دے کر ایپ کے رجسٹریشن فارم سے درخواست بھیجے گا":"using their mobile number, address, email and password through the app sign-up form",
+  "تمام بل, لاگتیں اور اسٹاک کی جانچ کریں":"Review all bills, costs and stock",
+  "بل, لاگت اور اسٹاک کی جانچ ہوگی":"Bills, costs and stock are reviewed",
+  "بند مہینے کے اصل ریکارڈ میں تبدیلی نہیں ہوگی":"Original records in a closed month cannot be changed",
+  "اصلاح موجودہ مہینے میں الگ اندراج سے ہوگی":"Corrections must be recorded separately in the current month",
+  "مہینہ بند ہوتے ہی رجسٹرڈ گاہکوں کے بل کی موبائل Push قطار میں جائے گی":"When a month is closed, registered customers' bills are queued for mobile push notifications",
+  "ترسیل صرف ان فونز پر ہوگی جن پر Push فعال ہے":"Delivery occurs only on phones where push notifications are enabled"
+ });
+
+
+ Object.assign(dictionary,{
+  "Close Month کرنے سے پہلے":"Before closing the month,"
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
-  if(phrase.split(/\s+/u).length>=2&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value.trimEnd();
+  if((phrase.split(/\s+/u).length>=2||["صفائی","پروڈکشن"].includes(phrase))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value.trimEnd();
  }
  const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length);
  const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
@@ -6373,8 +6761,10 @@ function showAdminProfile(){
   :null;
  function translate(value){
   const source=String(value??"");
-  if(Object.prototype.hasOwnProperty.call(dictionary,source))return dictionary[source];
-  return phrasePattern?source.replace(phrasePattern,match=>phraseTranslations[match]):source;
+  const translated=Object.prototype.hasOwnProperty.call(dictionary,source)
+   ?dictionary[source]
+   :(phrasePattern?source.replace(phrasePattern,match=>phraseTranslations[match]):source);
+  return String(translated).replace(/؛/gu,";").replace(/۔/gu,".").replace(/،/gu,",");
  }
  window.__mpwTranslateEnglishText=translate;
  function translateNode(node){

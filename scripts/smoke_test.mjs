@@ -1000,6 +1000,62 @@ if (englishTranslationProbe.direction !== "ltr" ||
   failures.push("English-first translation must run in a real browser page, including existing text, dynamically added text and placeholders: " + JSON.stringify(englishTranslationProbe));
 }
 await englishProbe.close();
+
+const shellProbe = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+await shellProbe.addInitScript(() => {
+  Object.defineProperty(Navigator.prototype, "webdriver", { configurable: true, get: () => false });
+});
+await shellProbe.route("https://cdn.jsdelivr.net/**", route =>
+  route.fulfill({ status: 200, contentType: "application/javascript", body: "window.supabase = { createClient: () => ({}) };" })
+);
+await shellProbe.goto("http://localhost:4173/index.html", { waitUntil: "load" });
+const desktopShell = await shellProbe.evaluate(() => {
+  const app = document.querySelector("#app");
+  app.classList.remove("hidden");
+  app.dataset.portal = "admin";
+  document.querySelector("#adminPanel").classList.remove("hidden");
+  document.body.classList.add("admin-view");
+  const nav = document.querySelector("#adminBottomNav");
+  const main = document.querySelector("main.wrap");
+  const style = getComputedStyle(nav);
+  return {
+    navPosition: style.position,
+    navWidth: Math.round(nav.getBoundingClientRect().width),
+    navColumns: style.gridTemplateColumns,
+    mainMarginLeft: Math.round(parseFloat(getComputedStyle(main).marginLeft)),
+    navVisible: style.display !== "none"
+  };
+});
+if (desktopShell.navPosition !== "fixed" || desktopShell.navWidth < 70 ||
+    desktopShell.navColumns.split(" ").length !== 1 ||
+    desktopShell.mainMarginLeft < 100 || !desktopShell.navVisible) {
+  failures.push("Desktop admin navigation must use a fixed left app rail with reserved content space: " + JSON.stringify(desktopShell));
+}
+await shellProbe.setViewportSize({ width: 390, height: 844 });
+const mobileShell = await shellProbe.evaluate(() => {
+  const nav = document.querySelector("#adminBottomNav");
+  const buttons = [...nav.querySelectorAll("button")];
+  const home = buttons.find(button => button.dataset.adminTab === "home");
+  const profile = buttons.find(button => button.dataset.adminTab === "profile");
+  const style = getComputedStyle(nav);
+  return {
+    position: style.position,
+    direction: style.direction,
+    homeRight: home.getBoundingClientRect().right,
+    profileRight: profile.getBoundingClientRect().right
+  };
+});
+if (mobileShell.position !== "fixed" || mobileShell.direction !== "rtl" ||
+    mobileShell.homeRight <= mobileShell.profileRight) {
+  failures.push("Mobile admin navigation must keep Home at the right edge: " + JSON.stringify(mobileShell));
+}
+const customerShell = await shellProbe.evaluate(() => {
+  document.body.classList.add("customer-portal");
+  return getComputedStyle(document.querySelector("#adminBottomNav")).display;
+});
+if (customerShell !== "none") failures.push("Customer portal must never display admin navigation");
+await shellProbe.close();
+
 const billLockMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261111132842_serialize_customer_bill_recalculation.sql"),
   "utf8"
@@ -2351,6 +2407,9 @@ try {
   // This catches module startup exceptions without reading or changing production data.
   const moduleAuditPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   moduleAuditPage.on("pageerror", error => failures.push(`module-render page error: ${error.message}`));
+  await moduleAuditPage.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "webdriver", { configurable: true, get: () => false });
+  });
   await moduleAuditPage.route("https://cdn.jsdelivr.net/**", route =>
     route.fulfill({
       status: 200,
@@ -2480,7 +2539,15 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     window.__mpwResponsiveModuleRestore = () => { db = originalDb; delete window.__mpwResponsiveModuleRestore; delete window.__mpwResponsiveModuleOpen; };
     window.__mpwResponsiveModuleOpen = async route => {
       await openModule(route);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const root = document.querySelector("#module");
+      const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+      const remainingUrdu = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const text = (node.nodeValue || "").trim();
+        if (text && /[\u0600-\u06FF]/u.test(text) && node.parentElement?.getClientRects().length) remainingUrdu.push(text.slice(0, 300));
+      }
       const controls = [...(root?.querySelectorAll('button,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea,summary') || [])]
         .filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
       const smallTargets = controls.filter(element => element.getBoundingClientRect().height < 47.5)
@@ -2496,7 +2563,8 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
         moduleWidth: Math.round(root?.getBoundingClientRect().width || 0),
         smallTargets,
-        clippedControls
+        clippedControls,
+        remainingUrdu: [...new Set(remainingUrdu)].slice(0, 12)
       };
     };
     return [...document.querySelectorAll("#homeTiles .tile")]
@@ -2514,6 +2582,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         if (result.moduleWidth > width + 1) moduleViewportFailures.push({ width, route, issue: "module panel wider than viewport", moduleWidth: result.moduleWidth });
         if (result.smallTargets.length) moduleViewportFailures.push({ width, route, issue: "interactive controls below 48px", controls: result.smallTargets });
         if (result.clippedControls.length) moduleViewportFailures.push({ width, route, issue: "interactive controls clipped outside viewport", controls: result.clippedControls });
+        if (result.remainingUrdu.length) moduleViewportFailures.push({ width, route, issue: "visible Urdu UI text remains in English mode", text: result.remainingUrdu });
       } catch (error) {
         moduleViewportFailures.push({ width, route, issue: "module threw during responsive render", error: error?.message || String(error) });
       }
@@ -2618,15 +2687,15 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     ];
     const counts = new Map();
     const makeQuery = table => {
-      let query;
+      let query, isHistoryQuery = false;
       query = new Proxy({}, {
         get(_target, property) {
           if (property === "then") {
-            const result = table === "counter_water_sales" && counts.get(table) === 2
-              ? counterRows : [];
+            const result = table === "counter_water_sales" && isHistoryQuery ? counterRows : [];
             return (resolve, reject) => Promise.resolve({ data: result, error: null, count: result.length }).then(resolve, reject);
           }
           if (property === "maybeSingle" || property === "single") return async () => ({ data: null, error: null });
+          if (property === "order" || property === "limit") isHistoryQuery = true;
           return () => query;
         }
       });
@@ -2636,9 +2705,10 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     await counterWaterModule();
     const html = document.querySelector("#moduleTable")?.innerHTML || "";
     const result = {
-      knownCashChannelShown: html.includes("پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: نقد"),
-      mixedLegacyMarkedUnallocated: html.includes("پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم"),
-      approvalWarningShown: html.includes("روزانہ کلوزنگ منظور نہیں ہو سکتی")
+      knownCashChannelShown: html.includes("Counter payment channel: Cash"),
+      mixedLegacyMarkedUnallocated: html.includes("Legacy mixed record — payment-channel allocation unknown"),
+      approvalWarningShown: html.includes("Daily Cash Closing cannot be approved"),
+      renderedHistoryHtml: html.slice(0, 2600)
     };
     db = originalDb;
     return result;
