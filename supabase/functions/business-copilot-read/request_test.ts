@@ -1,0 +1,203 @@
+import { handleCopilotRequest } from "./index.ts";
+
+const ENV = {
+  SUPABASE_URL: "https://unit-test.supabase.co",
+  SUPABASE_ANON_KEY: "unit-test-publishable-key",
+};
+
+const stockRows = [
+  { product_type: "500ml", unit: "carton", manual_stock: 0, production_stock: 2, sold_quantity: 0, adjustment_quantity: 0, available_quantity: 2 },
+  { product_type: "1.5L", unit: "carton", manual_stock: 0, production_stock: 0, sold_quantity: 0, adjustment_quantity: 0, available_quantity: 0 },
+  { product_type: "6L", unit: "bottle", manual_stock: 0, production_stock: 0, sold_quantity: 0, adjustment_quantity: 0, available_quantity: 0 },
+];
+
+function jsonResponse(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function mockSupabase(options: {
+  validToken?: boolean;
+  isAdmin?: boolean;
+  rateLimit?: string;
+} = {}) {
+  const calls: string[] = [];
+  const fetcher: typeof fetch = async (input) => {
+    const url = typeof input === "string"
+      ? input
+      : input instanceof URL
+      ? input.toString()
+      : input.url;
+    calls.push(url);
+
+    if (url.endsWith("/auth/v1/user")) {
+      return options.validToken === false
+        ? jsonResponse({ message: "Invalid token" }, 401)
+        : jsonResponse({ id: "unit-admin-user" });
+    }
+    if (url.endsWith("/rest/v1/rpc/is_assistant_admin")) {
+      return jsonResponse(options.isAdmin === false ? false : true);
+    }
+    if (url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")) {
+      return jsonResponse(options.rateLimit || "allowed");
+    }
+    if (url.endsWith("/rest/v1/rpc/assistant_get_finished_stock_summary")) {
+      return jsonResponse(stockRows);
+    }
+    if (url.endsWith("/rest/v1/rpc/assistant_get_management_dashboard")) {
+      return jsonResponse({
+        period: { start: "2026-11-01", end: "2026-11-30" },
+        profit_and_loss: { net_profit: 1234, net_profit_is_estimated: true },
+        recorded_collections: 5000,
+        recorded_cash_outflows: 3000,
+        recorded_net_cash_movement: 2000,
+        receivables: 800,
+        payables: 400,
+        owner_withdrawals: 250,
+        month_closed: false,
+      });
+    }
+    return jsonResponse({ message: "Unexpected mocked request" }, 404);
+  };
+  return { fetcher, calls };
+}
+
+function makeRequest(
+  body: unknown,
+  options: { authorization?: string; origin?: string; contentType?: string } = {},
+): Request {
+  const headers = new Headers();
+  if (options.authorization !== undefined) headers.set("Authorization", options.authorization);
+  else headers.set("Authorization", "Bearer valid-unit-test-token");
+  if (options.origin !== undefined) headers.set("Origin", options.origin);
+  else headers.set("Origin", "https://taqi53056.github.io");
+  headers.set("Content-Type", options.contentType || "application/json");
+  return new Request("https://unit-test.supabase.co/functions/v1/business-copilot-read", {
+    method: "POST",
+    headers,
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+Deno.test("rejects requests without a bearer token before contacting Supabase", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "موجودہ تیار مال کا اسٹاک" }, { authorization: "" }),
+    mock.fetcher,
+    ENV,
+  );
+  assert(response.status === 401, "Missing bearer token must return 401");
+  assert(mock.calls.length === 0, "Missing bearer token must not contact Supabase");
+});
+
+Deno.test("rejects invalid JWTs", async () => {
+  const mock = mockSupabase({ validToken: false });
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "موجودہ تیار مال کا اسٹاک" }),
+    mock.fetcher,
+    ENV,
+  );
+  assert(response.status === 401, "Invalid JWT must return 401");
+  assert(mock.calls.length === 1 && mock.calls[0].endsWith("/auth/v1/user"), "Invalid JWT must stop before membership or report calls");
+});
+
+Deno.test("blocks non-admins before rate limiting or report access", async () => {
+  const mock = mockSupabase({ isAdmin: false });
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "موجودہ تیار مال کا اسٹاک" }),
+    mock.fetcher,
+    ENV,
+  );
+  assert(response.status === 403, "Non-admin must receive 403");
+  assert(mock.calls.some(url => url.endsWith("/rest/v1/rpc/is_assistant_admin")), "Membership gate must be checked");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")), "Non-admin must not consume a rate slot");
+  assert(!mock.calls.some(url => url.includes("assistant_get_")), "Non-admin must not reach report RPCs");
+});
+
+Deno.test("blocks disallowed origins before authentication", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "موجودہ تیار مال کا اسٹاک" }, { origin: "https://evil.example" }),
+    mock.fetcher,
+    ENV,
+  );
+  assert(response.status === 403, "Unapproved origin must receive 403");
+  assert(mock.calls.length === 0, "Disallowed origin must not contact Supabase");
+});
+
+Deno.test("returns finished stock only through the protected report RPC", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "موجودہ تیار مال کا اسٹاک" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "answer", "Admin stock request must succeed");
+  assert(body.intent === "finished_stock" && body.data.length === 3, "Finished stock response is incomplete");
+  assert(mock.calls.some(url => url.endsWith("/rest/v1/rpc/assistant_get_finished_stock_summary")), "Protected stock wrapper must be called");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/get_finished_stock_summary")), "Original broad report RPC must not be called directly");
+});
+
+Deno.test("asks for a month when a monthly report request is ambiguous", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "profit" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "needs_clarification", "Ambiguous period must request clarification");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/assistant_get_management_dashboard")), "Ambiguous period must not call the report RPC");
+});
+
+Deno.test("returns rate-limit response and Retry-After header", async () => {
+  const mock = mockSupabase({ rateLimit: "rate_limited" });
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "موجودہ تیار مال کا اسٹاک" }),
+    mock.fetcher,
+    ENV,
+  );
+  assert(response.status === 429, "Rate-limited request must return 429");
+  assert(response.headers.get("Retry-After") === "60", "Rate-limit response must include Retry-After");
+  assert(!mock.calls.some(url => url.includes("assistant_get_")), "Rate-limited request must not call report RPCs");
+});
+
+Deno.test("rejects unknown request fields", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "موجودہ تیار مال کا اسٹاک", role: "admin" }),
+    mock.fetcher,
+    ENV,
+  );
+  assert(response.status === 400, "Unknown request fields must be rejected");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")), "Invalid payload must not consume a rate slot");
+});
+
+Deno.test("rejects non-JSON request content", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest("plain text", { contentType: "text/plain" }),
+    mock.fetcher,
+    ENV,
+  );
+  assert(response.status === 415, "Non-JSON request must return 415");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")), "Invalid content type must not consume a rate slot");
+});
+
+Deno.test("enforces the byte limit on streamed request bodies", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "x".repeat(5000) }),
+    mock.fetcher,
+    ENV,
+  );
+  assert(response.status === 413, "Oversized body must return 413");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")), "Oversized request must not consume a rate slot");
+});
