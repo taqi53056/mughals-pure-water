@@ -423,8 +423,10 @@ six_litre_special_price_trigger_migration = SIX_LITRE_SPECIAL_PRICE_TRIGGER_MIGR
 if "create or replace function public.enforce_product_sale_price_floor()" not in six_litre_special_price_trigger_migration:
     fail("The 6L special-price fix must update the existing public product-sale trigger function.")
 trigger_body = six_litre_special_price_trigger_migration.split("create or replace function public.enforce_product_sale_price_floor()", 1)[1]
-if "new.unit_price<55" in trigger_body or "new.unit_price < 55" in trigger_body:
-    fail("The public product-sale trigger must not reapply an unconditional Rs.55 floor after the reason-aware private trigger.")
+if "or new.unit_price < 55" in trigger_body or "or new.unit_price<55" in trigger_body:
+    fail("The public product-sale trigger must not reapply an unconditional Rs.55 floor.")
+if "if new.unit_price < 55 then" not in trigger_body or "current_setting('mpw.special_6l_price_reason',true)" not in trigger_body:
+    fail("The public product-sale trigger must require the transaction-local reason for 6L discounts below Rs.55.")
 for required in (
     "new.unit_price <= 0",
     "new.unit_price < 280",
