@@ -73,6 +73,15 @@ function resolveRequestedMonth(text: string) {
   const explicit = text.match(/\b(20\d{2})[-/](0?[1-9]|1[0-2])\b/);
   if (explicit) return monthRange(Number(explicit[1]), Number(explicit[2]));
 
+  const monthNames: Record<string, number> = {
+    january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3,
+    april: 4, apr: 4, may: 5, june: 6, jun: 6, july: 7, jul: 7,
+    august: 8, aug: 8, september: 9, sep: 9, october: 10, oct: 10,
+    november: 11, nov: 11, december: 12, dec: 12,
+  };
+  const namedMonth = text.match(/\b(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sep|october|oct|november|nov|december|dec)\s+(20\d{2})\b/);
+  if (namedMonth) return monthRange(Number(namedMonth[2]), monthNames[namedMonth[1]]);
+
   const today = karachiDateParts();
   const currentMonth = monthRange(today.year, today.month);
   if (/\b(this month|current month|is mahine|iss mahine|is mahiny|iss mahiny|is mahina|current mahina)\b/.test(text) ||
