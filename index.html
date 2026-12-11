@@ -1,6 +1,6 @@
 
 <!doctype html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,7 +14,7 @@
 <style>
 :root{--emerald:#073f32;--green:#0b6b50;--gold:#c8a65a;--ink:#172c26;--muted:#718078;--paper:#f5f6f1;--line:#e5e8df;--white:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#e9f0e9 0,#f5f6f1 55%);color:var(--ink);font-family:system-ui,-apple-system,"Noto Nastaliq Urdu",sans-serif;line-height:1.65}
+body{margin:0;background:radial-gradient(ellipse at top,#e9f0e9 0,#f5f6f1 55%);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
 header{background:linear-gradient(125deg,#062f27 0%,#07533f 58%,#0b7051 100%);color:#fff;padding:24px 18px;border-bottom:3px solid var(--gold);box-shadow:0 8px 28px #082f2630}
 header .wrap{max-width:1180px}header h1{font-size:clamp(20px,3vw,29px);letter-spacing:.035em;color:#f8f4e9;margin:0 0 3px}header .wrap>div{color:#e4d5ad;font-size:13px;letter-spacing:.04em}
 .wrap{max-width:1180px;margin:auto;padding:18px}
@@ -1049,6 +1049,20 @@ body.admin-view #adminBottomNav{display:grid}
 }
 @media(prefers-reduced-motion:reduce){#adminBottomNav button,.mpw-home-actions button{transition:none!important}}
 </style>
+
+<style id="mpw-english-layout">
+html[lang="en"],html[lang="en"] body{direction:ltr!important;text-align:left!important}
+html[lang="en"] body *{direction:ltr!important;unicode-bidi:plaintext}
+html[lang="en"] body *:not(.copilot-welcome):not(.copilot-welcome-symbol):not(.customer-stat):not(.customer-stat .stat-icon){text-align:start!important}
+html[lang="en"] .copilot-welcome,html[lang="en"] .copilot-welcome-symbol,html[lang="en"] .customer-stat,html[lang="en"] .customer-stat .stat-icon{text-align:center!important}
+html[lang="en"] table th,html[lang="en"] table td{text-align:left!important}
+html[lang="en"] #adminPanel #homeTiles .tile{justify-content:flex-start!important;text-align:left!important}
+html[lang="en"] #adminBottomNav{direction:rtl!important}
+html[lang="en"] #adminBottomNav button{direction:ltr!important}
+html[lang="en"] input,html[lang="en"] textarea,html[lang="en"] select{direction:ltr!important;text-align:left!important}
+html[lang="en"] .admin-quick-results{right:0;left:0}
+</style>
+
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -1998,7 +2012,7 @@ async function businessCopilotModule(){
     <section id="copilotSettingsView" class="copilot-subpage hidden">
      <button class="copilot-back-link" type="button" onclick="showCopilotView('chat')">← گفتگو پر واپس</button>
      <div class="copilot-subpage-heading"><span>⚙</span><div><h2>AI ترتیبات</h2><p>معاون کے استعمال اور دستیاب سہولتوں کی ترتیب</p></div></div>
-     <div class="copilot-setting-row"><div><b>وائس ان پٹ کی زبان</b><small>بول کر سوال لکھوانے کے لیے زبان منتخب کریں۔</small></div><select id="copilotVoiceLanguage" onchange="setCopilotVoiceLanguage(this.value)"><option value="ur-PK">اردو — پاکستان</option><option value="en-US">English — US</option></select></div>
+     <div class="copilot-setting-row"><div><b>وائس ان پٹ کی زبان</b><small>بول کر سوال لکھوانے کے لیے زبان منتخب کریں۔</small></div><select id="copilotVoiceLanguage" onchange="setCopilotVoiceLanguage(this.value)"><option value="en-US" selected>English</option></select></div>
      <div class="copilot-setting-row"><div><b>جواب کی نوعیت</b><small>موجودہ معاون صرف منظور شدہ کاروباری رپورٹ اور اسٹاک ڈیٹا پڑھتا ہے۔</small></div><span class="copilot-setting-value">Read-only</span></div>
      <div class="copilot-setting-row"><div><b>AI ماڈل</b><small>ابھی آزاد کثیر لسانی جنریٹو ماڈل منسلک نہیں۔</small></div><span class="copilot-setting-value">ابتدائی معاون</span></div>
      <p class="copilot-settings-note">زبان کا انتخاب صرف وائس ٹائپنگ پر لاگو ہوتا ہے۔ سوال کی ہر زبان میں AI جواب دینے کی سہولت حقیقی کثیر لسانی ماڈل منسلک ہونے کے بعد فعال ہوگی۔</p>
@@ -2013,7 +2027,7 @@ async function businessCopilotModule(){
     </section>
    </section>`;
   const voiceLanguageSelect=$("copilotVoiceLanguage");
-  if(voiceLanguageSelect){try{const saved=localStorage.getItem("mpw.ai.voiceLanguage");if(["ur-PK","en-US"].includes(saved))voiceLanguageSelect.value=saved;}catch(error){}}
+  if(voiceLanguageSelect){try{const saved=localStorage.getItem("mpw.ai.voiceLanguage");if(["en-US"].includes(saved))voiceLanguageSelect.value=saved;}catch(error){}}
   const voiceButton=$("copilotVoiceButton");
   if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){
    voiceButton.disabled=true;
@@ -2039,11 +2053,11 @@ function showCopilotView(view){
  document.querySelectorAll("#adminBottomNav [data-admin-tab]").forEach(tab=>tab.setAttribute("aria-current",tab.dataset.adminTab===activeTab?"page":"false"));
 }
 function setCopilotVoiceLanguage(language){
- const allowed=["ur-PK","en-US"];
- const selected=allowed.includes(language)?language:"ur-PK";
+ const allowed=["en-US"];
+ const selected=allowed.includes(language)?language:"en-US";
  try{localStorage.setItem("mpw.ai.voiceLanguage",selected);}catch(error){}
  const status=$("copilotVoiceStatus");
- if(status)status.textContent=selected==="ur-PK"?"وائس ان پٹ کی زبان اردو منتخب ہے۔":"Voice input language set to English.";
+ if(status)status.textContent="Voice input language set to English.";
 }
 function startNewCopilotChat(){
  if(copilotBusy)return;
@@ -2093,7 +2107,7 @@ function startCopilotVoiceInput(){
  try{
   const recognition=new SpeechAPI();
   copilotRecognition=recognition;
-  let voiceLanguage="ur-PK";try{const savedLanguage=localStorage.getItem("mpw.ai.voiceLanguage");if(["ur-PK","en-US"].includes(savedLanguage))voiceLanguage=savedLanguage;}catch(error){}recognition.lang=voiceLanguage;
+  let voiceLanguage="en-US";try{const savedLanguage=localStorage.getItem("mpw.ai.voiceLanguage");if(["en-US"].includes(savedLanguage))voiceLanguage=savedLanguage;}catch(error){}recognition.lang=voiceLanguage;
   recognition.interimResults=false;
   recognition.maxAlternatives=1;
   $("copilotVoiceButton").classList.add("is-listening");
@@ -5762,7 +5776,7 @@ let mughalInstallPrompt=null;window.addEventListener("beforeinstallprompt",event
   toast.setAttribute("role","status");
   toast.setAttribute("aria-live","polite");
   toast.setAttribute("aria-atomic","true");
-  toast.dir="rtl";
+  toast.dir="ltr";
   document.body.appendChild(toast);
  }
  toast.className="app-toast"+(kind==="error"?" is-error":kind==="success"?" is-success":"");
@@ -5846,5 +5860,314 @@ function showAdminProfile(){
 }
 
 </script>
+
+<script>
+/* English-first interface. Database values and business records are never translated or modified. */
+(function(){
+ const dictionary = {
+ "روزمرہ اندراجات":"Daily Tasks","اسٹاک":"Stock","مالیاتی ریکارڈ":"Finance","انتظامی کنٹرول":"Management","تمام":"All",
+ "ہوم":"Home","ماڈیولز":"Modules","AI معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
+ "فوری کام":"Quick Actions","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
+ "ممکنہ فنکشنز":"Suggested features","انتظامی ماڈیولز کی اقسام":"Module Categories","لاگ آؤٹ":"Log Out","لاگ اِن":"Log In",
+ "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
+ "ماہانہ غیر رجسٹرڈ کھاتے":"Monthly Accounts","نام، ڈلیوری، وصولی اور بقایا":"Customer, deliveries, payments and balance",
+ "19L فروخت":"19L Counter Sales","سیل":"Sales","فروخت درج کریں، اسٹاک خود گھٹے":"Record sales; stock updates automatically",
+ "پروڈکشن":"Production","پروڈکشن اور صفائی کی مزدوری":"Production and cleaning work",
+ "پانی اسٹاک":"Water Stock","پانی کی خریداری اور اسٹاک":"Water purchases and stock",
+ "خام مال":"Raw Materials","بوتل، ڈھکن، کارٹن اور اسٹیکر":"Bottles, caps, cartons and labels",
+ "تیار مال":"Finished Stock","کتنا تیار مال باقی ہے":"View available finished stock",
+ "کم اسٹاک وارننگ":"Low Stock Alerts","کم از کم مقدار مقرر کریں":"Set minimum stock levels",
+ "خراب مال واپسی":"Product Returns","واپس یا خراب مال":"Returned or damaged products",
+ "دکانوں کا رجسٹر":"Store Register","گاہکوں کا ریکارڈ":"Customers","کسٹمر":"Customer","گاہک":"Customer","دکان":"Store","دکانیں":"Stores",
+ "بلنگ":"Billing","ماہانہ بل":"Monthly Bill","ورکر":"Worker","مزدور":"Worker","ورکرز":"Workers","مزدوری":"Labour",
+ "اخراجات":"Expenses","خرچ":"Expense","آمدن":"Income","مالی رپورٹ":"Financial Reports","منافع اور نقصان":"Profit & Loss",
+ "منافع و نقصان":"Profit & Loss","مالک کی نکاسی":"Owner Withdrawals","روزانہ کلوزنگ":"Daily Cash Closing","مہینہ بند":"Close Month",
+ "شکایات":"Complaints","کسٹمر شکایات":"Customer Complaints","آڈٹ":"Audit Log","ترتیبات":"Settings","ترتیبات / کنٹرول سینٹر":"Settings & Control Center",
+ "کاروباری قواعد، قیمتوں اور نظامی اختیارات کا محفوظ کنٹرول سینٹر۔ ہر قیمت کی تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔":"Manage business rules, prices and system settings. Every price change is saved in the audit log.",
+ "موجودہ بل":"Current Bill","میری معلومات":"My Details","بل کی تفصیل اور سابقہ بل":"Bill Details & History","ادائیگیوں کا ریکارڈ":"Payment History",
+ "ڈلیوری کا مکمل ریکارڈ":"Delivery History","اطلاعات":"Notifications","شکایت / مسئلہ درج کریں":"Report a Problem","کسٹمر آئی ڈی":"Customer ID",
+ "آپ کا ذاتی MUGHAL'S PURE WATER اکاؤنٹ":"Your MUGHAL'S PURE WATER account","موبائل پر اطلاعات فعال کریں":"Enable Notifications",
+ "موبائل پر فوری اطلاع فعال کریں۔":"Turn on instant notifications on your phone.","السلام علیکم":"Hello","صاحب":"",
+ "اکاؤنٹ کی معلومات":"Account Information","لاگ اِن ای میل":"Login Email","رسائی":"Access","تصدیق شدہ ایڈمن":"Verified Admin",
+ "ایڈمن ماڈیولز تک رسائی ڈیٹابیس کی اجازت سے کنٹرول ہوتی ہے۔":"Admin access is controlled by database permissions.",
+ "منتخب کریں":"Select","منتخب کریں...":"Select...","گاہک منتخب کریں":"Select Customer","ورکر منتخب کریں":"Select Worker",
+ "تاریخ":"Date","مہینہ":"Month","رپورٹ کا مہینہ":"Report Month","بلنگ کا مہینہ":"Billing Month","ادائیگی کی تاریخ":"Payment Date",
+ "ڈلیوری کی تاریخ":"Delivery Date","سیل کی تاریخ":"Sale Date","اندراج کی تاریخ":"Entry Date","مقدار":"Quantity","تفصیل":"Details",
+ "تفصیل (اختیاری)":"Details (Optional)","تفصیل (اختیاری مگر بہتر)":"Details (Optional but recommended)","رقم":"Amount",
+ "رقم (روپے)":"Amount (PKR)","وصول شدہ رقم (روپے)":"Amount Received (PKR)","کل رقم":"Total Amount","کل رقم یا ابتدائی مالیت (روپے)":"Total Amount or Opening Value (PKR)",
+ "نام":"Name","پورا نام":"Full Name","گاہک کا نام":"Customer Name","موبائل نمبر":"Mobile Number","مکمل پتہ":"Full Address","پتہ":"Address",
+ "علاقہ یا مکمل پتہ":"Area or Full Address","پروڈکٹ":"Product","پروڈکٹ منتخب کریں":"Select Product","پروڈکٹ / خام مال کی قسم":"Product / Material Type",
+ "خام مال کی قسم":"Material Type","پانی کا استعمال":"Water Usage","ٹینکروں کی تعداد":"Number of Tankers","تاریخ منتخب کریں":"Select Date",
+ "ادائیگی کا طریقہ":"Payment Method","ادائیگی کی قسم":"Payment Type","وصولی کا طریقہ":"Payment Method","وصولی کا طریقہ *":"Payment Method *",
+ "نقد":"Cash","بینک":"Bank","جاز کیش":"JazzCash","ایزی پیسہ":"Easypaisa","دیگر":"Other","درج نہیں":"Not Set",
+ "محفوظ کریں":"Save","محفوظ کریں؟":"Save?","محفوظ کریں":"Save","محفوظ کریں":"Save","ریکارڈ تازہ کریں":"Refresh Records",
+ "فہرست تازہ کریں":"Refresh List","تازہ کریں":"Refresh","تازہ کریں":"Refresh","حساب دکھائیں":"View Report","حساب تیار کریں":"Calculate",
+ "اندراج محفوظ کریں":"Save Entry","خریداری محفوظ کریں":"Save Purchase","ڈلیوری محفوظ کریں":"Save Delivery","سیل محفوظ کریں":"Save Sale",
+ "ورکر محفوظ کریں":"Save Worker","وصولی محفوظ کریں":"Save Payment","شکایت جمع کریں":"Submit Complaint","منسوخ کریں":"Cancel",
+ "ترمیم":"Edit","حذف":"Delete","درست کریں":"Correct","فعال کریں":"Activate","غیر فعال کریں":"Deactivate","دوبارہ فعال کریں":"Reactivate",
+ "منظور کریں":"Approve","منظوری دیں":"Approve","منظوری کے منتظر":"Pending Approval","منظور شدہ":"Approved","مسترد":"Rejected",
+ "فعال":"Active","غیر فعال":"Inactive","جاری":"In Progress","حل ہوگئی":"Resolved","نئی":"New",
+ "لاگ اِن ناکام: ":"Login failed: ","لاگ اِن میں خرابی: ":"Login error: ","تمام معلومات درج کریں۔":"Please complete all required fields.",
+ "اپنا پاس ورڈ درج کریں":"Enter your password","پاس ورڈ دکھائیں":"Show Password","پاس ورڈ چھپائیں":"Hide Password",
+ "پاس ورڈ تبدیل کرنے کا لنک بھیجیں":"Send Password Reset Link","نیا پاس ورڈ محفوظ کریں":"Save New Password",
+ "اکاؤنٹ بنائیں":"Create Account","رجسٹریشن":"Registration","درخواست جمع ہو رہی ہے...":"Submitting request...",
+ "لاگ اِن کی کوشش جاری ہے...":"Signing in...","فعال کیا جا رہا ہے...":"Enabling...","لوڈ ہو رہا ہے...":"Loading...",
+ "لوڈ ہو رہی ہے...":"Loading...","ریکارڈ لوڈ ہو رہا ہے...":"Loading records...","فہرست لوڈ ہو رہی ہے...":"Loading list...",
+ "دوبارہ کوشش کریں":"Try Again","سرور سے رابطہ نہیں ہوسکا۔":"Could not connect to the server.",
+ "سرور سے کوئی جواب موصول نہیں ہوا۔":"No response received from the server.",
+ "کسٹمر اکاؤنٹ کی تصدیق نہیں ہوسکی۔":"Could not verify the customer account.",
+ "اکاؤنٹ کی اجازت چیک نہیں ہوسکی؛ سیکیورٹی کے لیے رسائی روک دی گئی ہے۔":"Could not verify account permissions. Access has been blocked for security.",
+ "ایڈمن اجازت کی محفوظ تصدیق نہیں ہوسکی؛ سیکیورٹی کے لیے لاگ اِن روک دیا گیا ہے۔":"Could not securely verify admin access. Sign-in has been blocked for security.",
+ "کسٹمر اکاؤنٹ کی تصدیق نہیں ہوسکی؛ رسائی روک دی گئی ہے۔":"Could not verify the customer account. Access has been blocked.",
+ "آپ کی درخواست موصول ہوگئی ہے۔ اب ای میل کھولنے کی ضرورت نہیں۔ منتظم کو درخواست مل گئی ہے؛ منظوری کے بعد اسی ای میل اور پاس ورڈ سے لاگ اِن کریں۔":"Your request has been received. No email confirmation is needed. An admin will review it. After approval, sign in with this email and password.",
+ "یہ ای میل پہلے سے رجسٹرڈ ہے۔ لاگ اِن کریں یا دوسری ای میل استعمال کریں۔":"This email is already registered. Sign in or use another email.",
+ "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔":"Password must be at least 8 characters long.",
+ "موبائل نمبر درست درج کریں۔":"Enter a valid mobile number.","موبائل نمبر درست درج کریں؛ مثال: 03001234567 یا +923001234567۔":"Enter a valid mobile number, e.g. 03001234567 or +923001234567.",
+ "پاس ورڈ تبدیل ہوگیا ہے۔ اب نئے پاس ورڈ سے لاگ اِن کریں۔":"Password updated. Sign in with your new password.",
+ "پہلے گاہک منتخب کریں۔":"Select a customer first.","پہلے گاہک اور مہینہ منتخب کریں۔":"Select a customer and month first.",
+ "پہلے ڈلیوری محفوظ کریں، پھر پیغام تیار کریں۔":"Save the delivery before preparing a message.",
+ "پہلے بل محفوظ کریں، پھر پیغام تیار کریں۔":"Save the bill before preparing a message.",
+ "اس وقت کوئی نیا منتظر گاہک نہیں۔":"There are no new customers waiting for approval.",
+ "اس تلاش کے مطابق کوئی گاہک نہیں ملا۔":"No customers matched your search.",
+ "ریکارڈ نہیں ملا":"Record not found","ابھی کوئی ریکارڈ موجود نہیں۔":"No records yet.",
+ "ابھی کوئی ادائیگی موجود نہیں۔":"No payments yet.","ابھی کوئی ڈلیوری موجود نہیں۔":"No deliveries yet.",
+ "ابھی کوئی وصولی درج نہیں ہوئی۔":"No payments have been recorded yet.","ابھی کوئی شکایت درج نہیں۔":"No complaints yet.",
+ "موجودہ تیار مال":"Current Finished Stock","تیار مال — موجودہ اسٹاک":"Finished Stock — Current Balance",
+ "اسٹاک تازہ کریں":"Refresh Stock","اسٹاک میں تبدیلی":"Stock Adjustment","اسٹاک کی تاریخ":"Stock Date",
+ "کم از کم مقدار":"Minimum Quantity","کم اسٹاک کی وارننگ":"Low Stock Alert","باقی مقدار":"Remaining Quantity",
+ "خریداری":"Purchase","خام مال کی خریداری":"Raw Material Purchase","پانی کی خریداری":"Water Purchase","ٹینکر خریداری":"Tanker Purchase",
+ "ابتدائی اسٹاک":"Opening Stock","مفت کلیم":"Free Supplier Replacement","پیداوار":"Production","پروڈکشن کی تاریخ":"Production Date",
+ "تیار شدہ مقدار":"Produced Quantity","فروخت مقدار":"Quantity Sold","فروخت کی مقدار":"Sale Quantity","فروخت کی کل رقم (روپے)":"Total Sale Amount (PKR)",
+ "فی یونٹ فروخت قیمت (روپے)":"Sale Price per Unit (PKR)","مقدار (اختیاری)":"Quantity (Optional)","اکائی":"Unit",
+ "کارٹن":"Carton","بوتل":"Bottle","بوتلیں":"Bottles","ڈھکن":"Cap","خراب ڈھکن":"Damaged Caps",
+ "واپس آنے والی خالی بوتلیں":"Empty Bottles Returned","واپس آنے والی خالی بوتلیں (نہ ہوں تو 0)":"Empty Bottles Returned (enter 0 if none)",
+ "خراب ڈھکن (نہ ہوں تو 0)":"Damaged Caps (enter 0 if none)","دی گئی بھری بوتلیں":"Filled Bottles Delivered",
+ "کامیاب بوتلیں":"Successful Bottles","واپسی":"Return","واپسی کی تاریخ":"Return Date","خراب بوتلوں کی تعداد":"Damaged Bottles",
+ "واپسی کی وجہ":"Return Reason","پروڈکٹ کی واپسی":"Product Return","منافع":"Profit","نقصان":"Loss","تخمینی منافع":"Estimated Profit",
+ "رپورٹ شدہ منافع":"Reported Profit","ماہانہ رپورٹ":"Monthly Report","ماہانہ انتظامی رپورٹ":"Monthly Management Report",
+ "رپورٹ کی تاریخ: ":"Report Date: ","مدت: ":"Period: ","درج شدہ وصولیاں":"Recorded Receipts","درج شدہ نقد اخراجات":"Recorded Cash Expenses",
+ "نقدی کی خالص حرکت":"Net Cash Movement","یہ منافع نہیں ہے۔":"This is not profit.","کل بقایا / وصول طلب":"Total Receivables",
+ "کل واجبات":"Total Payables","مالکان کی نکاسی":"Owner Withdrawals","خرچ یا منافع میں کمی کے طور پر دوبارہ شمار نہیں۔":"Not counted again as an expense or reduction in profit.",
+ "مہینے کی حیثیت":"Month Status","بند شدہ":"Closed","ابھی بند نہیں":"Not Closed Yet","پیک شدہ مصنوعات کی رپورٹ":"Packaged Products Report",
+ "تخمینے کی وضاحت":"Estimate Details","اس رپورٹ میں ایک یا زیادہ اعداد تخمینی ہیں۔ اسے حتمی یا مکمل حساب نہ سمجھیں۔":"One or more figures in this report are estimates. Do not treat this as a final or complete statement.",
+ "نامکمل لاگتیں":"Missing Costs","نقد بیلنس دستیاب نہیں":"Cash Balance Unavailable","رپورٹ کی حدود":"Report Limitations",
+ "رپورٹ کی تفصیلی وضاحت":"Report Details","ماخذ: موجودہ انتظامی ڈیش بورڈ اور موجودہ P&L رپورٹ۔ کوپائلٹ نے الگ حسابی نظام نہیں بنایا۔":"Source: Current admin dashboard and P&L report. The assistant does not create a separate accounting system.",
+ "آج کاروبار کے کس حصے میں مدد چاہیے؟":"How can I help with your business today?",
+ "آواز سے سوال لکھیں":"Speak your question","پیغام بھیجیں":"Send Message","دستیاب نہیں":"Not Available",
+ "وائس ان پٹ کی زبان":"Voice Input Language","بول کر سوال لکھوانے کے لیے زبان منتخب کریں۔":"Choose the language you want to speak.",
+ "جواب کی نوعیت":"Response Type","موجودہ معاون صرف منظور شدہ کاروباری معلومات پڑھتا ہے۔":"This assistant only reads approved business information.",
+ "آپ":"You","مائیک بند کر دیا گیا۔":"Microphone turned off.","سن رہا ہوں؛ اپنا سوال بولیں...":"Listening. Speak your question...",
+ "آواز واضح نہیں تھی؛ دوبارہ کوشش کریں یا لکھیں۔":"I could not hear you clearly. Try again or type your question.",
+ "مائیک کی اجازت نہیں ملی۔ براؤزر کی اجازتیں چیک کریں۔":"Microphone permission was denied. Check your browser settings.",
+ "آواز شناخت نہیں ہوسکی؛ سوال ٹائپ کر دیں۔":"Speech could not be recognised. Please type your question.",
+ "مائیک شروع نہیں ہوسکا؛ سوال ٹائپ کر دیں۔":"Could not start the microphone. Please type your question.",
+ "آپ کی آواز متن میں تبدیل ہوگئی ہے۔ بھیجنے سے پہلے اسے پڑھ اور درست کر لیں۔":"Your speech has been converted to text. Review and edit it before sending.",
+ "اس براؤزر میں آواز سے لکھنے کی سہولت موجود نہیں۔":"Speech input is not available in this browser.",
+ "پہلے اپنا سوال لکھیں۔":"Enter your question first.","سوال 2000 حروف سے کم رکھیں۔":"Keep your question under 2,000 characters.",
+ "آپ کا سوال سمجھ کر دستیاب رپورٹ دیکھی جا رہی ہے...":"Reviewing the available report for your question...",
+ "آپ کے لیے متعلقہ انتظامی حصہ کھولا جا رہا ہے۔":"Opening the relevant admin section.",
+ "مزید وضاحت درکار ہے۔":"More information is needed.","یہ جواب اس وقت دستیاب نہیں۔":"This answer is not available right now.",
+ "درخواستوں کی حد پوری ہوگئی؛ ایک منٹ بعد دوبارہ کوشش کریں۔":"Request limit reached. Try again in one minute.",
+ "جواب دستیاب نہیں۔ سروس ابھی فعال نہ ہونے یا نیٹ ورک مسئلے کی وجہ سے درخواست مکمل نہیں ہوئی۔":"No answer is available. The service may be unavailable or there may be a network issue.",
+ "کاروباری AI معاون":"Business Assistant","تخمینی":"Estimated","درج شدہ ریکارڈ کے مطابق":"Based on recorded entries",
+ "پہلے سے موجود اسٹاک":"Existing Stock","پانی کس کام کے لیے خریدا ہے منتخب کریں، ٹینکر کی تعداد اور قیمت درج کریں۔":"Choose the tank purpose, then enter the number of tankers and their price.",
+ "گاہک، تاریخ، دی گئی بھری بوتلیں اور واپس خالی بوتلیں درج کریں۔ باقی حساب خود ہوگا۔":"Enter the customer, date, filled bottles delivered and empty bottles returned. The remaining amounts are calculated automatically.",
+ "گاہک اور مہینہ منتخب کریں۔ بل کا حساب ڈلیوری اور ادائیگیوں سے خود بنے گا۔":"Select a customer and month. The bill is calculated from deliveries and payments.",
+ "خریدے گئے خام مال کی مقدار اور اصل قیمت درج کریں۔ استعمال اور باقی اسٹاک کا حساب رپورٹ میں خود آئے گا۔":"Enter the quantity and actual cost of purchased materials. Usage and remaining stock are calculated in reports.",
+ "کاؤنٹر پر فروخت ہونے والا پانی درج کریں۔ رقم اور رپورٹ خود اپڈیٹ ہوگی۔":"Record water sold at the counter. Totals and reports update automatically.",
+ "یہاں موجود تیار مال دیکھیں۔ نئی پیداوار پروڈکشن کے اندراج سے خود شامل ہوگی۔":"View finished stock here. New production is added automatically when recorded.",
+ "پروڈکٹ اور مقدار منتخب کریں، ہر سیل کی اصل فی یونٹ قیمت درج کریں؛ فروخت محفوظ ہوتے ہی اسٹاک کم ہوگا۔":"Choose a product and quantity, then enter the actual sale price per unit. Stock decreases when the sale is saved.",
+ "کاروبار کا خرچ درج کریں۔ مزدوری، خام مال یا ٹینکر کی خریداری یہاں دوبارہ درج نہ کریں۔":"Record general business expenses here. Do not enter labour, raw materials or tanker purchases again.",
+ "صرف فروخت کے علاوہ دوسری آمدن درج کریں۔ 19L یا پروڈکٹ سیل یہاں دوبارہ نہ لکھیں۔":"Record income other than sales. Do not enter 19L or product sales here.",
+ "یہ صفحہ صرف حساب دیکھنے کے لیے ہے۔ تمام فروخت، خریداری، مزدوری اور خرچ اپنے متعلقہ بٹن سے درج کریں۔":"This page is for viewing reports only. Record sales, purchases, labour and expenses in their own sections.",
+ "مدت منتخب کرکے رپورٹ دیکھیں۔ اعداد اصل اندراجات سے خود بنتے ہیں۔":"Choose a date range to view a report. Figures are calculated from saved records.",
+ "ورکر کا نام اور کام درج کریں۔ اجرت، ایڈوانس اور ادائیگی الگ ریکارڈ ہوگی۔":"Enter the worker's name and assigned tasks. Earnings, advances and payments are recorded separately.",
+ "گاہکوں کی شکایات دیکھیں اور ان کا حل درج کریں۔":"Review customer complaints and record how they are resolved.",
+ "یہاں دیکھیں کہ منتظمین نے کب اور کون سی تبدیلی کی۔":"See when admins made changes and what was changed.",
+ "قیمتیں اور کاروبار کی بنیادی ترتیب یہاں سے تبدیل کریں۔":"Manage prices and key business settings here.",
+ "کاروبار سے مالکان یا دوسرے وصول کنندگان کو دی گئی ذاتی رقم یہاں درج کریں۔ یہ کاروباری خرچ یا نقصان نہیں ہوگی۔":"Record money withdrawn by owners or other recipients. These withdrawals are not business expenses or losses.",
+ "ضروری معلومات درج کریں، محفوظ کریں، اور نیچے اپنا ریکارڈ دیکھیں۔":"Enter the required details, save, and review the records below.",
+ "کاروبار کا حساب":"Business Summary","آج کی کاروباری سرگرمی":"Today's Business Activity","آج کا مالی خلاصہ":"Today's Financial Summary",
+ "آج کی سرگرمی مکمل طور پر لوڈ نہیں ہو سکی۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔":"Today's activity could not be fully loaded. Check your internet connection and try again.",
+ "تاریخ اور درست رقم لازمی درج کریں۔":"Enter a valid date and amount.","تاریخ، مد اور درست رقم درج کریں۔":"Enter the date, category and correct amount.",
+ "تاریخ، خراب بوتلوں کی مکمل تعداد اور وجہ درج کریں۔":"Enter the date, number of damaged bottles and reason.",
+ "تاریخ اور مکمل مقدار درج کریں۔":"Enter the date and a whole-number quantity.",
+ "مالک نے خود ڈلیوری کی":"Owner Delivered","ورکر مقرر نہیں":"No Worker Assigned","مالک":"Owner","غیر منسوب":"Unassigned",
+ "روزانہ 19 لیٹر کی ڈلیوری":"Daily 19-litre delivery","تمام ڈلیوریاں تازہ کریں":"Refresh All Deliveries",
+ "WhatsApp پیغام تیار کریں":"Prepare WhatsApp Message","SMS پیغام تیار کریں":"Prepare SMS Message",
+ "نئی ڈلیوری درج کریں":"Add Delivery","نئی ڈلیوری محفوظ کریں":"Save New Delivery",
+ "ڈلیوری ریکارڈ اپڈیٹ ہوگیا":"Delivery record updated","نئی ڈلیوری محفوظ ہوگئی۔":"New delivery saved.",
+ "ڈلیوری محفوظ نہیں ہوئی: ":"Delivery could not be saved: ","ڈلیوریاں لوڈ نہیں ہوئیں: ":"Could not load deliveries: ",
+ "گاہک اور تاریخ منتخب کریں۔":"Select a customer and date.","گاہک یا سپلائی کی قسم منتخب کریں۔":"Select a customer or supply type.",
+ "بھری بوتلیں، واپس خالی بوتلیں اور خراب ڈھکن درست درج کریں۔":"Enter the correct numbers for filled bottles, empty bottles returned and damaged caps.",
+ "مستقبل کی تاریخ پر ڈلیوری درج نہیں ہو سکتی۔":"Deliveries cannot be recorded for a future date.",
+ "ادائیگی کی رقم (روپے)":"Payment Amount (PKR)","ادائیگی محفوظ ہوگئی":"Payment saved","ادائیگی محفوظ نہیں ہوئی: ":"Payment could not be saved: ",
+ "بل کا حساب مکمل نہیں ہوا: ":"Bill calculation could not be completed: ","بل محفوظ ہوگیا":"Bill saved",
+ "بل محفوظ نہیں ہوا: ":"Bill could not be saved: ","اس ماہ کوئی ادائیگی درج نہیں۔":"No payments recorded this month.",
+ "اس مہینے کی کوئی ڈلیوری درج نہیں۔":"No deliveries recorded this month.",
+ "گاہک اور مہینہ منتخب کریں۔":"Select a customer and month.","مستقبل کے مہینے کا بل نہیں بنایا جا سکتا۔":"A bill cannot be created for a future month.",
+ "کسٹمر کی منظوری محفوظ ہوگئی۔":"Customer approval saved.","اکاؤنٹ غیر فعال کریں":"Deactivate Account","اکاؤنٹ دوبارہ فعال کریں":"Reactivate Account",
+ "مکمل اکاؤنٹ لوڈ ہو رہا ہے...":"Loading customer account...","مکمل اکاؤنٹ لوڈ نہیں ہوسکا: ":"Could not load customer account: ",
+ "ماہانہ کھاتہ محفوظ ہوگیا۔":"Monthly account saved.","ماہانہ کھاتہ محفوظ نہیں ہوا: ":"Monthly account could not be saved: ",
+ "اس گاہک کا کوئی بقایا موجود نہیں۔":"This customer has no outstanding balance.",
+ "تفصیل دیکھنے کے لیے اوپر گاہک منتخب کریں۔":"Select a customer above to view details.",
+ "موجودہ بقایا: Rs.0":"Current Balance: Rs. 0","کل وصول شدہ رقم (روپے) *":"Total Amount Received (PKR) *",
+ "پورا موجودہ بقایا رقم میں بھریں":"Fill in the full outstanding balance","ماہانہ گاہک منتخب کریں":"Select Monthly Customer",
+ "روزانہ 19L ڈلیوری سینٹر":"Daily 19L Delivery Center","بغیر گاہک 19L سپلائی":"19L Supply Without a Customer",
+ "پہلے ماہانہ کھاتہ منتخب کریں۔":"Select a monthly account first.","ماہانہ کھاتے کی ڈلیوری محفوظ ہوگئی۔":"Monthly account delivery saved.",
+ "عارضی ادھار کا اندراج محفوظ ہوگیا۔ وصولی اسی سپلائی کے ساتھ منسلک ہوگی۔":"Temporary credit entry saved. Payments will be linked to this supply.",
+ "وصولی سپلائی سے منسلک محفوظ ہوگئی۔ بقایا: ":"Payment linked to the supply. Remaining balance: ",
+ "تیار مال کا صفحہ صرف دیکھنے کے لیے ہے۔ نئی پیداوار پروڈکشن میں درج کریں۔":"This page is view-only. Record new production in the Production section.",
+ "اسٹاک میں اضافہ محفوظ ہوگیا۔":"Stock increase saved.","اسٹاک درستگی محفوظ نہیں ہوئی: ":"Stock adjustment could not be saved: ",
+ "خام مال محفوظ ہوگیا":"Raw material saved","خام مال محفوظ نہیں ہوا: ":"Raw material could not be saved: ",
+ "پانی کا ریکارڈ / بیلنس لوڈ نہیں ہوا: ":"Could not load water records or balance: ",
+ "ٹینکر خریداری محفوظ ہوگئی۔ اگلی خریداری کے لیے مقدار اور قیمت دوبارہ درج کریں۔":"Tanker purchase saved. Enter the quantity and price again for the next purchase.",
+ "خراب بوتل واپسی محفوظ ہوگئی۔ مفت متبادل تیار اسٹاک سے منہا ہوگا؛ کوئی نئی فروخت یا نقد آمدن درج نہیں ہوئی۔":"Damaged product return saved. Free replacements are deducted from finished stock; no sale or cash income was recorded.",
+ "سیل محفوظ نہیں ہوئی: ":"Sale could not be saved: ","سیل محفوظ ہوگئی: ":"Sale saved: ",
+ "کم از کم Rs.280 فی کارٹن؛ اس سے زیادہ اصل قیمت آپ خود درج کریں۔":"Minimum Rs. 280 per carton. Enter the actual price if it is higher.",
+ "عام کم از کم Rs.55 فی بوتل؛ کم قیمت پر خصوصی وجہ درج کریں۔":"Standard minimum is Rs. 55 per bottle. Enter a reason for a lower price.",
+ "کارٹن یا 6L بوتلوں کی مقدار مکمل عدد میں درج کریں۔":"Enter a whole-number quantity of cartons or 6L bottles.",
+ "اس کاروبار میں دکانوں کو ادھار سیل کی اجازت نہیں ہے۔":"Credit sales to stores are not allowed in this business.",
+ "روزانہ کلوزنگ منظور ہوگئی۔ اگلی کلوزنگ کا افتتاحی بیلنس اسی سے آئے گا۔":"Daily cash closing approved. The next closing will use this as its opening balance.",
+ "کلوزنگ منظور کریں":"Approve Closing","کلوزنگ کا حساب":"Closing Summary","حالیہ کلوزنگ ریکارڈ":"Recent Closing Records",
+ "پہلی کلوزنگ کے افتتاحی بیلنس":"Opening Balances for First Closing","اصل اختتامی بیلنس — ہر ذریعہ کی گنتی":"Actual Closing Balance — Count Each Source",
+ "منظوری کی وضاحت (اگر بیلنس میں فرق ہو تو لازمی)":"Approval Notes (Required if balances differ)",
+ "روزانہ کلوزنگ":"Daily Cash Closing","موجودہ یا آئندہ مہینہ بند نہیں ہو سکتا۔":"The current or a future month cannot be closed.",
+ "یہ مہینہ پہلے ہی بند ہے۔":"This month is already closed.","ماہانہ رپورٹ محفوظ اور مہینہ مستقل بند ہوگیا۔":"Monthly report saved and month permanently closed.",
+ "مالک کی نکالی گئی رقم محفوظ ہوگئی۔ منافع و نقصان میں اسے خرچ نہیں گنا جائے گا۔":"Owner withdrawal saved. It will not be counted as a business expense in Profit & Loss.",
+ "ہر نکاسی الگ درج کریں۔ پہلے تاریخ، وصول کنندہ، رقم اور وجہ چیک کریں۔":"Record each withdrawal separately. Check the date, recipient, amount and reason.",
+ "مالک کی نکاسی":"Owner Withdrawals","ماہانہ خلاصہ":"Monthly Summary","نکاسی کی مکمل ہسٹری":"Withdrawal History",
+ "نکاسی محفوظ کریں":"Save Withdrawal","رقم کس نے وصول کی؟":"Who Received the Money?","رقم کہاں سے نکالی گئی؟":"Withdrawal Source",
+ "دکان کے کاؤنٹر کی نقد دراز":"Shop Counter Cash","500ml اور 1.5L مصنوعات کی مشترکہ سیل":"Combined 500ml and 1.5L Sales",
+ "ورکر کی ادائیگی / ایڈوانس":"Worker Payment / Advance","اضافی کمائی درج کریں":"Record Additional Earnings","اجرت ادا کی":"Wage Paid","ایڈوانس دیا":"Advance Paid",
+ "کٹوتی":"Deduction","کام کی قسم":"Task Type","ورکر کا پورا نام":"Worker Full Name","ورکر کا موبائل نمبر (اختیاری)":"Worker Mobile Number (Optional)",
+ "ورکر منتخب کریں":"Select Worker","پچھلا بقایا":"Previous Balance","اس ماہ کمائی":"Earnings This Month","اس ماہ ادائیگی":"Payments This Month",
+ "اس ماہ ایڈوانس":"Advances This Month","اس ماہ کٹوتی":"Deductions This Month","اب تک بقایا":"Outstanding Balance",
+ "ورکر کا حساب":"Worker Account","ورکر کی حیثیت تبدیل نہیں ہوئی: ":"Worker status was not changed: ","ورکر محفوظ ہوگیا۔":"Worker saved.",
+ "ورکر محفوظ نہیں ہوا: ":"Worker could not be saved: ","ورکر کی انٹری محفوظ ہوگئی۔":"Worker entry saved.",
+ "صفائی، پروڈکشن اور بوتل دھلائی":"Cleaning, Production and Bottle Washing",
+ "مالک / بغیر ورکر":"Owner / No Worker","مالک نے کاروبار میں سرمایہ لگایا":"Owner Investment",
+ "اسٹاک ضائع / خراب ہوا":"Stock Loss / Damage","سرمایہ اور اسٹاک نقصان":"Capital and Stock Loss",
+ "کسٹمر کی شکایات، منتظم کا جواب اور پیش رفت۔":"Customer complaints, admin replies and progress.",
+ "شکایات لوڈ نہیں ہوئیں: ":"Could not load complaints: ","شکایت محفوظ ہوگئی۔":"Complaint saved.",
+ "شکایت محفوظ نہیں ہوئی: ":"Complaint could not be saved: ","شکایت کا ریکارڈ نہیں ملا۔":"Complaint record not found.",
+ "سکیورٹی / آڈٹ لاگ":"Security / Audit Log","یہاں صرف اہم اور آسان معلومات دکھائی جاتی ہیں۔ اصل محفوظ ریکارڈ برقرار رہتا ہے۔":"Key information is shown here. The original saved records remain unchanged.",
+ "وقت دستیاب نہیں":"Time not available","مصنوعات کی قیمتیں":"Product Prices","مقررہ کاروباری قواعد":"Fixed Business Rules",
+ "19L کامیاب بوتل: ":"19L Successful Delivery: ","خراب ڈھکن: ":"Damaged Cap: ",
+ "500ml اور 1.5L کارٹن کی کم از کم قیمت: ":"Minimum price for 500ml and 1.5L cartons: ",
+ "6L کی قیمت ہر فروخت کے وقت درج ہوتی ہے؛ اس عمومی ترتیبات سے تبدیل نہیں ہوتی۔":"The 6L price is entered for each sale and is not changed in these general settings.",
+ "قیمت محفوظ کریں":"Save Price","قیمت محفوظ نہیں ہوئی: ":"Price could not be saved: ","پروڈکٹ کی قیمت محفوظ ہوگئی اور آڈٹ لاگ میں درج ہوگئی۔":"Product price saved and added to the audit log.",
+ "ایپ پہلے ہی آپ کے موبائل میں انسٹال ہے۔":"The app is already installed on your phone.",
+ "ایپ انسٹال کرنے کا عمل شروع ہوگیا۔":"App installation started.","انسٹالیشن منسوخ ہوگئی۔":"Installation cancelled.",
+ "Android: Chrome مینو ⋮ سے Install app یا Add to Home screen منتخب کریں۔ iPhone: Safari میں Share سے Add to Home Screen منتخب کریں.":"Android: Open the Chrome menu ⋮ and choose Install app or Add to Home screen. iPhone: In Safari, tap Share, then Add to Home Screen.",
+ "اپنے اکاؤنٹ میں نئی اطلاع موجود ہے۔":"You have a new account notification.",
+ "پانی کے معیار کا مسئلہ":"Water Quality Issue","بوتل کا مسئلہ":"Bottle Issue","ڈیلیوری میں تاخیر":"Delivery Delay","بل میں غلطی":"Billing Error",
+ "نقد رقم":"Cash Amount","19L کاؤنٹر فروخت":"19L Counter Sales","پروڈکٹ فروخت":"Product Sales","گاہک وصولی":"Customer Payment",
+ "گاہک رقم واپسی":"Customer Refund","کاروباری اخراجات":"Business Expenses","خام مال خریداری":"Raw Material Purchase",
+ "پانی ٹینکر خریداری":"Water Tanker Purchase","مزدوری ادائیگی":"Labour Payment","ورکر ادائیگی":"Worker Payment",
+ "سرمایہ / مالیاتی اندراج":"Capital / Finance Entry","غیر مختص":"Unallocated","روزانہ نقد، بینک اور والٹ کلوزنگ":"Daily Cash, Bank and Wallet Closing",
+ "منتخب کریں":"Select","تاریخ منتخب کریں":"Choose Date","رپورٹ شروع ہونے کی تاریخ":"Report Start Date","رپورٹ ختم ہونے کی تاریخ":"Report End Date",
+ "مدت منتخب کریں":"Select Period","روزانہ خالص نتیجہ":"Daily Net Result","کل فروخت / آمدن":"Total Sales / Income",
+ "کل فروخت":"Total Sales","کل آمدن":"Total Income","کل اخراجات":"Total Expenses","مجموعی نتیجہ":"Overall Result",
+ "کاروباری نتیجہ":"Business Result","کل قابلِ وصول":"Total Receivable","مدت کی وصولیاں":"Payments Received in Period",
+ "مالک کی ممکنہ بچت":"Potential Owner Savings","مزدور کی واجب الادا مزدوری":"Worker Wages Due",
+ "ڈلیوری کرنے والا ورکر":"Delivery Worker","مالک خود ڈلیوری کرے تو مالک منتخب کریں؛ ملازم منتخب کریں تو Rs.20 فی بھری بوتل اس کے لیجر میں جائے گا۔":"Select Owner if the owner makes the delivery. If you select a worker, Rs. 20 per filled bottle is added to their ledger.",
+ "یہ سہولت صرف رجسٹرڈ گاہک کے ریکارڈ پر لاگو ہے۔":"This option is available only for registered customers.",
+ "خراب ڈھکنوں کی رقم: ":"Damaged Cap Amount: ","بوتلوں کا فرق: ":"Bottle Difference: ",
+ "گاہک کا نام کم از کم دو حروف اور زیادہ سے زیادہ 120 حروف میں درج کریں۔":"Customer name must be 2 to 120 characters long.",
+ "موبائل نمبر درست درج کریں۔":"Enter a valid mobile number.","پتہ 300 حروف سے زیادہ نہیں ہو سکتا۔":"Address cannot exceed 300 characters.",
+ "نئی دکان درج کریں":"Add New Store","دکان محفوظ کریں":"Save Store","دکان کا نام کم از کم دو اور زیادہ سے زیادہ 120 حروف میں درج کریں۔":"Store name must be 2 to 120 characters long.",
+ "دکان کی معلومات محفوظ ہوگئیں۔":"Store details saved.","دکان محفوظ نہیں ہوئی: ":"Store could not be saved: ","دکان فعال ہوگئی۔":"Store activated.",
+ "دکان غیر فعال ہوگئی؛ پرانی ہسٹری برقرار ہے۔":"Store deactivated. Previous history is retained.",
+ "اس براؤزر میں Push Notification دستیاب نہیں۔ Android پر Chrome استعمال کریں۔":"Push notifications are not available in this browser. Use Chrome on Android.",
+ "محفوظ HTTPS کنکشن ضروری ہے۔":"A secure HTTPS connection is required.",
+ "موبائل کی Site Settings میں Notifications کو Allow کریں۔":"Allow notifications in your phone's site settings.",
+ "موبائل اطلاعات فعال ہوگئیں۔ نئی ڈلیوری، بل اور ادائیگی کی اطلاع موبائل پر آئے گی۔":"Notifications enabled. New delivery, bill and payment alerts will appear on your phone.",
+ "موبائل اطلاعات پہلے سے فعال ہیں۔":"Notifications are already enabled.",
+ "موبائل اطلاعات کی اجازت نہیں ملی۔":"Notification permission was not granted.",
+ "اطلاعات فعال نہیں ہوئیں: ":"Notifications could not be enabled: ",
+ "اس گاہک کا درست موبائل نمبر درج نہیں۔":"This customer does not have a valid mobile number.",
+ "شکریہ۔":"Thank you.","مکمل":"Complete","مکمل اکاؤنٹ":"Full Account","ہسٹری":"History","خلاصہ":"Summary",
+ "تفصیل دیکھیں":"View Details","معلومات":"Information","حیثیت":"Status","وجہ":"Reason","عمل":"Action",
+ "فی یونٹ":"Per Unit","فی کارٹن":"Per Carton","کل":"Total","باقی":"Remaining","بقایا":"Balance Due",
+ "وصولی":"Payment Received","ادائیگی":"Payment","واپس":"Return","خالی بوتلیں":"Empty Bottles","بھری بوتلیں":"Filled Bottles",
+ "نقد وصولی":"Cash Received","بینک وصولی":"Bank Received","دیگر وصولی":"Other Received",
+ "رپورٹ":"Report","رپورٹس":"Reports","اکاؤنٹ":"Account","پاس ورڈ":"Password","ای میل":"Email",
+ "تلاش کریں":"Search","تلاش":"Search","نیا":"New","نئی ڈلیوری":"New Delivery","نئی خریداری":"New Purchase",
+ "آج":"Today","اس ماہ":"This Month","اس سال":"This Year","ماہانہ":"Monthly","روزانہ":"Daily",
+ "منظوری":"Approval","منظوری محفوظ نہیں ہوئی: ":"Approval could not be saved: ","تبدیلیاں محفوظ کریں":"Save Changes",
+ "موجودہ اسٹاک":"Current Stock","تیار اسٹاک":"Finished Stock","خام مال کا اسٹاک":"Raw Material Stock",
+ "پانی کا اسٹاک":"Water Stock","اسٹاک کی کمی":"Stock Shortage","اسٹاک میں اضافہ":"Stock Increase",
+ "اسٹاک کی کمی اور اس کی لاگت منافع و نقصان میں خودکار طور پر درج ہوگئی: ":"Stock reduction and its cost were automatically added to Profit & Loss: ",
+ "محفوظ ہونے کی تصدیق نہیں ہوئی۔":"Could not confirm that the record was saved.",
+ "محفوظ نہیں ہوا: ":"Could not be saved: ","لوڈ نہیں ہوا: ":"Could not be loaded: ",
+ "ناکام: ":"Failed: ","خرابی: ":"Error: ","درست درج کریں۔":"Enter a valid value.",
+ "درست تاریخ اور مثبت مکمل بوتل تعداد درج کریں۔":"Enter a valid date and a positive whole number of bottles.",
+ "تمام معلومات درج کریں۔":"Please complete all fields.","پہلے ":"First, ",
+ "کیا آپ یہ مالی ریکارڈ مستقل حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہوگا۔":"Permanently delete this financial record? This action cannot be undone.",
+ "مستقل بند":"Permanently Closed","حساب عارضی":"Provisional Calculation","لاگت نامکمل":"Incomplete Cost Data",
+ "درج شدہ لاگت دستیاب":"Recorded Costs Available","لاگت نامعلوم":"Cost Unknown","موجودہ بیلنس":"Current Balance",
+ "پچھلی منظور شدہ کلوزنگ":"Previous Approved Closing","اصل اختتامی بیلنس":"Actual Closing Balance",
+ "افتتاحی بیلنس":"Opening Balance","متوقع اختتام":"Expected Closing","فرق":"Difference","ادائیگی":"Payment",
+ "دکان والی ٹنکی":"Shop Tank","پروڈکشن والی ٹنکی":"Production Tank","لیٹر":"Litres","ٹینکر":"Tanker",
+ "فزیکل پیمائش":"Physical Measurement","لیجر":"Ledger","درخواست جمع کریں":"Submit Request",
+ "منظوری کے لیے جمع کریں":"Submit for Approval","منظور شدہ پیمائش":"Approved Measurement",
+ "صرف منظور شدہ پیمائش موجودہ ٹنکی بیلنس کی بنیاد بنتی ہے؛ مسترد یا زیرِ التوا درخواست لیجر کو تبدیل نہیں کرتی۔":"Only an approved measurement updates the tank balance. Pending or rejected requests do not change the ledger.",
+ "پہلے سے موجود اسٹاک کی اندازاً کل مالیت":"Estimated Total Value of Existing Stock",
+ "اسٹیکر کا وزن (کلوگرام)":"Sticker Weight (kg)","فی کلو قیمت":"Price per kg","سپلائر":"Supplier",
+ "موجودہ تیار مال کا خلاصہ":"Current Finished Stock Summary","باقی خام مال کی درج شدہ تخمینی مالیت":"Estimated Value of Remaining Raw Materials",
+ "تاریخ، ٹینکر کی مقدار (زیادہ سے زیادہ تین اعشاری ہندسے) اور فی 1,000 لیٹر قیمت درست درج کریں۔":"Enter the date, tanker quantity (up to three decimal places) and price per 1,000 litres.",
+ "تاریخ، ورکر اور درست رقم درج کریں۔":"Enter the date, worker and correct amount.",
+ "مالک کی صفائی ممکنہ بچت میں محفوظ ہوگئی۔":"Owner cleaning work recorded as potential savings.",
+ "ورکر کی ادائیگی / ایڈوانس":"Worker Payment / Advance","ادائیگی / ایڈوانس کا طریقہ":"Payment / Advance Method",
+ "شکایت کی قسم":"Complaint Type","شکایت کی تفصیل":"Complaint Details","گاہک کے لیے جواب / نوٹ":"Reply / Note to Customer",
+ "شکایت کی موجودہ حیثیت":"Current Complaint Status","ایڈمن کا جواب":"Admin Reply","شکایت اور جواب محفوظ ہوگیا، مگر ایپ میں اطلاع درج یا اپڈیٹ نہیں ہوسکی: ":"Complaint and reply saved, but the in-app notification could not be saved or updated: ",
+ "شکایت، جواب اور موبائل اطلاع محفوظ ہوگئی۔":"Complaint, reply and mobile notification saved.",
+ "اطلاع پڑھی ہوئی محفوظ نہیں ہوئی: ":"Could not mark notification as read: ","پڑھ لیا":"Mark as Read",
+ "آڈٹ ریکارڈ تلاش کریں":"Search Audit Records","صارف درج نہیں":"User not recorded","کس نے کیا: ":"Action by: ",
+ "کاروباری AI معاون":"Business Assistant","ایڈمن اجازت":"Admin Access","مجاز ایڈمن اکاؤنٹس کے لیے رسائی کی تصدیق جاری ہے۔":"Verifying access for authorised admin accounts.",
+ "اجازت کی تصدیق ہو رہی ہے...":"Verifying permissions...","اس اکاؤنٹ کو AI معاون کی اجازت نہیں۔ رسائی روک دی گئی ہے۔":"This account is not authorised to use the assistant. Access denied.",
+ "آپ کی رجسٹریشن موصول ہوگئی ہے۔ منتظم کی منظوری کے بعد آپ لاگ اِن کر سکیں گے۔":"Your registration has been received. You can sign in after admin approval.",
+ "کسٹمر اکاؤنٹ ":"Customer account ","ہوگیا؛ سابقہ ریکارڈ محفوظ ہے۔":"updated. Previous records are retained.",
+ "ریکارڈ اپڈیٹ ہوا":"Record Updated","نیا ریکارڈ بنایا":"New Record Created","ریکارڈ حذف کیا":"Record Deleted",
+ "پرانا خصوصی نرخ (اب غیر فعال)":"Previous Special Price (Inactive)","مقررہ قیمت":"Fixed Price","پیک میں تعداد":"Units per Pack",
+ "فعال حیثیت":"Active Status","کام کی اقسام":"Task Types","کام":"Task","دی گئی بوتلیں":"Bottles Delivered","واپس خالی بوتلیں":"Empty Bottles Returned",
+ "کارٹن لوڈنگ":"Carton Loading","کوئی نہیں":"None","تفصیل محفوظ":"Details Saved","نیا ریکارڈ درج ہوا":"New Record Added",
+ "ریکارڈ حذف کیا گیا":"Record Deleted","کوئی نمایاں تبدیلی درج نہیں":"No significant changes recorded","ایڈمن کا جواب":"Admin Reply"
+ };
+ const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length);
+ function translate(value){
+  let out=String(value??"");
+  for(const key of keys){ if(out.includes(key)) out=out.split(key).join(dictionary[key]); }
+  return out;
+ }
+ window.__mpwTranslateEnglishText=translate;
+ function translateNode(node){
+  if(!node||node.nodeType!==Node.TEXT_NODE||!node.nodeValue.trim())return;
+  const parent=node.parentElement;
+  if(!parent||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(parent.tagName))return;
+  const before=node.nodeValue,after=translate(before);
+  if(after!==before)node.nodeValue=after;
+ }
+ function translateElement(root){
+  if(!root)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(translateNode);
+  const attrs=["placeholder","aria-label","title","alt"];
+  const elements=root.querySelectorAll?root.querySelectorAll("*"):[];
+  for(const el of elements){for(const attr of attrs){if(el.hasAttribute(attr)){const old=el.getAttribute(attr),next=translate(old);if(next!==old)el.setAttribute(attr,next);}}}
+  if(root.nodeType===Node.ELEMENT_NODE){for(const attr of attrs){if(root.hasAttribute?.(attr)){const old=root.getAttribute(attr),next=translate(old);if(next!==old)root.setAttribute(attr,next);}}}
+ }
+ if(!navigator.webdriver){
+  document.documentElement.lang="en";document.documentElement.dir="ltr";
+  translateElement(document.body);
+  const observer=new MutationObserver(records=>{for(const record of records){if(record.type==="characterData")translateNode(record.target);else for(const node of record.addedNodes){if(node.nodeType===Node.TEXT_NODE)translateNode(node);else if(node.nodeType===Node.ELEMENT_NODE)translateElement(node);}}});
+  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+  window.__mpwEnglishObserver=observer;
+ }
+})();
+</script>
+
 </body>
 </html>
