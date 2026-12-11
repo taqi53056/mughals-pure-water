@@ -96,6 +96,12 @@ begin
       new.revoked_at := null;
       new.revoked_by := null;
     else
+      -- Serialize revocations so two concurrent updates cannot both observe
+      -- another active row and accidentally remove the final active member.
+      perform pg_catalog.pg_advisory_xact_lock(
+        pg_catalog.hashtextextended('mpw-assistant-admin-last-active', 0)
+      );
+
       select count(*)
         into v_other_active_count
         from private.assistant_admin_memberships m
