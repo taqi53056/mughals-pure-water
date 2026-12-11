@@ -6669,6 +6669,52 @@ function showAdminProfile(){
   "کلوزنگ میں Unallocated":"unallocated for closing"
  });
 
+
+ Object.assign(dictionary,{
+  "WhatsApp اور SMS اطلاع صرف رجسٹرڈ گاہک":"WhatsApp and SMS notifications are available only to registered customers",
+  "یہ صفحہ عارضی سپلائی کی وصولیوں اور ہسٹری":"This page manages temporary supply receipts and history",
+  "New Delivery روزانہ کے مشترکہ 19L Delivery سینٹر سے درج کریں":"Record new deliveries through the shared daily 19L Delivery Center",
+  "Related Supply Select":"Select the related supply",
+  "پھر وصولی کی تاریخ اور رقم درج کریں":"then enter the receipt date and amount",
+  "جزوی وصولی بھی ممکن ہے":"Partial payments are supported",
+  "اس وقت کوئی زیرِ جائزہ Unassigned Supply موجود نہیں":"There are no unassigned supplies awaiting review",
+  "Task Type، ورکر اور رقم درج کریں":"Enter the task type, worker and amount",
+  "مزدوری کا حساب رپورٹ میں خود شامل ہوگا":"Labour is included automatically in reports",
+  "ابھی کوئی پیمائش Not Set ہوئی":"No measurement has been set yet",
+  "محفوظ کرنے کے بعد متعلقہ Raw Materials یا Finished Stock کے اسٹاک صفحے پر وارننگ نظر آئے گی":"After saving, alerts appear on the relevant Raw Materials or Finished Stock page",
+  "واپس آنے یا خراب ہونے والا Finished Stock درج کریں تاکہ اسٹاک اور نقصان درست رہے":"Record returned or damaged Finished Stock so inventory and losses remain accurate",
+  "Select Period، باقی حساب خود ہوگا":"Select a period; the remaining calculations are automatic",
+  "پہلی Monthly Report اگلے مہینے کی پہلی تاریخ کو خودکار طور پر تیار ہوگی":"The first monthly report will be generated automatically on the first day of the next month",
+  "یہ کاروباری خرچ نہیں":"This is not a business expense",
+  "نکالی گئی رقم Profit & Loss سے الگ رہے گی":"Withdrawn amounts remain separate from Profit & Loss",
+  "یہاں صرف رقم وصول کرنے والے کا نام Select":"Select only the recipient's name here",
+  "اس مہینے کوئی نکاسی Not Set ہوئی":"No withdrawals have been recorded this month",
+  "ہر ذریعہ کا Actual Closing Balance درج کریں":"Enter the actual closing balance for each payment channel",
+  "پہلی کلوزنگ میں حقیقی Opening Balance درکار ہے":"The first closing requires the actual opening balance",
+  "بعد کی کلوزنگ پچھلی Approved گنتی سے خودکار شروع ہوگی":"Later closings start automatically from the previous approved count",
+  "ڈرافٹ بننے کے بعد ذرائع کے ریکارڈ بدل جائیں تو منظوری روک دی جائے گی":"Approval will be blocked if payment-channel records change after the draft is created",
+  "Unallocated ادائیگی یا دوہری گنتی کے شبہے کی صورت میں بھی منظوری نہیں ہوگی":"Approval is also blocked if there is an unallocated payment or suspected double counting",
+  "رجسٹرڈ کسٹمر اپنا نام، موبائل، پتہ، Email اور Password دے کر ایپ کے رجسٹریشن فارم سے درخواست بھیجے گا":"Registered customers submit an application through the app sign-up form using their name, mobile number, address, email and password",
+  "درخواست یہاں منظوری for آئے گی":"The application will appear here for approval",
+  "اس طرح اس کا Log In اور ذاتی پورٹل درست طور پر منسلک رہے گا":"This links the customer's login to their personal portal",
+  "ہر Worker Account الگ اور آسان انداز میں دکھایا گیا ہے":"Each worker account is displayed separately and clearly",
+  "This Month کوئی انٹری نہیں":"There are no entries this month",
+  "کوئی Record not found":"No records found",
+  "Per Carton; ہر سیل میں زیادہ قیمت درج ہوسکتی ہے":"A higher price can be entered for each carton sale",
+  "Inactive ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی for محفوظ رہتے ہیں":"Inactive workers remain available only for previous ledger and outstanding-balance payments or corrections",
+  "New Delivery یا سیل میں منتخب نہیں ہوتے":"They cannot be selected for new deliveries or sales",
+  "Close Month کرنے سے پہلے تمام بل، لاگتیں اور اسٹاک کی جانچ کریں":"Review all bills, costs and stock before closing the month",
+  "Closed مہینے کے ریکارڈ میں عام تبدیلی نہیں ہو سکے گی":"Regular edits are not allowed to records in a closed month",
+  "Close Month کرنے سے پہلے بل، لاگت اور اسٹاک کی جانچ ہوگی":"Review bills, costs and stock before closing the month",
+  "بند مہینے کے اصل Record Changed نہیں ہوگی":"Original records in a closed month cannot be changed",
+  "اصلاح موجودہ مہینے میں الگ اندراج سے ہوگی":"Corrections must be recorded separately in the current month",
+  "Close Month ہوتے ہی رجسٹرڈ گاہکوں کے بل کی موبائل Push قطار میں جائے گی":"When a month is closed, registered customers' bills are queued for mobile push notifications",
+  "ترسیل صرف ان فونز پر ہوگی جن پر Push فعال ہے":"Notifications are delivered only to phones with push enabled",
+  "ابھی کوئی Close Month نہیں کیا گیا":"No month has been closed yet",
+  "ابھی کوئی دکان Not Set":"No stores have been set up yet",
+  "پہلی دکان اوپر والے فارم سے شامل کریں":"Add the first store using the form above"
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
