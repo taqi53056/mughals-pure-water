@@ -1061,6 +1061,26 @@ html[lang="en"] #adminBottomNav{direction:rtl!important}
 html[lang="en"] #adminBottomNav button{direction:ltr!important}
 html[lang="en"] input,html[lang="en"] textarea,html[lang="en"] select{direction:ltr!important;text-align:left!important}
 html[lang="en"] .admin-quick-results{right:0;left:0}
+
+/* English-first layout: neutralize the remaining RTL-only module accents. */
+html[lang="en"] #moduleBody h3,
+html[lang="en"] #moduleTable h3{
+  padding-right:0!important;
+  padding-left:10px!important;
+  border-right:0!important;
+  border-left:3px solid var(--gold)!important;
+}
+html[lang="en"] .module-intro{
+  border-right:1px solid #e3eae2!important;
+  border-left:4px solid #c4a15b!important;
+}
+html[lang="en"] #adminPanel #homeTiles .tile,
+html[lang="en"] #adminPanel .admin-module-filter button,
+html[lang="en"] .admin-quick-results button,
+html[lang="en"] #app .copilot-drawer>button{
+  text-align:start!important;
+}
+
 </style>
 
 </head>
