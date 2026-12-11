@@ -245,6 +245,7 @@ set search_path to ''
 as $function$
   select coalesce(
     auth.uid() is not null
+    and public.is_admin()
     and exists (
       select 1
         from private.assistant_admin_memberships m
@@ -364,7 +365,7 @@ comment on table private.assistant_admin_memberships is
 comment on table private.assistant_admin_membership_audit is
   'Private append-only audit trail for Copilot administrator grants, revocations, and reactivations.';
 comment on function public.is_assistant_admin() is
-  'Returns whether auth.uid() currently has active Copilot membership. Safe boolean gate; does not grant access to assistant data.';
+  'Returns whether auth.uid() is both a current app administrator and an active Copilot member. Safe boolean gate; does not grant access to assistant data.';
 comment on function public.assistant_get_management_dashboard(date,date) is
   'Admin-Copilot-only read wrapper. Rechecks current assistant membership before calling the existing management dashboard.';
 comment on function public.assistant_get_finished_stock_summary() is
