@@ -44,8 +44,8 @@ export function isStockQuestion(text: string): boolean {
 }
 
 export function isMonthlyReportQuestion(text: string): boolean {
-  return /\b(profit|p&l|monthly review|monthly report|business review|this month report|current month report|last month report|previous month report|is mahine ki report|iss mahine ki report|munafa|munafah|hisab|mahine ka hisab|pichlay mahine|pichle mahine|guzishta mahine)\b/.test(text) ||
-    /(منافع|ماہانہ رپورٹ|ماہانہ جائزہ|کاروباری رپورٹ|اس ماہ کی رپورٹ|اس مہینے کی رپورٹ|اس مہینے کا حساب|پچھلے مہینے کی رپورٹ|پچھلے ماہ کی رپورٹ|گزشتہ ماہ کی رپورٹ|گزشتہ مہینے کی رپورٹ)/.test(text);
+  return /\b(profit|p&l|monthly review|monthly report|business review|business summary|report|account|accounts|cash flow|cash movement|cash outflow|collections|receivables|payables|withdrawals|income|expenses|last month|previous month|this month|current month|is mahine|iss mahine|is mahiny|iss mahiny|is mahina|current mahina|pichlay mahine|pichle mahine|guzishta mahine|wasooli|wusooli|baqaya|wajibat|nikasi|aamdani|kharcha|kharchay|hisab|hisab kitab|mahine ka hisab|munafa|munafah)\b/.test(text) ||
+    /(منافع|ماہانہ رپورٹ|ماہانہ جائزہ|کاروباری رپورٹ|کاروباری حساب|اس ماہ کی رپورٹ|اس مہینے کی رپورٹ|اس مہینے کا حساب|پچھلے مہینے کی رپورٹ|پچھلے ماہ کی رپورٹ|گزشتہ ماہ کی رپورٹ|گزشتہ مہینے کی رپورٹ|وصولی|وصولیاں|بقایا|واجبات|نکاسی|نقدی|نقدی کی حرکت|کیش فلو|آمدن|اخراجات|حساب کتاب|مالیاتی|مالی رپورٹ)/.test(text);
 }
 
 export function resolveRequestedMonth(text: string, now = new Date()) {
