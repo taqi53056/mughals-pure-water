@@ -2612,13 +2612,13 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     const originalPushStatus = window.updateCustomerPushStatus;
     const originalNotifications = window.loadCustomerNotifications;
     const originalComplaints = window.loadCustomerComplaints;
-    let customerPortalRows = {};
+    window.__customerPortalRows = {};
     const makeQuery = table => {
       let query;
       query = new Proxy({}, {
         get(_target, property) {
           if (property === "then") {
-            const rows = customerPortalRows[table] || [];
+            const rows = window.__customerPortalRows[table] || [];
             return (resolve, reject) => Promise.resolve({ data: rows, error: null, count: rows.length }).then(resolve, reject);
           }
           if (property === "maybeSingle" || property === "single") return async () => ({ data: null, error: null });
@@ -2681,7 +2681,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         };
         await loadCustomerPanel();
         const emptyState = collectPortalState();
-        customerPortalRows = {
+        window.__customerPortalRows = {
           customer_monthly_bills: [{
             bill_month: "2026-11", bottles_19l: 4, bottle_amount: 400, damaged_caps: 1, cap_amount: 10,
             previous_balance: 50, payments: 100, advance_used: 0, closing_advance: 0, current_due: 360
