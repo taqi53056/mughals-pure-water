@@ -189,3 +189,42 @@ The assistant should be a controlled operational copilot with five modes:
 
 ### Product acceptance test
 A non-admin must be unable to discover, call, or retrieve any assistant function or data even by manually crafting HTTP requests. An admin must be able to ask a read-only question and get a source-grounded answer; any write must remain a preview until explicit confirmation, pass server-side business validation, and produce one auditable database result. All tests must run on a staging/test dataset, not by inserting fake transactions into production.
+
+
+## Phase 0 SQL authorization audit — first pass (11 December 2026)
+
+Read-only catalog inspection was performed against the connected Supabase project. No schema, function, grant, or business-data changes were made.
+
+### Verified candidate RPCs
+
+| Public RPC | SQL behavior | Authorization result | Assistant decision |
+|---|---|---|---|
+| `get_finished_stock_summary()` | SECURITY INVOKER; empty search_path; calls the private stock-balance helper | Explicitly rejects null auth.uid() and non-admin callers; anon EXECUTE is false | Candidate for read-only stock answers after output/date semantics are validated |
+| `get_owner_work_summary()` | SECURITY INVOKER; empty search_path | Explicitly rejects null auth.uid() and non-admin callers; anon EXECUTE is false | Candidate only after review of owner_id field and calculation semantics; do not expose internal IDs in conversational output |
+| `get_management_dashboard(date,date)` | SECURITY INVOKER public wrapper calls SECURITY DEFINER private implementation | Private implementation independently checks auth.uid() and public.is_admin(); anon EXECUTE is false | Strong candidate for read-only monthly review after report semantics are validated |
+| `list_unregistered_monthly_customer_receipts(bigint)` | SECURITY INVOKER public wrapper calls SECURITY DEFINER private implementation | Private implementation independently checks auth.uid() and public.is_admin(); anon EXECUTE is false | Keep out of the initial generic allowlist; customer-specific receipt detail requires a narrowly scoped intent and data-minimization review |
+
+All four public wrappers have EXECUTE for authenticated, but the underlying functions reject non-admin identities. A non-admin JWT-subject simulation was run against all four public RPCs; each raised insufficient privilege. This was a read-only test and did not modify business data.
+
+### Authorization design issue — must resolve before implementation
+
+The current `public.is_admin()` function is SECURITY INVOKER, uses an empty search_path, and returns true only for three hard-coded Auth UUIDs. The `public.profiles` table separately contains a `role` column, but the current admin function does not consult it. Its SELECT policy also references `is_admin()`.
+
+This is a mismatch with the product requirement that admin revocation take effect immediately through an authoritative, revocable server-side membership source. Changing a profile role alone will not revoke access while `is_admin()` remains a hard-coded UUID allowlist. Do not assume the profile role is authoritative today. Before building the assistant endpoint, design and test one central database-backed admin membership check with a safe bootstrap/revocation path, then make all assistant reads and writes call it on every request. Do not weaken existing RLS or make client-supplied profile fields authoritative.
+
+### Functions explicitly excluded from the read-only allowlist
+
+- `calculate_customer_bill(bigint,date)` returns void and INSERTs/UPSERTs a monthly bill. It is a write operation despite its calculation name. It checks admin status, but must never be called by the read-only assistant.
+- `close_business_month(...)` is a month-close workflow and delegates to a private function. It is not a read-only report and remains outside assistant scope.
+- `build_business_monthly_report(date,date)` and its legacy implementation are SECURITY DEFINER report builders with no direct EXECUTE for anon or authenticated. The dashboard's protected private function calls the report builder internally. Do not expose the report builder directly.
+- Existing authenticated RPC inventory also includes numerous transaction-writing functions. None may be exposed to the assistant merely because it is callable by authenticated users; each needs separate authorization, validation, idempotency, audit, and business-invariant review.
+- The private helper `mpw_shop_water_balance_as_of(date)` is SECURITY DEFINER and has no admin check in its body; authenticated EXECUTE is false and it is currently an internal helper. Keep it private and do not grant direct execution.
+
+### First-pass read-only allowlist proposal
+
+Subject to semantic comparison against the existing admin screens and the admin-membership remediation above:
+1. `get_management_dashboard(date,date)` for monthly P&L, receivables, payables, recorded collections/outflows, and explicit estimate/quality flags.
+2. `get_finished_stock_summary()` for finished stock only.
+3. `get_owner_work_summary()` only if the owner-work feature is intentionally included, with internal identifiers removed from the assistant response.
+
+Do not add customer-specific receipt listings, raw table reads, customer personal data, or any write RPC to the first allowlist. No Edge Function or assistant UI has been implemented yet.
