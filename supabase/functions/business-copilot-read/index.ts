@@ -222,10 +222,26 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(400, { error: "Invalid request" }, origin);
   }
 
+  const { data: requestSlot, error: rateLimitError } =
+    await userClient.rpc("claim_assistant_request_slot");
+  if (rateLimitError) {
+    console.error("Copilot rate-limit check failed", rateLimitError.code || "unknown");
+    return jsonResponse(503, { error: "Assistant service unavailable" }, origin);
+  }
+  if (requestSlot === "forbidden") {
+    return jsonResponse(403, { error: "Forbidden" }, origin);
+  }
+  if (requestSlot === "rate_limited") {
+    return jsonResponse(429, { error: "Too many requests. Please wait one minute." }, origin);
+  }
+  if (requestSlot !== "allowed") {
+    return jsonResponse(503, { error: "Assistant service unavailable" }, origin);
+  }
+
   const text = normalizeText(input.text);
 
   if (isStockQuestion(text)) {
-    const { data, error } = await userClient.rpc("get_finished_stock_summary");
+    const { data, error } = await userClient.rpc("assistant_get_finished_stock_summary");
     if (error) {
       console.error("Finished stock report failed", error.code || "unknown");
       return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
@@ -234,7 +250,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(200, {
       status: "answer",
       intent: "finished_stock",
-      source: "get_finished_stock_summary",
+      source: "assistant_get_finished_stock_summary",
       as_of_date: `${asOf.year}-${pad2(asOf.month)}-${pad2(asOf.day)}`,
       time_zone: TIME_ZONE,
       data,
@@ -249,7 +265,7 @@ Deno.serve(async (req: Request) => {
       ), origin);
     }
 
-    const { data, error } = await userClient.rpc("get_management_dashboard", {
+    const { data, error } = await userClient.rpc("assistant_get_management_dashboard", {
       p_month_start: period.start,
       p_month_end: period.end,
     });
@@ -260,7 +276,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(200, {
       status: "answer",
       intent: "monthly_business_review",
-      source: "get_management_dashboard",
+      source: "assistant_get_management_dashboard",
       period,
       time_zone: TIME_ZONE,
       data,
