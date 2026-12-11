@@ -1412,12 +1412,23 @@ try {
     if (adminNavigation.missing || !adminNavigation.moduleOpen || !adminNavigation.moduleVisible) {
       failures.push("Admin module navigation state did not activate correctly");
     }
-    if (viewport.width <= 699 && adminNavigation.tileDisplay !== "none") {
-      failures.push("Mobile admin tile grid should hide while a module is open");
+    if (adminNavigation.tileDisplay !== "none") {
+      failures.push("Module workspace should hide the module catalogue on every viewport");
     }
-    if (viewport.width >= 1100 &&
-        (adminNavigation.tileDisplay === "none" || adminNavigation.tilePosition !== "sticky")) {
-      failures.push("Desktop admin navigation rail should remain visible and sticky");
+    const shellNavigation = await page.evaluate(() => {
+      setAdminView("home");
+      const home = document.querySelector("#adminPanel")?.dataset.view === "home";
+      showAdminModules();
+      const modules = document.querySelector("#adminPanel")?.dataset.view === "modules" &&
+        getComputedStyle(document.querySelector("#homeTiles")).display !== "none";
+      setAdminView("ai");
+      const ai = document.querySelector("#adminPanel")?.dataset.view === "ai" &&
+        document.querySelector("#adminBottomNav") &&
+        document.querySelector("#adminBottomNav [data-admin-tab=ai]");
+      return {home,modules,ai};
+    });
+    if (!shellNavigation.home || !shellNavigation.modules || !shellNavigation.ai) {
+      failures.push("Compact app navigation did not switch between Home, Modules and AI");
     }
 
     const copilotUi = await page.evaluate(async () => {
@@ -1489,13 +1500,13 @@ try {
           }
         };
         await businessCopilotModule();
-        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton"));
-        document.querySelector(".copilot-menu-button")?.click();
-        const menuOpens = !document.querySelector("#copilotDrawer")?.classList.contains("hidden");
-        document.querySelector("#copilotDrawer button:nth-of-type(3)")?.click();
+        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && document.querySelector("#copilotVoiceButton"));
+        const cleanAiWorkspace = !document.querySelector(".copilot-chat-header") &&
+          !document.querySelector(".copilot-prompt-grid") &&
+          document.querySelector("#copilotWelcome")?.textContent.includes("کاروبار کے کس حصے");
+        showCopilotView("settings");
         const settingsPageWorks = !document.querySelector("#copilotSettingsView")?.classList.contains("hidden");
-        document.querySelector(".copilot-menu-button")?.click();
-        document.querySelector("#copilotDrawer button:nth-of-type(4)")?.click();
+        showCopilotView("profile");
         const profilePageWorks = !document.querySelector("#copilotProfileView")?.classList.contains("hidden");
         showCopilotView("chat");
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
@@ -1519,7 +1530,7 @@ try {
           !document.querySelector("#copilotWelcome")?.classList.contains("is-dismissed");
         return {
           formVisible,
-          menuOpens,
+          cleanAiWorkspace,
           settingsPageWorks,
           profilePageWorks,
           newChatWorks,
@@ -1538,7 +1549,7 @@ try {
         if (app) app.dataset.portal = originalPortal;
       }
     });
-    if (!copilotUi.formVisible || !copilotUi.menuOpens || !copilotUi.settingsPageWorks || !copilotUi.profilePageWorks || !copilotUi.newChatWorks ||
+    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.settingsPageWorks || !copilotUi.profilePageWorks || !copilotUi.newChatWorks ||
         !copilotUi.stockRendered || !copilotUi.monthlyRendered || !copilotUi.reportWarningsEscaped ||
         copilotUi.navigationTarget !== "delivery" || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
         copilotUi.membershipChecks < 2) {
