@@ -6489,6 +6489,56 @@ function showAdminProfile(){
   "دکان/خریدار کا نام اور رابطہ":"Store/buyer name and contact details"
  });
 
+
+ Object.assign(dictionary,{
+  "واپس کمپنی کی خالی":"Company Empties Returned","بل کے قابل":"Billable","ڈھکن رقم":"Cap Amount","مالک بچت":"Owner Savings","اصلاح":"Adjustment",
+  "ماہانہ کھاتہ":"Monthly Account","عارضی ادھار — زیرِ وصولی":"Temporary Credit — Outstanding",
+  "اس وقت کوئی زیرِ جائزہ Unassigned Supply موجود نہیں۔":"No unassigned supplies are awaiting review.",
+  "اس وقت کوئی بقایا ادھار نہیں۔":"There is no outstanding temporary credit.",
+  "مکمل وصول شدہ ہسٹری (0)":"Fully Paid History (0)","ابھی کوئی مکمل وصول شدہ سپلائی نہیں۔":"No fully paid supplies yet.",
+  "خودکار حساب":"Automatic Calculation","آج کی 19L سپلائی:":"Today's 19L Supply:","0 بوتلیں = 0 لیٹر":"0 bottles = 0 litres",
+  "آج وصول شدہ Unassigned Supply:":"Unassigned Supply Received Today:","Unassigned Supply کا غیر وصول شدہ بقایا:":"Unpaid Unassigned Supply Balance:",
+  "(آج منہا نہیں ہوگا)":"(Not deducted today)","صرف آج کی مجموعی کاؤنٹر وصولی درج کریں؛ باقی کٹوتیاں ایپ خود کرے گی۔":"Enter today's total counter receipts only; the app calculates all deductions automatically.",
+  "روزانہ Save Payment":"Record Daily Payment","Daily Counter Receipts کا ریکارڈ":"Daily Counter Receipts History",
+  "پرانے ریکارڈ محفوظ ہیں۔ پرانی تاریخ کا نیا خودکار حساب درج کرنے for تاریخ منتخب کرکے آج کی مجموعی وصولی دوبارہ درج کریں۔":"Previous records are retained. To calculate a past date, select that date and enter the total receipts again.",
+  "صفائی کی مزدوری":"Cleaning Labour","صفائی کی تاریخ":"Cleaning Date","صفائی کرنے والا ورکر":"Cleaning Worker",
+  "صفائی کی مزدوری (روپے)":"Cleaning Labour (PKR)","صفائی کا ریکارڈ Save":"Save Cleaning Record","تیار کی جانے والی پروڈکٹ":"Product to Produce",
+  "مقررہ مزدوری:":"Fixed Labour:","مالک اور ہر مزدور کے تیار کردہ کارٹن":"Cartons Produced by Owner and Each Worker",
+  "+ ایک اور مزدور شامل کریں":"+ Add Another Worker","کل تقسیم شدہ کارٹن:":"Total Cartons Allocated:",
+  "مزدوروں کی اجرت:":"Worker Wages:","فی 1,000 لیٹر ٹینکر کی قیمت":"Tanker Price per 1,000 Litres",
+  "Shop Tank — پرانا لیجر تخمینہ (غیر مصدقہ)":"Shop Tank — Previous Ledger Estimate (Unverified)","0 لیٹر":"0 Litres",
+  "کل درج دستیاب: 0 لیٹر — Recorded Usage: 0 لیٹر":"Total Recorded Available: 0 Litres — Recorded Usage: 0 Litres",
+  "Physical Measurement — منظوری اور مصالحت":"Physical Measurement — Approval & Reconciliation",
+  "فرق = فزیکل مقدار منفی لیجر بیلنس۔ Only an approved measurement updates the tank balance. Pending or rejected requests do not change the ledger.":"Difference = physical quantity minus ledger balance. Only an approved measurement updates the tank balance. Pending or rejected requests do not change the ledger.",
+  "وقت":"Time","ٹنکی":"Tank","فزیکل مقدار":"Physical Quantity","اس وقت لیجر":"Current Ledger","حالت / وجہ":"Status / Reason",
+  "Tanker Purchase اور ابتدائی پانی کی ہسٹری":"Tanker Purchase & Opening Water History","0 عدد":"0 Pieces","6L ڈھکن":"6L Cap",
+  "500ml کارٹن":"500ml Cartons","0 کارٹن":"0 Cartons","1.5L کارٹن":"1.5L Cartons","0 بنڈل":"0 Bundles","ایک بنڈل = 70 کارٹن":"One bundle = 70 cartons",
+  "Finished Stock کی Minimum Quantity":"Finished Stock Minimum Quantity","500ml تیار کارٹن":"Finished 500ml Cartons",
+  "1.5L تیار کارٹن":"Finished 1.5L Cartons","6L تیار بوتل":"Finished 6L Bottles",
+  "محفوظ کرنے کے بعد متعلقہ Raw Materials یا Finished Stock کے اسٹاک صفحے پر وارننگ نظر آئے گی۔":"After saving, alerts appear on the relevant Raw Materials or Finished Stock page.",
+  "وجہ / لنک":"Reason / Link","Damaged Goods کی حیثیت":"Damaged Goods Status",
+  "پہلی Monthly Report اگلے مہینے کی پہلی تاریخ کو خودکار طور پر تیار ہوگی۔":"The first monthly report will be generated automatically on the first day of the next month.",
+  "ابھی Business Capital یا اسٹاک نقصان کا کوئی اندراج موجود نہیں۔ Owner Withdrawals الگ ماڈیول میں دیکھی جا سکتی ہیں۔":"There are no business capital or stock-loss entries yet. Owner withdrawals can be reviewed in their separate module.",
+  "ماہانہ نکاسی":"Monthly Withdrawals","مطلوبہ مہینہ":"Select Month","مہینے کا View Report":"View Monthly Report",
+  "اس مہینے کوئی نکاسی Not Set ہوئی۔":"No withdrawals have been recorded this month.",
+  "وضاحت / نوٹ":"Explanation / Note",
+  "ڈرافٹ بننے کے بعد ذرائع کے ریکارڈ بدل جائیں تو منظوری روک دی جائے گی۔ Unallocated ادائیگی یا دوہری گنتی کے شبہے کی صورت میں بھی منظوری نہیں ہوگی۔":"If payment-channel records change after draft creation, approval will be blocked. Approval is also blocked if there is an unallocated payment or suspected double counting.",
+  "اس تاریخ کا کوئی ڈرافٹ موجود نہیں۔":"No draft exists for this date.","ابھی کوئی کلوزنگ محفوظ نہیں۔":"No closing has been saved yet.",
+  "نئی ادائیگی درج کریں":"Record New Payment","ادائیگی Save":"Save Payment",
+  "اس مہینے کی تاریخ وار ڈلیوری ہسٹری":"Date-wise Delivery History for This Month","Select Customer۔":"Select a Customer.",
+  "اس مہینے کی ادائیگیاں":"Payments This Month","ہر Worker Account الگ اور آسان انداز میں دکھایا گیا ہے۔":"Each worker account is displayed separately and clearly.",
+  "ابھی کوئی ورکر ریکارڈ موجود نہیں۔":"No worker records yet.","This Month کی انٹریاں":"Entries This Month","This Month کوئی انٹری نہیں۔":"No entries this month.",
+  "— مالک:":"— Owner:",
+  "Inactive ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی for محفوظ رہتے ہیں؛ New Delivery یا سیل میں منتخب نہیں ہوتے۔":"Inactive workers remain available only for previous-ledger and outstanding-balance payments or corrections; they cannot be selected for new deliveries or sales.",
+  "ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔":"Admin roles and fixed business rules cannot be changed from this screen. Every price change is saved after confirmation and recorded in the audit log.",
+  "نئی Daily Cash Closing":"New Daily Cash Closing","JazzCash (روپے)":"JazzCash (PKR)","Easypaisa (روپے)":"Easypaisa (PKR)","دیگر (روپے)":"Other (PKR)",
+  "بل نمبر / Additional Details (Optional)":"Invoice Number / Additional Details (Optional)",
+  "— مالک:":"— Owner:","مقررہ مزدوری:":"Fixed Labour:",
+  "صرف آج کی مجموعی 19L Counter وصولی درج کریں۔":"Enter only today's total 19L counter receipts.",
+  "ضروری پروڈکٹ قیمتیں موجود یا فعال نہیں؛ سیل روک دی گئی۔":"Required product prices are missing or inactive. Sale has been blocked.",
+  "ماہانہ کھاتے":"Monthly Accounts","وصولی کا طریقہ":"Payment Method","خالص وصولی":"Net Receipts"
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
