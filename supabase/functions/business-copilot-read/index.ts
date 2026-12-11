@@ -39,10 +39,12 @@ function pad2(value: number): string {
 }
 
 function monthRange(year: number, month: number) {
-  if (!Number.isInteger(year) || year < 2020 || year > 2100 ||
+  if (!Number.isInteger(year) || year < 2020 ||
       !Number.isInteger(month) || month < 1 || month > 12) {
     return null;
   }
+  const today = karachiDateParts();
+  if (year > today.year || (year === today.year && month > today.month)) return null;
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return {
     start: `${year}-${pad2(month)}-01`,
@@ -96,6 +98,35 @@ function resolveRequestedMonth(text: string) {
   }
 
   return null;
+}
+
+async function readBodyLimited(req: Request): Promise<string> {
+  const declaredLength = Number(req.headers.get("Content-Length") || 0);
+  if (declaredLength > MAX_BODY_BYTES) throw new Error("BODY_TOO_LARGE");
+
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new Error("BODY_TOO_LARGE");
+    }
+    chunks.push(value);
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 function clarify(message: string) {
@@ -172,12 +203,11 @@ Deno.serve(async (req: Request) => {
 
   let body: unknown;
   try {
-    const rawBody = await req.text();
-    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+    body = JSON.parse(await readBodyLimited(req));
+  } catch (error) {
+    if (error instanceof Error && error.message === "BODY_TOO_LARGE") {
       return jsonResponse(413, { error: "Request too large" }, origin);
     }
-    body = JSON.parse(rawBody);
-  } catch {
     return jsonResponse(400, { error: "Invalid request" }, origin);
   }
 
