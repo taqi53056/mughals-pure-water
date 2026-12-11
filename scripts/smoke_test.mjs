@@ -967,7 +967,19 @@ const englishTranslationProbe = await englishProbe.evaluate(async () => {
     standaloneLabelTranslated: window.__mpwTranslateEnglishText("بلنگ") === "Billing",
     urduExplanationPreserved: window.__mpwTranslateEnglishText("منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا") === "منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا",
     statusMessageTranslated: window.__mpwTranslateEnglishText("آج منافع و نقصان کی سرگرمی درج نہیں ہوئی") === "No profit and loss activity has been recorded today.",
-    dynamicMessageSpacingTranslated: window.__mpwTranslateEnglishText("ریکارڈ لوڈ نہیں ہوئے: 3") === "Records could not be loaded: 3"
+    dynamicMessageSpacingTranslated: window.__mpwTranslateEnglishText("ریکارڈ لوڈ نہیں ہوئے: 3") === "Records could not be loaded: 3",
+    moduleTitlesTranslated: [
+      ["ماہانہ بل اور ادائیگیاں", "Monthly Billing & Payments"],
+      ["پانی کی خریداری اور ابتدائی اسٹاک", "Water Purchase & Opening Stock"],
+      ["روزانہ کاؤنٹر وصولی", "Daily Counter Receipts"],
+      ["سیل / مال کا اخراج", "Sales & Stock Outflow"],
+      ["خراب مال کی واپسی / مفت متبادل", "Damaged Goods Returns / Free Replacement"],
+      ["مالکان/دیگر وصول کنندگان کی نکاسی", "Owner & Other Recipient Withdrawals"],
+      ["ماہانہ کلوزنگ اور مالی کنٹرول", "Monthly Closing & Financial Controls"],
+      ["ورکر لیجر", "Worker Ledger"],
+      ["اخراجات", "Expenses"],
+      ["آمدن", "Income"]
+    ].every(([source, expected]) => window.__mpwTranslateEnglishText(source) === expected)
   };
 });
 if (englishTranslationProbe.direction !== "ltr" ||
@@ -983,7 +995,8 @@ if (englishTranslationProbe.direction !== "ltr" ||
     !englishTranslationProbe.standaloneLabelTranslated ||
     !englishTranslationProbe.urduExplanationPreserved ||
     !englishTranslationProbe.statusMessageTranslated ||
-    !englishTranslationProbe.dynamicMessageSpacingTranslated) {
+    !englishTranslationProbe.dynamicMessageSpacingTranslated ||
+    !englishTranslationProbe.moduleTitlesTranslated) {
   failures.push("English-first translation must run in a real browser page, including existing text, dynamically added text and placeholders: " + JSON.stringify(englishTranslationProbe));
 }
 await englishProbe.close();
