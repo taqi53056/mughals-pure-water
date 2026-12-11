@@ -79,7 +79,7 @@ function clarify(message: string) {
   };
 }
 
-Deno.serve(async (req: Request) => {
+export async function handleCopilotRequest(req: Request, fetcher: typeof fetch = fetch): Promise<Response> {
   const origin = req.headers.get("Origin");
   if (origin && origin !== APP_ORIGIN) {
     return jsonResponse(403, { error: "Forbidden" }, null);
@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const userClient = createClient(supabaseUrl, publishableKey, {
-    global: { headers: { Authorization: authorization } },
+    global: { headers: { Authorization: authorization }, fetch: fetcher },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
@@ -228,4 +228,6 @@ Deno.serve(async (req: Request) => {
   return jsonResponse(200, clarify(
     "ابھی میں صرف موجودہ تیار مال کا اسٹاک اور مہینے کی انتظامی رپورٹ دکھا سکتا ہوں۔"
   ), origin);
-});
+}
+
+if (import.meta.main) Deno.serve(handleCopilotRequest);
