@@ -126,3 +126,20 @@ Do not enable daily-close submission/approval, tank-measurement approval, owner 
 - Browser-native speech recognition is not a dependable cross-browser foundation for financial entries. Treat it as optional input, not the source of truth.
 - The current working branch already contains staged store, returns, stock alert, tank approval, payment split, and daily closing changes. Keep all of them unmerged and undeployed until their migrations and matching UI are reviewed together.
 - The current branch is not protected by GitHub branch protection. Before production release, configure repository protections and required CI checks if the available GitHub permissions allow it.
+
+
+## Phase 0 source inventory — completed (static scan of working branch)
+
+Repository scan of `index.html` on `app-quality-audit-dec2026` found:
+
+- The app is a single-page HTML/JavaScript PWA using Supabase JS `2.119.2` and the project's publishable key.
+- 29 distinct RPC names are called by the current UI. These include workflows for production, atomic raw-material purchase, product sale/return, unassigned 19L delivery/collection, tank measurement requests, and daily cash close.
+- The UI also contains direct table operations across many business tables, including direct inserts/upserts/updates. These existing paths must **not** be copied into the AI assistant. The assistant must call only RPCs reviewed for authorization, validation, and idempotency; if a workflow has no safe RPC, create and test a dedicated protected RPC before enabling that intent.
+- No `SpeechRecognition`, `webkitSpeechRecognition`, `MediaRecorder`, or AI-provider integration was found in the current app source. There is no existing assistant panel or AI endpoint to reuse.
+- Existing Edge Functions are customer push/notification and customer archival workflows, not general-purpose AI endpoints. The assistant must be a separate, narrowly scoped function.
+- No provider secret or service-role key was found in the fetched HTML source. Continue checking built assets and deployment configuration before release; this static scan alone is not a complete secret audit.
+- The app has an admin-only module router and an existing `is_admin` RPC. Server-side authorization must still be independently enforced in the assistant function; the UI router is not a security boundary.
+
+### Consequence for implementation
+
+Do not wire a language model directly to the existing Supabase client. First create an RPC inventory recording each candidate's exact SQL signature, grants, authorization checks, idempotency behavior, audit coverage, and business invariants. Only then expose a small allowlist. The first working milestone should be read-only, using existing report/query functions; no AI-generated writes should be enabled until this review is complete.
