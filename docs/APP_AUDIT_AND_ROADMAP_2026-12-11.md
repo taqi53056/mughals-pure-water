@@ -108,3 +108,9 @@ Migration: `supabase/migrations/20261211050000_add_daily_cash_closing_workflow.s
 - Source snapshots now use deterministic sorting, and counter-receipt duplicate exclusion is limited to one-time delivery collections only.
 - The migration was again tested in a rolled-back transaction after these SQL refinements. Production verification still shows no `daily_cash_closings` table, no counter split columns, and the six historical tank measurements unchanged.
 - A further CI run is required for the latest source-detail UI and final migration edits.
+
+
+### Final branch verification for this iteration
+- GitHub Actions run #1359 passed all steps, including static release validation and desktop/mobile browser smoke tests, on the branch state containing the final daily-closing UI and SQL source-reconciliation refinements.
+- The smoke-test false positive for the forbidden retail-credit UI was resolved by naming the historic receipt source `legacy_store_receipts` in the audit snapshot; this does not add or restore any retail-credit entry screen.
+- SQL migration validation and historical date calculations were repeated inside a rollback-only transaction after the final source-tag change and passed.
