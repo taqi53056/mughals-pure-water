@@ -237,3 +237,54 @@ A second read-only inspection confirmed that all three UUIDs in `is_admin()` cur
 Therefore the current design is intentionally fixed-admin, not dynamically revocable. The earlier conclusion is strengthened: neither changing a profile role nor deleting a profile is a valid revocation path for the three fixed accounts. This is incompatible with the Copilot acceptance requirement for immediate admin revocation.
 
 **Required remediation before assistant endpoint work:** replace the fixed UUID allowlist with a private, database-backed active-admin membership source; make the central admin predicate check the current authenticated `auth.uid()` against that source on every call; design audited grant/revoke operations with a safe bootstrap and last-admin safeguard; and revise the fixed-admin profile trigger so it no longer blocks an authorized revocation. Keep direct client writes to the membership source revoked, and test that a revoked admin is denied on the very next request without relying on JWT refresh. Preserve the three current admins during migration unless the owner explicitly directs otherwise. This remediation has not been applied.
+
+
+## Phase 0 admin-membership remediation — staged migration (11 December 2026)
+
+A separate migration has been added to the working branch:
+
+`supabase/migrations/20261211060000_add_assistant_admin_membership.sql`
+
+### Scope and isolation
+
+- Creates `private.assistant_admin_memberships` as a revocable allowlist for the AI Business Copilot only.
+- Seeds the same three existing administrator Auth UUIDs, and fails the migration unless all three are present and active.
+- Adds `public.is_assistant_admin()`, which checks the current `auth.uid()` against the active membership row on every call.
+- Leaves `public.is_admin()`, the fixed-admin profile trigger, existing admin roles, customer access, and all current app modules unchanged.
+- No assistant data is returned by the membership check; it returns only a boolean.
+- The private membership and audit tables have RLS enabled and forced, with all direct privileges revoked from `public`, `anon`, and `authenticated`. No membership-management RPC is exposed to client sessions.
+- Membership rows cannot be deleted. Every grant/reactivation/revocation requires a non-empty reason. The audit table is append-only for normal database operations.
+- Revocation is serialized with an advisory transaction lock and cannot remove the final active Copilot administrator through the normal update path.
+- Only the database project owner/operator can manage membership directly in the Supabase SQL editor at this stage. This is intentionally not an assistant feature and not a customer/admin UI capability.
+
+### Owner-operated access revocation (after the migration is reviewed and applied)
+
+Example only — do not run before applying the migration and confirming the target Auth UUID:
+
+```sql
+update private.assistant_admin_memberships
+   set is_active = false,
+       last_change_reason = 'Copilot access revoked by the project owner'
+ where user_id = '<confirmed-auth-user-uuid>'::uuid
+   and is_active;
+```
+
+The trigger stamps the revocation time, enforces the final-active-admin safeguard, and records an audit event. When executed from the SQL editor, `actor_user_id` may be null because there is no end-user JWT in that database session; the audit still records the database session role, timestamp, target user, old/new state, and required reason. A later dedicated owner-controlled management workflow would be needed for human-level actor attribution without trusting client-supplied identities.
+
+Reactivation is similarly an explicit owner operation with a new reason; it does not change the person's app-wide admin status.
+
+### Required verification before applying anywhere
+
+1. Apply only to a disposable staging project first; do not apply to production as part of development.
+2. Verify the migration seeds exactly the three expected accounts and no others.
+3. Verify missing JWT and a real non-admin JWT return false; each seeded admin returns true.
+4. Verify direct SELECT/INSERT/UPDATE/DELETE on both private tables is denied to `authenticated` and `anon`.
+5. Verify `anon` cannot execute `public.is_assistant_admin()`, while authenticated can call it and receives only its own boolean result.
+6. Revoke one seeded Copilot membership in a transaction, confirm the next request for that identity returns false without JWT refresh, then roll back the test.
+7. Verify concurrent revocations cannot remove the final active membership; verify a reason is mandatory and audit rows cannot be updated or deleted by client roles.
+8. Verify the existing `public.is_admin()` and the existing three app administrator workflows are unchanged.
+9. Only after these tests pass, wire the Edge Function to validate the bearer token with Supabase Auth and call `is_assistant_admin()` through a user-scoped client on every request. Do not use service-role bypass for normal assistant operations.
+
+### Current status
+
+The migration is committed to `app-quality-audit-dec2026` but has **not** been applied to the connected database, staging, or production. No live data or schema has changed. The SQL is a staged candidate and still requires independent migration review and staging execution before it can be called production-ready.
