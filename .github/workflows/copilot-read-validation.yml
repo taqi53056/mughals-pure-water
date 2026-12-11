@@ -36,4 +36,4 @@ jobs:
         run: deno check supabase/functions/business-copilot-read/index.ts
 
       - name: Test Urdu and Roman Urdu intent parsing
-        run: deno test supabase/functions/business-copilot-read/intent_test.ts
+        run: deno test --allow-read supabase/functions/business-copilot-read
