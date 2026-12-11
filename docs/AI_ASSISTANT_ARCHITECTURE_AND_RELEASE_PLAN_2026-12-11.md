@@ -228,3 +228,12 @@ Subject to semantic comparison against the existing admin screens and the admin-
 3. `get_owner_work_summary()` only if the owner-work feature is intentionally included, with internal identifiers removed from the assistant response.
 
 Do not add customer-specific receipt listings, raw table reads, customer personal data, or any write RPC to the first allowlist. No Edge Function or assistant UI has been implemented yet.
+
+
+### Follow-up inspection — fixed-admin protection
+
+A second read-only inspection confirmed that all three UUIDs in `is_admin()` currently have matching `profiles.role = 'admin'` rows (three admin profiles and two customer profiles exist). More importantly, the SECURITY DEFINER trigger function `guard_fixed_admin_profiles()` explicitly prevents those three accounts from being demoted or deleted. It also prevents any other account from receiving `role = 'admin'`.
+
+Therefore the current design is intentionally fixed-admin, not dynamically revocable. The earlier conclusion is strengthened: neither changing a profile role nor deleting a profile is a valid revocation path for the three fixed accounts. This is incompatible with the Copilot acceptance requirement for immediate admin revocation.
+
+**Required remediation before assistant endpoint work:** replace the fixed UUID allowlist with a private, database-backed active-admin membership source; make the central admin predicate check the current authenticated `auth.uid()` against that source on every call; design audited grant/revoke operations with a safe bootstrap and last-admin safeguard; and revise the fixed-admin profile trigger so it no longer blocks an authorized revocation. Keep direct client writes to the membership source revoked, and test that a revoked admin is denied on the very next request without relying on JWT refresh. Preserve the three current admins during migration unless the owner explicitly directs otherwise. This remediation has not been applied.
