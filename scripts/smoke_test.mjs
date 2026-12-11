@@ -1617,7 +1617,7 @@ try {
           profilePageWorks,
           newChatWorks,
           stockRendered: stockText.includes("500ml") && stockText.includes("2"),
-          monthlyRendered: monthlyText.includes("نقدی کی خالص حرکت") && monthlyText.includes("Rs 1,234"),
+          monthlyRendered: monthlyText.includes("خالص مالی حرکت (تمام ذرائع)") && monthlyText.includes("تمام ذرائع") && monthlyText.includes("Rs 1,234") && !monthlyText.includes("نقد اخراجات") && !monthlyText.includes("نقدی کی خالص حرکت"),
           reportWarningsEscaped,
           navigationTarget,
           callsOnlyExpectedEndpoint: calls.filter(call => call.type === "function").every(call => call.name === "business-copilot-read"),
