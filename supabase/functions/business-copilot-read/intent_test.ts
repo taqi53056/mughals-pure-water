@@ -85,3 +85,15 @@ Deno.test("does not mistake raw material stock for finished goods stock", () => 
   assert(isStockQuestion(normalizeText("finished goods stock")), "Finished goods stock request was not recognized");
   assert(isStockQuestion(normalizeText("تیار مال کا اسٹاک")), "Urdu finished stock request was not recognized");
 });
+
+Deno.test("recognizes Urdu data-quality and reconciliation questions", () => {
+  const text = normalizeText("پچھلے مہینے کے ریکارڈ کی جانچ اور غلطیاں");
+  assert(isMonthlyReportQuestion(text), "Urdu quality-check request was not recognized");
+  assertRange(resolveRequestedMonth(text, december2026), "2026-11-01", "2026-11-30");
+});
+
+Deno.test("recognizes Roman Urdu business issue and missing-cost questions", () => {
+  const text = normalizeText("last month business issues and missing costs");
+  assert(isMonthlyReportQuestion(text), "Business issues request was not recognized");
+  assertRange(resolveRequestedMonth(text, december2026), "2026-11-01", "2026-11-30");
+});
