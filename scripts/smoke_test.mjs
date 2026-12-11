@@ -125,6 +125,8 @@ for (const required of [
   "async function dailyCashCloseModule()",
   "async function submitDailyCashClose()",
   "async function approveDailyCashClose(id)",
+  "function dailyCashSourceLabel(source)",
+  "اصل مالی اندراجات کی تفصیل",
   'db.rpc("submit_daily_cash_close"',
   'db.rpc("approve_daily_cash_close"',
   'if(name==="dailyCashClose")return dailyCashCloseModule()',
