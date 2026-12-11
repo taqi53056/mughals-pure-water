@@ -1,0 +1,238 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const APP_ORIGIN = "https://taqi53056.github.io";
+const MAX_BODY_BYTES = 4096;
+const MAX_TEXT_LENGTH = 2000;
+const TIME_ZONE = "Asia/Karachi";
+
+function jsonResponse(
+  status: number,
+  body: Record<string, unknown>,
+  origin: string | null,
+): Response {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "Vary": "Origin",
+  });
+  if (origin === APP_ORIGIN) {
+    headers.set("Access-Control-Allow-Origin", APP_ORIGIN);
+    headers.set("Access-Control-Allow-Headers", "authorization, apikey, x-client-info, content-type");
+    headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+  }
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+function karachiDateParts(date = new Date()): { year: number; month: number; day: number } {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const read = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  return { year: read("year"), month: read("month"), day: read("day") };
+}
+
+function pad2(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+function monthRange(year: number, month: number) {
+  if (!Number.isInteger(year) || year < 2020 || year > 2100 ||
+      !Number.isInteger(month) || month < 1 || month > 12) {
+    return null;
+  }
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return {
+    start: `${year}-${pad2(month)}-01`,
+    end: `${year}-${pad2(month)}-${pad2(lastDay)}`,
+  };
+}
+
+function normalizeText(value: string): string {
+  return value
+    .normalize("NFKC")
+    .toLocaleLowerCase("ur-PK")
+    .replace(/[؟?!،,؛;۔]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isStockQuestion(text: string): boolean {
+  return /\b(stock|finished stock|maujooda stock|kitna stock|stock kitna)\b/.test(text) ||
+    /(اسٹاک|تیار مال|موجودہ مال|کتنا مال|کتنا اسٹاک)/.test(text);
+}
+
+function isMonthlyReportQuestion(text: string): boolean {
+  return /\b(profit|p&l|monthly review|monthly report|business review|munafa|munafah|hisab|mahine ka hisab)\b/.test(text) ||
+    /(منافع|ماہانہ رپورٹ|ماہانہ جائزہ|کاروباری رپورٹ|اس ماہ کی رپورٹ|اس مہینے کا حساب)/.test(text);
+}
+
+function resolveRequestedMonth(text: string) {
+  const explicit = text.match(/\b(20\d{2})[-/](0?[1-9]|1[0-2])\b/);
+  if (explicit) return monthRange(Number(explicit[1]), Number(explicit[2]));
+
+  const today = karachiDateParts();
+  const currentMonth = monthRange(today.year, today.month);
+  if (/\b(this month|current month|is mahine|iss mahine|is mahiny|iss mahiny|is mahina|current mahina)\b/.test(text) ||
+      /(اس ماہ|اس مہینے|موجودہ ماہ|اسی مہینے)/.test(text)) {
+    return currentMonth;
+  }
+
+  if (/\b(last month|previous month|pichlay mahine|pichle mahine|guzishta mahine|pichlay mahiny|pichle mahiny)\b/.test(text) ||
+      /(گزشتہ ماہ|پچھلے ماہ|پچھلے مہینے|گزشتہ مہینے)/.test(text)) {
+    const previous = new Date(Date.UTC(today.year, today.month - 2, 1));
+    return monthRange(previous.getUTCFullYear(), previous.getUTCMonth() + 1);
+  }
+
+  return null;
+}
+
+function clarify(message: string) {
+  return {
+    status: "needs_clarification",
+    message,
+    supported_examples: [
+      "اس مہینے کا منافع",
+      "پچھلے مہینے کی رپورٹ",
+      "موجودہ تیار مال کا اسٹاک",
+      "December 2026 profit",
+    ],
+  };
+}
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("Origin");
+  if (origin && origin !== APP_ORIGIN) {
+    return jsonResponse(403, { error: "Forbidden" }, null);
+  }
+  if (req.method === "OPTIONS") {
+    if (origin !== APP_ORIGIN) return jsonResponse(403, { error: "Forbidden" }, null);
+    return new Response("ok", {
+      headers: {
+        "Access-Control-Allow-Origin": APP_ORIGIN,
+        "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Vary": "Origin",
+      },
+    });
+  }
+  if (req.method !== "POST") {
+    return jsonResponse(405, { error: "Method not allowed" }, origin);
+  }
+
+  const contentLength = Number(req.headers.get("Content-Length") || 0);
+  if (contentLength > MAX_BODY_BYTES) {
+    return jsonResponse(413, { error: "Request too large" }, origin);
+  }
+
+  const authorization = req.headers.get("Authorization") || "";
+  if (!authorization.startsWith("Bearer ") || authorization.length > 6000) {
+    return jsonResponse(401, { error: "Unauthorized" }, origin);
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") ||
+    Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || "";
+  if (!supabaseUrl || !publishableKey) {
+    return jsonResponse(503, { error: "Assistant service unavailable" }, origin);
+  }
+
+  const userClient = createClient(supabaseUrl, publishableKey, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const token = authorization.slice("Bearer ".length);
+  const { data: authData, error: authError } = await userClient.auth.getUser(token);
+  if (authError || !authData.user) {
+    return jsonResponse(401, { error: "Unauthorized" }, origin);
+  }
+
+  // Recheck current Copilot membership on every request. Never trust a client role or user ID.
+  const { data: assistantAdmin, error: membershipError } =
+    await userClient.rpc("is_assistant_admin");
+  if (membershipError) {
+    console.error("Copilot membership check failed", membershipError.code || "unknown");
+    return jsonResponse(503, { error: "Assistant service unavailable" }, origin);
+  }
+  if (assistantAdmin !== true) {
+    return jsonResponse(403, { error: "Forbidden" }, origin);
+  }
+
+  const mediaType = (req.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  if (mediaType !== "application/json") {
+    return jsonResponse(415, { error: "JSON required" }, origin);
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return jsonResponse(400, { error: "Invalid request" }, origin);
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return jsonResponse(400, { error: "Invalid request" }, origin);
+  }
+  const input = body as Record<string, unknown>;
+  if (Object.keys(input).some((key) => key !== "text") ||
+      typeof input.text !== "string" ||
+      input.text.trim().length < 1 ||
+      input.text.length > MAX_TEXT_LENGTH) {
+    return jsonResponse(400, { error: "Invalid request" }, origin);
+  }
+
+  const text = normalizeText(input.text);
+
+  if (isStockQuestion(text)) {
+    const { data, error } = await userClient.rpc("get_finished_stock_summary");
+    if (error) {
+      console.error("Finished stock report failed", error.code || "unknown");
+      return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+    }
+    return jsonResponse(200, {
+      status: "answer",
+      intent: "finished_stock",
+      source: "get_finished_stock_summary",
+      as_of_date: [
+        karachiDateParts().year,
+        pad2(karachiDateParts().month),
+        pad2(karachiDateParts().day),
+      ].join("-"),
+      time_zone: TIME_ZONE,
+      data,
+    }, origin);
+  }
+
+  if (isMonthlyReportQuestion(text)) {
+    const period = resolveRequestedMonth(text);
+    if (!period) {
+      return jsonResponse(200, clarify(
+        "کس مہینے کی رپورٹ چاہیے؟ موجودہ مہینہ، پچھلا مہینہ، یا YYYY-MM لکھیں۔"
+      ), origin);
+    }
+
+    const { data, error } = await userClient.rpc("get_management_dashboard", {
+      p_month_start: period.start,
+      p_month_end: period.end,
+    });
+    if (error) {
+      console.error("Management report failed", error.code || "unknown");
+      return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+    }
+    return jsonResponse(200, {
+      status: "answer",
+      intent: "monthly_business_review",
+      source: "get_management_dashboard",
+      period,
+      time_zone: TIME_ZONE,
+      data,
+    }, origin);
+  }
+
+  return jsonResponse(200, clarify(
+    "ابھی میں صرف موجودہ تیار مال کا اسٹاک اور مہینے کی انتظامی رپورٹ دکھا سکتا ہوں۔"
+  ), origin);
+});
