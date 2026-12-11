@@ -408,9 +408,12 @@ A first admin-only Copilot panel is now present in the working branch's admin da
 
 ### Latest CI evidence
 
-- **Copilot read endpoint validation #11 — passed:** Deno type-check plus 17 tests (12 Urdu/Roman Urdu/date/intent tests and 5 security source tests), 0 failures.
+- **Copilot read endpoint validation #17 — passed:** Deno type-check plus 29 tests (12 Urdu/Roman Urdu/date/intent tests, 12 mocked HTTP-handler tests, and 5 security source tests), 0 failures.
 - **App static validation #1404 — passed:** static release validation plus desktop and mobile Playwright smoke tests. The browser tests exercise the mocked Copilot UI, stock and monthly report rendering, admin membership checks, endpoint-only invocation, and rejection of a customer-session attempt.
 - These are source/UI tests and rollback-only SQL tests. They do not replace deployment-time tests against an isolated staging Supabase environment.
 
 
 The same current-app-admin plus Copilot-membership condition is enforced by the rate-limit RPC itself, not only by the Edge Function. This prevents a caller whose app-admin allowlist status has been revoked from continuing to use the request gate while an old Copilot membership row remains active.
+
+
+The Edge Function request handler now accepts an injectable fetcher/environment for isolated testing while production still serves the same handler through `Deno.serve`. The mocked HTTP tests cover missing/invalid JWTs, non-admin denial before report access, disallowed CORS origins, protected finished-stock RPC use, protected monthly-report RPC use, ambiguous periods, raw-material-vs-finished-stock ambiguity, rate limiting, unknown JSON fields, invalid content type, and oversized request bodies. No real Supabase account or live transaction is used by these HTTP tests.
