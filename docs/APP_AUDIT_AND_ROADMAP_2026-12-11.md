@@ -80,7 +80,7 @@ Additional actual payment-source tables confirmed by schema inspection:
 
 ## Daily cash and bank closing workflow — staged (11 December 2026)
 
-Migration: `supabase/migrations/20261211050000_add_daily_cash_closing_workflow.sql`
+Migration: `supabase/migrations/20261211132655_add_daily_cash_closing_workflow.sql`
 
 - Adds an admin-only `daily_cash_closings` table with RLS, audit trigger, draft/approved state, channel-level opening/inflow/outflow/expected/count/variance snapshots, source snapshot, and reviewer metadata.
 - Adds protected RPCs `submit_daily_cash_close` and `approve_daily_cash_close`; direct client inserts/updates are not granted.
