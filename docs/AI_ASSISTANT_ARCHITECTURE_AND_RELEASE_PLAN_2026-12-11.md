@@ -336,7 +336,7 @@ A first deterministic, provider-free read endpoint has been added:
 
 - Source: `supabase/functions/business-copilot-read/index.ts`
 - Function config: `[functions.business-copilot-read] verify_jwt = true` in `supabase/config.toml`
-- It validates the bearer token with Supabase Auth, then calls `public.is_assistant_admin()` through the caller's user-scoped client on every request.
+- It validates the bearer token with Supabase Auth, then calls `public.is_assistant_admin()` through the caller's user-scoped client on every request. That predicate requires both the existing `public.is_admin()` allowlist and a separate active Copilot membership.
 - It contains no service-role key, no privileged client, no arbitrary SQL, no client-supplied user ID/role, and no business-transaction write RPC.
 - The request accepts only a single `text` field, enforces a byte-size limit and text-length limit, and rejects unknown JSON fields.
 - Its only data reads are through the dedicated `assistant_get_finished_stock_summary()` and `assistant_get_management_dashboard(date,date)` wrappers. Each wrapper rechecks active Copilot membership inside the same database call that returns report data.
@@ -358,7 +358,7 @@ Do not deploy this Edge Function or apply its membership migration to the live p
 The staged membership migration now also provides:
 
 - `assistant_get_management_dashboard(date,date)` and `assistant_get_finished_stock_summary()`: invoker wrappers that check `auth.uid()` and current Copilot membership before invoking the existing admin report functions. The Edge Function calls only these wrappers, not the broader original report RPCs.
-- `claim_assistant_request_slot()`: checks current membership again and atomically limits each Copilot admin to 30 requests per fixed minute. A per-user advisory lock serializes concurrent calls; a non-member receives only `forbidden`.
+- `claim_assistant_request_slot()`: checks both current app-admin status and Copilot membership again, then atomically limits each Copilot admin to 30 requests per fixed minute. A per-user advisory lock serializes concurrent calls; a non-member receives only `forbidden`.
 - The rate-limit table is private, RLS-enabled/forced, and inaccessible directly to client roles. The rate-limit RPC exposes only `allowed`, `rate_limited`, or `forbidden`.
 
 This is a request-metadata write only; it does not create or modify business transactions, stock, cash, P&L, customer records, or accounting ledgers.
@@ -411,3 +411,6 @@ A first admin-only Copilot panel is now present in the working branch's admin da
 - **Copilot read endpoint validation #11 — passed:** Deno type-check plus 17 tests (12 Urdu/Roman Urdu/date/intent tests and 5 security source tests), 0 failures.
 - **App static validation #1404 — passed:** static release validation plus desktop and mobile Playwright smoke tests. The browser tests exercise the mocked Copilot UI, stock and monthly report rendering, admin membership checks, endpoint-only invocation, and rejection of a customer-session attempt.
 - These are source/UI tests and rollback-only SQL tests. They do not replace deployment-time tests against an isolated staging Supabase environment.
+
+
+The same current-app-admin plus Copilot-membership condition is enforced by the rate-limit RPC itself, not only by the Edge Function. This prevents a caller whose app-admin allowlist status has been revoked from continuing to use the request gate while an old Copilot membership row remains active.
