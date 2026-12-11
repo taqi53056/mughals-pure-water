@@ -437,10 +437,15 @@ begin
     '[]'::jsonb
   )
   into v_result
-  from private.assistant_copilot_drafts d
-  where d.created_by=auth.uid()
-    and d.status in ('awaiting_confirmation','saved','expired','cancelled')
-    and d.created_at>pg_catalog.clock_timestamp()-interval '7 days';
+  from (
+    select d.*
+    from private.assistant_copilot_drafts d
+    where d.created_by=auth.uid()
+      and d.status in ('awaiting_confirmation','saved','expired','cancelled')
+      and d.created_at>pg_catalog.clock_timestamp()-interval '7 days'
+    order by d.created_at desc
+    limit 20
+  ) d;
 
   return v_result;
 end;
