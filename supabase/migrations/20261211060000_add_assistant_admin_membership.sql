@@ -320,7 +320,7 @@ declare
   v_window timestamptz;
   v_count integer;
 begin
-  if v_user_id is null or not exists (
+  if v_user_id is null or not public.is_admin() or not exists (
     select 1
       from private.assistant_admin_memberships m
      where m.user_id = v_user_id
