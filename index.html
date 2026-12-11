@@ -6715,6 +6715,13 @@ function showAdminProfile(){
   "پہلی دکان اوپر والے فارم سے شامل کریں":"Add the first store using the form above"
  });
 
+
+ Object.assign(dictionary,{
+  "registered customers for دستیاب ہے":"registered customers only.",
+  "history for ہے":"history.",
+  "Select the related supply، then enter the receipt date and amount":"Select the related supply, then enter the receipt date and amount"
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
@@ -6730,7 +6737,7 @@ function showAdminProfile(){
   const translated=Object.prototype.hasOwnProperty.call(dictionary,source)
    ?dictionary[source]
    :(phrasePattern?source.replace(phrasePattern,match=>phraseTranslations[match]):source);
-  return String(translated).replace(/؛/gu,";").replace(/۔/gu,".");
+  return String(translated).replace(/؛/gu,";").replace(/۔/gu,".").replace(/،/gu,",");
  }
  window.__mpwTranslateEnglishText=translate;
  function translateNode(node){
