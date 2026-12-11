@@ -2612,12 +2612,15 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     const originalPushStatus = window.updateCustomerPushStatus;
     const originalNotifications = window.loadCustomerNotifications;
     const originalComplaints = window.loadCustomerComplaints;
-    const makeQuery = () => {
+    let customerPortalRows = {};
+    const makeQuery = table => {
       let query;
       query = new Proxy({}, {
         get(_target, property) {
-          if (property === "then") return (resolve, reject) =>
-            Promise.resolve({ data: [], error: null, count: 0 }).then(resolve, reject);
+          if (property === "then") {
+            const rows = customerPortalRows[table] || [];
+            return (resolve, reject) => Promise.resolve({ data: rows, error: null, count: rows.length }).then(resolve, reject);
+          }
           if (property === "maybeSingle" || property === "single") return async () => ({ data: null, error: null });
           if (property === "csv") return async () => "";
           return () => query;
@@ -2625,7 +2628,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       });
       return query;
     };
-    db = { from() { return makeQuery(); } };
+    db = { from(table) { return makeQuery(table); } };
     user = { id: "responsive-customer", email: "customer@example.test" };
     myCustomer = { id: 7, name: "Responsive Test Customer", customer_code: "C-TEST", mobile: "03001234567", address: "Test Address" };
     window.updateCustomerPushStatus = async () => {};
