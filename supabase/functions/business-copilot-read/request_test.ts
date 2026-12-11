@@ -201,3 +201,30 @@ Deno.test("enforces the byte limit on streamed request bodies", async () => {
   assert(response.status === 413, "Oversized body must return 413");
   assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")), "Oversized request must not consume a rate slot");
 });
+
+Deno.test("returns a requested monthly report through the protected dashboard wrapper", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "December 2026 profit" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "answer", "Explicit monthly report request must succeed");
+  assert(body.intent === "monthly_business_review", "Monthly report intent is incorrect");
+  assert(body.period.start === "2026-12-01" && body.period.end === "2026-12-31", "Requested month boundaries are incorrect");
+  assert(mock.calls.some(url => url.endsWith("/rest/v1/rpc/assistant_get_management_dashboard")), "Protected dashboard wrapper must be called");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/get_management_dashboard")), "Original dashboard RPC must not be called directly");
+});
+
+Deno.test("does not misroute raw material stock questions to finished goods stock", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "raw material stock" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "needs_clarification", "Ambiguous raw material stock must request clarification");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/assistant_get_finished_stock_summary")), "Raw material stock must not call the finished goods report");
+});
