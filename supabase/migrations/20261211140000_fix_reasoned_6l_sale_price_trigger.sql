@@ -6,6 +6,8 @@ RETURNS trigger
 LANGUAGE plpgsql
 SET search_path TO ''
 AS $function$
+DECLARE
+  v_reason text;
 BEGIN
   IF NEW.product_type IN ('500ml','1.5L') THEN
     IF NEW.unit IS DISTINCT FROM 'carton'
@@ -24,13 +26,19 @@ BEGIN
         USING ERRCODE='23514';
     END IF;
   ELSIF NEW.product_type='6L' THEN
-    -- The reason-aware private trigger already ran alphabetically before this
-    -- trigger and has checked/stored the special-price reason when needed.
     IF NEW.unit IS DISTINCT FROM 'bottle'
        OR NEW.unit_price IS NULL
        OR NEW.unit_price <= 0 THEN
       RAISE EXCEPTION '6L کی فی بوتل قیمت صفر سے زیادہ ہونی چاہیے۔'
         USING ERRCODE='23514';
+    END IF;
+    IF NEW.unit_price < 55 THEN
+      v_reason := NULLIF(BTRIM(current_setting('mpw.special_6l_price_reason',true)),'');
+      IF v_reason IS NULL OR LENGTH(v_reason)>200 THEN
+        RAISE EXCEPTION '6L کی 55 روپے سے کم خصوصی قیمت کے لیے وجہ لازمی ہے۔'
+          USING ERRCODE='23514';
+      END IF;
+      NEW.notes := v_reason;
     END IF;
   ELSE
     RAISE EXCEPTION 'Invalid product type.'
