@@ -6675,8 +6675,10 @@ function showAdminProfile(){
   :null;
  function translate(value){
   const source=String(value??"");
-  if(Object.prototype.hasOwnProperty.call(dictionary,source))return dictionary[source];
-  return phrasePattern?source.replace(phrasePattern,match=>phraseTranslations[match]):source;
+  const translated=Object.prototype.hasOwnProperty.call(dictionary,source)
+   ?dictionary[source]
+   :(phrasePattern?source.replace(phrasePattern,match=>phraseTranslations[match]):source);
+  return String(translated).replace(/؛/gu,";").replace(/۔/gu,".");
  }
  window.__mpwTranslateEnglishText=translate;
  function translateNode(node){
