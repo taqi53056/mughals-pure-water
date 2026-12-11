@@ -156,6 +156,7 @@ with tx as (
      and not exists (
        select 1
          from public.unassigned_19l_delivery_collections u
+         join public.unassigned_19l_deliveries d on d.id=u.delivery_id and d.customer_classification='one_time'
          join public.counter_water_sales c on c.sale_date=u.received_date
         where u.business_income_id=i.id
           and c.unassigned_receipts_included>0
