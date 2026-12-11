@@ -2710,7 +2710,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       approvalWarningShown: html.includes("Daily Cash Closing cannot be approved"),
       allocationPanelShown: html.includes("Reconcile legacy payment allocations"),
       allocationInputsShown: html.includes('id="legacyCounterCash_2"') && html.includes('id="legacyCounterOther_2"'),
-      grossPreservationExplained: html.includes("original gross receipt, counter sales and stock values are preserved"),
+      grossPreservationExplained: html.includes("original gross receipt is not edited") && html.includes("server revalidates linked one-time collections and stock rules"),
       renderedHistoryHtml: html.slice(0, 4200)
     };
     db = originalDb;
