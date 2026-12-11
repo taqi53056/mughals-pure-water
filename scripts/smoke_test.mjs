@@ -2632,8 +2632,6 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     user = { id: "responsive-customer", email: "customer@example.test" };
     myCustomer = { id: 7, name: "Responsive Test Customer", customer_code: "C-TEST", mobile: "03001234567", address: "Test Address" };
     window.updateCustomerPushStatus = async () => {};
-    window.loadCustomerNotifications = async () => {};
-    window.loadCustomerComplaints = async () => {};
     document.querySelector("#app").classList.remove("hidden");
     setPortalMode("customer");
     window.__mpwRestoreCustomerAudit = () => {
@@ -2694,6 +2692,14 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
             delivery_date: "2026-12-02", bottles_delivered: 3, customer_owned_bottles: 1,
             company_bottles_delivered: 2, empty_bottles_returned: 1, successful_bottles: 2,
             bottle_difference: 0, damaged_caps: 0
+          }],
+          customer_notifications: [{
+            id: 11, title: "Delivery Update", message: "Your next delivery has been scheduled.",
+            is_read: false, created_at: "2026-12-02T09:00:00Z"
+          }],
+          customer_complaints: [{
+            category: "Bottle Issue", details: "A bottle cap was damaged.", status: "in_progress",
+            created_at: "2026-12-02T09:00:00Z", admin_note: "We are reviewing your report."
           }]
         };
         await loadCustomerPanel();
