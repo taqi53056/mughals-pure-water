@@ -288,3 +288,43 @@ Reactivation is similarly an explicit owner operation with a new reason; it does
 ### Current status
 
 The migration is committed to `app-quality-audit-dec2026` but has **not** been applied to the connected database, staging, or production. No live data or schema has changed. The SQL is a staged candidate and still requires independent migration review and staging execution before it can be called production-ready.
+
+
+## Read-only report semantics audit — follow-up
+
+A second SQL-definition review was completed for the candidate reports:
+
+### `get_management_dashboard(date,date)`
+
+- The private implementation is SECURITY DEFINER with an empty search_path and explicitly rejects a null `auth.uid()` or a caller for whom `public.is_admin()` is false.
+- The public wrapper is SECURITY INVOKER and calls that protected private implementation.
+- It obtains `profit_and_loss` and `previous_period` from the existing `public.build_business_monthly_report(date,date)`; it does not create a second P&L formula.
+- The report builder and its legacy implementation are SECURITY DEFINER but have no EXECUTE privilege for anon or authenticated. The dashboard's protected implementation invokes them internally.
+- The returned JSON explicitly sets `cash_balance_available=false` and explains that opening cash/bank balances and complete bank reconciliation are unavailable. Copilot must preserve this warning and must never convert recorded net cash movement into a closing cash balance.
+- The dashboard contains separate receivable categories, payables, collections, recorded outflows, owner withdrawals, customer deposit liabilities, and data-quality notes. Copilot should preserve these distinctions rather than collapse them into a single “cash” or “profit” number.
+
+**Decision:** retain as the primary monthly-review source, after staging comparison against the existing dashboard for identical dates.
+
+### `get_finished_stock_summary()`
+
+- SECURITY INVOKER with empty search_path; rejects missing authentication and non-admin callers.
+- Uses the private stock-balance helper for the three finished products (500ml cartons, 1.5L cartons, 6L bottles).
+- Its current-date cutoff is computed in Asia/Karachi, but the return shape does not include an explicit as-of date. The assistant must attach a server-derived Karachi date or a later dedicated wrapper must return it; do not guess the date from the user's device.
+
+**Decision:** retain as a read-only stock source after staging comparison and explicit as-of labeling.
+
+### `get_owner_work_summary()`
+
+- SECURITY INVOKER with empty search_path; rejects missing authentication and non-admin callers.
+- Returns an internal `owner_id` alongside work/savings totals. The owner ID is not useful to conversational users and must be removed from any assistant response.
+- Its calculations combine several work categories and have no explicit period parameters, so it is not a clean monthly report source.
+
+**Decision:** exclude from the first Copilot allowlist. Revisit only with a purpose-built sanitized, period-scoped read function and a documented reconciliation against the existing owner-work screen.
+
+### Final first-release read-only shortlist (still pending staging tests)
+
+1. `get_management_dashboard(date,date)` — monthly review and explanation.
+2. `get_finished_stock_summary()` — current finished stock with an explicit Karachi as-of date supplied by the server.
+3. No customer-specific receipt list, owner-work summary, direct table query, or write RPC in the first release.
+
+No assistant Edge Function or UI has been created. The staged membership migration has not been applied; these are source-level decisions, not a claim of runtime verification.
