@@ -2598,6 +2598,9 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
   // This uses an isolated mock customer and never signs in or reads live records.
   const customerResponsivePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   customerResponsivePage.on("pageerror", error => failures.push(`customer portal page error: ${error.message}`));
+  await customerResponsivePage.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "webdriver", { configurable: true, get: () => false });
+  });
   await customerResponsivePage.route("https://cdn.jsdelivr.net/**", route =>
     route.fulfill({ status: 200, contentType: "application/javascript", body: "window.supabase = { createClient: () => ({}) };" })
   );
@@ -2609,12 +2612,15 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     const originalPushStatus = window.updateCustomerPushStatus;
     const originalNotifications = window.loadCustomerNotifications;
     const originalComplaints = window.loadCustomerComplaints;
-    const makeQuery = () => {
+    window.__customerPortalRows = {};
+    const makeQuery = table => {
       let query;
       query = new Proxy({}, {
         get(_target, property) {
-          if (property === "then") return (resolve, reject) =>
-            Promise.resolve({ data: [], error: null, count: 0 }).then(resolve, reject);
+          if (property === "then") {
+            const rows = window.__customerPortalRows[table] || [];
+            return (resolve, reject) => Promise.resolve({ data: rows, error: null, count: rows.length }).then(resolve, reject);
+          }
           if (property === "maybeSingle" || property === "single") return async () => ({ data: null, error: null });
           if (property === "csv") return async () => "";
           return () => query;
@@ -2622,12 +2628,10 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       });
       return query;
     };
-    db = { from() { return makeQuery(); } };
+    db = { from(table) { return makeQuery(table); } };
     user = { id: "responsive-customer", email: "customer@example.test" };
     myCustomer = { id: 7, name: "Responsive Test Customer", customer_code: "C-TEST", mobile: "03001234567", address: "Test Address" };
     window.updateCustomerPushStatus = async () => {};
-    window.loadCustomerNotifications = async () => {};
-    window.loadCustomerComplaints = async () => {};
     document.querySelector("#app").classList.remove("hidden");
     setPortalMode("customer");
     window.__mpwRestoreCustomerAudit = () => {
@@ -2643,28 +2647,75 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     await customerResponsivePage.setViewportSize({ width, height: 844 });
     try {
       const result = await customerResponsivePage.evaluate(async () => {
-        await loadCustomerPanel();
         const root = document.querySelector("#customerPanel");
-        const controls = [...(root?.querySelectorAll('button,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea,summary') || [])]
-          .filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
-        const smallTargets = controls.filter(element => element.getBoundingClientRect().height < 47.5)
-          .map(element => ({ tag: element.tagName, text: (element.innerText || element.getAttribute("aria-label") || "").trim().slice(0, 45), height: Math.round(element.getBoundingClientRect().height) }));
-        const clippedControls = controls.filter(element => {
-          const rect = element.getBoundingClientRect();
-          return rect.left < -1 || rect.right > innerWidth + 1;
-        }).map(element => ({ tag: element.tagName, text: (element.innerText || element.getAttribute("aria-label") || "").trim().slice(0, 45) }));
+        const collectPortalState = () => {
+          const controls = [...(root?.querySelectorAll('button,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea,summary') || [])]
+            .filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
+          const smallTargets = controls.filter(element => element.getBoundingClientRect().height < 47.5)
+            .map(element => ({ tag: element.tagName, text: (element.innerText || element.getAttribute("aria-label") || "").trim().slice(0, 45), height: Math.round(element.getBoundingClientRect().height) }));
+          const clippedControls = controls.filter(element => {
+            const rect = element.getBoundingClientRect();
+            return rect.left < -1 || rect.right > innerWidth + 1;
+          }).map(element => ({ tag: element.tagName, text: (element.innerText || element.getAttribute("aria-label") || "").trim().slice(0, 45) }));
+          const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+          const remainingUrdu = [];
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            const value = (node.nodeValue || "").trim();
+            if (value && /[\u0600-\u06FF]/u.test(value) && node.parentElement?.getClientRects().length) remainingUrdu.push(value.slice(0, 220));
+          }
+          const attributeUrdu = [...(root?.querySelectorAll("input,textarea,select,button,[aria-label],[title]") || [])]
+            .filter(element => element.getClientRects().length)
+            .flatMap(element => ["placeholder","aria-label","title"].map(name => element.getAttribute(name)).filter(Boolean))
+            .filter(value => /[\u0600-\u06FF]/u.test(value));
+          return {
+            title: document.querySelector("#customerGreeting")?.textContent || "",
+            bodyLength: root?.innerHTML.length || 0,
+            documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+            panelWidth: Math.round(root?.getBoundingClientRect().width || 0),
+            smallTargets, clippedControls,
+            remainingUrdu: [...new Set([...remainingUrdu, ...attributeUrdu])].slice(0, 100)
+          };
+        };
+        await loadCustomerPanel();
+        const emptyState = collectPortalState();
+        window.__customerPortalRows = {
+          customer_monthly_bills: [{
+            bill_month: "2026-11", bottles_19l: 4, bottle_amount: 400, damaged_caps: 1, cap_amount: 10,
+            previous_balance: 50, payments: 100, advance_used: 0, closing_advance: 0, current_due: 360
+          }],
+          customer_payments: [{
+            payment_date: "2026-12-01", amount: 200, payment_type: "bill_payment",
+            payment_method: "cash", created_at: "2026-12-01T10:00:00Z"
+          }],
+          customer_19l_deliveries: [{
+            delivery_date: "2026-12-02", bottles_delivered: 3, customer_owned_bottles: 1,
+            company_bottles_delivered: 2, empty_bottles_returned: 1, successful_bottles: 2,
+            bottle_difference: 0, damaged_caps: 0
+          }],
+          customer_notifications: [{
+            id: 11, title: "Delivery Update", message: "Your next delivery has been scheduled.",
+            is_read: false, created_at: "2026-12-02T09:00:00Z"
+          }],
+          customer_complaints: [{
+            category: "Bottle Issue", details: "A bottle cap was damaged.", status: "in_progress",
+            created_at: "2026-12-02T09:00:00Z", admin_note: "We are reviewing your report."
+          }]
+        };
+        await loadCustomerPanel();
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const populatedState = collectPortalState();
         return {
-          title: document.querySelector("#customerGreeting")?.textContent || "",
-          bodyLength: root?.innerHTML.length || 0,
-          documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
-          panelWidth: Math.round(root?.getBoundingClientRect().width || 0),
-          smallTargets, clippedControls
+          ...populatedState,
+          emptyStateUrdu: emptyState.remainingUrdu,
+          remainingUrdu: [...new Set([...emptyState.remainingUrdu, ...populatedState.remainingUrdu])]
         };
       });
       if (!result.title.includes("Responsive Test Customer") || !result.bodyLength) customerPortalFailures.push({ width, issue: "customer portal did not render" });
       if (result.documentWidth > width + 1 || result.panelWidth > width + 1) customerPortalFailures.push({ width, issue: "customer portal horizontal overflow", documentWidth: result.documentWidth, panelWidth: result.panelWidth });
       if (result.smallTargets.length) customerPortalFailures.push({ width, issue: "customer controls below 48px", controls: result.smallTargets });
       if (result.clippedControls.length) customerPortalFailures.push({ width, issue: "customer controls clipped", controls: result.clippedControls });
+      if (result.remainingUrdu.length) customerPortalFailures.push({ width, issue: "visible Urdu UI text remains in English mode", text: result.remainingUrdu });
     } catch (error) {
       customerPortalFailures.push({ width, issue: "customer portal render exception", error: error?.message || String(error) });
     }
