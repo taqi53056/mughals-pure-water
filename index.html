@@ -1827,6 +1827,12 @@ async function askBusinessCopilot(suggestedQuestion=null){
    answer.innerHTML='<div class="warning">'+esc(data.message||"مزید وضاحت درکار ہے۔")+'</div>';
    return;
   }
+  if(data.status==="navigate"){
+   const allowedModules=new Set(["customers","stores","delivery","sales","finished","finance","expenses","income","raw","tanker","returns","workers","dailyCashClose","monthClose","ownerWithdrawals","lowStock","billing","complaints","settings"]);
+   if(typeof data.module!=="string"||!allowedModules.has(data.module))throw new Error("INVALID_RESPONSE");
+   openModule(data.module);
+   return;
+  }
   if(data.status!=="answer")throw new Error("INVALID_RESPONSE");
   if(data.intent==="finished_stock")answer.innerHTML=renderCopilotStock(data);
   else if(data.intent==="monthly_business_review")answer.innerHTML=renderCopilotMonthly(data);
