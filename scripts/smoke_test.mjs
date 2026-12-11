@@ -2333,6 +2333,88 @@ try {
     if (!moduleLayout.stickyRowsDoNotOverlap) failures.push(`Admin module search and category filters overlap while scrolling at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
     await auditPage.close();
   }
+
+  // Render every admin tile against an empty, deterministic database response.
+  // This catches module startup exceptions without reading or changing production data.
+  const moduleAuditPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  moduleAuditPage.on("pageerror", error => failures.push(`module-render page error: ${error.message}`));
+  await moduleAuditPage.route("https://cdn.jsdelivr.net/**", route =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: "window.supabase = { createClient: () => ({}) };"
+    })
+  );
+  await moduleAuditPage.goto("http://localhost:4173/index.html", { waitUntil: "load" });
+  const moduleRenderAudit = await moduleAuditPage.evaluate(async () => {
+    const originalDb = db;
+    const queriedTables = [];
+    const calledRpcs = [];
+    const makeQuery = table => {
+      let query;
+      query = new Proxy({}, {
+        get(_target, property) {
+          if (property === "then") {
+            return (resolve, reject) => Promise.resolve({ data: [], error: null, count: 0 }).then(resolve, reject);
+          }
+          if (property === "maybeSingle" || property === "single") {
+            return async () => ({ data: null, error: null, count: 0 });
+          }
+          if (property === "select" || property === "insert" || property === "update" ||
+              property === "delete" || property === "upsert" || property === "throwOnError") {
+            return () => query;
+          }
+          if (property === "csv") return async () => "";
+          return () => query;
+        }
+      });
+      return query;
+    };
+    db = {
+      from(table) {
+        queriedTables.push(table);
+        return makeQuery(table);
+      },
+      async rpc(name) {
+        calledRpcs.push(name);
+        return { data: name === "is_admin" || name === "is_assistant_admin", error: null };
+      },
+      auth: {
+        async getUser() { return { data: { user: { id: "module-audit-admin", email: "audit@example.test" } }, error: null }; },
+        async getSession() { return { data: { session: { user: { id: "module-audit-admin" } } }, error: null }; }
+      },
+      functions: { async invoke() { return { data: {}, error: null }; } }
+    };
+    user = { id: "module-audit-admin", email: "audit@example.test" };
+    myCustomer = null;
+    document.querySelector("#app").classList.remove("hidden");
+    setPortalMode("admin");
+    const routes = [...document.querySelectorAll("#homeTiles .tile")]
+      .map(tile => (tile.getAttribute("onclick") || "").match(/openModule\('([^']+)'\)/)?.[1])
+      .filter(Boolean);
+    const results = [];
+    for (const route of routes) {
+      try {
+        await openModule(route);
+        const title = document.querySelector("#moduleTitle")?.textContent?.trim() || "";
+        const bodyLength = (document.querySelector("#moduleBody")?.innerHTML || "").length +
+          (document.querySelector("#moduleTable")?.innerHTML || "").length;
+        results.push({ route, title, bodyLength, error: null });
+      } catch (error) {
+        results.push({ route, title: document.querySelector("#moduleTitle")?.textContent?.trim() || "",
+          bodyLength: 0, error: error?.message || String(error) });
+      }
+    }
+    db = originalDb;
+    return { results, queriedTables: [...new Set(queriedTables)], calledRpcs: [...new Set(calledRpcs)] };
+  });
+  const moduleFailures = moduleRenderAudit.results.filter(result => result.error || !result.title || result.bodyLength === 0);
+  if (moduleRenderAudit.results.length !== 24 || moduleFailures.length) {
+    failures.push("One or more admin modules failed to render with an empty database response: " +
+      JSON.stringify({ total: moduleRenderAudit.results.length, failures: moduleFailures,
+        tables: moduleRenderAudit.queriedTables, rpcs: moduleRenderAudit.calledRpcs }));
+  }
+  await moduleAuditPage.close();
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));

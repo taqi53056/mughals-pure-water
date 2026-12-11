@@ -5030,6 +5030,47 @@ async function loadMonthCloseHistory(){
  box.innerHTML=rows.length?"<div class='tablewrap'><table><tr><th>مہینہ</th><th>حیثیت</th><th>تاریخِ بندش</th><th>نوٹس</th></tr>"+rows.map(r=>`<tr><td>${esc(r.month_start)}</td><td>مستقل بند</td><td>${esc(r.closed_at?.slice(0,10)||"")}</td><td>${esc((r.quality_flags||[]).join("؛ ")||"—")}</td></tr>`).join("")+"</table></div>":"ابھی کوئی مہینہ بند نہیں کیا گیا۔";
 }
 
+async function loadFinanceLedger(){
+ const el=$("financeLedgerTable");
+ if(!el)return;
+ el.innerHTML='<p class="muted">مالی اندراجات لوڈ ہو رہے ہیں...</p>';
+ try{
+  // This section mirrors the only finance-entry types currently allowed by the form.
+  // Owner withdrawals remain in their dedicated module and are not duplicated here.
+  const {data,error}=await db.from("business_finance_ledger")
+   .select("id,entry_date,entry_type,amount,category,item_name,quantity,unit,counterparty,payment_method,details")
+   .in("entry_type",["capital_in","inventory_loss"])
+   .order("entry_date",{ascending:false})
+   .order("id",{ascending:false})
+   .limit(50);
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:[];
+  if(!rows.length){
+   el.innerHTML='<p class="muted">ابھی کاروباری سرمایہ یا اسٹاک نقصان کا کوئی اندراج موجود نہیں۔ مالک کی نکاسی الگ ماڈیول میں دیکھی جا سکتی ہے۔</p>';
+   return;
+  }
+  const labels={capital_in:"Business capital",inventory_loss:"Inventory loss"};
+  el.innerHTML='<div class="finance-entry-list">'+rows.map(row=>{
+   const item=[row.category,row.item_name].filter(Boolean).map(esc).join(" · ");
+   const quantity=row.quantity==null?"":'<div><small>Quantity</small><b>'+esc(String(row.quantity))+' '+esc(row.unit||"")+'</b></div>';
+   return '<article class="audit-card finance-entry-card">'+
+    '<div class="audit-card-top"><b>'+esc(row.entry_date||"—")+'</b><span>'+labels[row.entry_type]+'</span></div>'+
+    '<div class="worker-summary-grid">'+
+     '<div><small>Amount</small><b>'+money(row.amount)+'</b></div>'+
+     '<div><small>Category / item</small><b>'+ (item||"—")+'</b></div>'+
+     '<div><small>Counterparty</small><b>'+esc(row.counterparty||"—")+'</b></div>'+
+     '<div><small>Payment method</small><b>'+esc(paymentMethodLabel(row.payment_method)||"—")+'</b></div>'+
+     quantity+
+    '</div>'+
+    (row.details?'<p class="muted">'+esc(row.details)+'</p>':"")+
+   '</article>';
+  }).join("")+'</div>';
+ }catch(error){
+  console.error("Finance ledger load failed",error);
+  el.innerHTML='<div class="warning">مالی اندراجات لوڈ نہیں ہوئیں: '+esc(error?.message||String(error))+'</div>';
+ }
+}
+
 async function reportsModule(){
  const monthStart=today().slice(0,8)+"01";
  setTitle("منافع اور نقصان");
