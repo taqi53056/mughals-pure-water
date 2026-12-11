@@ -2673,7 +2673,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
           documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
           panelWidth: Math.round(root?.getBoundingClientRect().width || 0),
           smallTargets, clippedControls,
-          remainingUrdu: [...new Set([...remainingUrdu, ...attributeUrdu])].slice(0, 20)
+          remainingUrdu: [...new Set([...remainingUrdu, ...attributeUrdu])].slice(0, 100)
         };
       });
       if (!result.title.includes("Responsive Test Customer") || !result.bodyLength) customerPortalFailures.push({ width, issue: "customer portal did not render" });
