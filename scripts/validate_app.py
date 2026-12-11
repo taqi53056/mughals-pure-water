@@ -32,6 +32,9 @@ CUSTOMER_NOTIFICATION_REALTIME_MIGRATION = ROOT / "supabase/migrations/202611291
 CASHFLOW_MIGRATION = ROOT / "supabase/migrations/20261211132525_include_unassigned_collections_in_cashflow.sql"
 PRODUCT_RULES_MIGRATION = ROOT / "supabase/migrations/20261211132549_remove_special_100_carton_price_and_store_credit.sql"
 STORE_LINK_MIGRATION = ROOT / "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"
+COPILOT_MEMBERSHIP_MIGRATION = ROOT / "supabase/migrations/20261211132707_add_assistant_admin_membership.sql"
+ADMIN_WORKFLOW_INDEX_MIGRATION = ROOT / "supabase/migrations/20261211132833_index_new_admin_workflow_foreign_keys.sql"
+ADMIN_WORKFLOW_SECURITY_MIGRATION = ROOT / "supabase/migrations/20261211133019_move_admin_workflow_definers_to_private.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -64,7 +67,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -122,6 +125,37 @@ if 'src="./logo.svg"' not in source or 'icon: "./logo.svg"' not in SW.read_text(
     fail("App header or push notification does not use the unified MPW logo")
 if "CREATE UNIQUE INDEX IF NOT EXISTS customer_19l_deliveries_customer_date_uidx" not in DELIVERY_MIGRATION.read_text(encoding="utf-8"):
     fail("One-delivery-per-customer/date database guard is missing")
+
+copilot_membership_migration = COPILOT_MEMBERSHIP_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "enable row level security",
+    "force row level security",
+    "public.is_assistant_admin",
+    "claim_assistant_request_slot",
+    "revoke all on table private.assistant_admin_memberships",
+):
+    if required not in copilot_membership_migration:
+        fail("Copilot membership security migration is incomplete: " + required)
+
+admin_index_migration = ADMIN_WORKFLOW_INDEX_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "assistant_admin_membership_audit_actor_user_id_idx",
+    "assistant_admin_membership_audit_user_id_idx",
+    "daily_cash_closings_created_by_idx",
+    "water_tank_measurement_requests_requested_by_idx",
+):
+    if required not in admin_index_migration:
+        fail("Admin workflow foreign-key indexing is incomplete: " + required)
+
+admin_security_migration = ADMIN_WORKFLOW_SECURITY_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "alter function public.approve_daily_cash_close(bigint,text) set schema private",
+    "alter function public.is_assistant_admin() set schema private",
+    "security invoker",
+    "revoke all on function public.claim_assistant_request_slot() from public, anon",
+):
+    if required not in admin_security_migration:
+        fail("Admin workflow SECURITY DEFINER isolation is incomplete: " + required)
 
 monthly_migration = MONTHLY_ACCOUNT_MIGRATION.read_text(encoding="utf-8")
 for required in (
