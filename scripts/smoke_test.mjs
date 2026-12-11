@@ -2687,15 +2687,15 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     ];
     const counts = new Map();
     const makeQuery = table => {
-      let query;
+      let query, isHistoryQuery = false;
       query = new Proxy({}, {
         get(_target, property) {
           if (property === "then") {
-            const result = table === "counter_water_sales" && counts.get(table) === 2
-              ? counterRows : [];
+            const result = table === "counter_water_sales" && isHistoryQuery ? counterRows : [];
             return (resolve, reject) => Promise.resolve({ data: result, error: null, count: result.length }).then(resolve, reject);
           }
           if (property === "maybeSingle" || property === "single") return async () => ({ data: null, error: null });
+          if (property === "order" || property === "limit") isHistoryQuery = true;
           return () => query;
         }
       });
