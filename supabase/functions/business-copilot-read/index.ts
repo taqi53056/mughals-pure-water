@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { resolveNavigation } from "./navigation.ts";
 import {
   isMonthlyReportQuestion,
   isStockQuestion,
@@ -185,6 +186,28 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
   }
 
   const text = normalizeText(input.text);
+
+  const navigation = resolveNavigation(text);
+  if (navigation?.kind === "target") {
+    return jsonResponse(200, {
+      status: "navigate",
+      module: navigation.target.module,
+      title: navigation.target.title,
+    }, origin);
+  }
+  if (navigation?.kind === "ambiguous" || navigation?.kind === "not_found") {
+    return jsonResponse(200, {
+      status: "needs_clarification",
+      message: navigation.kind === "ambiguous"
+        ? "ایک وقت میں ایک ہی ماڈیول کا نام لکھیں تاکہ درست حصہ کھولا جا سکے۔"
+        : "جس انتظامی حصے کو کھولنا ہے اس کا نام واضح لکھیں۔",
+      supported_examples: [
+        "گاہکوں کا ریکارڈ کھولیں",
+        "دکانوں کا رجسٹر کھولیں",
+        "19L ڈلیوری کھولیں",
+      ],
+    }, origin);
+  }
 
   if (isStockQuestion(text)) {
     const { data, error } = await userClient.rpc("assistant_get_finished_stock_summary");
