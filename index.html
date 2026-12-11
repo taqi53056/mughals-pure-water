@@ -899,6 +899,53 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 }
 /* Keep filtered admin tiles hidden even when responsive tile rules use display:flex!important. */
 #adminPanel #homeTiles .tile[hidden]{display:none!important}
+
+/* MPW dashboard simplification and app-like AI workspace */
+#app>.session-bar .mpw-ai-launch{margin-inline-start:auto!important;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:13px;background:linear-gradient(120deg,#102f25,#1c6045)!important;color:#fff!important;border:1px solid #c7a66a!important;box-shadow:0 6px 16px #123e2d20!important;font-weight:800}
+#app>.session-bar .mpw-ai-launch span{color:#f2dca9;font-size:18px}
+#app>.session-bar .mpw-logout{margin-inline-start:0!important}
+#adminPanel #homeTiles .tile{position:relative}
+#adminPanel #homeTiles .tile:before{content:"";display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#eaf1e9;color:#24543d;font-size:17px}
+#adminPanel #homeTiles .tile[onclick*="delivery"]:before{content:"↗"}
+#adminPanel #homeTiles .tile[onclick*="sales"]:before{content:"▤"}
+#adminPanel #homeTiles .tile[onclick*="stock"],#adminPanel #homeTiles .tile[onclick*="finished"]:before{color:#765b22}
+#adminPanel #dashboard{min-width:0}
+.mpw-dashboard-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:4px 0 18px}
+.mpw-dash-kpi{min-width:0;min-height:112px;padding:15px 16px;border:1px solid #e1e8df;border-radius:17px;background:linear-gradient(145deg,#fff,#f6f8f4);box-shadow:0 6px 18px #173d2b0a;display:flex;flex-direction:column;gap:7px}
+.mpw-dash-kpi>span{font-size:12px;font-weight:800;color:#596b60}
+.mpw-dash-kpi strong{font-size:clamp(19px,2vw,25px);line-height:1.3;overflow-wrap:anywhere;color:#183b2d;font-variant-numeric:tabular-nums}
+.mpw-dash-kpi small{font-size:11px;color:#7b877f;line-height:1.5}
+.mpw-dash-kpi.delivery{border-top:4px solid #3982a1}.mpw-dash-kpi.sales{border-top:4px solid #21815c}.mpw-dash-kpi.receipts{border-top:4px solid #bd9a4d}.mpw-dash-kpi.expenses{border-top:4px solid #bd6b54}.mpw-dash-kpi.profit{border-top:4px solid #6d71a7}
+.mpw-daily-visual{padding:17px 18px;margin:0 0 16px;border:1px solid #e2e9df;border-radius:17px;background:linear-gradient(140deg,#fff,#f7f9f5)}
+.mpw-daily-visual-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.mpw-daily-visual-head h4{margin:0;color:#243e30;font-size:15px}.mpw-daily-visual-head span{font-size:11px;color:#879188}
+.mpw-daily-bar{margin:11px 0}.mpw-daily-bar>div{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#647269;margin-bottom:6px}.mpw-daily-bar b{color:#263b30;white-space:nowrap}.mpw-daily-bar>i{height:9px;display:block;overflow:hidden;border-radius:20px;background:#edf1ec}.mpw-daily-bar>i>span{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#1a6749,#7fb18c)}.mpw-daily-bar.expenses>i>span{background:linear-gradient(90deg,#b95c4d,#e2a27b)}.mpw-daily-bar.income>i>span{background:linear-gradient(90deg,#b28b3c,#e0c477)}
+.mpw-detail-disclosure{margin:0 0 14px;border:1px solid #e1e8df;border-radius:15px;background:#fff;overflow:hidden}.mpw-detail-disclosure>summary{padding:14px 16px;cursor:pointer;color:#34513f;font-weight:800;font-size:13px;background:#f5f8f3}.mpw-detail-content{padding:12px;display:grid;gap:6px}.mpw-detail-content .stat{margin:0}
+#adminPanel .exec-kpi:nth-child(1){border-top:4px solid #3982a1;background:linear-gradient(145deg,#fff,#f0f7fa)}
+#adminPanel .exec-kpi:nth-child(2){border-top:4px solid #21815c;background:linear-gradient(145deg,#fff,#eff8f2)}
+#adminPanel .exec-kpi:nth-child(3){border-top:4px solid #bd9a4d;background:linear-gradient(145deg,#fff,#fbf6e9)}
+#adminPanel .exec-kpi:nth-child(4){border-top:4px solid #bd6b54;background:linear-gradient(145deg,#fff,#fbf1ee)}
+#adminPanel .exec-kpi:nth-child(5){border-top:4px solid #6d71a7;background:linear-gradient(145deg,#fff,#f2f2fa)}
+#adminPanel .exec-kpi:nth-child(6){border-top:4px solid #438d86;background:linear-gradient(145deg,#fff,#eff8f6)}
+@media(max-width:699px){.mpw-dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mpw-dash-kpi{min-height:100px;padding:12px}.mpw-dash-kpi strong{font-size:18px}.mpw-daily-visual{padding:13px}.mpw-detail-content{padding:8px}#app>.session-bar .mpw-ai-launch{margin-inline-start:0!important;order:3}#app>.session-bar .mpw-logout{margin-inline-start:auto!important;order:4}}
+
+/* Dedicated AI app shell: drawer, chat, settings and verified admin profile */
+.copilot-chat{position:relative;min-height:calc(100dvh - 155px);max-width:1120px;border-radius:22px}
+.copilot-chat-header{position:relative;z-index:5;min-height:70px}
+#app .copilot-menu-button,#app .copilot-new-chat{width:auto;min-width:42px;min-height:40px;margin:0;padding:8px 12px;border-radius:12px;background:#ffffff12!important;color:#fff!important;border:1px solid #ffffff30!important;box-shadow:none!important}
+#app .copilot-menu-button{font-size:19px}
+#app .copilot-new-chat{font-size:12px;white-space:nowrap}
+.copilot-drawer{position:absolute;z-index:20;top:72px;inset-inline-start:12px;width:min(290px,calc(100% - 24px));padding:12px;border:1px solid #d9dfd8;border-radius:17px;background:#fff;box-shadow:0 18px 48px #101b1830;display:grid;gap:7px}
+.copilot-drawer-heading{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 9px;border-bottom:1px solid #edf0ec;color:#213c2e}.copilot-drawer-heading button{width:32px;min-width:32px;min-height:32px;padding:0;margin:0;border-radius:9px}
+#app .copilot-drawer>button{width:100%;min-height:45px;margin:0;padding:10px 12px;text-align:right;border:1px solid #e5eae4!important;border-radius:11px;background:#f8faf7!important;color:#294333!important;box-shadow:none!important}
+#app .copilot-drawer>button:hover{background:#edf4ed!important;border-color:#c7a66a!important}
+.copilot-drawer-note{padding:8px 5px 2px;color:#89938c;font-size:11px}
+.copilot-page{min-height:0;display:flex;flex:1;flex-direction:column}
+.copilot-subpage{flex:1;min-height:470px;padding:clamp(18px,4vw,40px);background:#fff}
+#app .copilot-back-link{width:auto;min-height:38px;margin:0 0 24px;padding:7px 12px;background:#f4f6f2!important;color:#294333!important;border:1px solid #e2e8df!important;box-shadow:none!important}
+.copilot-subpage-heading{display:flex;align-items:center;gap:14px;margin:4px 0 25px}.copilot-subpage-heading>span{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:#f3ecd9;color:#8a6d32;font-size:24px}.copilot-subpage-heading h2{margin:0;color:#1f392b}.copilot-subpage-heading p{margin:4px 0 0;color:#7b877f;font-size:12px}
+.copilot-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0;border-bottom:1px solid #edf0eb}.copilot-setting-row>div{display:grid;gap:5px}.copilot-setting-row b{font-size:14px;color:#2c4234}.copilot-setting-row small{font-size:12px;color:#7c8980;line-height:1.6}.copilot-setting-row select{width:auto;min-width:155px;margin:0}.copilot-setting-value{padding:6px 10px;border-radius:20px;background:#edf4ed;color:#28583c;font-size:11px;font-weight:800;white-space:nowrap}.copilot-settings-note{margin-top:20px;padding:13px;border-radius:12px;background:#fff7e7;border:1px solid #f0e1be;color:#765c2b;font-size:12px;line-height:1.8}
+.copilot-profile-card{display:flex;align-items:center;gap:13px;padding:17px;margin-bottom:12px;border:1px solid #e5eae3;border-radius:15px;background:#f8faf7}.copilot-profile-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#183e2e;color:#f1dcae;font-size:23px}.copilot-profile-card>div:last-child{display:grid;gap:4px}.copilot-profile-card b{color:#263e30}.copilot-profile-card small{color:#7c8980;font-size:12px}.copilot-profile-value{max-width:55%;overflow-wrap:anywhere;text-align:left;color:#33483a;font-size:12px}
+@media(max-width:699px){.copilot-chat{min-height:calc(100dvh - 135px)}.copilot-chat-header{gap:8px;padding:11px}.copilot-brand-mark{width:36px;height:36px;flex:0 0 36px}.copilot-brand-copy strong{font-size:11px}.copilot-brand-copy span{font-size:11px}#app .copilot-new-chat{font-size:0;min-width:38px;width:38px;padding:0}#app .copilot-new-chat:first-letter{font-size:18px}.copilot-subpage{padding:17px;min-height:420px}.copilot-setting-row{align-items:flex-start;flex-direction:column;gap:9px}.copilot-setting-row select{width:100%}.copilot-profile-value{max-width:100%;text-align:right}}
 </style>
 </head>
 <body>
@@ -954,7 +1001,8 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <div class="card session-bar">
 <strong id="welcome">خوش آمدید</strong>
 <span id="role" class="muted"></span>
-<button class="secondary" onclick="logout()">لاگ آؤٹ</button>
+<button type="button" class="mpw-ai-launch" onclick="openModule('copilot')" aria-label="AI معاون کھولیں"><span aria-hidden="true">✦</span> AI معاون</button>
+<button class="secondary mpw-logout" onclick="logout()">لاگ آؤٹ</button>
 </div>
 
 <div id="adminPanel" class="hidden">
@@ -975,7 +1023,6 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <button type="button" class="secondary" data-filter="management" onclick="filterAdminModules(this.dataset.filter)">انتظامی کنٹرول</button>
 <button type="button" class="secondary" data-filter="all" onclick="filterAdminModules(this.dataset.filter)">تمام</button>
 </nav>
-<div class="tile gold" id="businessCopilotTile" role="button" tabindex="0" aria-label="ایڈمن بزنس کوپائلٹ" title="صرف ایڈمن کے لیے AI کاروباری معاون" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('copilot')" data-category="management"><span class="tile-title">بزنس کوپائلٹ · AI</span><small>صرف ایڈمن — اسٹاک، منافع اور کاروباری سوالات</small></div>
 <div class="tile orange" role="button" tabindex="0" aria-label="19L ڈلیوری" title="روزانہ 19 لیٹر کی ڈلیوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('delivery')" data-category="operations"><span class="tile-title">19L ڈلیوری</span><small>روزانہ 19 لیٹر کی ڈلیوری</small></div>
 <div class="tile orange" role="button" tabindex="0" aria-label="بغیر گاہک 19L سپلائی" title="عارضی سپلائی اور مزدور کی مزدوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('unassigned19l')" data-category="operations"><span class="tile-title">غیر منسلک سپلائی</span><small>بغیر گاہک 19L سپلائی</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ غیر رجسٹرڈ کھاتے" title="ایسے ماہانہ گاہک جن کا ایپ اکاؤنٹ نہیں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthlyAccounts')" data-category="operations"><span class="tile-title">ماہانہ غیر رجسٹرڈ کھاتے</span><small>نام، ڈلیوری، وصولی اور بقایا</small></div>
@@ -1656,7 +1703,7 @@ function filterAdminModules(category){
  const selected=allowed.includes(category)?category:"operations";
  const tiles=document.querySelectorAll("#homeTiles .tile");
  tiles.forEach(tile=>{
-  const visible=selected==="all"||tile.id==="businessCopilotTile"||tile.dataset.category===selected;
+  const visible=selected==="all"||tile.dataset.category===selected;
   tile.hidden=!visible;
   tile.style.setProperty("display",visible?"flex":"none","important");
   tile.setAttribute("aria-hidden",String(!visible));
@@ -1808,10 +1855,20 @@ async function businessCopilotModule(){
   $("moduleBody").innerHTML=`
    <section class="copilot-chat" aria-label="کاروباری AI معاون">
     <header class="copilot-chat-header">
+     <button class="copilot-menu-button" type="button" onclick="toggleCopilotMenu()" aria-label="AI مینو کھولیں" title="مینو">☰</button>
      <div class="copilot-brand-mark" aria-hidden="true">✦</div>
      <div class="copilot-brand-copy"><strong>MPW BUSINESS AI</strong><span>آپ کا انتظامی معاون</span></div>
-     <span class="copilot-admin-tag">صرف ایڈمن</span>
+     <button class="copilot-new-chat" type="button" onclick="startNewCopilotChat()">＋ نئی گفتگو</button>
     </header>
+    <nav id="copilotDrawer" class="copilot-drawer hidden" aria-label="AI معاون نیویگیشن">
+     <div class="copilot-drawer-heading"><b>MPW AI</b><button type="button" onclick="toggleCopilotMenu()" aria-label="مینو بند کریں">×</button></div>
+     <button type="button" onclick="showCopilotView('chat')">✦ گفتگو</button>
+     <button type="button" onclick="startNewCopilotChat()">＋ نئی گفتگو</button>
+     <button type="button" onclick="showCopilotView('settings')">⚙ ترتیبات</button>
+     <button type="button" onclick="showCopilotView('profile')">◉ ایڈمن پروفائل</button>
+     <div class="copilot-drawer-note">صرف مجاز ایڈمن اکاؤنٹس</div>
+    </nav>
+    <div id="copilotChatView" class="copilot-page">
     <div class="copilot-chat-content">
      <div class="copilot-welcome" id="copilotWelcome">
       <div class="copilot-welcome-symbol" aria-hidden="true">✧</div>
@@ -1833,7 +1890,24 @@ async function businessCopilotModule(){
      </div>
      <div class="copilot-composer-foot"><span id="copilotVoiceStatus">مائیک کی سہولت براؤزر کے مطابق دستیاب ہوگی۔</span><span>Enter سے بھیجیں · Shift + Enter نئی لائن</span></div>
     </div>
-    <div class="copilot-limit-note"><span>ⓘ</span> یہ ابتدائی read-only معاون ہے: اسٹاک اور ماہانہ رپورٹ پڑھتا ہے، خود کوئی کاروباری اندراج محفوظ نہیں کرتا۔ آواز کی شناخت براؤزر کی سروس سے ہو سکتی ہے؛ مائیک صرف آپ کے بٹن دبانے پر چلے گا، اور ریکارڈنگ ہمارے ڈیٹابیس میں محفوظ نہیں ہوتی۔</div>
+    <div class="copilot-limit-note"><span>ⓘ</span> یہ read-only کاروباری معاون ہے: دستیاب اسٹاک اور ماہانہ رپورٹ پڑھتا ہے، خود کوئی کاروباری اندراج محفوظ نہیں کرتا۔ آواز کی شناخت براؤزر کی سروس سے ہو سکتی ہے؛ مائیک صرف آپ کے بٹن دبانے پر چلے گا، اور ریکارڈنگ ہمارے ڈیٹابیس میں محفوظ نہیں ہوتی۔</div>
+    </div>
+    <section id="copilotSettingsView" class="copilot-subpage hidden">
+     <button class="copilot-back-link" type="button" onclick="showCopilotView('chat')">← گفتگو پر واپس</button>
+     <div class="copilot-subpage-heading"><span>⚙</span><div><h2>AI ترتیبات</h2><p>معاون کے استعمال اور دستیاب سہولتوں کی ترتیب</p></div></div>
+     <div class="copilot-setting-row"><div><b>وائس ان پٹ کی زبان</b><small>بول کر سوال لکھوانے کے لیے زبان منتخب کریں۔</small></div><select id="copilotVoiceLanguage" onchange="setCopilotVoiceLanguage(this.value)"><option value="ur-PK">اردو — پاکستان</option><option value="en-US">English — US</option></select></div>
+     <div class="copilot-setting-row"><div><b>جواب کی نوعیت</b><small>موجودہ معاون صرف منظور شدہ کاروباری رپورٹ اور اسٹاک ڈیٹا پڑھتا ہے۔</small></div><span class="copilot-setting-value">Read-only</span></div>
+     <div class="copilot-setting-row"><div><b>AI ماڈل</b><small>ابھی آزاد کثیر لسانی جنریٹو ماڈل منسلک نہیں۔</small></div><span class="copilot-setting-value">ابتدائی معاون</span></div>
+     <p class="copilot-settings-note">زبان کا انتخاب صرف وائس ٹائپنگ پر لاگو ہوتا ہے۔ سوال کی ہر زبان میں AI جواب دینے کی سہولت حقیقی کثیر لسانی ماڈل منسلک ہونے کے بعد فعال ہوگی۔</p>
+    </section>
+    <section id="copilotProfileView" class="copilot-subpage hidden">
+     <button class="copilot-back-link" type="button" onclick="showCopilotView('chat')">← گفتگو پر واپس</button>
+     <div class="copilot-subpage-heading"><span>◉</span><div><h2>ایڈمن پروفائل</h2><p>اس نشست میں تصدیق شدہ اکاؤنٹ</p></div></div>
+     <div class="copilot-profile-card"><div class="copilot-profile-avatar">✦</div><div><b>MPW ایڈمن</b><small>کاروباری معاون تک مجاز رسائی</small></div></div>
+     <div class="copilot-setting-row"><div><b>اکاؤنٹ ای میل</b><small>لاگ اِن اکاؤنٹ</small></div><span class="copilot-profile-value">${esc(user?.email||"دستیاب نہیں")}</span></div>
+     <div class="copilot-setting-row"><div><b>اکاؤنٹ کی حیثیت</b><small>Supabase تصدیق شدہ نشست</small></div><span class="copilot-setting-value">تصدیق شدہ</span></div>
+     <div class="copilot-setting-row"><div><b>اجازت</b><small>ڈیٹابیس میں ایڈمن ممبرشپ دوبارہ چیک ہوتی ہے۔</small></div><span class="copilot-setting-value">Admin only</span></div>
+    </section>
    </section>`;
   const voiceButton=$("copilotVoiceButton");
   if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){
@@ -1844,6 +1918,33 @@ async function businessCopilotModule(){
  }catch(error){
   $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے AI معاون بند رکھا گیا ہے۔</div>';
  }
+}
+function toggleCopilotMenu(){
+ const drawer=$("copilotDrawer");if(!drawer)return;
+ drawer.classList.toggle("hidden");
+}
+function showCopilotView(view){
+ const allowed=["chat","settings","profile"];
+ const selected=allowed.includes(view)?view:"chat";
+ $("copilotDrawer")?.classList.add("hidden");
+ $("copilotChatView")?.classList.toggle("hidden",selected!=="chat");
+ $("copilotSettingsView")?.classList.toggle("hidden",selected!=="settings");
+ $("copilotProfileView")?.classList.toggle("hidden",selected!=="profile");
+}
+function setCopilotVoiceLanguage(language){
+ const allowed=["ur-PK","en-US"];
+ const selected=allowed.includes(language)?language:"ur-PK";
+ try{localStorage.setItem("mpw.ai.voiceLanguage",selected);}catch(error){}
+ const status=$("copilotVoiceStatus");
+ if(status)status.textContent=selected==="ur-PK"?"وائس ان پٹ کی زبان اردو منتخب ہے۔":"Voice input language set to English.";
+}
+function startNewCopilotChat(){
+ if(copilotBusy)return;
+ const log=$("copilotAnswer");
+ if(log)log.replaceChildren();
+ $("copilotWelcome")?.classList.remove("is-dismissed");
+ const input=$("copilotQuestion");if(input)input.value="";
+ showCopilotView("chat");
 }
 function appendCopilotMessage(role,content,isHtml=false){
  const log=$("copilotAnswer");
@@ -1885,7 +1986,7 @@ function startCopilotVoiceInput(){
  try{
   const recognition=new SpeechAPI();
   copilotRecognition=recognition;
-  recognition.lang="ur-PK";
+  recognition.lang=localStorage.getItem("mpw.ai.voiceLanguage")||"ur-PK";
   recognition.interimResults=false;
   recognition.maxAlternatives=1;
   $("copilotVoiceButton").classList.add("is-listening");
@@ -4444,7 +4545,7 @@ async function loadTodaySummary(){
  const productionDisplay=productionTotals===null?"ریکارڈ دستیاب نہیں":Object.entries(productionTotals).map(([k,v])=>esc(k)+" "+v).join("، ")||"کوئی انٹری نہیں";
  const finishedDisplay=finishedSummary===null?"ریکارڈ دستیاب نہیں":Object.entries(finishedSummary).map(([k,v])=>esc(k)+" "+v).join("، ")||"کوئی انٹری نہیں";
  const receiptsDisplay=customerPaymentTotals===null?"ریکارڈ دستیاب نہیں":"وصولی "+money(customerPaymentTotals.received)+"، ریفنڈ "+money(customerPaymentTotals.refunds)+"، خالص "+money(customerPaymentTotals.received-customerPaymentTotals.refunds)+" ("+customerPaymentR.rows.length+" انٹریاں)";
- el.innerHTML='<div class="stat">تاریخ: '+date+'</div>'+
+ const detailHtml='<div class="stat">تاریخ: '+date+'</div>'+
   '<div class="stat">گاہکوں کی کامیاب 19L بوتلیں: <b>'+shown(bottles)+'</b></div>'+
   '<div class="stat">بوتلوں کا فرق: <b>'+shown(difference)+'</b></div>'+
   '<div class="stat">کسٹمر 19L ڈلیوری مزدوری: <b>'+shown(deliveryLabor,money)+'</b></div>'+
@@ -4466,6 +4567,23 @@ async function loadTodaySummary(){
   '<div class="stat">درج شدہ اخراجات: <b>'+(expenses===null?"ریکارڈ دستیاب نہیں":money(expenses)+" ("+expensesR.rows.length+" انٹریاں)")+'</b></div>'+
   '<div class="stat">دیگر آمدن (غیر منسلک 19L وصولی کے بغیر): <b>'+shown(income,money)+'</b></div>'+
   errorHtml+dailyPnlHtml;
+  const dailySalesValue=(Number(sales)||0)+(Number(counterAmount)||0);
+  const dailyNet=dashboardR?.data?.profit_and_loss?.segments?.net_profit;
+  const dailyReceived=customerPaymentTotals===null?null:customerPaymentTotals.received-customerPaymentTotals.refunds;
+  const dailyKpis=[
+   ["19L کامیاب ڈلیوری",shown(bottles), "آج کی بوتلیں", "delivery"],
+   ["آج کی فروخت",money(dailySalesValue), "19L کاؤنٹر + تیار مصنوعات", "sales"],
+   ["کسٹمر خالص وصولی",dailyReceived===null?"ریکارڈ دستیاب نہیں":money(dailyReceived), "ریفنڈ منہا کرکے", "receipts"],
+   ["آج کے اخراجات",shown(expenses,money), "درج شدہ اخراجات", "expenses"],
+   ["روزانہ خالص نتیجہ",dailyNet==null?"دستیاب نہیں":money(dailyNet), dashboardR?.data?.profit_and_loss?.net_profit_is_estimated?"تخمینی":"ڈیٹابیس رپورٹ", "profit"]
+  ];
+  const dailyMax=Math.max(1,Number(dailySalesValue)||0,Number(expenses)||0,Number(income)||0);
+  const dailyBars=[
+   ["فروخت",dailySalesValue,"sales"],["اخراجات",expenses,"expenses"],["دیگر آمدن",income,"income"]
+  ].map(([label,value,kind])=>'<div class="mpw-daily-bar '+kind+'"><div><span>'+label+'</span><b>'+shown(value,money)+'</b></div><i><span style="width:'+Math.max(0,Math.min(100,(Number(value)||0)/dailyMax*100))+'%"></span></i></div>').join("");
+  el.innerHTML='<div class="mpw-dashboard-kpis">'+dailyKpis.map(([label,value,note,kind])=>'<article class="mpw-dash-kpi '+kind+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></article>').join("")+'</div>'+
+   '<section class="mpw-daily-visual"><div class="mpw-daily-visual-head"><h4>آج کا مالی خلاصہ</h4><span>روپے میں</span></div>'+dailyBars+'</section>'+
+   '<details class="mpw-detail-disclosure"><summary>مکمل روزانہ تفصیل اور تمام اندراجات دیکھیں</summary><div class="mpw-detail-content">'+detailHtml+'</div></details>';
   window.__mpwTodaySummaryLoadedDate=date;
  }catch(error){
   console.error('Today activity summary failed',error);
