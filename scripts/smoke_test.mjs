@@ -271,15 +271,15 @@ for (const required of adminQuickSearchChecks) {
   if (!appSource.includes(required)) throw new Error("Admin quick search is missing: " + required);
 }
 const adminTiles = adminHome.match(/class="tile /g) || [];
-if (adminTiles.length !== 25) {
-  throw new Error("Admin home must expose 25 distinct modules after adding the admin-only Copilot; found " + adminTiles.length);
+if (adminTiles.length !== 24) {
+  throw new Error("Admin home must expose 24 operational modules; AI must launch separately from the session bar. Found " + adminTiles.length);
 }
 const tileElements = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(match => match[0]);
-if (tileElements.length !== 25 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
+if (tileElements.length !== 24 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
   throw new Error("Every admin module tile must support keyboard activation");
 }
 for (const required of [
-  "onclick=\"openModule('copilot')\"",
+  'class="mpw-ai-launch"',
   "async function businessCopilotModule()",
   "async function askBusinessCopilot(",
   'db.rpc("is_assistant_admin")',
@@ -313,14 +313,14 @@ const categoryCounts = tileCategories.reduce((counts, category) => {
   return counts;
 }, {});
 if (categoryCounts.operations !== 6 || categoryCounts.inventory !== 5 ||
-    categoryCounts.finance !== 5 || categoryCounts.management !== 9) {
-  throw new Error("Admin modules must be grouped into 6 daily, 5 stock, 5 finance and 9 management actions");
+    categoryCounts.finance !== 5 || categoryCounts.management !== 8) {
+  throw new Error("Admin modules must be grouped into 6 daily, 5 stock, 5 finance and 8 management actions; AI is a separate workspace");
 }
 const expectedModulesByCategory = {
   operations: ["delivery", "monthlyAccounts", "sales", "labor", "counterWater", "unassigned19l"],
   inventory: ["raw", "finished", "tanker", "returns", "lowStock"],
   finance: ["finance", "expenses", "income", "ownerWithdrawals", "dailyCashClose"],
-  management: ["customers", "stores", "billing", "workers", "complaints", "audit", "settings", "monthClose", "copilot"]
+  management: ["customers", "stores", "billing", "workers", "complaints", "audit", "settings", "monthClose"]
 };
 const tileElementsForMapping = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(([tile]) => tile);
 const tileModulePairs = tileElementsForMapping.map(tile => {
@@ -964,16 +964,16 @@ try {
       const filters = [...document.querySelectorAll("#homeTiles .admin-module-filter [data-filter]")].map(button => button.dataset.filter);
       filterAdminModules("operations");
       const operations = tiles.filter(tile => tile.style.display !== "none");
-      const operationsCorrect = operations.length === 7 && operations.filter(tile => tile.id !== "businessCopilotTile").length === 6 && operations.some(tile => tile.id === "businessCopilotTile");
+      const operationsCorrect = operations.length === 6;
       filterAdminModules("inventory");
       const inventory = tiles.filter(tile => tile.style.display !== "none");
-      const inventoryCorrect = inventory.length === 6 && inventory.filter(tile => tile.id !== "businessCopilotTile").length === 5 && inventory.some(tile => tile.id === "businessCopilotTile");
+      const inventoryCorrect = inventory.length === 5;
       filterAdminModules("finance");
       const finance = tiles.filter(tile => tile.style.display !== "none");
-      const financeCorrect = finance.length === 6 && finance.filter(tile => tile.id !== "businessCopilotTile").length === 5 && finance.some(tile => tile.id === "businessCopilotTile");
+      const financeCorrect = finance.length === 5;
       filterAdminModules("management");
       const management = tiles.filter(tile => tile.style.display !== "none");
-      const managementCorrect = management.length === 9 && management.filter(tile => tile.id !== "businessCopilotTile").length === 8 && management.some(tile => tile.id === "businessCopilotTile");
+      const managementCorrect = management.length === 8;
       filterAdminModules("all");
       const all = tiles.filter(tile => tile.style.display !== "none");
       return {
@@ -982,7 +982,8 @@ try {
         inventoryCorrect,
         financeCorrect,
         managementCorrect,
-        copilotVisibleInDefaultFilter: operations.some(tile => tile.id === "businessCopilotTile"),
+        copilotLauncherAvailable: Boolean(document.querySelector("#app .mpw-ai-launch")),
+        copilotIsNotDashboardTile: !tiles.some(tile => tile.id === "businessCopilotTile"),
         allVisible: all.length,
         allRestored: all.every(tile => tile.getAttribute("aria-hidden") === "false")
       };
@@ -990,7 +991,7 @@ try {
     if (navigationFilterResult.filters !== "operations,inventory,finance,management,all" ||
         !navigationFilterResult.operationsCorrect || !navigationFilterResult.inventoryCorrect ||
         !navigationFilterResult.financeCorrect || !navigationFilterResult.managementCorrect ||
-        !navigationFilterResult.copilotVisibleInDefaultFilter || navigationFilterResult.allVisible !== 25 || !navigationFilterResult.allRestored) {
+        !navigationFilterResult.copilotLauncherAvailable || !navigationFilterResult.copilotIsNotDashboardTile || navigationFilterResult.allVisible !== 24 || !navigationFilterResult.allRestored) {
       failures.push(`Admin navigation filters do not correctly show all category modules: ${JSON.stringify(navigationFilterResult)}`);
     }
 
