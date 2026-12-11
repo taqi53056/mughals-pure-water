@@ -1421,7 +1421,7 @@ try {
       showAdminModules();
       const modules = document.querySelector("#adminPanel")?.dataset.view === "modules" &&
         getComputedStyle(document.querySelector("#homeTiles")).display !== "none";
-      openModule("copilot");
+      setAdminView("ai");
       const ai = document.querySelector("#adminPanel")?.dataset.view === "ai" &&
         document.querySelector("#adminBottomNav") &&
         document.querySelector("#adminBottomNav [data-admin-tab=ai]");
