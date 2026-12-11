@@ -79,7 +79,9 @@ function clarify(message: string) {
   };
 }
 
-export async function handleCopilotRequest(req: Request, fetcher: typeof fetch = fetch): Promise<Response> {
+export type CopilotEnvironment = { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string; SUPABASE_PUBLISHABLE_KEY?: string };
+
+export async function handleCopilotRequest(req: Request, fetcher: typeof fetch = fetch, environment?: CopilotEnvironment): Promise<Response> {
   const origin = req.headers.get("Origin");
   if (origin && origin !== APP_ORIGIN) {
     return jsonResponse(403, { error: "Forbidden" }, null);
@@ -104,8 +106,10 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     return jsonResponse(401, { error: "Unauthorized" }, origin);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-  const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") ||
+  const supabaseUrl = environment?.SUPABASE_URL ?? Deno.env.get("SUPABASE_URL") ?? "";
+  const publishableKey = environment?.SUPABASE_ANON_KEY ||
+    environment?.SUPABASE_PUBLISHABLE_KEY ||
+    Deno.env.get("SUPABASE_ANON_KEY") ||
     Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || "";
   if (!supabaseUrl || !publishableKey) {
     return jsonResponse(503, { error: "Assistant service unavailable" }, origin);
@@ -230,4 +234,4 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
   ), origin);
 }
 
-if (import.meta.main) Deno.serve(handleCopilotRequest);
+if (import.meta.main) Deno.serve((req) => handleCopilotRequest(req));
