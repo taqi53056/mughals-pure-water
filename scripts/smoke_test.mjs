@@ -2658,12 +2658,12 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         while (walker.nextNode()) {
           const node = walker.currentNode;
           const value = (node.nodeValue || "").trim();
-          if (value && /[\\u0600-\\u06FF]/u.test(value) && node.parentElement?.getClientRects().length) remainingUrdu.push(value.slice(0, 220));
+          if (value && /[\u0600-\u06FF]/u.test(value) && node.parentElement?.getClientRects().length) remainingUrdu.push(value.slice(0, 220));
         }
         const attributeUrdu = [...(root?.querySelectorAll("input,textarea,select,button,[aria-label],[title]") || [])]
           .filter(element => element.getClientRects().length)
           .flatMap(element => ["placeholder","aria-label","title"].map(name => element.getAttribute(name)).filter(Boolean))
-          .filter(value => /[\\u0600-\\u06FF]/u.test(value));
+          .filter(value => /[\u0600-\u06FF]/u.test(value));
         return {
           title: document.querySelector("#customerGreeting")?.textContent || "",
           bodyLength: root?.innerHTML.length || 0,
