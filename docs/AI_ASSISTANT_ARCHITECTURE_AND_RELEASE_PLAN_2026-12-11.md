@@ -328,3 +328,26 @@ A second SQL-definition review was completed for the candidate reports:
 3. No customer-specific receipt list, owner-work summary, direct table query, or write RPC in the first release.
 
 No assistant Edge Function or UI has been created. The staged membership migration has not been applied; these are source-level decisions, not a claim of runtime verification.
+
+
+## Phase 1 read-only endpoint — staged source only
+
+A first deterministic, provider-free read endpoint has been added:
+
+- Source: `supabase/functions/business-copilot-read/index.ts`
+- Function config: `[functions.business-copilot-read] verify_jwt = true` in `supabase/config.toml`
+- It validates the bearer token with Supabase Auth, then calls `public.is_assistant_admin()` through the caller's user-scoped client on every request.
+- It contains no service-role key, no privileged client, no arbitrary SQL, no client-supplied user ID/role, and no write RPC.
+- The request accepts only a single `text` field, enforces a byte-size limit and text-length limit, and rejects unknown JSON fields.
+- Its only report calls are `get_finished_stock_summary()` and `get_management_dashboard(date,date)`.
+- It supports a deliberately narrow set of Urdu/Roman Urdu/English phrases, explicit `YYYY-MM` or English month-year periods, current month, and previous month. Ambiguous periods produce a clarification response instead of a guess.
+- Finished-stock responses carry a server-derived Asia/Karachi as-of date.
+- Unknown requests return a clarification response. No model/provider is called; this is a deterministic read-only foundation, not yet a generative AI assistant.
+- Voice, draft entries, writes, autonomous actions, and provider integration are not implemented.
+- A durable per-user rate limiter and dedicated automated Edge Function tests remain required before production release.
+
+### Environment and deployment gate
+
+The connected Supabase project currently lists no development branches. Its applied migration history ends at `20261204125602`; the 11 December working-branch migrations, including the new Copilot membership migration, are not applied. No separate staging project/branch is available in the current project context.
+
+Do not deploy this Edge Function or apply its membership migration to the live project. The endpoint will fail closed until `public.is_assistant_admin()` exists, which is intentional. A staging environment is required to validate membership revocation, non-admin denial, report access, CORS, and function behavior end to end. Creating a Supabase development branch may incur usage charges; none has been created or authorized.
