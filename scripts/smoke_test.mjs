@@ -2412,20 +2412,39 @@ try {
         const title = document.querySelector("#moduleTitle")?.textContent?.trim() || "";
         const bodyLength = (document.querySelector("#moduleBody")?.innerHTML || "").length +
           (document.querySelector("#moduleTable")?.innerHTML || "").length;
-        results.push({ route, title, bodyLength, error: null });
+        const undersizedButtons=[...document.querySelectorAll("#moduleBody button,#moduleTable button")].filter(button=>button.getClientRects().length&&button.getBoundingClientRect().height<48).map(button=>button.textContent.trim().slice(0,60));
+        results.push({ route, title, bodyLength, undersizedButtons, error: null });
       } catch (error) {
         results.push({ route, title: document.querySelector("#moduleTitle")?.textContent?.trim() || "",
-          bodyLength: 0, error: error?.message || String(error) });
+          bodyLength: 0, undersizedButtons: [], error: error?.message || String(error) });
       }
     }
+    const touchRoot=document.createElement("div");
+    touchRoot.innerHTML='<div class="admin-command-search"><input></div>'+
+      '<div class="admin-quick-results"><button>Quick result</button></div>'+
+      '<div class="password-field"><input type="password"><button class="password-toggle">Eye</button></div>'+
+      '<div class="copilot-composer"><textarea></textarea><button class="copilot-icon-button">Voice</button><button class="copilot-send-button">Send</button></div>'+
+      '<button class="copilot-new-chat">New</button><button class="copilot-menu-button">Menu</button>'+
+      '<div class="copilot-drawer-heading"><button>Close</button></div><button class="copilot-back-link">Back</button>'+
+      '<div class="copilot-suggestions"><button>Suggestion</button></div><div class="copilot-draft-actions"><button>Draft</button></div>'+
+      '<div class="customer-details-card"><details open><summary>Customer details</summary></details></div>'+
+      '<div class="customer-hero"><button id="customerLogoutButton">Logout</button></div>'+
+      '<div class="admin-module-filter"><button>Filter</button></div>';
+    document.querySelector("#app").appendChild(touchRoot);
+    const touchTargets=[...touchRoot.querySelectorAll("button,input,textarea,summary")].map(element=>({
+      selector:element.className||element.id||element.tagName.toLowerCase(),
+      height:element.getBoundingClientRect().height
+    }));
+    touchRoot.remove();
     db = originalDb;
-    return { results, queriedTables: [...new Set(queriedTables)], calledRpcs: [...new Set(calledRpcs)] };
+    return { results, queriedTables: [...new Set(queriedTables)], calledRpcs: [...new Set(calledRpcs)], touchTargets };
   });
   const moduleFailures = moduleRenderAudit.results.filter(result => result.error || !result.title || result.bodyLength === 0);
-  if (moduleRenderAudit.results.length !== 24 || moduleFailures.length) {
+const undersizedModuleButtons = moduleRenderAudit.results.filter(result => result.undersizedButtons?.length);
+  if (moduleRenderAudit.results.length !== 24 || moduleFailures.length || undersizedModuleButtons.length || moduleRenderAudit.touchTargets.some(target => target.height < 48)) {
     failures.push("One or more admin modules failed to render with an empty database response: " +
-      JSON.stringify({ total: moduleRenderAudit.results.length, failures: moduleFailures,
-        tables: moduleRenderAudit.queriedTables, rpcs: moduleRenderAudit.calledRpcs }));
+      JSON.stringify({ total: moduleRenderAudit.results.length, failures: moduleFailures, undersizedModuleButtons,
+        touchTargets: moduleRenderAudit.touchTargets, tables: moduleRenderAudit.queriedTables, rpcs: moduleRenderAudit.calledRpcs }));
   }
   // Verify that historical single-channel counter rows are distinguished from
   // legacy mixed rows whose payment-channel allocation is genuinely unknown.
