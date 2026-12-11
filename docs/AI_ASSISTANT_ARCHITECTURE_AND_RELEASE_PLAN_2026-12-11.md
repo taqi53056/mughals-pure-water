@@ -392,3 +392,22 @@ Verified in rollback-only tests:
 - Each test transaction was rolled back. A separate post-test catalog check confirmed all Copilot tables and functions remain absent from production.
 
 The existing `private.get_management_dashboard(date,date)` function was also inspected: it exists, is SECURITY DEFINER with an empty search path, and independently checks the existing `public.is_admin()` authorization. The new Copilot wrapper adds the separate revocable Copilot membership check before calling it. The earlier suspicion that this private function reference might be missing was incorrect; no change to that reference is required.
+
+
+### First admin interface — staged, read-only
+
+A first admin-only Copilot panel is now present in the working branch's admin dashboard:
+
+- A dedicated **بزنس کوپائلٹ** tile is grouped under administrative controls. It is not part of the customer portal.
+- Opening the panel checks `is_assistant_admin()`; every question checks membership again before calling the Edge Function. The UI also refuses to run from a customer portal or a non-admin session.
+- The browser calls only `business-copilot-read`. It does not query business tables directly and has no insert/update/delete path.
+- The panel displays finished-goods stock and the existing monthly management report. It keeps net profit separate from recorded cash movement, collections, outflows, receivables, payables, and owner withdrawals.
+- It marks estimated profit/counter water usage, displays missing-cost and quality flags, and explicitly states when a real cash balance is unavailable.
+- Output is escaped before being rendered; absent numeric values remain unavailable rather than being silently displayed as zero.
+- The interface explicitly discloses that this first stage uses deterministic phrase matching and **does not yet use a generative AI model or voice service**. No paid AI provider is enabled.
+
+### Latest CI evidence
+
+- **Copilot read endpoint validation #11 — passed:** Deno type-check plus 17 tests (12 Urdu/Roman Urdu/date/intent tests and 5 security source tests), 0 failures.
+- **App static validation #1404 — passed:** static release validation plus desktop and mobile Playwright smoke tests. The browser tests exercise the mocked Copilot UI, stock and monthly report rendering, admin membership checks, endpoint-only invocation, and rejection of a customer-session attempt.
+- These are source/UI tests and rollback-only SQL tests. They do not replace deployment-time tests against an isolated staging Supabase environment.
