@@ -959,7 +959,14 @@ const englishTranslationProbe = await englishProbe.evaluate(async () => {
     translatorAvailable: typeof window.__mpwTranslateEnglishText === "function",
     staticTranslated,
     dynamicTranslated,
-    attributeTranslated: attribute.placeholder === "Email"
+    attributeTranslated: attribute.placeholder === "Email",
+    embeddedUrduWordPreserved: window.__mpwTranslateEnglishText("قابلِ اعتماد") === "قابلِ اعتماد",
+    brandSloganTranslated: window.__mpwTranslateEnglishText("خالص پانی • منظم کاروبار • قابلِ اعتماد خدمت") === "Pure Water • Organized Business • Trusted Service",
+    installActionTranslated: window.__mpwTranslateEnglishText("موبائل میں ایپ انسٹال کریں") === "Install App on Mobile",
+    forgotPasswordTranslated: window.__mpwTranslateEnglishText("پاس ورڈ بھول گئے؟") === "Forgot Password?",
+    standaloneLabelTranslated: window.__mpwTranslateEnglishText("بلنگ") === "Billing",
+    urduExplanationPreserved: window.__mpwTranslateEnglishText("منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا") === "منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا",
+    statusMessageTranslated: window.__mpwTranslateEnglishText("آج منافع و نقصان کی سرگرمی درج نہیں ہوئی") === "No profit and loss activity has been recorded today."
   };
 });
 if (englishTranslationProbe.direction !== "ltr" ||
@@ -967,7 +974,14 @@ if (englishTranslationProbe.direction !== "ltr" ||
     !englishTranslationProbe.translatorAvailable ||
     !englishTranslationProbe.staticTranslated ||
     !englishTranslationProbe.dynamicTranslated ||
-    !englishTranslationProbe.attributeTranslated) {
+    !englishTranslationProbe.attributeTranslated ||
+    !englishTranslationProbe.embeddedUrduWordPreserved ||
+    !englishTranslationProbe.brandSloganTranslated ||
+    !englishTranslationProbe.installActionTranslated ||
+    !englishTranslationProbe.forgotPasswordTranslated ||
+    !englishTranslationProbe.standaloneLabelTranslated ||
+    !englishTranslationProbe.urduExplanationPreserved ||
+    !englishTranslationProbe.statusMessageTranslated) {
   failures.push("English-first translation must run in a real browser page, including existing text, dynamically added text and placeholders: " + JSON.stringify(englishTranslationProbe));
 }
 await englishProbe.close();
