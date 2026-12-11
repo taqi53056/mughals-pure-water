@@ -2598,6 +2598,9 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
   // This uses an isolated mock customer and never signs in or reads live records.
   const customerResponsivePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   customerResponsivePage.on("pageerror", error => failures.push(`customer portal page error: ${error.message}`));
+  await customerResponsivePage.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "webdriver", { configurable: true, get: () => false });
+  });
   await customerResponsivePage.route("https://cdn.jsdelivr.net/**", route =>
     route.fulfill({ status: 200, contentType: "application/javascript", body: "window.supabase = { createClient: () => ({}) };" })
   );
