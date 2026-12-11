@@ -370,3 +370,25 @@ This is a request-metadata write only; it does not create or modify business tra
 - GitHub Actions run **App static validation #1385** completed successfully: static release checks and desktop/mobile browser smoke tests passed.
 - Additional source-level security tests were added afterward to inspect the Edge Function, JWT configuration, and migration invariants. They have not yet been confirmed by a subsequent CI run.
 - None of these checks applies the SQL migration or proves runtime authorization against a real staging database. The membership migration and Edge Function remain undeployed.
+
+
+### Transaction-rollback SQL verification — 11 December 2026
+
+The membership migration was executed against the connected production database inside explicit transactions and rolled back each time. No Copilot objects or business records were left behind.
+
+Verified in rollback-only tests:
+
+- Migration DDL, triggers, seed checks, functions, and grants compile successfully against the live schema.
+- All three seeded Auth users exist and are accepted by the migration's exact three-admin seed check.
+- Simulated existing admin: `is_assistant_admin() = true`.
+- Protected monthly dashboard wrapper returns a JSON object for November 2026.
+- Protected finished-stock wrapper returns the expected three product rows.
+- Thirty-one sequential rate-limit calls in one minute return exactly 30 `allowed` and 1 `rate_limited`.
+- After revoking a Copilot membership inside the test transaction, the same user's membership check immediately returns false and the rate gate returns `forbidden`.
+- A simulated non-admin receives `is_assistant_admin() = false` and `forbidden`.
+- An attempt to revoke the final remaining active Copilot admin is rejected; one active membership remains in the test transaction.
+- `anon` cannot execute membership/rate-limit/report-wrapper RPCs.
+- `authenticated` can call only the intended public Copilot gates/wrappers, but cannot directly read membership, audit, or rate-limit tables.
+- Each test transaction was rolled back. A separate post-test catalog check confirmed all Copilot tables and functions remain absent from production.
+
+The existing `private.get_management_dashboard(date,date)` function was also inspected: it exists, is SECURITY DEFINER with an empty search path, and independently checks the existing `public.is_admin()` authorization. The new Copilot wrapper adds the separate revocable Copilot membership check before calling it. The earlier suspicion that this private function reference might be missing was incorrect; no change to that reference is required.
