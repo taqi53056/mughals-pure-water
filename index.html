@@ -6240,14 +6240,34 @@ function showAdminProfile(){
  "کی قیمت کم از کم Rs.":"price must be at least Rs.","ہونی چاہیے۔":" .","ابھی کوئی سابقہ بل موجود نہیں۔":"No previous bills yet.",
  "استعمال شدہ ایڈوانس":"Advance Used","اختتامی ایڈوانس":"Closing Advance",
  "پانی کے معیار کا مسئلہ":"Water Quality Issue","بوتل کا مسئلہ":"Bottle Issue","ڈیلیوری میں تاخیر":"Delivery Delay",
- "بل میں غلطی":"Billing Error","شکایت جمع کریں":"Submit Complaint","اپنے اکاؤنٹ میں نئی اطلاع موجود ہے۔":"There is a new notification in your account."
+ "بل میں غلطی":"Billing Error","شکایت جمع کریں":"Submit Complaint","اپنے اکاؤنٹ میں نئی اطلاع موجود ہے۔":"There is a new notification in your account.",
+ "خالص پانی • منظم کاروبار • قابلِ اعتماد خدمت":"Pure Water • Organized Business • Trusted Service",
+ "موبائل میں ایپ انسٹال کریں":"Install App on Mobile",
+ "اپنی درست معلومات درج کریں۔ Customer ID خودکار بنے گی۔":"Enter your correct details. Your Customer ID will be generated automatically.",
+ "اپنا مکمل نام درج کریں":"Enter your full name",
+ "پاس ورڈ بھول گئے؟":"Forgot Password?",
+ "آج منافع و نقصان کی سرگرمی درج نہیں ہوئی":"No profit and loss activity has been recorded today."
  });
 
- const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length);
+ const phraseTranslations={};
+ for(const [key,value] of Object.entries(dictionary)){
+  const phrase=key.trim();
+  if(phrase.split(/\\s+/u).length>=2&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value;
+ }
+ const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length);
+ const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\ const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length);
  function translate(value){
   let out=String(value??"");
   for(const key of keys){ if(out.includes(key)) out=out.split(key).join(dictionary[key]); }
   return out;
+ }");
+ const phrasePattern=phraseKeys.length
+  ?new RegExp("(?<![\\\\p{L}\\\\p{M}\\\\p{N}])(?:"+phraseKeys.map(escapeRegExp).join("|")+")(?![\\\\p{L}\\\\p{M}\\\\p{N}])","gu")
+  :null;
+ function translate(value){
+  const source=String(value??"");
+  if(Object.prototype.hasOwnProperty.call(dictionary,source))return dictionary[source];
+  return phrasePattern?source.replace(phrasePattern,match=>phraseTranslations[match]):source;
  }
  window.__mpwTranslateEnglishText=translate;
  function translateNode(node){
