@@ -2414,6 +2414,49 @@ try {
       JSON.stringify({ total: moduleRenderAudit.results.length, failures: moduleFailures,
         tables: moduleRenderAudit.queriedTables, rpcs: moduleRenderAudit.calledRpcs }));
   }
+  // Verify that historical single-channel counter rows are distinguished from
+  // legacy mixed rows whose payment-channel allocation is genuinely unknown.
+  const counterHistoryAudit = await moduleAuditPage.evaluate(async () => {
+    const originalDb = db;
+    const counterRows = [
+      { sale_date: "2026-12-10", payment_method: "cash", cash_received_amount: null,
+        reported_total_amount: 1000, total_amount: 1000, total_litres: 0, counter_bottles_estimated: 0, counter_water_litres: 0 },
+      { sale_date: "2026-12-09", payment_method: "mixed", cash_received_amount: null,
+        reported_total_amount: 1200, total_amount: 1200, total_litres: 0, counter_bottles_estimated: 0, counter_water_litres: 0 }
+    ];
+    const counts = new Map();
+    const makeQuery = table => {
+      let query;
+      query = new Proxy({}, {
+        get(_target, property) {
+          if (property === "then") {
+            const result = table === "counter_water_sales" && counts.get(table) === 2
+              ? counterRows : [];
+            return (resolve, reject) => Promise.resolve({ data: result, error: null, count: result.length }).then(resolve, reject);
+          }
+          if (property === "maybeSingle" || property === "single") return async () => ({ data: null, error: null });
+          return () => query;
+        }
+      });
+      return query;
+    };
+    db = { from(table) { counts.set(table, (counts.get(table) || 0) + 1); return makeQuery(table); } };
+    await counterWaterModule();
+    const html = document.querySelector("#moduleTable")?.innerHTML || "";
+    const result = {
+      knownCashChannelShown: html.includes("پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: نقد"),
+      mixedLegacyMarkedUnallocated: html.includes("پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم"),
+      approvalWarningShown: html.includes("روزانہ کلوزنگ منظور نہیں ہو سکتی")
+    };
+    db = originalDb;
+    return result;
+  });
+  if (!counterHistoryAudit.knownCashChannelShown ||
+      !counterHistoryAudit.mixedLegacyMarkedUnallocated ||
+      !counterHistoryAudit.approvalWarningShown) {
+    failures.push("Legacy counter history does not accurately distinguish known cash from unallocated mixed receipts: " +
+      JSON.stringify(counterHistoryAudit));
+  }
   await moduleAuditPage.close();
 } finally {
   await browser.close();

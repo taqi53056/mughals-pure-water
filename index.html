@@ -3866,15 +3866,21 @@ async function loadCounterWaterForDate(){
  updateCounterPaymentPreview();
  const saveButton=$("counterSaveButton");
  if(saveButton)saveButton.textContent=data?"روزانہ مجموعی وصولی اپڈیٹ کریں":"روزانہ وصولی محفوظ کریں";
- const {data:history,error:historyError}=await db.from("counter_water_sales").select("sale_date,total_amount,total_litres,reported_total_amount,unassigned_receipts_included,product_sales_receipts_included,counter_bottles_estimated,counter_water_litres,cash_received_amount,bank_received_amount,jazzcash_received_amount,easypaisa_received_amount,other_received_amount").order("sale_date",{ascending:false}).limit(30);
+ const {data:history,error:historyError}=await db.from("counter_water_sales").select("sale_date,total_amount,total_litres,reported_total_amount,unassigned_receipts_included,product_sales_receipts_included,counter_bottles_estimated,counter_water_litres,payment_method,cash_received_amount,bank_received_amount,jazzcash_received_amount,easypaisa_received_amount,other_received_amount").order("sale_date",{ascending:false}).limit(30);
  if(historyError){$("moduleTable").innerHTML='<p class="warning">ہسٹری لوڈ نہیں ہوئی: '+esc(historyError.message)+'</p>';return;}
- $("moduleTable").innerHTML='<h3>روزانہ کاؤنٹر وصولی کا ریکارڈ</h3><p class="muted">پرانے ریکارڈ محفوظ ہیں۔ پرانی تاریخ کا نیا خودکار حساب درج کرنے کے لیے تاریخ منتخب کرکے آج کی مجموعی وصولی دوبارہ درج کریں۔</p>'+
+ const unallocatedLegacyCount=(history||[]).filter(r=>(r.cash_received_amount===null||r.cash_received_amount===undefined)&&(!["cash","bank","jazzcash","easypaisa","other"].includes(r.payment_method))).length;
+ const legacyWarning=unallocatedLegacyCount?'<div class="warning"><b>اس فہرست میں '+unallocatedLegacyCount+' پرانے ریکارڈ کی ادائیگی تقسیم نامعلوم ہے۔</b> Mixed یا نامعلوم ذریعہ خودکار تقسیم نہیں ہوگا؛ اصل ریکارڈ دیکھ کر درستگی کریں۔ ان اندراجات کی وجہ سے روزانہ کلوزنگ منظور نہیں ہو سکتی۔</div>':"";
+ $("moduleTable").innerHTML='<h3>روزانہ کاؤنٹر وصولی کا ریکارڈ</h3><p class="muted">پرانے ریکارڈ محفوظ ہیں۔ پرانی تاریخ کا نیا خودکار حساب درج کرنے کے لیے تاریخ منتخب کرکے آج کی مجموعی وصولی دوبارہ درج کریں۔</p>'+legacyWarning+
   '<div class="tablewrap"><table><tr><th>تاریخ</th><th>مجموعی وصولی</th><th>ادائیگی کی تقسیم</th><th>غیر منسلک وصولی</th><th>19L کاؤنٹر رقم</th><th>تخمینی بوتلیں / لیٹر</th><th>اصلاح</th></tr>'+
   (history||[]).map(r=>{
    const isLegacy=r.reported_total_amount===null||r.reported_total_amount===undefined;
    const estimate=isLegacy?"پرانا ریکارڈ — "+Number(r.total_litres||0).toLocaleString("en-PK")+" پرانے کل لیٹر":Number(r.counter_bottles_estimated||0).toLocaleString("en-PK",{maximumFractionDigits:2})+" بوتلیں / "+Number(r.counter_water_litres||0).toLocaleString("en-PK",{maximumFractionDigits:2})+" لیٹر";
    const splitComplete=r.cash_received_amount!==null&&r.cash_received_amount!==undefined;
-   const splitText=splitComplete?"نقد "+money(r.cash_received_amount)+" · بینک "+money(r.bank_received_amount)+" · JazzCash "+money(r.jazzcash_received_amount)+" · Easypaisa "+money(r.easypaisa_received_amount)+" · دیگر "+money(r.other_received_amount):"پرانا ریکارڈ — تقسیم نامعلوم";
+   const knownLegacyChannel=["cash","bank","jazzcash","easypaisa","other"].includes(r.payment_method);
+   const splitText=splitComplete?"نقد "+money(r.cash_received_amount)+" · بینک "+money(r.bank_received_amount)+" · JazzCash "+money(r.jazzcash_received_amount)+" · Easypaisa "+money(r.easypaisa_received_amount)+" · دیگر "+money(r.other_received_amount):
+    r.payment_method==="mixed"?"پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم؛ کلوزنگ میں غیر مختص":
+    knownLegacyChannel?"پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: "+esc(paymentMethodLabel(r.payment_method))+"؛ ایک وقتی وصولی الگ درج ہے":
+    "پرانا ریکارڈ — ادائیگی کا ذریعہ نامعلوم";
    return '<tr><td>'+esc(r.sale_date)+'</td><td>'+(isLegacy?"پرانا ریکارڈ":money(r.reported_total_amount))+'</td><td>'+splitText+'</td><td>'+(isLegacy?"—":money(r.unassigned_receipts_included))+'</td><td>'+money(r.total_amount)+'</td><td>'+estimate+'</td><td><button class="secondary" onclick="editCounterWaterSale(\''+esc(r.sale_date)+'\')">درست کریں</button></td></tr>';
   }).join("")+'</table></div>';
 }
