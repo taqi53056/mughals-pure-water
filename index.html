@@ -444,7 +444,10 @@ input:focus,select:focus,textarea:focus{border-color:#b18a3d!important;box-shado
 }
 
 
-.copilot-shell{display:grid;gap:12px}.copilot-suggestions{display:flex;flex-wrap:wrap;gap:8px}.copilot-suggestions button{width:auto;min-height:40px;margin:0}.copilot-answer{margin-top:10px;line-height:1.8}.copilot-result{display:grid;gap:10px}.copilot-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:10px 0}.copilot-metric{min-width:0;padding:12px;border:1px solid #e3e9e5;border-radius:12px;background:#fff}.copilot-metric span{display:block;font-size:12px;color:#53645b}.copilot-metric strong{display:block;margin-top:4px;font-size:18px;overflow-wrap:anywhere}.copilot-metric small{display:block;margin-top:4px;color:#64746b;line-height:1.5}.copilot-notes{padding:12px;border:1px solid #e3e9e5;border-radius:12px}.copilot-notes summary{font-weight:750;cursor:pointer}
+.copilot-shell{display:grid;gap:12px}
+#businessCopilotTile{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:16px 18px;border:2px solid #b8944d!important;border-radius:16px;background:linear-gradient(125deg,#111 0%,#292929 72%,#4a3a1e 100%)!important;color:#fff!important;box-shadow:0 8px 22px rgba(20,20,20,.16)!important}
+#businessCopilotTile .tile-title{color:#fff!important;font-size:18px!important;font-weight:800}
+#businessCopilotTile small{color:#eadbb8!important;font-size:12px}.copilot-suggestions{display:flex;flex-wrap:wrap;gap:8px}.copilot-suggestions button{width:auto;min-height:40px;margin:0}.copilot-answer{margin-top:10px;line-height:1.8}.copilot-result{display:grid;gap:10px}.copilot-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:10px 0}.copilot-metric{min-width:0;padding:12px;border:1px solid #e3e9e5;border-radius:12px;background:#fff}.copilot-metric span{display:block;font-size:12px;color:#53645b}.copilot-metric strong{display:block;margin-top:4px;font-size:18px;overflow-wrap:anywhere}.copilot-metric small{display:block;margin-top:4px;color:#64746b;line-height:1.5}.copilot-notes{padding:12px;border:1px solid #e3e9e5;border-radius:12px}.copilot-notes summary{font-weight:750;cursor:pointer}
 
 .copilot-entry-actions{display:flex;justify-content:flex-start}.copilot-purchase-panel{padding:12px;border:1px solid #e2e8e4;border-radius:14px;background:#fff}.copilot-purchase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}.copilot-purchase-grid label{display:grid;gap:5px;font-size:13px;font-weight:650}.copilot-purchase-grid input,.copilot-purchase-grid select,.copilot-purchase-grid textarea{width:100%;min-width:0}.copilot-purchase-grid .wide{grid-column:1/-1}.copilot-purchase-note{font-size:12px;color:#53645b;line-height:1.7}.copilot-draft-list{display:grid;gap:9px}.copilot-draft-card{padding:12px;border:1px solid #e2e8e4;border-radius:12px;background:#fff}.copilot-draft-card h4{margin:0 0 8px}.copilot-draft-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;font-size:13px}.copilot-draft-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.copilot-draft-actions button{width:auto;min-height:40px;margin:0}
 </style>
@@ -899,6 +902,7 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <button type="button" class="secondary" data-filter="management" onclick="filterAdminModules(this.dataset.filter)">انتظامی کنٹرول</button>
 <button type="button" class="secondary" data-filter="all" onclick="filterAdminModules(this.dataset.filter)">تمام</button>
 </nav>
+<div id="businessCopilotTile" class="tile gold" role="button" tabindex="0" aria-label="ایڈمن بزنس کوپائلٹ" title="صرف ایڈمن کے لیے AI کاروباری معاون" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('copilot')" data-category="management"><span class="tile-title">بزنس کوپائلٹ · AI</span><small>صرف ایڈمن — اسٹاک، منافع اور کاروباری سوالات</small></div>
 <div class="tile orange" role="button" tabindex="0" aria-label="19L ڈلیوری" title="روزانہ 19 لیٹر کی ڈلیوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('delivery')" data-category="operations"><span class="tile-title">19L ڈلیوری</span><small>روزانہ 19 لیٹر کی ڈلیوری</small></div>
 <div class="tile orange" role="button" tabindex="0" aria-label="بغیر گاہک 19L سپلائی" title="عارضی سپلائی اور مزدور کی مزدوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('unassigned19l')" data-category="operations"><span class="tile-title">غیر منسلک سپلائی</span><small>بغیر گاہک 19L سپلائی</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ غیر رجسٹرڈ کھاتے" title="ایسے ماہانہ گاہک جن کا ایپ اکاؤنٹ نہیں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthlyAccounts')" data-category="operations"><span class="tile-title">ماہانہ غیر رجسٹرڈ کھاتے</span><small>نام، ڈلیوری، وصولی اور بقایا</small></div>
@@ -923,7 +927,7 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <div class="tile teal" role="button" tabindex="0" aria-label="ترتیبات / کنٹرول سینٹر" title="قیمتیں اور بنیادی سیٹنگز" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('settings')" data-category="management"><span class="tile-title">ترتیبات</span><small>قیمتیں اور بنیادی سیٹنگز</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="ماہانہ کلوزنگ" title="حساب کی جانچ، رپورٹ اور مہینہ بند کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthClose')" data-category="management"><span class="tile-title">ماہانہ کلوزنگ</span><small>حساب کی جانچ، رپورٹ اور مہینہ بند کریں</small></div>
 <div class="tile gold" role="button" tabindex="0" aria-label="دکانوں کا رجسٹر" title="دکانوں کے نام، رابطہ اور ان سے منسلک سیل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('stores')" data-category="management"><span class="tile-title">دکانوں کا رجسٹر</span><small>دکان، سیل اور واپسی کا تعلق</small></div>
-<div class="tile gold" role="button" tabindex="0" aria-label="ایڈمن بزنس کوپائلٹ" title="صرف ایڈمن کے لیے کاروباری سوالات اور رپورٹس" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('copilot')" data-category="management"><span class="tile-title">بزنس کوپائلٹ</span><small>صرف ایڈمن — رپورٹس اور کاروباری سوالات</small></div></div>
+</div>
 
 <div id="dashboard" class="card">
  <section class="executive-today">
@@ -1579,7 +1583,7 @@ function filterAdminModules(category){
  const selected=allowed.includes(category)?category:"operations";
  const tiles=document.querySelectorAll("#homeTiles .tile");
  tiles.forEach(tile=>{
-  const visible=selected==="all"||tile.dataset.category===selected;
+  const visible=selected==="all"||tile.id==="businessCopilotTile"||tile.dataset.category===selected;
   tile.hidden=!visible;
   tile.style.setProperty("display",visible?"flex":"none","important");
   tile.setAttribute("aria-hidden",String(!visible));
