@@ -15,6 +15,12 @@ const mime = {
 };
 
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
+if (!appSource.includes('<html lang="en" dir="ltr">') ||
+    !appSource.includes('function translate(value)') ||
+    !appSource.includes('How can I help with your business today?') ||
+    !appSource.includes('document.documentElement.dir="ltr"')) {
+  throw new Error("English-first interface is missing or incomplete");
+}
 const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
 const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"), "utf8");
 const tankApprovalMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132632_add_approved_tank_measurement_workflow.sql"), "utf8");
@@ -1004,7 +1010,7 @@ try {
     }));
 
     if (!state.title.includes("MUGHAL'S PURE WATER")) failures.push("Incorrect page title");
-    if (state.direction !== "rtl") failures.push("Document direction is not RTL");
+    if (state.direction !== "ltr") failures.push("Document direction is not LTR");
     if (state.width > state.viewport + 1) failures.push(`Horizontal overflow at ${viewport.width}px`);
     if (!state.manifest) failures.push("PWA manifest link is missing");
     const logoResponse = await page.request.get("http://localhost:4173/logo.svg");
@@ -2180,4 +2186,4 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log("PASS: desktop/mobile page load, RTL layout, title, PWA manifest link, signup form, and login navigation.");
+console.log("PASS: desktop/mobile page load, English LTR layout, title, PWA manifest link, signup form, and login navigation.");
