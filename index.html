@@ -6627,6 +6627,19 @@ function showAdminProfile(){
   "یہ صفحہ صرف Finished Stock دیکھنے کے لیے ہے۔ نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"This page is for viewing Finished Stock only. Record new production in Production; stock increases here automatically when saved. Stock decreases automatically when a sale is recorded. No new entries or stock adjustments can be made on this page."
  });
 
+
+ Object.assign(dictionary,{
+  "کاؤنٹر رقم کا ذریعہ: نقد؛ ایک وقتی وصولی الگ درج ہے":"Counter payment channel: Cash; one-time supply receipts are recorded separately",
+  "منظور نہیں ہو سکتی":"cannot be approved",
+  "500ml اور 1.5L for ایک ہی Per Carton قیمت ہوگی":"500ml and 1.5L share one price per carton",
+  "نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"Record new production in Production; stock increases here automatically when saved. Stock decreases when a sale is recorded. No new entries or stock adjustments can be made on this page.",
+  "ورکر کی صفائی اور":"Worker Cleaning and",
+  "شامل نہیں":"Not Included","خریدے":"Purchased","صفائی":"Cleaning","پروڈکشن":"Production",
+  "0 اسٹیکر/عدد":"0 Stickers / Pieces","اسٹیکر/عدد":"Stickers / Pieces",
+  "خریداری، ابتدائی اسٹاک اور مفت کلیم کی ہسٹری":"Purchase, Opening Stock and Free Supplier Replacement History",
+  "کل مالیت":"Total Value","فی یونٹ / فی کلو ریٹ":"Rate per Unit / kg"
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
