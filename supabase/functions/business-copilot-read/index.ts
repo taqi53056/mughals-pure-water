@@ -122,11 +122,6 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(405, { error: "Method not allowed" }, origin);
   }
 
-  const contentLength = Number(req.headers.get("Content-Length") || 0);
-  if (contentLength > MAX_BODY_BYTES) {
-    return jsonResponse(413, { error: "Request too large" }, origin);
-  }
-
   const authorization = req.headers.get("Authorization") || "";
   if (!authorization.startsWith("Bearer ") || authorization.length > 6000) {
     return jsonResponse(401, { error: "Unauthorized" }, origin);
@@ -168,7 +163,11 @@ Deno.serve(async (req: Request) => {
 
   let body: unknown;
   try {
-    body = await req.json();
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return jsonResponse(413, { error: "Request too large" }, origin);
+    }
+    body = JSON.parse(rawBody);
   } catch {
     return jsonResponse(400, { error: "Invalid request" }, origin);
   }
@@ -192,15 +191,12 @@ Deno.serve(async (req: Request) => {
       console.error("Finished stock report failed", error.code || "unknown");
       return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
     }
+    const asOf = karachiDateParts();
     return jsonResponse(200, {
       status: "answer",
       intent: "finished_stock",
       source: "get_finished_stock_summary",
-      as_of_date: [
-        karachiDateParts().year,
-        pad2(karachiDateParts().month),
-        pad2(karachiDateParts().day),
-      ].join("-"),
+      as_of_date: `${asOf.year}-${pad2(asOf.month)}-${pad2(asOf.day)}`,
       time_zone: TIME_ZONE,
       data,
     }, origin);
