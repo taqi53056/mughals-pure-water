@@ -6648,6 +6648,18 @@ function showAdminProfile(){
   "مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"Labour and pack sizes remain governed by business rules."
  });
 
+
+ Object.assign(dictionary,{
+  "تمام باقاعدہ کمائی":"All regular earnings",
+  "متعلقہ ڈلیوری، سیل، صفائی، دھلائی یا پروڈکشن ماڈیول سے خود آتی ہے":"are generated automatically by the relevant delivery, sales, cleaning, washing or production module",
+  "یہاں صرف ادائیگی، ایڈوانس، کٹوتی یا دستی درستگی درج کریں":"Use this page only for payments, advances, deductions or manual corrections",
+  "غیر فعال ورکر کا پرانا بقایا بھی یہاں ادا یا درست کیا جا سکتا ہے":"Previous balances for inactive workers can also be paid or corrected here",
+  "500ml اور 1.5L کے لیے ایک ہی فی کارٹن قیمت ہوگی، کم از کم Rs.280۔":"500ml and 1.5L share one minimum price of Rs.280 per carton.",
+  "ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔":"The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons.",
+  "6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔":"The normal minimum price for 6L is Rs.55 per bottle. A lower price can be saved only with a required special reason.",
+  "مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔":"Labour and pack sizes are fixed by business rules."
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
