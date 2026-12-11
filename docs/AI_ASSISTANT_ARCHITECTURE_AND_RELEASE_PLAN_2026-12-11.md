@@ -362,3 +362,11 @@ The staged membership migration now also provides:
 - The rate-limit table is private, RLS-enabled/forced, and inaccessible directly to client roles. The rate-limit RPC exposes only `allowed`, `rate_limited`, or `forbidden`.
 
 This is a request-metadata write only; it does not create or modify business transactions, stock, cash, P&L, customer records, or accounting ledgers.
+
+
+### CI evidence and remaining test boundary
+
+- GitHub Actions run **Copilot read endpoint validation #2** completed successfully: Deno type-check of the Edge Function and Urdu/Roman Urdu intent parser tests passed.
+- GitHub Actions run **App static validation #1385** completed successfully: static release checks and desktop/mobile browser smoke tests passed.
+- Additional source-level security tests were added afterward to inspect the Edge Function, JWT configuration, and migration invariants. They have not yet been confirmed by a subsequent CI run.
+- None of these checks applies the SQL migration or proves runtime authorization against a real staging database. The membership migration and Edge Function remain undeployed.
