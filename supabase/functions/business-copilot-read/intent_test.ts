@@ -57,3 +57,24 @@ Deno.test("handles previous month across a year boundary", () => {
   const january2027 = new Date("2027-01-02T08:00:00.000Z");
   assertRange(resolveRequestedMonth(normalizeText("last month report"), january2027), "2026-12-01", "2026-12-31");
 });
+
+Deno.test("recognizes Urdu monthly collections and resolves previous month", () => {
+  const text = normalizeText("پچھلے مہینے کی وصولیاں");
+  assert(isMonthlyReportQuestion(text), "Urdu collections request was not recognized");
+  assertRange(resolveRequestedMonth(text, december2026), "2026-11-01", "2026-11-30");
+});
+
+Deno.test("recognizes Roman Urdu cash movement and receivables", () => {
+  const cashText = normalizeText("last month cash flow");
+  const dueText = normalizeText("pichlay mahine ka baqaya");
+  assert(isMonthlyReportQuestion(cashText), "Cash flow request was not recognized");
+  assertRange(resolveRequestedMonth(cashText, december2026), "2026-11-01", "2026-11-30");
+  assert(isMonthlyReportQuestion(dueText), "Roman Urdu receivables request was not recognized");
+  assertRange(resolveRequestedMonth(dueText, december2026), "2026-11-01", "2026-11-30");
+});
+
+Deno.test("recognizes current-month Urdu withdrawals and liabilities", () => {
+  const text = normalizeText("اس ماہ کی نکاسی اور واجبات");
+  assert(isMonthlyReportQuestion(text), "Urdu withdrawals and liabilities request was not recognized");
+  assertRange(resolveRequestedMonth(text, december2026), "2026-12-01", "2026-12-31");
+});
