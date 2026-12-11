@@ -63,3 +63,16 @@ A fresh production read-only audit corrected and expanded the earlier cash recon
 - Confirmed recorded channel data in current production includes: cash counter sales, cash product sales, cash/JazzCash tanker purchases, cash expenses, cash owner withdrawals, and cash worker-payment rows. Worker earning/accrual rows without an actual payment record are not cash outflows.
 - Opening balances for cash, bank, JazzCash, Easypaisa, and any other channel remain unknown. The first closing period must require actual opening balances; later periods may carry forward the previous approved closing by channel.
 - No daily close table, RPC, or UI was created in production. The next implementation should be staged on `app-quality-audit-dec2026`, with immutable close snapshots, admin-only approval, date-continuity checks, source reconciliation warnings, and no automatic rewrite of historical transactions.
+
+
+### Cashflow function review — important classification defect
+
+The live `private.get_management_dashboard(date,date)` definition was inspected read-only. Its current `recorded_collections` and `recorded_cash_outflows` totals are **not cash-only totals**: the function aggregates amounts across payment methods without filtering by channel. The UI labels these as cash receipts/outflows and displays a net cash movement, which can mislead users when non-cash channels exist. The existing calculation does correctly avoid adding `unassigned_19l_delivery_collections` a second time because it counts the matching `business_income` rows, while counter `total_amount` excludes the extra unassigned amount represented in `reported_total_amount`; preserve this distinction when building the channel ledger.
+
+Additional actual payment-source tables confirmed by schema inspection:
+- `raw_material_purchases` has `payment_method`; current recorded purchase rows include 3 cash purchases totaling Rs.11,240. Opening-stock and non-purchase records must not be treated as cash outflows.
+- `labor_payments`, `customer_bottle_deposit_ledger`, and `store_credit_payments` expose payment methods, but no rows were returned for the current audit window.
+- Legacy `expenses` and `income` tables are empty; the active records are in `business_expenses` and `business_income`.
+- Existing monthly dashboard cash-outflow logic also includes tanker purchases, actual worker payments/advances (excluding those already represented in `labor_payments`), owner withdrawals and selected finance-ledger outflows. The channel-based close must preserve the same source exclusions and avoid treating worker earning/accrual entries as paid cash.
+
+**Implementation consequence:** daily closing needs a channel-normalized transaction ledger, not a reuse of the current monthly aggregate fields. It must distinguish cash, bank, JazzCash, Easypaisa, and other; retain an explicit unallocated bucket; exclude linked duplicate receipt representations; include actual raw-material purchases; and prevent an approved close from being edited silently. The monthly dashboard wording should also be corrected separately so its aggregate movement is not mistaken for physical cash.
