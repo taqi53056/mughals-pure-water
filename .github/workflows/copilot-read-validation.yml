@@ -1,0 +1,39 @@
+name: Copilot read endpoint validation
+
+on:
+  push:
+    branches:
+      - app-quality-audit-dec2026
+    paths:
+      - "supabase/functions/business-copilot-read/**"
+      - "supabase/config.toml"
+      - ".github/workflows/copilot-read-validation.yml"
+  pull_request:
+    branches:
+      - app-quality-audit-dec2026
+    paths:
+      - "supabase/functions/business-copilot-read/**"
+      - "supabase/config.toml"
+      - ".github/workflows/copilot-read-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check read-only Edge Function
+        run: deno check supabase/functions/business-copilot-read/index.ts
+
+      - name: Test Urdu and Roman Urdu intent parsing
+        run: deno test supabase/functions/business-copilot-read/intent_test.ts
