@@ -910,6 +910,7 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <div class="tile red" role="button" tabindex="0" aria-label="اخراجات" title="کرایہ اور دوسرے کاروباری خرچ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('expenses')" data-category="finance"><span class="tile-title">اخراجات</span><small>پیٹرول، مرمت اور دوسرے کاروباری خرچ</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="آمدن" title="فروخت کے علاوہ دوسری آمدن" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('income')" data-category="finance"><span class="tile-title">آمدن</span><small>فروخت کے علاوہ دوسری آمدن</small></div>
 <div class="tile gold" role="button" tabindex="0" aria-label="نکاسی کا ریکارڈ" title="مالکان یا دوسرے وصول کنندگان نے کتنی رقم لی؟" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('ownerWithdrawals')" data-category="finance"><span class="tile-title">نکاسی کا ریکارڈ</span><small>رقم وصول کرنے والوں کا حساب</small></div>
+<div class="tile teal" role="button" tabindex="0" aria-label="روزانہ نقد، بینک اور والٹ کلوزنگ" title="ہر ادائیگی ذریعہ کا روزانہ اختتامی حساب" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('dailyCashClose')" data-category="finance"><span class="tile-title">روزانہ کلوزنگ</span><small>نقد، بینک، JazzCash اور Easypaisa</small></div>
 <div class="tile blue" role="button" tabindex="0" aria-label="گاہک" title="نیا گاہک اور اس کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('customers')" data-category="management"><span class="tile-title">گاہک</span><small>نیا گاہک اور اس کا ریکارڈ</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ بل" title="گاہکوں کے ماہانہ بل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('billing')" data-category="management"><span class="tile-title">ماہانہ بل</span><small>گاہکوں کے ماہانہ بل</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ورکر لیجر" title="ورکر، اجرت اور ادائیگی" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('workers')" data-category="management"><span class="tile-title">ورکر لیجر</span><small>ورکر، اجرت اور ادائیگی</small></div>
@@ -1519,6 +1520,7 @@ const ADMIN_SEARCH_ALIASES={
  finance:["منافع","نقصان","منافع نقصان","ماہانہ رپورٹ","مالی رپورٹ"],
  ownerWithdrawals:["مالک نکاسی","مالک نے رقم لی","ذاتی نکاسی"],
  monthClose:["مہینہ بند","ماہانہ کلوزنگ","حساب بند"],
+ dailyCashClose:["روزانہ کلوزنگ","کیش کلوزنگ","نقد بند","روزانہ نقدی","بینک کلوزنگ","cash closing","daily cash close","cashbook"],
  complaints:["شکایت","گاہک کی شکایت"],
  audit:["آڈٹ","کس نے تبدیلی کی","تبدیلیوں کا ریکارڈ"],
  settings:["ترتیبات","ریٹ","قیمت","ریٹ تبدیل","سیٹنگ"]
@@ -1643,6 +1645,48 @@ function enhanceModuleControls(root=$("moduleBody")){
  enhanceModuleControls(root);
 })();
 
+let dailyCashCloseLatestApproved=null;
+const DAILY_CASH_CHANNELS=[{key:"cash",label:"نقد رقم"},{key:"bank",label:"بینک"},{key:"jazzcash",label:"JazzCash"},{key:"easypaisa",label:"Easypaisa"},{key:"other",label:"دیگر"}];
+function dailyCashAddOneDay(date){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dailyCashObjectTotal(value){return DAILY_CASH_CHANNELS.reduce((sum,c)=>sum+Number(value?.[c.key]||0),0);}
+async function dailyCashCloseModule(){
+ setTitle("روزانہ نقد، بینک اور والٹ کلوزنگ");
+ dailyCashCloseLatestApproved=null;
+ $("moduleBody").innerHTML="<p class='muted'>ہر ذریعہ کا اصل اختتامی بیلنس درج کریں۔ پہلی کلوزنگ میں حقیقی افتتاحی بیلنس درکار ہے؛ بعد کی کلوزنگ پچھلی منظور شدہ گنتی سے خودکار شروع ہوگی۔</p><div class='card'><h3>نئی روزانہ کلوزنگ</h3><label for='dailyCashDate'>کلوزنگ کی تاریخ *</label><input id='dailyCashDate' type='date' value='"+today()+"'><div id='dailyCashOpeningArea'></div><h3>اصل اختتامی بیلنس — ہر ذریعہ کی گنتی *</h3><div class='grid'>"+DAILY_CASH_CHANNELS.map(c=>"<div><label for='dailyCashCount_"+c.key+"'>"+esc(c.label)+" (روپے)</label><input id='dailyCashCount_"+c.key+"' type='number' min='0' step='0.01' inputmode='decimal' placeholder='0.00'></div>").join("")+"</div><label for='dailyCashNotes'>وضاحت / نوٹ</label><textarea id='dailyCashNotes' rows='2' maxlength='500' placeholder='اختیاری'></textarea><button id='dailyCashSubmitButton' onclick='submitDailyCashClose()'>حساب تیار کریں</button><p class='muted'>ڈرافٹ بننے کے بعد ذرائع کے ریکارڈ بدل جائیں تو منظوری روک دی جائے گی۔ غیر مختص ادائیگی یا دوہری گنتی کے شبہے کی صورت میں بھی منظوری نہیں ہوگی۔</p></div><div class='card' id='dailyCashDraft'><p class='muted'>کلوزنگ لوڈ ہو رہی ہے...</p></div><div class='card'><h3>حالیہ کلوزنگ ریکارڈ</h3><div id='dailyCashHistory'>لوڈ ہو رہا ہے...</div></div>";
+ const [latestResult,historyResult]=await Promise.all([
+  db.from("daily_cash_closings").select("*").eq("status","approved").order("close_date",{ascending:false}).limit(1).maybeSingle(),
+  db.from("daily_cash_closings").select("id,close_date,period_start,status,variance,unallocated_transaction_count,unallocated_inflows,unallocated_outflows").order("close_date",{ascending:false}).limit(12)
+ ]);
+ if(latestResult.error)throw latestResult.error;if(historyResult.error)throw historyResult.error;
+ dailyCashCloseLatestApproved=latestResult.data||null;
+ const dateInput=$("dailyCashDate");
+ if(dailyCashCloseLatestApproved){
+  const minDate=dailyCashAddOneDay(dailyCashCloseLatestApproved.close_date);dateInput.min=minDate;if(dateInput.value<minDate)dateInput.value=minDate;
+  $("dailyCashOpeningArea").innerHTML="<div class='success'>پچھلی منظور شدہ کلوزنگ: "+esc(dailyCashCloseLatestApproved.close_date)+". افتتاحی بیلنس خودکار طور پر اسی سے آئے گا: "+DAILY_CASH_CHANNELS.map(c=>esc(c.label)+" "+money(dailyCashCloseLatestApproved.counted_closing?.[c.key]||0)).join(" · ")+"</div>";
+ }else{
+  $("dailyCashOpeningArea").innerHTML="<h3>پہلی کلوزنگ کے افتتاحی بیلنس *</h3><p class='warning'>یہ بیلنس کاروبار کے اصل ریکارڈ/والٹ سے دیکھ کر درج کریں۔ اندازہ نہ لگائیں۔</p><div class='grid'>"+DAILY_CASH_CHANNELS.map(c=>"<div><label for='dailyCashOpen_"+c.key+"'>"+esc(c.label)+" افتتاحی (روپے)</label><input id='dailyCashOpen_"+c.key+"' type='number' min='0' step='0.01' inputmode='decimal' placeholder='0.00'></div>").join("")+"</div>";
+ }
+ const draftResult=await db.from("daily_cash_closings").select("*").eq("status","draft").order("close_date",{ascending:false}).limit(1).maybeSingle();
+ if(draftResult.error)throw draftResult.error;
+ renderDailyCashCloseDraft(draftResult.data||null);
+ const rows=historyResult.data||[];
+ $("dailyCashHistory").innerHTML=rows.length?"<div class='tablewrap'><table><tr><th>مدت</th><th>تاریخ</th><th>حالت</th><th>فرق (مجموعی)</th><th>غیر مختص</th></tr>"+rows.map(r=>"<tr><td>"+esc(r.period_start)+" تا "+esc(r.close_date)+"</td><td>"+esc(r.close_date)+"</td><td>"+(r.status==="approved"?"منظور شدہ":"ڈرافٹ")+"</td><td>"+money(dailyCashObjectTotal(r.variance||{}))+"</td><td>"+Number(r.unallocated_transaction_count||0)+"</td></tr>").join("")+"</table></div>":"<p class='muted'>ابھی کوئی کلوزنگ محفوظ نہیں۔</p>";
+}
+function renderDailyCashCloseDraft(row){
+ const box=$("dailyCashDraft");if(!box)return;if(!row){box.innerHTML="<p class='muted'>اس تاریخ کا کوئی ڈرافٹ موجود نہیں۔</p>";return;}
+ const movement=row.source_snapshot||{};
+ box.innerHTML="<h3>کلوزنگ کا حساب — "+esc(row.close_date)+"</h3><p class='muted'>حسابی مدت: "+esc(row.period_start)+" تا "+esc(row.close_date)+" · حالت: "+(row.status==="approved"?"منظور شدہ":"ڈرافٹ")+"</p><div class='tablewrap'><table><tr><th>ادائیگی کا ذریعہ</th><th>افتتاحی</th><th>وصولی</th><th>ادائیگی</th><th>متوقع اختتام</th><th>اصل گنتی</th><th>فرق</th></tr>"+DAILY_CASH_CHANNELS.map(c=>"<tr><td>"+esc(c.label)+"</td><td>"+money(row.opening_balances?.[c.key]||0)+"</td><td>"+money(row.inflows?.[c.key]||0)+"</td><td>"+money(row.outflows?.[c.key]||0)+"</td><td>"+money(row.expected_closing?.[c.key]||0)+"</td><td>"+money(row.counted_closing?.[c.key]||0)+"</td><td>"+money(row.variance?.[c.key]||0)+"</td></tr>").join("")+"</table></div><p class='muted'>ذرائع کے اندراجات: "+Number(movement.source_count||0)+" · غیر مختص اندراجات: "+Number(row.unallocated_transaction_count||0)+" · غیر مختص رقم: "+money(Number(row.unallocated_inflows||0)+Number(row.unallocated_outflows||0))+" · متضاد اندراجات: "+Number(movement.anomaly_count||0)+"</p>"+(row.notes?"<p>نوٹ: "+esc(row.notes)+"</p>":"")+(row.status==="draft"?"<div class='card'><label for='dailyCashReviewNote'>منظوری کی وضاحت (اگر بیلنس میں فرق ہو تو لازمی)</label><textarea id='dailyCashReviewNote' rows='2' maxlength='500' placeholder='فرق یا تصحیح کی وجہ'></textarea><button id='dailyCashApproveButton' onclick='approveDailyCashClose("+Number(row.id)+")'>کلوزنگ منظور کریں</button></div>":"<p class='success'>یہ کلوزنگ منظور ہو چکی ہے۔ منظور شدہ ریکارڈ تبدیل نہیں ہو سکتا۔</p>");
+}
+async function submitDailyCashClose(){
+ const button=$("dailyCashSubmitButton");if(button?.disabled)return;const closeDate=$("dailyCashDate")?.value;if(!closeDate){msg("کلوزنگ کی تاریخ منتخب کریں۔");return;}
+ const counted={};for(const c of DAILY_CASH_CHANNELS){const raw=$("dailyCashCount_"+c.key)?.value.trim(),value=Number(raw);if(raw===""||!Number.isFinite(value)||value<0){msg(c.label+" کا اصل اختتامی بیلنس درج کریں۔");return;}counted[c.key]=Math.round(value*100)/100;}
+ let opening=null;if(!dailyCashCloseLatestApproved){opening={};for(const c of DAILY_CASH_CHANNELS){const raw=$("dailyCashOpen_"+c.key)?.value.trim(),value=Number(raw);if(raw===""||!Number.isFinite(value)||value<0){msg(c.label+" کا حقیقی افتتاحی بیلنس درج کریں۔");return;}opening[c.key]=Math.round(value*100)/100;}}
+ if(button)button.disabled=true;try{const {data,error}=await db.rpc("submit_daily_cash_close",{p_close_date:closeDate,p_counted_closing:counted,p_opening_balances:opening,p_notes:$("dailyCashNotes")?.value.trim()||null});if(error)throw error;if(!data)throw new Error("ڈرافٹ محفوظ ہونے کی تصدیق نہیں ہوئی۔");msg("کلوزنگ کا ڈرافٹ تیار ہوگیا۔ تفصیلی حساب دیکھ کر منظوری دیں۔",true);await dailyCashCloseModule();}catch(error){msg("کلوزنگ تیار نہیں ہوئی: "+(error?.message||String(error)));}finally{if(button)button.disabled=false;}
+}
+async function approveDailyCashClose(id){
+ const button=$("dailyCashApproveButton");if(button?.disabled)return;const note=$("dailyCashReviewNote")?.value.trim()||null;if(!confirm("کیا آپ نے پانچوں ذرائع کے اصل بیلنس اور فرق کی جانچ کر لی ہے؟ منظوری کے بعد یہ ریکارڈ تبدیل نہیں ہوگا۔"))return;if(button)button.disabled=true;
+ try{const {error}=await db.rpc("approve_daily_cash_close",{p_close_id:id,p_review_note:note});if(error)throw error;msg("روزانہ کلوزنگ منظور ہوگئی۔ اگلی کلوزنگ کا افتتاحی بیلنس اسی سے آئے گا۔",true);await dailyCashCloseModule();}catch(error){msg("کلوزنگ منظور نہیں ہوئی: "+(error?.message||String(error)));}finally{if(button)button.disabled=false;}
+}
 async function openModule(name){
  // Admin modules must never open from a customer session, even if called manually.
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"){console.warn("Blocked admin module access outside an admin session.");return;}
@@ -1672,6 +1716,7 @@ async function openModule(name){
  if(name==="settings")return settingsModule();
  if(name==="ownerWithdrawals")return ownerWithdrawalsModule();
  if(name==="monthClose")return monthCloseModule();
+ if(name==="dailyCashClose")return dailyCashCloseModule();
 }
 
 /* دکانوں کا رجسٹر — صرف نقد/فوری فروخت کی شناخت؛ ادھار کی سہولت نہیں */
