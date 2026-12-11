@@ -41,3 +41,12 @@ Deno.test("Membership migration has durable per-user request limiting", () => {
   assert(migrationSource.includes("pg_advisory_xact_lock"), "Concurrent request serialization is missing");
   assert(migrationSource.includes("v_count > 30"), "30 requests per minute limit is missing");
 });
+
+Deno.test("Copilot Edge Function requires JWT verification in Supabase config", async () => {
+  const config = await Deno.readTextFile(new URL("../../config.toml", import.meta.url));
+  assert(
+    config.includes("[functions.business-copilot-read]") &&
+      config.includes("verify_jwt = true"),
+    "Copilot function must require JWT verification",
+  );
+});
