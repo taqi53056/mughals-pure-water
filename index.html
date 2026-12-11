@@ -2225,9 +2225,9 @@ function renderCopilotMonthly(payload){
  let html='<div class="copilot-result"><h3>ماہانہ انتظامی رپورٹ</h3><p class="muted">مدت: '+esc(period.start||"—")+' تا '+esc(period.end||"—")+'</p>';
  html+='<div class="copilot-result-grid">';
  html+=copilotMetric(estimate,copilotMoney(pnl.net_profit));
- html+=copilotMetric("درج شدہ وصولیاں",copilotMoney(d.recorded_collections));
- html+=copilotMetric("درج شدہ نقد اخراجات",copilotMoney(d.recorded_cash_outflows));
- html+=copilotMetric("نقدی کی خالص حرکت",copilotMoney(d.recorded_net_cash_movement),"یہ منافع نہیں ہے۔");
+ html+=copilotMetric("درج شدہ وصولیاں (تمام ذرائع)",copilotMoney(d.recorded_collections));
+ html+=copilotMetric("درج شدہ ادائیگیاں (تمام ذرائع)",copilotMoney(d.recorded_cash_outflows));
+ html+=copilotMetric("خالص مالی حرکت (تمام ذرائع)",copilotMoney(d.recorded_net_cash_movement),"یہ منافع یا دستیاب نقد بیلنس نہیں ہے۔");
  html+=copilotMetric("کل بقایا / وصول طلب",copilotMoney(d.receivables));
  html+=copilotMetric("کل واجبات",copilotMoney(d.payables));
  html+=copilotMetric("مالکان کی نکاسی",copilotMoney(d.owner_withdrawals),"خرچ یا منافع میں کمی کے طور پر دوبارہ شمار نہیں۔");
