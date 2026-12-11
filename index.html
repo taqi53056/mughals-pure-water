@@ -4262,10 +4262,10 @@ async function loadExecutiveDashboard(){
      <div class="exec-line exec-net"><span>تخمینی خالص نتیجہ</span><b>${fmt(net)}</b></div>
      <p class="muted">گزشتہ مہینہ: فروخت ${fmt(previousRevenue)} · خالص نتیجہ ${fmt(previousNet)} · فرق ${fmt(net-previousNet)}</p>
     </section>
-    <section class="exec-panel"><h3>نقدی کی حرکت اور کاروباری پوزیشن</h3>
-     <div class="exec-line"><span>درج شدہ نقد/بینک آمدن</span><b>${fmt(data.recorded_collections)}</b></div>
-     <div class="exec-line"><span>درج شدہ نقد/بینک اخراجات</span><b>${fmt(data.recorded_cash_outflows)}</b></div>
-     <div class="exec-line exec-net"><span>خالص نقد/بینک حرکت (مالک کی نکاسی سمیت)</span><b>${fmt(data.recorded_net_cash_movement)}</b></div>
+    <section class="exec-panel"><h3>مجموعی مالی حرکت اور کاروباری پوزیشن</h3>
+     <div class="exec-line"><span>درج شدہ مجموعی وصولیاں (تمام ذرائع)</span><b>${fmt(data.recorded_collections)}</b></div>
+     <div class="exec-line"><span>درج شدہ مجموعی ادائیگیاں (تمام ذرائع)</span><b>${fmt(data.recorded_cash_outflows)}</b></div>
+     <div class="exec-line exec-net"><span>مجموعی وصولی و ادائیگی کا فرق (مالک کی نکاسی سمیت)</span><b>${fmt(data.recorded_net_cash_movement)}</b></div>
      <div class="exec-line"><span>مالکان/دیگر وصول کنندگان کی نکاسی (کاروباری خرچ نہیں)</span><b>${fmt(data.owner_withdrawals||0)}</b></div>
      <div class="exec-line"><span>ایک وقتی 19L بقایا</span><b>${fmt(data.unassigned_receivables)}</b></div>
      <div class="exec-line"><span>رجسٹرڈ گاہکوں کا بقایا</span><b>${fmt(data.registered_customer_receivables)}</b></div>
@@ -4543,11 +4543,11 @@ async function runReport(){
    "<div class='exec-panel'><h3>حساب کی حیثیت</h3><p>"+esc(status)+"</p>"+
     (missing?"<div class='warning'>حتمی حساب سے پہلے یہ لاگتیں درج کریں:<ul>"+missing+"</ul></div>":estimated?"<div class='warning'>درج شدہ مخصوص لاگتیں دستیاب ہیں، لیکن پانی/کاؤنٹر کے استعمال کا تخمینہ موجود ہے؛ اس لیے یہ نتیجہ حتمی نہیں۔</div>":"<p class='success'>حساب میں استعمال ہونے والی مخصوص لاگتیں دستیاب ہیں۔</p>")+(noExpenses?"<div class='warning'>اس مدت میں کوئی کاروباری خرچ درج نہیں ہوا۔ اگر واقعی کوئی خرچ نہیں ہوا تو درست؛ ورنہ حتمی حساب سے پہلے تمام اخراجات درج کریں۔</div>":"")+(r.notes?"<div class='warning'><b>اہم حد:</b> "+esc(r.notes)+"</div>":"")+
     "<p class='muted'>یہ کاروباری انتظامی رپورٹ ہے؛ مکمل ڈبل انٹری جنرل لیجر یا قانونی مالیاتی اسٹیٹمنٹ نہیں۔</p></div>"+
-   "<details class='card'><summary><b>نقدی بہاؤ — منافع سے الگ حساب</b></summary>"+
-    line("مدت کی درج شدہ نقد وصولیاں",fmt(data.recorded_collections))+
-    line("مدت کی درج شدہ نقد ادائیگیاں",fmt(data.recorded_cash_outflows))+
-    line("نقدی بہاؤ کا فرق",fmt(data.recorded_net_cash_movement))+
-    line("مالکان/دیگر وصول کنندگان کی نکاسی (اوپر کی نقد ادائیگیوں میں شامل؛ الگ وضاحت)",fmt(data.owner_withdrawals))+
+   "<details class='card'><summary><b>تمام ذرائع کی مجموعی وصولیاں و ادائیگیاں — منافع سے الگ</b></summary>"+
+    line("مدت کی درج شدہ مجموعی وصولیاں",fmt(data.recorded_collections))+
+    line("مدت کی درج شدہ مجموعی ادائیگیاں",fmt(data.recorded_cash_outflows))+
+    line("مجموعی وصولی و ادائیگی کا فرق",fmt(data.recorded_net_cash_movement))+
+    line("مالکان/دیگر وصول کنندگان کی نکاسی (اوپر کی مجموعی ادائیگیوں میں شامل؛ الگ وضاحت)",fmt(data.owner_withdrawals))+
     "<p class='muted'>"+esc(data.cash_balance_note||"ابتدائی نقد/بینک بیلنس موجود نہیں؛ حقیقی اختتامی نقد بیلنس دستیاب نہیں۔")+"</p></details>"+
    "<details class='card'><summary><b>تفصیلی آمدن اور اخراجات</b></summary>"+
     "<div class='exec-two-col'><section class='exec-panel'><h3>19L شعبہ</h3>"+
