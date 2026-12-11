@@ -921,7 +921,7 @@ main.wrap{max-width:1840px;padding:24px 28px 44px}
 <div class="tile teal" role="button" tabindex="0" aria-label="ترتیبات / کنٹرول سینٹر" title="قیمتیں اور بنیادی سیٹنگز" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('settings')" data-category="management"><span class="tile-title">ترتیبات</span><small>قیمتیں اور بنیادی سیٹنگز</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="ماہانہ کلوزنگ" title="حساب کی جانچ، رپورٹ اور مہینہ بند کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthClose')" data-category="management"><span class="tile-title">ماہانہ کلوزنگ</span><small>حساب کی جانچ، رپورٹ اور مہینہ بند کریں</small></div>
 <div class="tile gold" role="button" tabindex="0" aria-label="دکانوں کا رجسٹر" title="دکانوں کے نام، رابطہ اور ان سے منسلک سیل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('stores')" data-category="management"><span class="tile-title">دکانوں کا رجسٹر</span><small>دکان، سیل اور واپسی کا تعلق</small></div>
-<div class="tile gold" role="button" tabindex="0" aria-label="ایڈمن بزنس کوپائلٹ" title="صرف ایڈمن کے لیے کاروباری سوالات اور رپورٹس" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('copilot')" data-category="management"><span class="tile-title">AI بزنس کوپائلٹ</span><small>صرف ایڈمن — رپورٹس اور کاروباری سوالات</small></div></div>
+<div class="tile gold" role="button" tabindex="0" aria-label="ایڈمن بزنس کوپائلٹ" title="صرف ایڈمن کے لیے کاروباری سوالات اور رپورٹس" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('copilot')" data-category="management"><span class="tile-title">بزنس کوپائلٹ</span><small>صرف ایڈمن — رپورٹس اور کاروباری سوالات</small></div></div>
 
 <div id="dashboard" class="card">
  <section class="executive-today">
@@ -1716,8 +1716,8 @@ function copilotMetric(label,value,note=""){
  return '<div class="copilot-metric"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+(note?'<small>'+esc(note)+'</small>':"")+'</div>';
 }
 async function businessCopilotModule(){
- setTitle("AI بزنس کوپائلٹ");
- $("moduleBody").innerHTML='<div class="card"><p class="muted">یہ سہولت صرف مجاز ایڈمن اکاؤنٹس کے لیے ہے۔ فی الحال یہ صرف موجودہ اسٹاک اور ماہانہ انتظامی رپورٹ پڑھتی ہے؛ کوئی سیل، وصولی، خرچ یا دوسرا اندراج خود محفوظ نہیں کرتی۔</p><div id="copilotAccessStatus" class="warning">ایڈمن اجازت کی دوبارہ تصدیق ہو رہی ہے...</div></div>';
+ setTitle("بزنس کوپائلٹ");
+ $("moduleBody").innerHTML='<div class="card"><p class="muted">یہ سہولت صرف مجاز ایڈمن اکاؤنٹس کے لیے ہے۔ یہ ابتدائی deterministic مرحلہ ہے: ابھی کوئی generative AI model یا voice service فعال نہیں۔ فی الحال یہ صرف موجودہ اسٹاک اور ماہانہ انتظامی رپورٹ پڑھتی ہے؛ کوئی سیل، وصولی، خرچ یا دوسرا اندراج خود محفوظ نہیں کرتی۔</p><div id="copilotAccessStatus" class="warning">ایڈمن اجازت کی دوبارہ تصدیق ہو رہی ہے...</div></div>';
  try{
   const {data,error}=await db.rpc("is_assistant_admin");
   if(error||data!==true){
