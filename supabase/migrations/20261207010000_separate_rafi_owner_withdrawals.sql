@@ -865,3 +865,9 @@ BEGIN
 END;
 $function$
 ;
+
+
+-- The legacy calculation is an internal implementation detail. It has no caller authorization check,
+-- so only the SECURITY DEFINER report wrapper may execute it.
+REVOKE ALL ON FUNCTION public.build_business_monthly_report_legacy(date,date)
+  FROM PUBLIC, anon, authenticated;
