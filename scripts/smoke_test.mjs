@@ -973,7 +973,7 @@ try {
       const financeCorrect = finance.length === 6 && finance.filter(tile => tile.id !== "businessCopilotTile").length === 5 && finance.some(tile => tile.id === "businessCopilotTile");
       filterAdminModules("management");
       const management = tiles.filter(tile => tile.style.display !== "none");
-      const managementCorrect = management.length === 10 && management.filter(tile => tile.id !== "businessCopilotTile").length === 9 && management.some(tile => tile.id === "businessCopilotTile");
+      const managementCorrect = management.length === 9 && management.filter(tile => tile.id !== "businessCopilotTile").length === 8 && management.some(tile => tile.id === "businessCopilotTile");
       filterAdminModules("all");
       const all = tiles.filter(tile => tile.style.display !== "none");
       return {
