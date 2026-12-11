@@ -1437,6 +1437,9 @@ try {
           functions: {
             invoke: async (name, options) => {
               calls.push({ type: "function", name, text: options?.body?.text || "" });
+              if (options?.body?.text === "open 19l delivery") {
+                return { data: { status: "navigate", module: "delivery", title: "19L ڈلیوری" }, error: null };
+              }
               if (options?.body?.text === "موجودہ تیار مال کا اسٹاک") {
                 return {
                   data: {
@@ -1492,6 +1495,11 @@ try {
         const reportWarningsEscaped = monthlyText.includes("Missing cost test") &&
           monthlyText.includes("Data quality test flag") &&
           !document.querySelector("#copilotAnswer script, #copilotAnswer img");
+        let navigationTarget = null;
+        const originalOpenModule = window.openModule;
+        window.openModule = async moduleName => { navigationTarget = moduleName; };
+        await askBusinessCopilot("open 19l delivery");
+        window.openModule = originalOpenModule;
         const beforeCustomerAttempt = calls.filter(call => call.type === "function").length;
         myCustomer = { id: 7 };
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
@@ -1501,6 +1509,7 @@ try {
           stockRendered: stockText.includes("500ml") && stockText.includes("2"),
           monthlyRendered: monthlyText.includes("نقدی کی خالص حرکت") && monthlyText.includes("Rs 1,234"),
           reportWarningsEscaped,
+          navigationTarget,
           callsOnlyExpectedEndpoint: calls.filter(call => call.type === "function").every(call => call.name === "business-copilot-read"),
           customerAttemptBlocked: afterCustomerAttempt === beforeCustomerAttempt,
           membershipChecks: calls.filter(call => call.type === "rpc" && call.name === "is_assistant_admin").length
@@ -1513,7 +1522,7 @@ try {
       }
     });
     if (!copilotUi.formVisible || !copilotUi.stockRendered || !copilotUi.monthlyRendered ||
-        !copilotUi.reportWarningsEscaped || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
+        !copilotUi.reportWarningsEscaped || copilotUi.navigationTarget !== "delivery" || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
         copilotUi.membershipChecks < 2) {
       failures.push("Admin-only Copilot UI did not render its read-only stock/monthly answers or block a customer call: " + JSON.stringify(copilotUi));
     }
