@@ -1463,6 +1463,7 @@ try {
                       net_profit: 1234,
                       net_profit_is_estimated: true,
                       counter_water_usage_is_estimated: true,
+                      missing_costs: ["Missing cost test <img src=x onerror=alert(1)>"],
                       products: {}
                     },
                     recorded_collections: 5000,
@@ -1474,7 +1475,7 @@ try {
                     month_closed: false,
                     cash_balance_available: false,
                     cash_balance_note: "ابتدائی بیلنس دستیاب نہیں۔",
-                    quality_flags: []
+                    quality_flags: ["Data quality test flag <script>alert(1)</script>"]
                   }
                 },
                 error: null
@@ -1488,6 +1489,9 @@ try {
         const stockText = document.querySelector("#copilotAnswer")?.textContent || "";
         await askBusinessCopilot("اس مہینے کا منافع");
         const monthlyText = document.querySelector("#copilotAnswer")?.textContent || "";
+        const reportWarningsEscaped = monthlyText.includes("Missing cost test") &&
+          monthlyText.includes("Data quality test flag") &&
+          !document.querySelector("#copilotAnswer script, #copilotAnswer img");
         const beforeCustomerAttempt = calls.filter(call => call.type === "function").length;
         myCustomer = { id: 7 };
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
@@ -1496,6 +1500,7 @@ try {
           formVisible,
           stockRendered: stockText.includes("500ml") && stockText.includes("2"),
           monthlyRendered: monthlyText.includes("نقدی کی خالص حرکت") && monthlyText.includes("Rs 1,234"),
+          reportWarningsEscaped,
           callsOnlyExpectedEndpoint: calls.filter(call => call.type === "function").every(call => call.name === "business-copilot-read"),
           customerAttemptBlocked: afterCustomerAttempt === beforeCustomerAttempt,
           membershipChecks: calls.filter(call => call.type === "rpc" && call.name === "is_assistant_admin").length
@@ -1508,7 +1513,7 @@ try {
       }
     });
     if (!copilotUi.formVisible || !copilotUi.stockRendered || !copilotUi.monthlyRendered ||
-        !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
+        !copilotUi.reportWarningsEscaped || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
         copilotUi.membershipChecks < 2) {
       failures.push("Admin-only Copilot UI did not render its read-only stock/monthly answers or block a customer call: " + JSON.stringify(copilotUi));
     }
