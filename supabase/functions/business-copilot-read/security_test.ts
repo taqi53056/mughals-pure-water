@@ -29,6 +29,11 @@ Deno.test("Membership migration is isolated from app-wide admin authorization", 
   assert(migrationSource.includes("private.assistant_admin_memberships"), "Private membership table is missing");
   assert(migrationSource.includes("private.assistant_admin_membership_audit"), "Membership audit table is missing");
   assert(migrationSource.includes("public.is_assistant_admin()"), "Assistant membership predicate is missing");
+  const membershipDefinition = migrationSource.slice(
+    migrationSource.indexOf("create or replace function public.is_assistant_admin()"),
+    migrationSource.indexOf("-- Every data-bearing Copilot read"),
+  );
+  assert(membershipDefinition.includes("public.is_admin()"), "Copilot access must also require current app-wide admin status");
   assert(!migrationSource.includes("create or replace function public.is_admin()"), "App-wide admin authorization must remain unchanged");
   assert(migrationSource.includes("force row level security"), "Forced RLS is missing");
   assert(migrationSource.includes("revoke all on private.assistant_admin_memberships from public, anon, authenticated"), "Membership table client privileges must be revoked");
