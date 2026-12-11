@@ -78,7 +78,11 @@ begin
     draft_id,actor_user_id,event_type,request_id,result_id,metadata
   ) values (
     new.id,auth.uid(),v_event_type,new.request_id,v_result_id,
-    jsonb_build_object('intent',new.intent,'status',new.status)
+    jsonb_build_object(
+      'intent',new.intent,
+      'status',new.status,
+      'paired_cap_id',case when new.result is null then null else new.result->>'paired_cap_id' end
+    )
   );
 
   return new;
