@@ -5814,7 +5814,7 @@ function customerDateLabel(value,withTime=false){
  const isDateOnly=/^\d{4}-\d{2}-\d{2}$/.test(String(value));
  const date=isDateOnly?new Date(String(value)+"T00:00:00Z"):new Date(value);
  if(Number.isNaN(date.getTime()))return "—";
- return new Intl.DateTimeFormat("ur-PK",{timeZone:isDateOnly?"UTC":"Asia/Karachi",year:"numeric",month:"short",day:"numeric",...(withTime?{hour:"2-digit",minute:"2-digit",hour12:true}:{})}).format(date);
+ return new Intl.DateTimeFormat("en-PK",{timeZone:isDateOnly?"UTC":"Asia/Karachi",year:"numeric",month:"short",day:"numeric",...(withTime?{hour:"2-digit",minute:"2-digit",hour12:true}:{})}).format(date);
 }
 function customerPaymentLabel(type){return ({advance:"ایڈوانس",bill_payment:"بل کی ادائیگی",refund:"ریفنڈ"})[type]||"ادائیگی";}
 function renderCustomerPaymentRows(rows,append=false){
@@ -6115,6 +6115,25 @@ function showAdminProfile(){
  "ابھی کوئی ادائیگی درج نہیں۔":"No payments have been recorded yet.",
  "ابھی کوئی ڈلیوری درج نہیں۔":"No deliveries have been recorded yet.",
  "اپنا مسئلہ تفصیل سے لکھیں":"Describe your issue in detail",
+ "بل میں شامل 19L بوتلیں":"19L Bottles Included in Bill",
+ "بوتلوں کی رقم":"Bottle Charges",
+ "ڈھکنوں کی رقم":"Cap Charges",
+ "کل ماہانہ چارجز":"Total Monthly Charges",
+ "سابقہ بقایا":"Previous Balance",
+ "اس ماہ خالص ادائیگیاں":"Net Payments This Month",
+ "بلنگ مہینہ: ":"Billing Month: ",
+ "اس وقت قابلِ ادائیگی رقم":"Amount Currently Due",
+ "قابلِ ادائیگی بقایا":"Outstanding Amount",
+ "بل لوڈ نہیں ہوسکا۔ دوبارہ کوشش کریں۔":"Could not load the bill. Please try again.",
+ "بل ہسٹری لوڈ نہیں ہوئی۔":"Bill history could not be loaded.",
+ "ادائیگیوں کا ریکارڈ لوڈ نہیں ہوا: ":"Could not load payment history: ",
+ "ڈلیوری کا ریکارڈ لوڈ نہیں ہوا۔":"Could not load delivery history.",
+ "گاہک کی اپنی بوتلیں":"Customer-Owned Bottles",
+ "واپس موصول خالی بوتلیں":"Empty Bottles Returned",
+ "بل میں شامل بوتلیں":"Bottles Included in Bill",
+ "بوتلوں کی رقم: ":"Bottle Charges: ",
+ "بل کی ادائیگی":"Bill Payment",
+ "مزید ادائیگیاں دیکھیں":"Load More Payments",
  "اکاؤنٹ کی معلومات":"Account Information","لاگ اِن ای میل":"Login Email","رسائی":"Access","تصدیق شدہ ایڈمن":"Verified Admin",
  "ایڈمن ماڈیولز تک رسائی ڈیٹابیس کی اجازت سے کنٹرول ہوتی ہے۔":"Admin access is controlled by database permissions.",
  "منتخب کریں":"Select","منتخب کریں...":"Select...","گاہک منتخب کریں":"Select Customer","ورکر منتخب کریں":"Select Worker",
