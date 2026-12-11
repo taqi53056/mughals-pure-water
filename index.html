@@ -6252,17 +6252,12 @@ function showAdminProfile(){
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
-  if(phrase.split(/\\s+/u).length>=2&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value;
+  if(phrase.split(/\s+/u).length>=2&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value;
  }
  const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length);
- const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\ const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length);
- function translate(value){
-  let out=String(value??"");
-  for(const key of keys){ if(out.includes(key)) out=out.split(key).join(dictionary[key]); }
-  return out;
- }");
+ const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
  const phrasePattern=phraseKeys.length
-  ?new RegExp("(?<![\\\\p{L}\\\\p{M}\\\\p{N}])(?:"+phraseKeys.map(escapeRegExp).join("|")+")(?![\\\\p{L}\\\\p{M}\\\\p{N}])","gu")
+  ?new RegExp("(?<![\\p{L}\\p{M}\\p{N}])(?:"+phraseKeys.map(escapeRegExp).join("|")+")(?![\\p{L}\\p{M}\\p{N}])","gu")
   :null;
  function translate(value){
   const source=String(value??"");
