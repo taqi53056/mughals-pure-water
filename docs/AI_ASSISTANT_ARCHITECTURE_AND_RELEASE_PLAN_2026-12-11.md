@@ -243,7 +243,7 @@ Therefore the current design is intentionally fixed-admin, not dynamically revoc
 
 A separate migration has been added to the working branch:
 
-`supabase/migrations/20261211060000_add_assistant_admin_membership.sql`
+`supabase/migrations/20261211132707_add_assistant_admin_membership.sql`
 
 ### Scope and isolation
 
