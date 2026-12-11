@@ -29,10 +29,6 @@ create table private.assistant_admin_memberships (
     check (length(btrim(last_change_reason)) > 0)
 );
 
-create index assistant_admin_memberships_active_idx
-  on private.assistant_admin_memberships (user_id)
-  where is_active;
-
 create table private.assistant_admin_membership_audit (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete restrict,
@@ -203,6 +199,26 @@ begin
   end if;
 end;
 $verify_seed$;
+
+
+create or replace function private.prevent_assistant_admin_audit_mutation()
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+begin
+  raise exception 'Assistant membership audit records are append-only.'
+    using errcode = '55000';
+end;
+$function$;
+
+revoke all on function private.prevent_assistant_admin_audit_mutation()
+  from public, anon, authenticated;
+
+create trigger assistant_admin_membership_audit_immutable
+  before update or delete on private.assistant_admin_membership_audit
+  for each row execute function private.prevent_assistant_admin_audit_mutation();
 
 create or replace function public.is_assistant_admin()
 returns boolean
