@@ -1649,6 +1649,7 @@ let dailyCashCloseLatestApproved=null;
 const DAILY_CASH_CHANNELS=[{key:"cash",label:"نقد رقم"},{key:"bank",label:"بینک"},{key:"jazzcash",label:"JazzCash"},{key:"easypaisa",label:"Easypaisa"},{key:"other",label:"دیگر"}];
 function dailyCashAddOneDay(date){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dailyCashObjectTotal(value){return DAILY_CASH_CHANNELS.reduce((sum,c)=>sum+Number(value?.[c.key]||0),0);}
+function dailyCashObjectAbsTotal(value){return DAILY_CASH_CHANNELS.reduce((sum,c)=>sum+Math.abs(Number(value?.[c.key]||0)),0);}
 async function dailyCashCloseModule(){
  setTitle("روزانہ نقد، بینک اور والٹ کلوزنگ");
  dailyCashCloseLatestApproved=null;
@@ -1668,9 +1669,10 @@ async function dailyCashCloseModule(){
  }
  const draftResult=await db.from("daily_cash_closings").select("*").eq("status","draft").order("close_date",{ascending:false}).limit(1).maybeSingle();
  if(draftResult.error)throw draftResult.error;
+ if(draftResult.data){dateInput.value=draftResult.data.close_date;}
  renderDailyCashCloseDraft(draftResult.data||null);
  const rows=historyResult.data||[];
- $("dailyCashHistory").innerHTML=rows.length?"<div class='tablewrap'><table><tr><th>مدت</th><th>تاریخ</th><th>حالت</th><th>فرق (مجموعی)</th><th>غیر مختص</th></tr>"+rows.map(r=>"<tr><td>"+esc(r.period_start)+" تا "+esc(r.close_date)+"</td><td>"+esc(r.close_date)+"</td><td>"+(r.status==="approved"?"منظور شدہ":"ڈرافٹ")+"</td><td>"+money(dailyCashObjectTotal(r.variance||{}))+"</td><td>"+Number(r.unallocated_transaction_count||0)+"</td></tr>").join("")+"</table></div>":"<p class='muted'>ابھی کوئی کلوزنگ محفوظ نہیں۔</p>";
+ $("dailyCashHistory").innerHTML=rows.length?"<div class='tablewrap'><table><tr><th>مدت</th><th>تاریخ</th><th>حالت</th><th>فرق (مجموعی)</th><th>غیر مختص</th></tr>"+rows.map(r=>"<tr><td>"+esc(r.period_start)+" تا "+esc(r.close_date)+"</td><td>"+esc(r.close_date)+"</td><td>"+(r.status==="approved"?"منظور شدہ":"ڈرافٹ")+"</td><td>"+money(dailyCashObjectAbsTotal(r.variance||{}))+"</td><td>"+Number(r.unallocated_transaction_count||0)+"</td></tr>").join("")+"</table></div>":"<p class='muted'>ابھی کوئی کلوزنگ محفوظ نہیں۔</p>";
 }
 function renderDailyCashCloseDraft(row){
  const box=$("dailyCashDraft");if(!box)return;if(!row){box.innerHTML="<p class='muted'>اس تاریخ کا کوئی ڈرافٹ موجود نہیں۔</p>";return;}
