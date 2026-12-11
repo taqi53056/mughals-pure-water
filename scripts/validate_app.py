@@ -132,7 +132,7 @@ for required in (
     "force row level security",
     "public.is_assistant_admin",
     "claim_assistant_request_slot",
-    "revoke all on table private.assistant_admin_memberships",
+    "revoke all on private.assistant_admin_memberships from public, anon, authenticated",
 ):
     if required not in copilot_membership_migration:
         fail("Copilot membership security migration is incomplete: " + required)
