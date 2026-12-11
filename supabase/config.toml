@@ -2,3 +2,6 @@ project_id = "tosxnmnqlufeuknrhxzr"
 
 [functions.send-pending-customer-bill-push]
 verify_jwt = false
+
+[functions.business-copilot-read]
+verify_jwt = true
