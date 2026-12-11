@@ -966,7 +966,8 @@ const englishTranslationProbe = await englishProbe.evaluate(async () => {
     forgotPasswordTranslated: window.__mpwTranslateEnglishText("پاس ورڈ بھول گئے؟") === "Forgot Password?",
     standaloneLabelTranslated: window.__mpwTranslateEnglishText("بلنگ") === "Billing",
     urduExplanationPreserved: window.__mpwTranslateEnglishText("منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا") === "منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا",
-    statusMessageTranslated: window.__mpwTranslateEnglishText("آج منافع و نقصان کی سرگرمی درج نہیں ہوئی") === "No profit and loss activity has been recorded today."
+    statusMessageTranslated: window.__mpwTranslateEnglishText("آج منافع و نقصان کی سرگرمی درج نہیں ہوئی") === "No profit and loss activity has been recorded today.",
+    dynamicMessageSpacingTranslated: window.__mpwTranslateEnglishText("ریکارڈ لوڈ نہیں ہوئے: 3") === "Records could not be loaded: 3"
   };
 });
 if (englishTranslationProbe.direction !== "ltr" ||
@@ -981,7 +982,8 @@ if (englishTranslationProbe.direction !== "ltr" ||
     !englishTranslationProbe.forgotPasswordTranslated ||
     !englishTranslationProbe.standaloneLabelTranslated ||
     !englishTranslationProbe.urduExplanationPreserved ||
-    !englishTranslationProbe.statusMessageTranslated) {
+    !englishTranslationProbe.statusMessageTranslated ||
+    !englishTranslationProbe.dynamicMessageSpacingTranslated) {
   failures.push("English-first translation must run in a real browser page, including existing text, dynamically added text and placeholders: " + JSON.stringify(englishTranslationProbe));
 }
 await englishProbe.close();
