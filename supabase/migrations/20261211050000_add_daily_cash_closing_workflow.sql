@@ -79,7 +79,7 @@ with tx as (
   -- New counter entries have an explicit split of the gross receipt.
   select 'inflow'::text direction, v.channel, v.amount,
          'counter_water_sales'::text source, c.id::text source_id,
-         (coalesce(c.product_sales_receipts_included,0) > 0 or (coalesce(c.unassigned_receipts_included,0) > 0 and abs(c.unassigned_receipts_included - (select coalesce(sum(u.amount),0) from public.unassigned_19l_delivery_collections u where u.received_date=c.sale_date)) >= 0.01)) anomaly
+         (coalesce(c.product_sales_receipts_included,0) > 0 or (coalesce(c.unassigned_receipts_included,0) > 0 and abs(c.unassigned_receipts_included - (select coalesce(sum(u.amount),0) from public.unassigned_19l_delivery_collections u join public.unassigned_19l_deliveries d on d.id=u.delivery_id where u.received_date=c.sale_date and d.customer_classification='one_time')) >= 0.01)) anomaly
     from public.counter_water_sales c
     cross join lateral (values
       ('cash'::text,c.cash_received_amount),
@@ -162,7 +162,8 @@ with tx as (
           and abs(c.unassigned_receipts_included - (
             select coalesce(sum(u2.amount),0)
               from public.unassigned_19l_delivery_collections u2
-             where u2.received_date=c.sale_date
+             join public.unassigned_19l_deliveries d2 on d2.id=u2.delivery_id
+             where u2.received_date=c.sale_date and d2.customer_classification='one_time'
           )) < 0.01
           and c.cash_received_amount is not null
      )
