@@ -34,7 +34,7 @@ Deno.test("recognizes Urdu previous-month report request", () => {
 });
 
 Deno.test("recognizes Roman Urdu stock request", () => {
-  assert(isStockQuestion(normalizeText("Maujooda stock kitna hai")), "Stock request was not recognized");
+  assert(isStockQuestion(normalizeText("Maujooda tayyar maal kitna hai")), "Stock request was not recognized");
 });
 
 Deno.test("recognizes explicit YYYY-MM month", () => {
@@ -77,4 +77,11 @@ Deno.test("recognizes current-month Urdu withdrawals and liabilities", () => {
   const text = normalizeText("اس ماہ کی نکاسی اور واجبات");
   assert(isMonthlyReportQuestion(text), "Urdu withdrawals and liabilities request was not recognized");
   assertRange(resolveRequestedMonth(text, december2026), "2026-12-01", "2026-12-31");
+});
+
+Deno.test("does not mistake raw material stock for finished goods stock", () => {
+  assert(!isStockQuestion(normalizeText("خام مال کا اسٹاک")), "Raw material stock must not map to finished stock");
+  assert(!isStockQuestion(normalizeText("raw material stock")), "English raw material stock must not map to finished stock");
+  assert(isStockQuestion(normalizeText("finished goods stock")), "Finished goods stock request was not recognized");
+  assert(isStockQuestion(normalizeText("تیار مال کا اسٹاک")), "Urdu finished stock request was not recognized");
 });
