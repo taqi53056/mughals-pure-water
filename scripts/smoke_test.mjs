@@ -313,14 +313,14 @@ const categoryCounts = tileCategories.reduce((counts, category) => {
   return counts;
 }, {});
 if (categoryCounts.operations !== 6 || categoryCounts.inventory !== 5 ||
-    categoryCounts.finance !== 5 || categoryCounts.management !== 8) {
-  throw new Error("Admin modules must be grouped into 6 daily, 5 stock, 5 finance and 8 management actions");
+    categoryCounts.finance !== 5 || categoryCounts.management !== 9) {
+  throw new Error("Admin modules must be grouped into 6 daily, 5 stock, 5 finance and 9 management actions");
 }
 const expectedModulesByCategory = {
   operations: ["delivery", "monthlyAccounts", "sales", "labor", "counterWater", "unassigned19l"],
   inventory: ["raw", "finished", "tanker", "returns", "lowStock"],
   finance: ["finance", "expenses", "income", "ownerWithdrawals", "dailyCashClose"],
-  management: ["customers", "stores", "billing", "workers", "complaints", "audit", "settings", "monthClose"]
+  management: ["customers", "stores", "billing", "workers", "complaints", "audit", "settings", "monthClose", "copilot"]
 };
 const tileElementsForMapping = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(([tile]) => tile);
 const tileModulePairs = tileElementsForMapping.map(tile => {
