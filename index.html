@@ -1738,14 +1738,8 @@ async function businessCopilotModule(){
      <button class="secondary" type="button" onclick="askBusinessCopilot('پچھلے مہینے کی رپورٹ')">پچھلے مہینے کی رپورٹ</button>
     </div>
     <div id="copilotAnswer" class="copilot-answer" role="status" aria-live="polite" aria-atomic="true"></div>
-    <div class="copilot-entry-actions">
-     <button class="secondary" type="button" onclick="toggleCopilotPurchaseDraft()">خام مال کی خریداری تیار کریں</button>
-    </div>
-    <div id="copilotPurchaseDraftPanel" class="copilot-purchase-panel" hidden></div>
-    <div id="copilotPurchaseDraftList" class="copilot-draft-list" aria-live="polite"></div>
    </div>
    <div class="card"><strong>اہم حد</strong><p class="muted">منافع، وصولیاں، نقد اخراجات، بقایا اور مالکان کی نکاسی الگ الگ دکھائے جائیں گے۔ نقدی کی حرکت کو منافع نہ سمجھیں۔ جہاں رپورٹ تخمینی ہو، وہاں واضح نشاندہی ہوگی۔</p></div>`;
-  await loadCopilotRawMaterialDrafts();
  }catch(error){
   $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے کوپائلٹ بند رکھا گیا ہے۔</div>';
  }
