@@ -7207,16 +7207,29 @@ Object.assign(dictionary,{
  "ریکارڈ درست کریں":"Edit record","محفوظ کریں":"Save","روزانہ کاؤنٹر وصولی":"Daily Counter Receipts",
  "یہ ریکارڈ محفوظ ہیں۔":"These records are preserved."
 });
+Object.assign(dictionary,{
+ "پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: نقد؛ ایک وقتی وصولی الگ درج ہے":"Legacy record — counter payment channel: cash; one-time supply receipts are recorded separately",
+ "پرانا مشترکہ ریکارڈ — ادائیگی کے ذرائع کی تقسیم نامعلوم؛ کلوزنگ میں غیر مختص":"Legacy mixed record — payment-channel allocation unknown; unallocated for closing",
+ "روزانہ کیش کلوزنگ کی منظوری اس وقت تک نہیں ہوسکتی جب تک ہر ریکارڈ کو اصل رسید یا ادائیگی کے ثبوت سے ملایا نہ جائے۔":"Daily Cash Closing cannot be approved until each record is reconciled using the original receipt or payment evidence.",
+ "اصل مجموعی وصولی تبدیل نہیں ہوگی":"the original gross receipt is not edited",
+ "سرور منسلک ایک وقتی وصولیوں اور اسٹاک کے قواعد کی دوبارہ جانچ کرے گا۔":"The server revalidates linked one-time collections and stock rules.",
+ "پرانے ریکارڈ محفوظ ہیں۔":"Historical records are preserved.",
+ "اصل مجموعی رقم میں دستی تبدیلی کیے بغیر پرانی مشترکہ وصولیوں کو تقسیم کرنے کے لیے نیچے دیے گئے حصے میں اندراج کریں۔":"Use the reconciliation section below to allocate old mixed receipts without manually editing the original gross amount.",
+ "ہر پرانی مشترکہ وصولی کے لیے ہر ذریعے سے حقیقتاً وصول شدہ رقم درج کریں۔":"For each historical mixed receipt, enter the actual amount received through each channel.",
+ "پانچوں رقوم کا مجموعہ اصل کل وصولی کے برابر ہونا چاہیے۔":"The five amounts must equal the original gross receipt.",
+ "محفوظ کرنے سے صرف ادائیگی کے ذریعے کی تقسیم بدلے گی۔":"Saving changes only the payment-channel allocation.",
+ "اصل نقد رجسٹر، بینک اسٹیٹمنٹ یا والٹ کی ہسٹری دیکھیں۔ اندازہ نہ لگائیں۔":"Use the original cashbook, bank statement or wallet history. Do not estimate."
+});
 const urduDictionary={};
  for(const [urdu,english] of Object.entries(dictionary)){
   const phrase=String(english??"").trim();
-  if(phrase&&phrase.length<=180&&!/[<>\\\\]/u.test(phrase)&&!Object.prototype.hasOwnProperty.call(urduDictionary,phrase))urduDictionary[phrase]=urdu;
+  if(phrase&&phrase.length<=500&&!/[<>\\\\]/u.test(phrase)&&!Object.prototype.hasOwnProperty.call(urduDictionary,phrase))urduDictionary[phrase]=urdu;
  }
  const phraseTranslations={};
  for(const [english,urdu] of Object.entries(urduDictionary)){
   if((english.split(/\s+/u).length>=2||["Cleaning","Production"].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
  }
- const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length).slice(0,350);
+ const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length).slice(0,1200);
  const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
  const phrasePattern=phraseKeys.length
   ?new RegExp("(?<![\\p{L}\\p{M}\\p{N}])(?:"+phraseKeys.map(escapeRegExp).join("|")+")(?![\\p{L}\\p{M}\\p{N}])","gu")
