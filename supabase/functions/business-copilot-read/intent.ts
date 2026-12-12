@@ -38,6 +38,18 @@ export function normalizeText(value: string): string {
     .trim();
 }
 
+export function isRawMaterialPurchaseCommand(text: string): boolean {
+  const hasMaterial = /\b(raw material|bottle|cap|carton|tape|sticker)\b/.test(text) ||
+    /(خام مال|بوتل|ڈھکن|کارٹن|ٹیپ|اسٹیکر)/.test(text);
+  const hasPurchase = /\b(purchase|purchased|buy|bought)\b/.test(text) ||
+    /(خریداری|خرید|خریدا)/.test(text);
+  const hasAction = /\b(add|record|save|enter|log)\b/.test(text) ||
+    /(درج کرو|درج کریں|محفوظ کرو|محفوظ کریں|اندراج کرو|اندراج کریں|لکھ دو|شامل کرو)/.test(text);
+  const isHowTo = /\b(how to|how do i|how can i)\b/.test(text) ||
+    /(کیسے|کس طرح|طریقہ|سمجھائیں|بتائیں)/.test(text);
+  return hasMaterial && hasPurchase && hasAction && !isHowTo;
+}
+
 export type EntityBalanceIntent = "customer_balance" | "worker_balance" | "store_credit_balance";
 
 export function resolveEntityBalanceIntent(text: string): EntityBalanceIntent | null {

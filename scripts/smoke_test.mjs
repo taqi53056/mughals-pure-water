@@ -1747,6 +1747,22 @@ try {
           }
         };
         await businessCopilotModule();
+        const actionPreviewHost = document.createElement("div");
+        actionPreviewHost.innerHTML = renderCopilotActionPreview({
+          draft_id: "11111111-1111-4111-8111-111111111111",
+          paired_cap_type: "cap_500ml",
+          expires_at: "2026-12-13T23:10:00.000Z",
+          payload: {
+            purchase_date: "2026-12-13", record_type: "purchase", material_type: "bottle_500ml",
+            quantity: 1000, unit: "bottle", total_amount: 5000, payment_method: "cash",
+            supplier: "<img src=x onerror=alert(1)>", details: "<script>alert(1)</script>"
+          }
+        });
+        const actionPreviewRendered = actionPreviewHost.textContent.includes("ابھی کاروباری ریکارڈ محفوظ نہیں ہوا") &&
+          Boolean(actionPreviewHost.querySelector("button[onclick^='confirmCopilotActionDraft']")) &&
+          !actionPreviewHost.querySelector("img,script") &&
+          actionPreviewHost.innerHTML.includes("&lt;img") &&
+          actionPreviewHost.innerHTML.includes("&lt;script");
         const voiceButton = document.querySelector("#copilotVoiceButton");
         const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
         const welcomeState = Boolean(document.querySelector("#copilotWelcome") &&
@@ -1789,6 +1805,7 @@ try {
         return {
           formVisible,
           cleanAiWorkspace,
+          actionPreviewRendered,
           welcomeState,
           welcomeHiddenAfterFirstMessage,
           welcomeRestoredAfterClear,
@@ -1809,7 +1826,7 @@ try {
         if (app) app.dataset.portal = originalPortal;
       }
     });
-    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.welcomeState ||
+    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.actionPreviewRendered || !copilotUi.welcomeState ||
         !copilotUi.welcomeHiddenAfterFirstMessage || !copilotUi.welcomeRestoredAfterClear ||
         !copilotUi.generalChatRendered || !copilotUi.generalChatHistorySaved ||
         !copilotUi.stockRendered || !copilotUi.monthlyRendered || !copilotUi.reportWarningsEscaped ||

@@ -1480,6 +1480,15 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
 #adminPanel[data-view="ai"] .copilot-composer-wrap{background:#fbfcfa}
 #adminPanel[data-view="ai"] .copilot-composer{border:1px solid #dfe6dd;background:#fff}
 #adminPanel[data-view="ai"] .copilot-voice-status{display:block;min-height:0;padding:3px 8px;color:#778278;font-size:11px}
+#adminPanel[data-view="ai"] .copilot-action-preview{margin-top:8px;padding:14px;border:1px solid #d7c49a;border-radius:15px;background:#fffdf8;color:#24352b}
+#adminPanel[data-view="ai"] .copilot-action-preview h3{margin:0 0 8px;font-size:15px}
+#adminPanel[data-view="ai"] .copilot-action-preview .warning{padding:9px;border-radius:10px;background:#fff3dc;color:#76501a;font-size:12px}
+#adminPanel[data-view="ai"] .copilot-action-preview .tablewrap{margin:10px 0}
+#adminPanel[data-view="ai"] .copilot-action-preview table{width:100%;border-collapse:collapse}
+#adminPanel[data-view="ai"] .copilot-action-preview th,#adminPanel[data-view="ai"] .copilot-action-preview td{padding:8px;border-bottom:1px solid #eee8dc;text-align:right;font-size:12px}
+#adminPanel[data-view="ai"] .copilot-action-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#adminPanel[data-view="ai"] .copilot-action-buttons button{flex:1;min-width:130px}
+#adminPanel[data-view="ai"] .copilot-action-status{margin-top:8px;font-size:12px;color:#1e5b3d}
 #adminPanel[data-view="ai"] .copilot-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 #adminPanel[data-view="ai"] .copilot-report-grid .copilot-metric{padding:10px;border-radius:12px;background:#f4f6f2;border:1px solid #e7ebe5}
 #adminPanel[data-view="ai"] .copilot-report-grid .copilot-metric strong{display:block;margin-top:3px;font-size:17px;color:#16261d}
@@ -2428,6 +2437,7 @@ function copilotMetric(label,value,note=""){
 }
 let copilotBusy = false;
 let copilotConversation = [];
+let copilotPendingActionDraft = null;
 let copilotConversationVersion = 0;
 function toggleCopilotDrawer(){
  const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(!drawer)return;
@@ -2440,6 +2450,7 @@ function clearCopilotConversation(){
  stopCopilotLiveVoice();
  copilotConversationVersion++;
  copilotConversation=[];
+ copilotPendingActionDraft=null;
  const log=$("copilotAnswer");if(log)log.replaceChildren();$("copilotWelcome")?.classList.remove("is-dismissed");
 }
 function startNewCopilotChat(){
@@ -2499,6 +2510,9 @@ async function businessCopilotModule(){
   copilotConversation.forEach(message=>{
    if(message&&typeof message.text==="string")appendCopilotMessage(message.role==="user"?"user":"assistant",message.text);
   });
+  if(copilotPendingActionDraft&&Date.parse(copilotPendingActionDraft.expires_at)>Date.now()){
+   appendCopilotMessage("assistant",renderCopilotActionPreview(copilotPendingActionDraft),true);
+  }else copilotPendingActionDraft=null;
  }catch(error){
   $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے ذہین معاون بند رکھا گیا ہے۔</div>';
  }
@@ -2977,6 +2991,69 @@ function renderCopilotDailyRecords(report){
   '</div>';
 }
 
+function renderCopilotActionPreview(draft){
+ const payload=draft?.payload||{};
+ const materialLabels={
+  bottle_500ml:"500ml خالی بوتل",bottle_1_5l:"1.5L خالی بوتل",bottle_6l:"6L خالی بوتل",
+  cap_19l:"19L ڈھکن",carton_500ml:"500ml کارٹن",carton_1_5l:"1.5L کارٹن",
+  tape_bundle:"سرخ ٹیپ کا بنڈل",sticker:"اسٹیکر",sticker_500ml:"500ml اسٹیکر",
+  sticker_1_5l_6l:"1.5L / 6L مشترکہ اسٹیکر"
+ };
+ const paymentLabels={cash:"نقد",bank:"بینک",jazzcash:"جاز کیش",easypaisa:"ایزی پیسہ",other:"دیگر",free:"مفت سپلائر کلیم"};
+ const amount=Number(payload.total_amount||0);
+ const draftId=String(draft?.draft_id||"");
+ if(!/^[0-9a-f-]{36}$/i.test(draftId))return '<div class="warning">مسودے کی شناخت درست نہیں۔</div>';
+ const paired=draft.paired_cap_type?'<p>بوتل کے ساتھ '+esc(materialLabels[draft.paired_cap_type]||draft.paired_cap_type)+' بھی خودکار طور پر شامل ہوگا؛ اس کی الگ قیمت صفر ہوگی۔</p>':"";
+ return '<section class="copilot-action-preview">'+
+  '<h3>خام مال کی خریداری — محفوظ کرنے سے پہلے جائزہ</h3>'+
+  '<p class="warning">یہ صرف مسودہ ہے۔ ابھی کاروباری ریکارڈ محفوظ نہیں ہوا۔ نیچے تصدیق کرنے پر ہی اندراج ہوگا۔</p>'+
+  '<div class="tablewrap"><table><tbody>'+
+  '<tr><th>تاریخ</th><td>'+esc(payload.purchase_date||"—")+'</td></tr>'+
+  '<tr><th>اندراج</th><td>'+(payload.record_type==="free_claim"?"مفت سپلائر کلیم":"خریداری")+'</td></tr>'+
+  '<tr><th>خام مال</th><td>'+esc(materialLabels[payload.material_type]||payload.material_type||"—")+'</td></tr>'+
+  '<tr><th>مقدار</th><td>'+esc(payload.quantity??"—")+' '+esc(payload.unit||"")+'</td></tr>'+
+  '<tr><th>کل رقم</th><td><b>Rs '+amount.toLocaleString("en-PK",{maximumFractionDigits:2})+'</b></td></tr>'+
+  '<tr><th>ادائیگی</th><td>'+esc(paymentLabels[payload.payment_method]||payload.payment_method||"—")+'</td></tr>'+
+  '<tr><th>سپلائر</th><td>'+esc(payload.supplier||"درج نہیں")+'</td></tr>'+
+  '<tr><th>تفصیل</th><td>'+esc(payload.details||"—")+'</td></tr>'+
+  '</tbody></table></div>'+paired+
+  '<p class="muted">مسودہ 10 منٹ بعد خود ختم ہو جائے گا۔ غلطی ہو تو محفوظ نہ کریں۔</p>'+
+  '<div class="copilot-action-buttons"><button type="button" class="copilot-send-button" onclick="confirmCopilotActionDraft(\''+draftId+'\',this)">تصدیق کریں اور محفوظ کریں</button>'+
+  '<button type="button" class="secondary" onclick="dismissCopilotActionDraft(this)">ابھی نہیں</button></div>'+
+  '<p class="copilot-action-status" role="status" aria-live="polite"></p>'+
+  '</section>';
+}
+function dismissCopilotActionDraft(button){
+ const card=button?.closest(".copilot-action-preview");
+ if(card){const status=card.querySelector(".copilot-action-status");if(status)status.textContent="یہ مسودہ ابھی محفوظ نہیں ہوا؛ یہ 10 منٹ میں خود ختم ہو جائے گا۔";}
+ copilotPendingActionDraft=null;
+}
+async function confirmCopilotActionDraft(draftId,button){
+ if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!button||button.disabled)return;
+ const card=button.closest(".copilot-action-preview"),status=card?.querySelector(".copilot-action-status");
+ button.disabled=true;if(status)status.textContent="اندراج محفوظ کیا جا رہا ہے...";
+ try{
+  const {data,error}=await db.rpc("confirm_copilot_action_draft",{p_draft_id:draftId});
+  if(error)throw error;
+  if(data?.status==="expired"){
+   if(status)status.textContent="مسودے کی مدت ختم ہو گئی؛ کوئی ریکارڈ محفوظ نہیں ہوا۔ دوبارہ مسودہ بنائیں۔";
+   copilotPendingActionDraft=null;return;
+  }
+  if(data?.status!=="confirmed")throw new Error("اندراج کی تصدیق موصول نہیں ہوئی۔");
+  const result=data.result||{};
+  const savedText="خام مال کی خریداری کامیابی سے محفوظ ہوگئی۔ بنیادی اندراج نمبر: "+String(result.primary_id||"تصدیق شدہ")+
+   (result.paired_cap_id?"؛ ساتھ ڈھکن کا اندراج بھی محفوظ ہوگیا۔":"");
+  if(status)status.textContent=savedText;
+  const actions=card?.querySelector(".copilot-action-buttons");if(actions)actions.remove();
+  copilotPendingActionDraft=null;
+  copilotConversation.push({role:"model",text:savedText});
+  if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
+ }catch(error){
+  if(status)status.textContent="محفوظ نہیں ہوا: "+String(error?.message||"عارضی مسئلہ")+". دوبارہ کوشش کرنے سے اسی مسودے کا ڈپلیکیٹ اندراج نہیں بنے گا۔";
+  button.disabled=false;
+ }
+}
+
 async function askBusinessCopilot(suggestedQuestion=null){
  const answer=$("copilotAnswer");
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;
@@ -3031,7 +3108,25 @@ async function askBusinessCopilot(suggestedQuestion=null){
    return;
   }
   if(data.status==="needs_clarification"){
-   pending.textContent=data.message||"مزید وضاحت درکار ہے۔";
+   const clarification=String(data.message||"مزید وضاحت درکار ہے۔");
+   pending.textContent=clarification;
+   if(data.intent==="raw_material_purchase_action"){
+    copilotConversation.push({role:"user",text:question},{role:"model",text:"[[RAW_MATERIAL_PURCHASE_PENDING]] "+clarification});
+    if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
+   }
+   return;
+  }
+  if(data.status==="action_preview"&&data.intent==="raw_material_purchase_action"){
+   if(!data.draft||typeof data.draft!=="object")throw new Error("INVALID_RESPONSE");
+   copilotPendingActionDraft=data.draft;
+   pending.innerHTML=renderCopilotActionPreview(data.draft);
+   copilotConversation.push({role:"user",text:question},{role:"model",text:"خام مال کی خریداری کا مسودہ تیار ہے؛ ابھی محفوظ نہیں ہوا۔ تصدیق کے بٹن سے ہی اندراج ہوگا۔"});
+   if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
+   $("copilotAnswer").scrollTop=$("copilotAnswer").scrollHeight;
+   return;
+  }
+  if(data.status==="action_rejected"){
+   pending.textContent=String(data.message||"مسودہ تیار نہیں ہوا؛ کوئی کاروباری ریکارڈ تبدیل نہیں ہوا۔");
    return;
   }
   if(data.status!=="answer")throw new Error("INVALID_RESPONSE");

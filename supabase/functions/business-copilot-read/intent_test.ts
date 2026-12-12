@@ -8,6 +8,7 @@ import {
   resolveDailyRecordIntent,
   resolveEntityBalanceIntent,
   extractEntityLookupName,
+  isRawMaterialPurchaseCommand,
 } from "./intent.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -163,4 +164,11 @@ Deno.test("recognizes raw material stock without confusing it with finished stoc
   assert(resolveDailyRecordIntent(normalizeText("خام مال کا اسٹاک")) === "raw_material_stock", "Urdu raw stock intent missing");
   assert(resolveDailyRecordIntent(normalizeText("raw material stock")) === "raw_material_stock", "English raw stock intent missing");
   assert(!isStockQuestion(normalizeText("خام مال کا اسٹاک")), "Raw stock must not be treated as finished stock");
+});
+
+Deno.test("distinguishes raw material purchase commands from workflow questions", () => {
+  assert(isRawMaterialPurchaseCommand(normalizeText("آج 500ml بوتل 1000 عدد 5000 روپے نقد خریداری درج کرو")), "Urdu purchase command missing");
+  assert(isRawMaterialPurchaseCommand(normalizeText("record raw material purchase of 1000 bottles")), "English purchase command missing");
+  assert(!isRawMaterialPurchaseCommand(normalizeText("how do I record a raw material purchase")), "How-to question must not create a draft");
+  assert(!isRawMaterialPurchaseCommand(normalizeText("خام مال کی خریداری کا طریقہ سمجھائیں")), "Urdu how-to question must not create a draft");
 });
