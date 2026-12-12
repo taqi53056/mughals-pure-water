@@ -1588,6 +1588,39 @@ try {
       failures.push("Admin navigation must keep Home at the right edge and show Settings as its own active destination");
     }
 
+    const taskHubs = await page.evaluate(() => {
+      const originalUser = user;
+      const originalCustomer = myCustomer;
+      const app = document.querySelector("#app");
+      const originalPortal = app?.dataset.portal || "";
+      try {
+        user = { id: "smoke-admin-task-hubs" };
+        myCustomer = null;
+        if (app) app.dataset.portal = "admin";
+        openModule("saleEntry");
+        const saleHub = document.querySelector("#moduleBody")?.textContent || "";
+        const saleRoutes = saleHub.includes("19L") && saleHub.includes("500ml") &&
+          document.querySelector('#moduleBody button[onclick*="counterWater"]') &&
+          document.querySelector('#moduleBody button[onclick*="sales"]');
+        openModule("collections");
+        const collectionHub = document.querySelector("#moduleBody")?.textContent || "";
+        const collectionRoutes = collectionHub.includes("رجسٹرڈ ماہانہ") &&
+          collectionHub.includes("غیر رجسٹرڈ ماہانہ") &&
+          collectionHub.includes("غیر منسلک ایک وقتی") &&
+          document.querySelector('#moduleBody button[onclick*="billing"]') &&
+          document.querySelector('#moduleBody button[onclick*="monthlyAccounts"]') &&
+          document.querySelector('#moduleBody button[onclick*="unassigned19l"]');
+        return {saleRoutes:!!saleRoutes,collectionRoutes:!!collectionRoutes};
+      } finally {
+        user = originalUser;
+        myCustomer = originalCustomer;
+        if (app) app.dataset.portal = originalPortal;
+      }
+    });
+    if (!taskHubs.saleRoutes || !taskHubs.collectionRoutes) {
+      failures.push("Task-first sale and collection hubs must route to existing entry forms without duplicate paths");
+    }
+
     const copilotUi = await page.evaluate(async () => {
       const originalDb = window.db;
       const originalUser = user;
