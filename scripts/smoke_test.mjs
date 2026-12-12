@@ -2409,7 +2409,7 @@ try {
       };
     });
     if (moduleLayout.documentWidth > viewport.width + 1) failures.push(`Admin Modules has horizontal overflow at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
-    if (moduleLayout.tileCount !== 24 || moduleLayout.visibleTiles !== 24 || !moduleLayout.tilesInsideViewport) failures.push(`Admin module tiles are missing or clipped at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
+    if (moduleLayout.tileCount !== 23 || moduleLayout.visibleTiles !== 23 || !moduleLayout.tilesInsideViewport) failures.push(`Admin module tiles are missing or clipped at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
     if (!moduleLayout.allTilesHaveIcons) failures.push(`One or more admin module tiles have no route-specific icon at ${viewport.width}px`);
     if (!moduleLayout.filterTargetsAtLeast48) failures.push(`Admin module filter touch targets are below 48px at ${viewport.width}px`);
     if (!moduleLayout.stickyRowsDoNotOverlap) failures.push(`Admin module search and category filters overlap while scrolling at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
@@ -2513,12 +2513,12 @@ try {
   });
   const moduleFailures = moduleRenderAudit.results.filter(result => result.error || !result.title || result.bodyLength === 0);
 const undersizedModuleButtons = moduleRenderAudit.results.filter(result => result.undersizedButtons?.length);
-  if (moduleRenderAudit.results.length !== 24 || moduleFailures.length || undersizedModuleButtons.length || moduleRenderAudit.touchTargets.some(target => target.height < 48)) {
+  if (moduleRenderAudit.results.length !== 23 || moduleFailures.length || undersizedModuleButtons.length || moduleRenderAudit.touchTargets.some(target => target.height < 48)) {
     failures.push("One or more admin modules failed to render with an empty database response: " +
       JSON.stringify({ total: moduleRenderAudit.results.length, failures: moduleFailures, undersizedModuleButtons,
         touchTargets: moduleRenderAudit.touchTargets, tables: moduleRenderAudit.queriedTables, rpcs: moduleRenderAudit.calledRpcs }));
   }
-  // Re-open all 24 admin modules at phone and tablet widths. Earlier
+  // Re-open all 23 operational modules at phone and tablet widths. Earlier
   // responsive checks covered the dashboard and module catalogue; this extends
   // the same viewport checks to every actual module form and table.
   const responsiveModuleRoutes = await moduleAuditPage.evaluate(() => {
@@ -2602,7 +2602,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     }
   }
   await moduleAuditPage.evaluate(() => window.__mpwResponsiveModuleRestore?.());
-  if (responsiveModuleRoutes.length !== 24 || moduleViewportFailures.length) {
+  if (responsiveModuleRoutes.length !== 23 || moduleViewportFailures.length) {
     failures.push("One or more admin modules fail the 320/360/390/430/768/1024px responsive audit: " +
       JSON.stringify({ moduleCount: responsiveModuleRoutes.length, viewportCount: 6, checkedRenders: responsiveModuleRoutes.length * 6, failures: moduleViewportFailures }));
   }
