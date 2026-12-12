@@ -1834,7 +1834,7 @@ try {
       const sixLiterFlexiblePriceAccepted = saleRpcCalls === 1 &&
         saleRpcArguments[0]?.name === "record_product_sale_for_store" &&
         saleRpcArguments[0]?.args?.p_unit_price === 54.99 &&
-        !Object.prototype.hasOwnProperty.call(saleRpcArguments[0]?.args || {}, "p_price_reason");
+        saleRpcArguments[0]?.args?.p_price_reason === null;
       document.querySelector("#saleQty").value = "1";
       document.querySelector("#saleUnitPrice").value = "55";
       await window.saveSale();
