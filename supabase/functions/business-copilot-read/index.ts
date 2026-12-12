@@ -217,7 +217,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     history[history.length - 1].role === "model" &&
     history[history.length - 1].text.startsWith("[[RAW_MATERIAL_PURCHASE_PENDING]]");
   const purchaseContinuationHasDetails =
-    /(cash|bank|jazzcash|easypaisa|نقد|بینک|جاز کیش|ایزی پیسہ|بوتل|ڈھکن|کارٹن|ٹیپ|اسٹیکر|سپلائر|آج|گزشتہ روز|مقدار|رقم|روپے|quantity|amount|date|supplier|pieces|piece|bottle|cap|carton|tape|sticker|500ml|1\\.5l|6l|19l)/.test(text);
+    /(cash|bank|jazzcash|easypaisa|نقد|بینک|جاز کیش|ایزی پیسہ|بوتل|ڈھکن|کارٹن|ٹیپ|اسٹیکر|سپلائر|آج|گزشتہ روز|مقدار|رقم|روپے|quantity|qty|amount|payment|paid|date|today|yesterday|supplier|pieces|piece|bottle|cap|carton|tape|sticker|500ml|1\.5l|6l|19l)/.test(text);
   const cancelPurchaseDraft = pendingPurchaseContinuation &&
     /\b(cancel|stop|forget it)\b|منسوخ|رہنے دو|چھوڑو/.test(text);
 
