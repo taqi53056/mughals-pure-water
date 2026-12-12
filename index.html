@@ -5900,6 +5900,7 @@ async function complaintsModule(){
  await loadComplaints();
 }
 async function loadComplaints(){
+ $("moduleTable").innerHTML="";
  const {data,error}=await db.from("customer_complaints").select("id,customer_id,category,details,status,admin_note,created_at,customers(name,customer_code)").order("created_at",{ascending:false}).limit(100);
  if(error){$("moduleTable").textContent="شکایات لوڈ نہیں ہوئیں: "+error.message;return;}
  const rows=data||[],counts={all:rows.length,new:0,in_progress:0,resolved:0};
