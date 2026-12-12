@@ -1433,6 +1433,38 @@ input[type="email"],input[type="password"],input[type="tel"],input[type="url"],i
 }
 </style>
 
+
+<style id="mpw-final-black-gold-theme">
+/* Final visual system: restrained black, warm white and champagne gold. */
+:root{--emerald:#171717;--green:#292929;--gold:#c7a66a;--ink:#1b1b1b;--muted:#77736b;--paper:#f6f5f1;--line:#e8e2d5}
+body{background:linear-gradient(180deg,#f8f7f3 0%,#f1f0eb 100%)!important;color:#1b1b1b!important}
+header,.brand-header{background:linear-gradient(118deg,#090909 0%,#202020 58%,#080808 100%)!important;color:#fff!important;border-bottom:3px solid #c7a66a!important}
+header h1,.brand-header h1{color:#f7f0df!important}
+header .wrap>div,.brand-header .brand-copy>div{color:#e3d1a7!important}
+h2,h3,h4{color:#24221e}
+.card{border-color:#e6dfd1;box-shadow:0 7px 24px #17130c0b}
+#app button:not(.secondary):not(.danger):not(.success):not(.warning):not(:disabled),
+#moduleBody button:not(.secondary):not(.danger):not(.success):not(.warning):not(:disabled),
+#module button:not(.secondary):not(.danger):not(.success):not(.warning):not(:disabled){background:linear-gradient(135deg,#111 0%,#303030 100%)!important;color:#f8f3e8!important;border:1px solid #c7a66a!important}
+button.secondary,#app button.secondary:not(:disabled),#moduleBody button.secondary,#module button.secondary{background:linear-gradient(180deg,#fffdf8,#f3eee2)!important;color:#25221b!important;border:1px solid #d6c49a!important}
+.tile,.tile.blue,.tile.orange,.tile.yellow,.tile.purple,.tile.teal,.tile.red,.tile.gray,.tile.gold{background:linear-gradient(145deg,#fff 0%,#f8f5ed 100%)!important;color:#222!important;border:1px solid #d7c18e!important;box-shadow:0 6px 18px #211a0d0c!important}
+#adminPanel #homeTiles{background:#fff!important}
+#adminPanel #homeTiles .tile{color:#222!important}
+#adminPanel #homeTiles .tile:before{background:#eee4ce!important}
+#adminPanel #homeTiles .tile:after{background:linear-gradient(110deg,#ffffff70,transparent 58%)!important}
+#adminPanel #homeTiles .admin-module-filter{background:#f7f3e9!important}
+#adminPanel #homeTiles .admin-module-filter button{background:#fff!important;color:#29251e!important;border:1px solid #e4dac3!important}
+#adminPanel #homeTiles .admin-module-filter button.active,
+.admin-module-filter button.active{background:linear-gradient(135deg,#171717,#34302a)!important;color:#f7edda!important;border-color:#c7a66a!important}
+.customer-hero,.customer-stat.dark,.owner-withdrawal-hero,.copilot-chat-header{background:linear-gradient(125deg,#0b0b0b 0%,#25231f 75%,#4a3a20 100%)!important;color:#fff!important;border-color:#c7a66a!important}
+.customer-stat .stat-icon,.customer-stat.dark .stat-icon{background:#f2ead9!important;color:#6b5428!important}
+#businessCopilotTile{background:linear-gradient(125deg,#101010 0%,#292929 72%,#4a3a1e 100%)!important;border:1px solid #c7a66a!important}
+#app .copilot-send-button,#app .copilot-composer .copilot-send-button{background:linear-gradient(135deg,#171717,#34302a)!important;color:#f8f0dd!important;border:1px solid #c7a66a!important}
+#adminBottomNav button[aria-current="page"]{background:#f1e8d5!important;color:#191714!important}
+#adminBottomNav button[aria-current="page"] svg{color:#80632d!important}
+.mpw-route-card .mpw-route-icon,.mpw-home-actions button span{background:#f2ead9!important;color:#6b5428!important}
+.audit-card-top span{background:#f2ead9!important;color:#5f4b26!important}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -6441,7 +6473,7 @@ function showAdminProfile(){
 (function(){
  const dictionary = {
  "روزمرہ اندراجات":"Daily Tasks","اسٹاک":"Stock","مالیاتی ریکارڈ":"Finance","انتظامی کنٹرول":"Management","تمام":"All",
- "ہوم":"Home","ماڈیولز":"Modules","AI معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
+ "ہوم":"Home","ماڈیولز":"Modules","ذہین معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
  "فوری کام":"Quick Actions","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
  "ممکنہ فنکشنز":"Suggested features","انتظامی ماڈیولز کی اقسام":"Module Categories","لاگ آؤٹ":"Log Out","لاگ اِن":"Log In",
  "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","عارضی سپلائی وصولیاں":"Temporary Supply Receipts","بغیر گاہک 19L سپلائی کی وصولی اور ہسٹری":"Receipts and history for supplies without a customer","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
@@ -6575,7 +6607,7 @@ function showAdminProfile(){
  "مزید وضاحت درکار ہے۔":"More information is needed.","یہ جواب اس وقت دستیاب نہیں۔":"This answer is not available right now.",
  "درخواستوں کی حد پوری ہوگئی؛ ایک منٹ بعد دوبارہ کوشش کریں۔":"Request limit reached. Try again in one minute.",
  "جواب دستیاب نہیں۔ سروس ابھی فعال نہ ہونے یا نیٹ ورک مسئلے کی وجہ سے درخواست مکمل نہیں ہوئی۔":"No answer is available. The service may be unavailable or there may be a network issue.",
- "کاروباری AI معاون":"Business Assistant","تخمینی":"Estimated","درج شدہ ریکارڈ کے مطابق":"Based on recorded entries",
+ "کاروباری ذہین معاون":"Business Assistant","تخمینی":"Estimated","درج شدہ ریکارڈ کے مطابق":"Based on recorded entries",
  "پہلے سے موجود اسٹاک":"Existing Stock","پانی کس کام کے لیے خریدا ہے منتخب کریں، ٹینکر کی تعداد اور قیمت درج کریں۔":"Choose the tank purpose, then enter the number of tankers and their price.",
  "گاہک، تاریخ، دی گئی بھری بوتلیں اور واپس خالی بوتلیں درج کریں۔ باقی حساب خود ہوگا۔":"Enter the customer, date, filled bottles delivered and empty bottles returned. The remaining amounts are calculated automatically.",
  "گاہک اور مہینہ منتخب کریں۔ بل کا حساب ڈلیوری اور ادائیگیوں سے خود بنے گا۔":"Select a customer and month. The bill is calculated from deliveries and payments.",
@@ -6731,16 +6763,23 @@ function showAdminProfile(){
  "شکایت، جواب اور موبائل اطلاع محفوظ ہوگئی۔":"Complaint, reply and mobile notification saved.",
  "اطلاع پڑھی ہوئی محفوظ نہیں ہوئی: ":"Could not mark notification as read: ","پڑھ لیا":"Mark as Read",
  "آڈٹ ریکارڈ تلاش کریں":"Search Audit Records","صارف درج نہیں":"User not recorded","کس نے کیا: ":"Action by: ",
- "کاروباری AI معاون":"Business Assistant","ایڈمن اجازت":"Admin Access","مجاز ایڈمن اکاؤنٹس کے لیے رسائی کی تصدیق جاری ہے۔":"Verifying access for authorised admin accounts.",
- "اجازت کی تصدیق ہو رہی ہے...":"Verifying permissions...","اس اکاؤنٹ کو AI معاون کی اجازت نہیں۔ رسائی روک دی گئی ہے۔":"This account is not authorised to use the assistant. Access denied.",
+ "کاروباری ذہین معاون":"Business Assistant","ایڈمن اجازت":"Admin Access","مجاز ایڈمن اکاؤنٹس کے لیے رسائی کی تصدیق جاری ہے۔":"Verifying access for authorised admin accounts.",
+ "اجازت کی تصدیق ہو رہی ہے...":"Verifying permissions...","اس اکاؤنٹ کو ذہین معاون کی اجازت نہیں۔ رسائی روک دی گئی ہے۔":"This account is not authorised to use the assistant. Access denied.",
  "آپ کی رجسٹریشن موصول ہوگئی ہے۔ منتظم کی منظوری کے بعد آپ لاگ اِن کر سکیں گے۔":"Your registration has been received. You can sign in after admin approval.",
  "کسٹمر اکاؤنٹ ":"Customer account ","ہوگیا؛ سابقہ ریکارڈ محفوظ ہے۔":"updated. Previous records are retained.",
  "ریکارڈ اپڈیٹ ہوا":"Record Updated","نیا ریکارڈ بنایا":"New Record Created","ریکارڈ حذف کیا":"Record Deleted",
  "پرانا خصوصی نرخ (اب غیر فعال)":"Previous Special Price (Inactive)","مقررہ قیمت":"Fixed Price","پیک میں تعداد":"Units per Pack",
  "فعال حیثیت":"Active Status","کام کی اقسام":"Task Types","کام":"Task","دی گئی بوتلیں":"Bottles Delivered","واپس خالی بوتلیں":"Empty Bottles Returned",
  "کارٹن لوڈنگ":"Carton Loading","کوئی نہیں":"None","تفصیل محفوظ":"Details Saved","نیا ریکارڈ درج ہوا":"New Record Added",
- "ریکارڈ حذف کیا گیا":"Record Deleted","کوئی نمایاں تبدیلی درج نہیں":"No significant changes recorded","ایڈمن کا جواب":"Admin Reply"
- };
+ "ریکارڈ حذف کیا گیا":"Record Deleted","کوئی نمایاں تبدیلی درج نہیں":"No significant changes recorded","ایڈمن کا جواب":"Admin Reply",
+  "مصنوعی ذہانت":"AI",
+  "خفیہ نمبر":"PIN",
+  "شناختی نمبر":"ID",
+  "متنی پیغام":"SMS",
+  "تصدیقی کوڈ":"OTP",
+  "اینڈرائیڈ کروم":"Android Chrome",
+  "واٹس ایپ":"WhatsApp"
+};
 
  Object.assign(dictionary,{
  "مثلاً name@example.com":"e.g. name@example.com","03XXXXXXXXX یا +923XXXXXXXXX":"03XXXXXXXXX or +923XXXXXXXXX",
@@ -6807,7 +6846,7 @@ function showAdminProfile(){
  "کوئی کاروباری اندراج نہیں":"No business entries yet","اہم حد: ":"Important limitation: ","لاگت کے درج شدہ اجزا دستیاب":"Recorded cost components available",
  "19L شعبہ":"19L Section","مصنوعات کا شعبہ":"Products Section","500ml فروخت: ":"500ml Sales: "," — 1.5L فروخت: ":" — 1.5L Sales: ",
  " — 6L فروخت: ":" — 6L Sales: ","تیار ہونے کا وقت: ":"Generated at: ","مالی اندراج":"Finance Entry","مالی اندراج محفوظ ہوگیا۔":"Finance entry saved.",
- "تیار 500ml":"Finished 500ml","تیار 1.5L":"Finished 1.5L","تیار 6L":"Finished 6L","روپے":"PKR"," روپے":" PKR",
+ "تیار 500ml":"Finished 500ml","تیار 1.5L":"Finished 1.5L","تیار 6L":"Finished 6L","پاکستانی روپے":"PKR","روپے":"Rs."," روپے":" PKR",
  "19L اور تیار مصنوعات":"19L and Finished Products","درج شدہ مخصوص لاگتیں دستیاب ہیں، لیکن پانی/کاؤنٹر کے استعمال کا تخمینہ موجود ہے؛ اس لیے یہ نتیجہ حتمی نہیں۔":"Recorded direct costs are available, but water/counter usage is estimated. This result is not final.",
  "حساب میں استعمال ہونے والی مخصوص لاگتیں دستیاب ہیں۔":"The direct costs used in this calculation are available.",
  "کاؤنٹر پانی کی لاگت":"Counter Water Cost","شعبے کا نتیجہ":"Section Result","تیار مصنوعات":"Finished Products",
@@ -7227,7 +7266,7 @@ const urduDictionary={};
  }
  const phraseTranslations={};
  for(const [english,urdu] of Object.entries(urduDictionary)){
-  if((english.split(/\s+/u).length>=2||["Cleaning","Production"].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
+  if((english.split(/\s+/u).length>=2||["Cleaning","Production","JazzCash","Easypaisa","WhatsApp","AI","PIN","ID","SMS","OTP","Rs."].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
  }
  const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length).slice(0,1200);
  const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");

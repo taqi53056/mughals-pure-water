@@ -972,6 +972,13 @@ const urduInterfaceProbe = await urduProbe.evaluate(async () => {
     navUrdu: ["ہوم", "ماڈیولز", "سیٹنگز", "پروفائل"].every(label => navText.includes(label)),
     translatorAvailable: typeof window.__mpwTranslateUrduText === "function",
     englishLabelTranslated: window.__mpwTranslateUrduText?.("Daily Tasks") === "روزمرہ اندراجات",
+    aiLabelTranslated: window.__mpwTranslateUrduText?.("AI Assistant") === "ذہین معاون",
+    currencyTranslated: window.__mpwTranslateUrduText?.("Rs. 100") === "روپے 100",
+    voiceBrowserTranslated: window.__mpwTranslateUrduText?.("Android Chrome") === "اینڈرائیڈ کروم",
+    pinTranslated: window.__mpwTranslateUrduText?.("PIN") === "خفیہ نمبر",
+    idTranslated: window.__mpwTranslateUrduText?.("ID") === "شناختی نمبر",
+    smsTranslated: window.__mpwTranslateUrduText?.("SMS") === "متنی پیغام",
+    otpTranslated: window.__mpwTranslateUrduText?.("OTP") === "تصدیقی کوڈ",
     brandPreserved: window.__mpwTranslateUrduText?.("MUGHAL'S PURE WATER") === "MUGHAL'S PURE WATER",
     dynamicTextTranslated: dynamic.textContent === "روزمرہ اندراجات",
     placeholderTranslated: placeholder.placeholder === "ای میل",
@@ -984,6 +991,13 @@ if (urduInterfaceProbe.direction !== "rtl" ||
     !urduInterfaceProbe.navUrdu ||
     !urduInterfaceProbe.translatorAvailable ||
     !urduInterfaceProbe.englishLabelTranslated ||
+    !urduInterfaceProbe.aiLabelTranslated ||
+    !urduInterfaceProbe.currencyTranslated ||
+    !urduInterfaceProbe.voiceBrowserTranslated ||
+    !urduInterfaceProbe.pinTranslated ||
+    !urduInterfaceProbe.idTranslated ||
+    !urduInterfaceProbe.smsTranslated ||
+    !urduInterfaceProbe.otpTranslated ||
     !urduInterfaceProbe.brandPreserved ||
     !urduInterfaceProbe.dynamicTextTranslated ||
     !urduInterfaceProbe.placeholderTranslated) {
@@ -2640,6 +2654,17 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         const text = (node.nodeValue || "").trim();
         if (text && /[\u0600-\u06FF]/u.test(text) && node.parentElement?.getClientRects().length) remainingUrdu.push(text.slice(0, 300));
       }
+      const visibleEnglishLabels = [];
+      const allowedLatin = /MUGHAL'S PURE WATER|19L|500ml|1\.5L|6L|API|PWA|PDF|QR|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
+      const inspectEnglish = (value, source) => {
+        const stripped = String(value || "").replace(allowedLatin, " ").replace(/[0-9.,:/#()%+_-]+/gu, " ").trim();
+        if (/\b[A-Za-z]{2,}\b/u.test(stripped)) visibleEnglishLabels.push({ source, text: String(value).trim().slice(0, 180) });
+      };
+      for (const element of root?.querySelectorAll("button,label,h1,h2,h3,h4,th,summary,input,select,textarea,[aria-label],[title]") || []) {
+        if (!element.getClientRects().length || getComputedStyle(element).visibility === "hidden") continue;
+        inspectEnglish(element.matches("input,select,textarea") ? "" : element.innerText || element.textContent, element.tagName.toLowerCase());
+        for (const attr of ["placeholder","aria-label","title"]) if (element.getAttribute(attr)) inspectEnglish(element.getAttribute(attr), attr);
+      }
       const controls = [...(root?.querySelectorAll('button,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea,summary') || [])]
         .filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== "hidden");
       const smallTargets = controls.filter(element => element.getBoundingClientRect().height < 47.5)
@@ -2656,7 +2681,8 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         moduleWidth: Math.round(root?.getBoundingClientRect().width || 0),
         smallTargets,
         clippedControls,
-        remainingUrdu: [...new Set(remainingUrdu)].slice(0, 12)
+        remainingUrdu: [...new Set(remainingUrdu)].slice(0, 12),
+        visibleEnglishLabels: visibleEnglishLabels.slice(0, 15)
       };
     };
     return [...document.querySelectorAll("#homeTiles .tile")]
@@ -2675,6 +2701,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         if (result.smallTargets.length) moduleViewportFailures.push({ width, route, issue: "interactive controls below 48px", controls: result.smallTargets });
         if (result.clippedControls.length) moduleViewportFailures.push({ width, route, issue: "interactive controls clipped outside viewport", controls: result.clippedControls });
         if (!result.remainingUrdu.length) moduleViewportFailures.push({ width, route, issue: "module has no visible Urdu interface text" });
+        if (result.visibleEnglishLabels.length) moduleViewportFailures.push({ width, route, issue: "visible English interface labels remain", labels: result.visibleEnglishLabels });
       } catch (error) {
         moduleViewportFailures.push({ width, route, issue: "module threw during responsive render", error: error?.message || String(error) });
       }
@@ -2756,6 +2783,17 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
             const value = (node.nodeValue || "").trim();
             if (value && /[\u0600-\u06FF]/u.test(value) && node.parentElement?.getClientRects().length) remainingUrdu.push(value.slice(0, 220));
           }
+          const visibleEnglishLabels = [];
+          const allowedLatin = /MUGHAL'S PURE WATER|19L|500ml|1\.5L|6L|API|PWA|PDF|QR|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
+          const inspectEnglish = (value, source) => {
+            const stripped = String(value || "").replace(allowedLatin, " ").replace(/[0-9.,:/#()%+_-]+/gu, " ").trim();
+            if (/\b[A-Za-z]{2,}\b/u.test(stripped)) visibleEnglishLabels.push({ source, text: String(value).trim().slice(0, 180) });
+          };
+          for (const element of root?.querySelectorAll("button,label,h1,h2,h3,h4,th,summary,input,select,textarea,[aria-label],[title]") || []) {
+            if (element.id === "customerGreeting" || !element.getClientRects().length || getComputedStyle(element).visibility === "hidden") continue;
+            inspectEnglish(element.matches("input,select,textarea") ? "" : element.innerText || element.textContent, element.tagName.toLowerCase());
+            for (const attr of ["placeholder","aria-label","title"]) if (element.getAttribute(attr)) inspectEnglish(element.getAttribute(attr), attr);
+          }
           const attributeUrdu = [...(root?.querySelectorAll("input,textarea,select,button,[aria-label],[title]") || [])]
             .filter(element => element.getClientRects().length)
             .flatMap(element => ["placeholder","aria-label","title"].map(name => element.getAttribute(name)).filter(Boolean))
@@ -2766,7 +2804,8 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
             documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
             panelWidth: Math.round(root?.getBoundingClientRect().width || 0),
             smallTargets, clippedControls,
-            remainingUrdu: [...new Set([...remainingUrdu, ...attributeUrdu])].slice(0, 100)
+            remainingUrdu: [...new Set([...remainingUrdu, ...attributeUrdu])].slice(0, 100),
+            visibleEnglishLabels: visibleEnglishLabels.slice(0, 15)
           };
         };
         await loadCustomerPanel();
@@ -2808,6 +2847,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       if (result.smallTargets.length) customerPortalFailures.push({ width, issue: "customer controls below 48px", controls: result.smallTargets });
       if (result.clippedControls.length) customerPortalFailures.push({ width, issue: "customer controls clipped", controls: result.clippedControls });
       if (!result.remainingUrdu.length) customerPortalFailures.push({ width, issue: "customer portal has no visible Urdu interface text" });
+      if (result.visibleEnglishLabels.length) customerPortalFailures.push({ width, issue: "visible English customer interface labels remain", labels: result.visibleEnglishLabels });
     } catch (error) {
       customerPortalFailures.push({ width, issue: "customer portal render exception", error: error?.message || String(error) });
     }
