@@ -3,14 +3,14 @@ name: Copilot read endpoint validation
 on:
   push:
     branches:
-      - app-quality-audit-dec2026
+      - main
     paths:
       - "supabase/functions/business-copilot-read/**"
       - "supabase/config.toml"
       - ".github/workflows/copilot-read-validation.yml"
   pull_request:
     branches:
-      - app-quality-audit-dec2026
+      - main
     paths:
       - "supabase/functions/business-copilot-read/**"
       - "supabase/config.toml"
