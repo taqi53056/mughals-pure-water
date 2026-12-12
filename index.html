@@ -970,7 +970,11 @@ body.admin-home #app>.session-bar{display:flex!important}
 #adminPanel[data-view="module"] #module,#adminPanel[data-view="ai"] #module{display:block!important;grid-column:1/-1!important;grid-row:auto!important;min-height:calc(100dvh - 116px)}
 #adminPanel[data-view="ai"] #module{padding:0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #adminPanel[data-view="ai"] #module>button:first-child,#adminPanel[data-view="ai"] #moduleTitle,#adminPanel[data-view="ai"] #moduleHelp,#adminPanel[data-view="ai"] #moduleMsg,#adminPanel[data-view="ai"] #moduleTable{display:none!important}
-#adminPanel[data-view="profile"] #homeTiles,#adminPanel[data-view="profile"] #dashboard{display:none!important}
+#adminPanel[data-view="profile"] #homeTiles,#adminPanel[data-view="profile"] #dashboard,#adminPanel[data-view="settings"] #homeTiles,#adminPanel[data-view="settings"] #dashboard{display:none!important}
+#adminPanel[data-view="settings"] #module{display:block!important;grid-column:1/-1!important;max-width:980px;margin-inline:auto!important}
+#adminPanel[data-view="settings"] #module>button:first-child,#adminPanel[data-view="settings"] #moduleHelp{display:none!important}
+#adminPanel[data-view="settings"] #moduleTitle{font-size:0!important;margin:0!important;padding:0!important}
+#adminPanel[data-view="settings"] #moduleBody{width:100%;min-width:0}
 #adminPanel[data-view="profile"] #module{display:block!important;grid-column:1/-1!important}
 #adminPanel[data-view="modules"] #homeTiles .admin-module-filter{position:sticky;top:0;z-index:12;display:flex!important;overflow-x:auto;grid-template-columns:none!important;gap:7px;padding:8px;background:#f5f8f4}
 #adminPanel[data-view="modules"] #homeTiles .admin-module-filter button{flex:0 0 auto;width:auto;white-space:nowrap}
@@ -1138,6 +1142,65 @@ html[lang="en"] #app .copilot-drawer>button{
 }
 </style>
 
+<style id="mpw-native-settings-screen">
+#adminPanel[data-view="settings"] #module{padding:clamp(14px,2.4vw,28px);border:1px solid #e8e1d1;border-radius:22px;background:#fff;box-shadow:0 12px 36px #17130b0b}
+.settings-page{display:grid;gap:18px;min-width:0}
+.settings-intro{display:flex;align-items:center;gap:14px;padding:17px;border:1px solid #e8dfcb;border-radius:18px;background:linear-gradient(120deg,#fbfaf6,#f5f1e7)}
+.settings-intro-icon{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:16px;background:#171717;color:#d7b56d;font-size:25px}
+.settings-intro h2{margin:0 0 5px;font-size:20px;color:#171717}
+.settings-intro p,.settings-section-heading p{margin:0;color:#6c6a62;font-size:13px;line-height:1.7}
+.settings-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.settings-overview-card{min-width:0;padding:14px;border:1px solid #ece7dc;border-radius:15px;background:#fff}
+.settings-overview-card span,.settings-overview-card small{display:block;color:#777267;font-size:12px}
+.settings-overview-card strong{display:block;margin:5px 0;font-size:25px;color:#171717}
+.settings-section{min-width:0;padding:17px;border:1px solid #ebe6dc;border-radius:18px;background:#fff}
+.settings-section-heading{margin-bottom:13px}
+.settings-section-heading h3{margin:0 0 5px;font-size:17px;color:#171717}
+.settings-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:11px}
+.settings-product-card{min-width:0;padding:14px;border:1px solid #e9e4d9;border-radius:15px;background:#fcfbf8}
+.settings-product-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.settings-product-heading h4{margin:0 0 4px;font-size:16px}
+.settings-product-heading p{margin:0;color:#777267;font-size:12px}
+.settings-status-pill{display:inline-flex;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:750}
+.settings-status-pill.is-active{background:#edf5ee;color:#246044}
+.settings-status-pill.is-inactive{background:#f2f0eb;color:#777}
+.settings-product-meta{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #eee9df;color:#6c6a62;font-size:12px}
+.settings-product-meta b{color:#222}
+.settings-product-card label{display:block;margin:9px 0 5px;font-size:12px;font-weight:750}
+.settings-product-card input{width:100%;min-height:46px;margin:0 0 5px}
+.settings-product-card button{width:100%;min-height:44px;margin-top:8px}
+.settings-help{margin:5px 0 0;color:#777267;font-size:11px;line-height:1.6}
+.settings-live-price{margin-top:9px;padding:11px;border-radius:11px;background:#f4f1e8;color:#635535;font-size:12px;line-height:1.6}
+.settings-rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:9px}
+.settings-rule{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:13px;background:#f8f6f0;border:1px solid #eee8db}
+.settings-rule span,.settings-rule small{font-size:11px;color:#777267}
+.settings-rule strong{font-size:17px;color:#25231e}
+.settings-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.settings-details summary::-webkit-details-marker{display:none}
+.settings-details summary span{display:grid;gap:4px}
+.settings-details summary b{font-size:15px}
+.settings-details summary small{font-size:12px;color:#777267}
+.settings-details summary>strong{font-size:13px;color:#80652f;white-space:nowrap}
+.settings-name-list{list-style:none;margin:13px 0 8px;padding:0}
+.settings-name-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee9df;font-weight:650}
+.settings-name-list li span{color:#777267;font-size:11px;font-weight:500}
+.settings-worker-summary{margin-top:12px;color:#555;font-size:13px;line-height:1.8}
+.settings-worker-summary p{margin:6px 0}
+.settings-footer-note{margin:0;color:#777267;font-size:11px;line-height:1.7}
+.settings-loading{padding:18px;border:1px dashed #ddd4c2;border-radius:14px;color:#777}
+.settings-error{padding:14px;border:1px solid #e6b8b4;border-radius:13px;background:#fff5f4;color:#8a302b;line-height:1.7}
+@media(max-width:560px){
+ #adminPanel[data-view="settings"] #module{padding:12px;border-radius:17px}
+ .settings-intro{align-items:flex-start;padding:13px}
+ .settings-intro-icon{width:44px;height:44px;flex-basis:44px}
+ .settings-intro h2{font-size:17px}
+ .settings-overview-grid{gap:7px}
+ .settings-overview-card{padding:10px}
+ .settings-overview-card span,.settings-overview-card small{font-size:10px}
+ .settings-overview-card strong{font-size:21px}
+ .settings-section{padding:13px}
+}
+</style>
 
 <style id="mpw-professional-desktop-shell">
 /* Desktop: replace the floating bottom bar with a stable app navigation rail. */
@@ -1282,7 +1345,6 @@ body.customer-portal #adminBottomNav{display:none!important}
 <div class="tile gray" role="button" tabindex="0" aria-label="ورکر لیجر" title="ورکر، اجرت اور ادائیگی" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('workers')" data-category="management"><span class="tile-title">ورکر لیجر</span><small>ورکر، اجرت اور ادائیگی</small></div>
 <div class="tile red" role="button" tabindex="0" aria-label="کسٹمر شکایات" title="گاہکوں کے مسائل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('complaints')" data-category="management"><span class="tile-title">گاہک شکایات</span><small>گاہکوں کے مسائل</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="سکیورٹی / آڈٹ لاگ" title="تبدیلیوں کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('audit')" data-category="management"><span class="tile-title">آڈٹ لاگ</span><small>تبدیلیوں کا ریکارڈ</small></div>
-<div class="tile teal" role="button" tabindex="0" aria-label="ترتیبات / کنٹرول سینٹر" title="قیمتیں اور بنیادی سیٹنگز" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('settings')" data-category="management"><span class="tile-title">ترتیبات</span><small>قیمتیں اور بنیادی سیٹنگز</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="ماہانہ کلوزنگ" title="حساب کی جانچ، رپورٹ اور مہینہ بند کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthClose')" data-category="management"><span class="tile-title">ماہانہ کلوزنگ</span><small>حساب کی جانچ، رپورٹ اور مہینہ بند کریں</small></div>
 <div class="tile gold" role="button" tabindex="0" aria-label="دکانوں کا رجسٹر" title="دکانوں کے نام، رابطہ اور ان سے منسلک سیل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('stores')" data-category="management"><span class="tile-title">دکانوں کا رجسٹر</span><small>دکان، سیل اور واپسی کا تعلق</small></div>
 </div>
@@ -2356,7 +2418,7 @@ async function openModule(name){
  // Admin modules must never open from a customer session, even if called manually.
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"){console.warn("Blocked admin module access outside an admin session.");return;}
  currentModule=name;editingId=null;
- setAdminView(name==="copilot"?"ai":"module");
+ setAdminView(name==="copilot"?"ai":name==="settings"?"settings":"module");
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
  setTitle("");
  if(name==="customers")return customersModule();
@@ -5887,28 +5949,38 @@ function filterAuditRows(){
 }
 
 async function settingsModule(){
- setTitle("ترتیبات / کنٹرول سینٹر");
- $("moduleBody").innerHTML='<p class="muted">کاروباری قواعد، قیمتوں اور نظامی اختیارات کا محفوظ کنٹرول سینٹر۔ ہر قیمت کی تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔</p><div id="settingsStatus">ترتیبات لوڈ ہو رہی ہیں...</div>';
+ setTitle("ترتیبات");
+ $("moduleBody").innerHTML='<div class="settings-page"><div class="settings-intro"><div class="settings-intro-icon" aria-hidden="true">⚙</div><div><h2>ایپ کی ترتیبات</h2><p>کاروباری قیمتیں، مقررہ اصول اور رسائی کی معلومات ایک جگہ۔ یہاں صرف وہی اختیارات دکھائے گئے ہیں جنہیں محفوظ طریقے سے تبدیل کیا جا سکتا ہے۔</p></div></div><div id="settingsStatus" class="settings-loading">ترتیبات لوڈ ہو رہی ہیں...</div></div>';
  const [{data:products,error:pe},{data:admins,error:ae},{data:workers,error:we}]=await Promise.all([
   db.from("product_settings").select("id,product_type,unit_type,units_per_pack,default_rate,labor_per_unit,is_active").order("product_type"),
   db.from("profiles").select("id,full_name,role").eq("role","admin").order("full_name"),
   db.from("workers").select("id,full_name,is_active,is_owner").order("full_name")
  ]);
- if(pe||ae||we){$("settingsStatus").textContent="ترتیبات مکمل لوڈ نہیں ہوئیں: "+(pe||ae||we).message;return;}
- const productRows=(products||[]).map(p=>{
+ if(pe||ae||we){$("settingsStatus").innerHTML='<div class="settings-error" role="alert">ترتیبات مکمل لوڈ نہیں ہوئیں: '+esc((pe||ae||we).message)+'</div>';return;}
+ const activeProducts=(products||[]).filter(p=>p.is_active).length;
+ const activeWorkers=(workers||[]).filter(w=>w.is_active).length;
+ const productCards=(products||[]).map(p=>{
   const carton=p.product_type!=="6L";
-  return `<tr>
-   <td>${esc(p.product_type)}</td>
-   <td>${p.units_per_pack} ${esc(p.unit_type)}</td>
-   <td>${carton?`<input type="number" min="280" step="1" id="psDefault_${Number(p.id)}" value="${Number(p.default_rate)}" style="max-width:110px">`:"ایڈمن فی سیل طے کرے گا"}</td>
-   <td>${money(p.labor_per_unit)}</td>
-   <td>${p.is_active?"ہاں":"نہیں"}</td>
-   <td>${carton?`<button onclick="saveProductSettings(${Number(p.id)},'${esc(p.product_type)}')">قیمت محفوظ کریں</button>`:"مقررہ"}</td>
-  </tr>`;
+  return '<article class="settings-product-card"><div class="settings-product-heading"><div><h4>'+esc(p.product_type)+'</h4><p>'+Number(p.units_per_pack)+' '+esc(p.unit_type)+' فی پیک</p></div><span class="settings-status-pill '+(p.is_active?"is-active":"is-inactive")+'">'+(p.is_active?"فعال":"غیر فعال")+'</span></div><div class="settings-product-meta"><span>مزدوری</span><b>'+money(p.labor_per_unit)+'</b></div>'+(carton?'<label for="psDefault_'+Number(p.id)+'">مقررہ فی کارٹن قیمت (روپے)</label><input type="number" min="280" step="1" id="psDefault_'+Number(p.id)+'" value="'+Number(p.default_rate)+'" inputmode="decimal"><p class="settings-help">کم از کم 280 روپے؛ اصل سیل قیمت فروخت کے وقت درج ہوگی۔</p><button type="button" onclick="saveProductSettings('+Number(p.id)+',\''+esc(p.product_type)+'\')">قیمت محفوظ کریں</button>':'<div class="settings-live-price">اصل فی بوتل قیمت ہر سیل کے وقت درج ہوگی۔</div>')+'</article>';
  }).join("");
- $("settingsStatus").innerHTML='<h3>مقررہ کاروباری قواعد</h3><div class="stat">19L کامیاب بوتل: <b>Rs. 100</b> + فی بوتل ڈلیوری مزدوری <b>Rs. 20</b></div><div class="stat">خراب ڈھکن: <b>Rs. 10</b> فی عدد</div><div class="stat">500ml اور 1.5L کارٹن کی کم از کم قیمت: <b>Rs. 280</b> فی کارٹن؛ ہر سیل میں زیادہ قیمت درج ہوسکتی ہے</div><h3>پروڈکٹ قیمتوں کا کنٹرول</h3><p class="muted">500ml اور 1.5L کے لیے ایک ہی فی کارٹن قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>پیک</th><th>قیمت کا طریقہ</th><th>مزدوری</th><th>فعال</th><th>عمل</th></tr>'+productRows+'</table></div><h3>ایڈمن اکاؤنٹس</h3><p>مستقل ایڈمن: <b>'+(admins||[]).length+'</b></p><ul>'+(admins||[]).map(a=>'<li>'+esc(a.full_name||a.id)+'</li>').join("")+'</ul><h3>ورکرز</h3><p>فعال ورکرز: <b>'+(workers||[]).filter(w=>w.is_active).length+'</b> — مالک: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p class="muted">غیر فعال ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی کے لیے محفوظ رہتے ہیں؛ نئی ڈلیوری یا سیل میں منتخب نہیں ہوتے۔</p><p class="muted">ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔</p>';
+ $("settingsStatus").innerHTML=
+ '<div class="settings-overview-grid">'+
+  '<div class="settings-overview-card"><span>پروڈکٹس</span><strong>'+activeProducts+'</strong><small>فعال</small></div>'+
+  '<div class="settings-overview-card"><span>ایڈمن اکاؤنٹس</span><strong>'+(admins||[]).length+'</strong><small>مقررہ رسائی</small></div>'+
+  '<div class="settings-overview-card"><span>فعال ورکرز</span><strong>'+activeWorkers+'</strong><small>نئی انٹری کے لیے</small></div>'+
+ '</div>'+
+ '<section class="settings-section"><div class="settings-section-heading"><div><h3>مصنوعات اور قیمتیں</h3><p>قیمت تبدیل کرنے کے بعد تصدیق ہوگی اور تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔</p></div></div><div class="settings-product-grid">'+(productCards||'<p class="muted">کوئی پروڈکٹ سیٹنگ دستیاب نہیں۔</p>')+'</div></section>'+
+ '<section class="settings-section"><div class="settings-section-heading"><div><h3>مقررہ کاروباری اصول</h3><p>یہ اصول اس صفحے سے تبدیل نہیں کیے جا سکتے، تاکہ غیر ارادی تبدیلی سے حساب متاثر نہ ہو۔</p></div></div><div class="settings-rule-grid">'+
+  '<div class="settings-rule"><span>19L کامیاب بوتل</span><strong>Rs. 100</strong><small>فی بوتل</small></div>'+
+  '<div class="settings-rule"><span>19L ڈلیوری مزدوری</span><strong>Rs. 20</strong><small>فی کامیاب بوتل</small></div>'+
+  '<div class="settings-rule"><span>خراب ڈھکن</span><strong>Rs. 10</strong><small>فی عدد</small></div>'+
+  '<div class="settings-rule"><span>500ml / 1.5L کم از کم</span><strong>Rs. 280</strong><small>فی کارٹن</small></div>'+
+  '<div class="settings-rule"><span>6L قیمت</span><strong>ہر سیل پر</strong><small>ایڈمن اصل قیمت درج کرے گا</small></div>'+
+ '</div></section>'+
+ '<section class="settings-section"><details class="settings-details"><summary><span><b>ایڈمن اکاؤنٹس</b><small>موجودہ مستقل منتظمین کی فہرست</small></span><strong>'+(admins||[]).length+'</strong></summary><ul class="settings-name-list">'+(admins||[]).map(a=>'<li>'+esc(a.full_name||"نام دستیاب نہیں")+'<span>ایڈمن</span></li>').join("")+'</ul><p class="settings-help">ایڈمن رول یا اکاؤنٹ کی اجازت اس اسکرین سے تبدیل نہیں ہوتی۔</p></details></section>'+
+ '<section class="settings-section"><details class="settings-details"><summary><span><b>ورکرز اور رسائی</b><small>فعال اور غیر فعال ورکرز کی وضاحت</small></span><strong>'+activeWorkers+' فعال</strong></summary><div class="settings-worker-summary"><p>فعال ورکرز: <b>'+activeWorkers+'</b></p><p>مالک کے طور پر نشان زد: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p>غیر فعال ورکرز کے سابقہ لیجر اور بقایا ریکارڈ محفوظ رہتے ہیں؛ انہیں نئی ڈلیوری یا سیل میں منتخب نہیں کیا جاتا۔</p></div></details></section>'+
+ '<p class="settings-footer-note">حفاظتی اصول: کاروباری ریکارڈ، پرانی انٹریاں اور ایڈمن اجازتیں اس صفحے سے تبدیل نہیں ہوتیں۔ قیمت کی ہر تبدیلی کی تصدیق ضروری ہے۔</p>';
 }
-
 async function saveProductSettings(id,productType){
  const defaultInput=$("psDefault_"+id);
  if(!defaultInput)return;
@@ -6020,7 +6092,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 /* MPW application shell controller: presentation only; all existing server authorization remains authoritative. */
 function setAdminView(view){
- const allowed=["home","modules","module","ai","profile"];
+ const allowed=["home","modules","module","ai","settings","profile"];
  const selected=allowed.includes(view)?view:"home";
  const app=$("app"),admin=$("adminPanel");
  if(!app||!admin)return;
@@ -6031,7 +6103,7 @@ function setAdminView(view){
  document.body.classList.toggle("admin-workspace",app.dataset.portal==="admin"&&selected!=="home");
  const tabs=document.querySelectorAll("#adminBottomNav [data-admin-tab]");
  tabs.forEach(tab=>{
-  const active=tab.dataset.adminTab===selected || (selected==="module"&&tab.dataset.adminTab==="modules") || (selected==="profile"&&tab.dataset.adminTab==="profile");
+  const active=tab.dataset.adminTab===selected || (selected==="module"&&tab.dataset.adminTab==="modules");
   tab.setAttribute("aria-current",active?"page":"false");
  });
 }
@@ -6096,7 +6168,7 @@ function showAdminProfile(){
  "بلنگ":"Billing","ماہانہ بل":"Monthly Bill","ورکر":"Worker","مزدور":"Worker","ورکرز":"Workers","مزدوری":"Labour",
  "اخراجات":"Expenses","خرچ":"Expense","آمدن":"Income","مالی رپورٹ":"Financial Reports","منافع اور نقصان":"Profit & Loss",
  "منافع و نقصان":"Profit & Loss","مالک کی نکاسی":"Owner Withdrawals","روزانہ کلوزنگ":"Daily Cash Closing","مہینہ بند":"Close Month",
- "شکایات":"Complaints","کسٹمر شکایات":"Customer Complaints","آڈٹ":"Audit Log","ترتیبات":"Settings","ترتیبات / کنٹرول سینٹر":"Settings & Control Center",
+ "شکایات":"Complaints","کسٹمر شکایات":"Customer Complaints","آڈٹ":"Audit Log","ترتیبات":"Settings","ترتیبات / کنٹرول سینٹر":"Settings & Control Center","ایپ کی ترتیبات":"App Settings","کاروباری قیمتیں، مقررہ اصول اور رسائی کی معلومات ایک جگہ۔ یہاں صرف وہی اختیارات دکھائے گئے ہیں جنہیں محفوظ طریقے سے تبدیل کیا جا سکتا ہے۔":"Business prices, fixed rules and access information in one place. Only safely configurable options are shown here.","مصنوعات اور قیمتیں":"Products & Prices","قیمت تبدیل کرنے کے بعد تصدیق ہوگی اور تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔":"Price changes require confirmation and are recorded in the audit log.","مقررہ کاروباری اصول":"Fixed Business Rules","یہ اصول اس صفحے سے تبدیل نہیں کیے جا سکتے، تاکہ غیر ارادی تبدیلی سے حساب متاثر نہ ہو۔":"These rules cannot be changed here, preventing unintended changes to business calculations.","ایڈمن اکاؤنٹس":"Admin Accounts","ورکرز اور رسائی":"Workers & Access","فعال":"Active","غیر فعال":"Inactive","پروڈکٹس":"Products","فعال ورکرز":"Active Workers","مقررہ رسائی":"Assigned access","نئی انٹری کے لیے":"For new entries","فعال پروڈکٹس":"Active products","ایڈمن رول یا اکاؤنٹ کی اجازت اس اسکرین سے تبدیل نہیں ہوتی۔":"Admin roles and account permissions cannot be changed from this screen.","فعال ورکرز: ":"Active workers: ","مالک کے طور پر نشان زد: ":"Marked as owner: ","حفاظتی اصول: کاروباری ریکارڈ، پرانی انٹریاں اور ایڈمن اجازتیں اس صفحے سے تبدیل نہیں ہوتیں۔ قیمت کی ہر تبدیلی کی تصدیق ضروری ہے۔":"Safety: Business records, historical entries and admin permissions cannot be changed here. Every price change requires confirmation.",
  "کاروباری قواعد، قیمتوں اور نظامی اختیارات کا محفوظ کنٹرول سینٹر۔ ہر قیمت کی تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔":"Manage business rules, prices and system settings. Every price change is saved in the audit log.",
  "موجودہ بل":"Current Bill","میری معلومات":"My Details","بل کی تفصیل اور سابقہ بل":"Bill Details & History","ادائیگیوں کا ریکارڈ":"Payment History",
  "ڈلیوری کا مکمل ریکارڈ":"Delivery History","اطلاعات":"Notifications","شکایت / مسئلہ درج کریں":"Report a Problem","کسٹمر آئی ڈی":"Customer ID",
