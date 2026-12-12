@@ -2475,6 +2475,22 @@ function handleCopilotComposerKeydown(event){
  }
 }
 let copilotRecognition=null;
+let copilotVoiceRequest=0;
+let copilotVoiceStarting=false;
+function cancelCopilotVoiceInput(){
+ copilotVoiceRequest++;
+ copilotVoiceStarting=false;
+ if(copilotRecognition){
+  const recognition=copilotRecognition;
+  copilotRecognition=null;
+  recognition.onresult=null;
+  recognition.onerror=null;
+  recognition.onend=null;
+  try{recognition.abort();}catch(error){}
+ }
+ const button=$("copilotVoiceButton");
+ if(button){button.textContent="🎙";button.classList.remove("is-listening");}
+}
 function copilotSpeak(text){
  if(!("speechSynthesis" in window)||!text)return;
  try{
@@ -2489,6 +2505,7 @@ async function startCopilotVoiceInput(){
  const status=$("copilotVoiceStatus"),input=$("copilotQuestion"),button=$("copilotVoiceButton");
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(copilotRecognition){try{copilotRecognition.stop();}catch(error){}return;}
+ if(copilotVoiceStarting){cancelCopilotVoiceInput();if(status)status.textContent="مائیکروفون کی درخواست منسوخ ہوگئی۔ دوبارہ مائیک دبائیں۔";return;}
  if(!SpeechRecognition){
   if(status)status.textContent="اس براؤزر میں آواز کی شناخت دستیاب نہیں۔ براہِ کرم Android Chrome میں ایپ کھولیں۔";
   return;
@@ -2497,11 +2514,22 @@ async function startCopilotVoiceInput(){
   if(status)status.textContent="مائیکروفون کی سہولت دستیاب نہیں۔ Android Chrome میں کھول کر اجازت دیں۔";
   return;
  }
+ const voiceRequest=++copilotVoiceRequest;
+ copilotVoiceStarting=true;
+ let permissionStream;
  try{
-  const permissionStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  permissionStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(voiceRequest!==copilotVoiceRequest){
+   permissionStream.getTracks().forEach(track=>track.stop());
+   return;
+  }
   permissionStream.getTracks().forEach(track=>track.stop());
+  copilotVoiceStarting=false;
  }catch(error){
-  if(status)status.textContent=error?.name==="NotAllowedError"?"مائیکروفون کی اجازت بند ہے۔ براؤزر کی Site settings میں Microphone کو Allow کریں۔":"مائیکروفون شروع نہیں ہوسکا؛ فون کی مائیکروفون اجازت چیک کریں۔";
+  if(voiceRequest===copilotVoiceRequest){
+   copilotVoiceStarting=false;
+   if(status)status.textContent=error?.name==="NotAllowedError"?"مائیکروفون کی اجازت بند ہے۔ براؤزر کی Site settings میں Microphone کو Allow کریں۔":"مائیکروفون شروع نہیں ہوسکا؛ فون کی مائیکروفون اجازت چیک کریں۔";
+  }
   return;
  }
  const recognition=new SpeechRecognition();
@@ -2592,6 +2620,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
  const input=$("copilotQuestion"),question=String(suggestedQuestion??input?.value??"").trim();
  if(!question){input?.focus();return;}
  if(question.length>2000){$("copilotVoiceStatus").textContent="سوال 2000 حروف سے کم رکھیں۔";input?.focus();return;}
+ cancelCopilotVoiceInput();
  copilotBusy=true;
  const send=$("copilotAskButton");
  if(send)send.disabled=true;
@@ -6413,17 +6442,8 @@ function setAdminView(view){
 function showAdminHome(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
  // Leaving the AI assistant must not leave its microphone or spoken audio running.
- if(copilotRecognition){
-  const recognition=copilotRecognition;
-  copilotRecognition=null;
-  recognition.onresult=null;
-  recognition.onerror=null;
-  recognition.onend=null;
-  try{recognition.abort();}catch(error){}
- }
+ cancelCopilotVoiceInput();
  if("speechSynthesis" in window)window.speechSynthesis.cancel();
- const voiceButton=$("copilotVoiceButton");
- if(voiceButton){voiceButton.textContent="🎙";voiceButton.classList.remove("is-listening");}
  const voiceStatus=$("copilotVoiceStatus");
  if(voiceStatus)voiceStatus.textContent="مائیک دبائیں اور اپنا سوال بولیں۔";
  currentModule="";
