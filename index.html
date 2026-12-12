@@ -2910,30 +2910,42 @@ function handleCopilotLiveMessage(message,session){
  const content=message?.serverContent||message?.server_content;
  if(!content)return;
  if(content.interrupted===true)stopCopilotLivePlayback();
- if(content.inputTranscription?.text)copilotLiveUserTranscript+=content.inputTranscription.text;
+ if(content.inputTranscription?.text){
+  copilotLiveUserTranscript+=content.inputTranscription.text;
+  if(!copilotLiveSuppressAssistantAudio&&isCopilotLiveBusinessQuery(copilotLiveUserTranscript)){
+   copilotLiveSuppressAssistantAudio=true;
+   stopCopilotLivePlayback();
+   setCopilotLiveStatus("آپ کا کاروباری سوال اصل ریکارڈ سے چیک ہو رہا ہے…");
+  }
+ }
  if(content.outputTranscription?.text)copilotLiveAssistantTranscript+=content.outputTranscription.text;
  const parts=content.modelTurn?.parts||content.model_turn?.parts||[];
  for(const part of parts){
   const inline=part?.inlineData||part?.inline_data;
-  if(inline?.data)playCopilotLiveAudio(inline.data);
+  if(inline?.data&&!copilotLiveSuppressAssistantAudio)playCopilotLiveAudio(inline.data);
  }
  if(content.turnComplete===true||content.turn_complete===true){
   const userText=copilotLiveUserTranscript.trim();
   const assistantText=copilotLiveAssistantTranscript.trim();
-  if(userText){
-   copilotConversation.push({role:"user",text:userText});
-   appendCopilotMessage("user",userText);
+  const businessQuery=copilotLiveSuppressAssistantAudio&&!!userText;
+  const previousHistory=copilotConversation.slice(-8);
+  if(userText)appendCopilotMessage("user",userText);
+  if(businessQuery){
+   void answerCopilotLiveBusinessQuery(userText,assistantText,previousHistory,session);
+  }else{
+   if(userText)copilotConversation.push({role:"user",text:userText});
+   if(assistantText){
+    copilotConversation.push({role:"model",text:assistantText});
+    appendCopilotMessage("assistant",assistantText);
+   }else if(copilotLiveTurnHadAudio){
+    appendCopilotMessage("assistant","جواب آواز میں دیا گیا۔");
+   }
+   if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
   }
-  if(assistantText){
-   copilotConversation.push({role:"model",text:assistantText});
-   appendCopilotMessage("assistant",assistantText);
-  }else if(copilotLiveTurnHadAudio){
-   appendCopilotMessage("assistant","جواب آواز میں دیا گیا۔");
-  }
-  if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
   copilotLiveUserTranscript="";
   copilotLiveAssistantTranscript="";
   copilotLiveTurnHadAudio=false;
+  copilotLiveSuppressAssistantAudio=false;
   const log=$("copilotAnswer");if(log)log.scrollTop=log.scrollHeight;
  }
 }
