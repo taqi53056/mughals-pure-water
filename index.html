@@ -2440,7 +2440,7 @@ function clearCopilotConversation(){
  stopCopilotLiveVoice();
  copilotConversationVersion++;
  copilotConversation=[];
- const log=$("copilotAnswer");if(log)log.replaceChildren();
+ const log=$("copilotAnswer");if(log)log.replaceChildren();$("copilotWelcome")?.classList.remove("is-dismissed");
 }
 function startNewCopilotChat(){
  clearCopilotConversation();
@@ -2471,6 +2471,16 @@ async function businessCopilotModule(){
     </nav>
     <div id="copilotChatView" class="copilot-page">
      <div class="copilot-chat-content">
+      <section id="copilotWelcome" class="copilot-welcome" aria-label="معاون کا تعارف">
+       <div class="copilot-welcome-symbol" aria-hidden="true">✦</div>
+       <h2>آج میں آپ کی کس طرح مدد کر سکتا ہوں؟</h2>
+       <p>ایپ کے طریقۂ کار، کاروباری اصولوں اور دستیاب رپورٹس کے بارے میں اردو، رومن اردو یا انگریزی میں پوچھیں۔</p>
+       <div class="copilot-prompt-grid">
+        <button type="button" class="copilot-prompt" onclick="askBusinessCopilot('موجودہ تیار مال کا اسٹاک بتائیں')"><span>📦</span><b>موجودہ اسٹاک</b><small>تیار مصنوعات کی دستیاب مقدار</small></button>
+        <button type="button" class="copilot-prompt" onclick="askBusinessCopilot('اس مہینے کی کاروباری رپورٹ دکھائیں')"><span>📊</span><b>ماہانہ رپورٹ</b><small>موجودہ ماہ کا انتظامی جائزہ</small></button>
+        <button type="button" class="copilot-prompt" onclick="askBusinessCopilot('19L ڈلیوری کا طریقہ سمجھائیں')"><span>🚚</span><b>19L ڈلیوری</b><small>ایپ کا طریقہ اور متعلقہ اصول</small></button>
+       </div>
+      </section>
       <div id="copilotAnswer" class="copilot-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
      </div>
      <div class="copilot-composer-wrap">
@@ -2495,6 +2505,7 @@ async function businessCopilotModule(){
 }
 function appendCopilotMessage(role,content,isHtml=false){
   const log=$("copilotAnswer");if(!log)return null;
+  $("copilotWelcome")?.classList.add("is-dismissed");
   const item=document.createElement("article");item.className="copilot-message "+(role==="user"?"from-user":"from-assistant");
   const body=document.createElement("div");body.className="copilot-message-body";
   if(isHtml)body.innerHTML=content;else body.textContent=content;item.append(body);
