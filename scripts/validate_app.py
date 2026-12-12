@@ -429,7 +429,7 @@ if "or new.unit_price < 55" in trigger_body or "or new.unit_price<55" in trigger
 if "if new.unit_price < 55 then" not in trigger_body or "current_setting('mpw.special_6l_price_reason',true)" not in trigger_body:
     fail("The public product-sale trigger must require the transaction-local reason for 6L discounts below Rs.55.")
 for required in (
-    "new.unit_price<=0",
+    "new.unit_price <= 0",
     "new.unit_price < 280",
     "new.total_amount := new.quantity * new.unit_price",
     "private.enforce_product_sale_minimum_price()",
@@ -445,7 +445,7 @@ for required in (
     "create or replace function public.enforce_product_sale_price_floor()",
     "create or replace function private.record_product_sale_for_store(",
     "p_price_reason text",
-    "new.unit_price <= 0",
+    "new.unit_price<=0",
     "new.unit_price<280",
     "security definer",
     "set search_path to ''",
