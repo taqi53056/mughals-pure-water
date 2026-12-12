@@ -457,7 +457,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       }, {} as Record<string, number>)).map(([name, amount]) => ({ name, amount }));
       return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
         title: "مالک کی نکاسی کی ہسٹری", date: `${start} تا ${end}`, rows, record_count: rows.length,
-        summary: { total, by_recipient, truncated: rows.length === 500 } }, origin);
+        summary: { total, by_recipient: byRecipient, truncated: rows.length === 500 } }, origin);
     }
 
     const reportDate = resolveRequestedDate(text);
