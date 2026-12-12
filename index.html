@@ -2917,6 +2917,44 @@ async function toggleCopilotLiveVoice(){
  }
 }
 
+function renderCopilotDailyRecords(report){
+ const labels={
+  sale_date:"فروخت کی تاریخ",product_type:"مصنوعات",total_quantity:"مقدار",total_amount:"کل فروخت",
+  production_date:"پروڈکشن کی تاریخ",total_labor:"مزدوری",purchase_date:"خریداری کی تاریخ",
+  material_type:"خام مال",quantity:"مقدار",unit:"یونٹ",supplier:"سپلائر",payment_method:"ادائیگی کا طریقہ",
+  record_type:"اندراج کی قسم",details:"تفصیل",tanker_count:"ٹینکر کی مقدار",rate_per_tanker:"فی ٹینکر ریٹ",
+  water_use:"پانی کا استعمال",expense_date:"خرچ کی تاریخ",category:"مد",business_segment:"شعبہ",amount:"رقم",
+  income_date:"آمدن کی تاریخ",delivery_date:"ڈلیوری کی تاریخ",bottles_delivered:"بھری بوتلیں",empty_bottles_returned:"خالی واپس",
+  successful_bottles:"کامیاب بوتلیں",damaged_caps:"خراب ڈھکن",delivery_labor:"ڈلیوری مزدوری",
+  customer_owned_bottles:"گاہک کی اپنی بوتلیں",company_bottles_delivered:"کمپنی کی بوتلیں",
+  labor_amount:"مزدوری",performed_by_owner:"مالک نے ڈلیوری کی",customer_classification:"گاہک کی قسم",
+  close_date:"کلوزنگ کی تاریخ",period_start:"مدت کا آغاز",opening_balances:"ابتدائی بیلنس",
+  inflows:"رقم کی آمد",outflows:"رقم کا اخراج",expected_closing:"متوقع اختتامی بیلنس",
+  counted_closing:"گنی ہوئی رقم",variance:"فرق",unallocated_inflows:"غیر مختص آمدن",
+  unallocated_outflows:"غیر مختص اخراجات",unallocated_transaction_count:"غیر مختص اندراجات",
+  notes:"نوٹس",status:"حیثیت",review_note:"جائزے کا نوٹ"
+ };
+ const showValue=(key,value)=>{
+  if(value===null||value===undefined||value==="")return "—";
+  if(typeof value==="boolean")return value?"ہاں":"نہیں";
+  if(typeof value==="object")return JSON.stringify(value);
+  if(["total_amount","amount","total_labor","delivery_labor","labor_amount","rate_per_tanker","unallocated_inflows","unallocated_outflows"].includes(key))return "Rs "+Number(value).toLocaleString("en-PK",{maximumFractionDigits:2});
+  return String(value);
+ };
+ const renderRows=(rows)=>{
+  if(!Array.isArray(rows)||!rows.length)return '<p class="muted">اس تاریخ کا کوئی اندراج نہیں ملا۔</p>';
+  const keys=Object.keys(rows[0]).filter(k=>!["id","request_id","created_at","entered_by"].includes(k));
+  return '<div class="tablewrap"><table><thead><tr>'+keys.map(k=>'<th>'+esc(labels[k]||k)+'</th>').join("")+'</tr></thead><tbody>'+
+   rows.slice(0,50).map(row=>'<tr>'+keys.map(k=>'<td>'+esc(showValue(k,row[k]))+'</td>').join("")+'</tr>').join("")+
+   '</tbody></table></div>'+(rows.length>50?'<p class="muted">پہلے 50 اندراجات دکھائے گئے ہیں۔ کل: '+rows.length+'</p>':"");
+ };
+ const groups=Array.isArray(report?.groups)?report.groups:[{label:report?.title||"ریکارڈ",rows:report?.rows||[]}];
+ return '<div class="copilot-report"><h3>'+esc(report?.title||"کاروباری ریکارڈ")+' — '+esc(report?.date||"")+'</h3>'+
+  '<p class="muted">ڈیٹابیس کے اصل ریکارڈ؛ کل اندراجات: '+Number(report?.record_count||0)+'</p>'+
+  groups.map(g=>'<section class="copilot-report-section"><h4>'+esc(g.label||"تفصیل")+'</h4>'+renderRows(g.rows)+'</section>').join("")+
+  '</div>';
+}
+
 async function askBusinessCopilot(suggestedQuestion=null){
  const answer=$("copilotAnswer");
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;
@@ -2978,6 +3016,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
   if(data.intent==="counter_daily_sales")pending.innerHTML=renderCopilotCounterSales(data);
   else if(data.intent==="finished_stock")pending.innerHTML=renderCopilotStock(data);
   else if(data.intent==="monthly_business_review")pending.innerHTML=renderCopilotMonthly(data);
+  else if(data.intent==="daily_records")pending.innerHTML=renderCopilotDailyRecords(data);
   else pending.textContent="یہ جواب اس وقت دستیاب نہیں۔";
   
   $("copilotAnswer").scrollTop=$("copilotAnswer").scrollHeight;
