@@ -2405,7 +2405,6 @@ function startNewCopilotChat(){
 }
 async function businessCopilotModule(){
  setTitle("ذہین معاون");
- copilotConversation = [];
  $("moduleBody").innerHTML='<div class="card"><p class="muted">مجاز ایڈمن اکاؤنٹس کے لیے رسائی کی تصدیق جاری ہے۔</p><div id="copilotAccessStatus" class="warning">اجازت کی تصدیق ہو رہی ہے...</div></div>';
  try{
   const {data,error}=await db.rpc("is_assistant_admin");
@@ -2442,6 +2441,10 @@ async function businessCopilotModule(){
      </div>
     </div>
    </section>`;
+  // Restore the current in-memory general-chat transcript after visiting another app module.
+  copilotConversation.forEach(message=>{
+   if(message&&typeof message.text==="string")appendCopilotMessage(message.role==="user"?"user":"assistant",message.text);
+  });
  }catch(error){
   $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے ذہین معاون بند رکھا گیا ہے۔</div>';
  }
