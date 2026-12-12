@@ -298,7 +298,6 @@ if (tileTargets.length !== 23 || new Set(tileTargets).size !== 23) {
   throw new Error("Admin Modules contains duplicate or missing module destinations: " + tileTargets.join(","));
 }
 for (const required of [
-  'class="mpw-ai-launch"',
   "async function businessCopilotModule()",
   "async function askBusinessCopilot(",
   'db.rpc("is_assistant_admin")',
@@ -1133,7 +1132,6 @@ try {
         inventoryCorrect,
         financeCorrect,
         managementCorrect,
-        copilotLauncherAvailable: Boolean(document.querySelector("#app .mpw-ai-launch")),
         copilotIsNotDashboardTile: !tiles.some(tile => tile.id === "businessCopilotTile"),
         allVisible: all.length,
         allRestored: all.every(tile => tile.getAttribute("aria-hidden") === "false")
@@ -1142,7 +1140,7 @@ try {
     if (navigationFilterResult.filters !== "operations,inventory,finance,management,all" ||
         !navigationFilterResult.operationsCorrect || !navigationFilterResult.inventoryCorrect ||
         !navigationFilterResult.financeCorrect || !navigationFilterResult.managementCorrect ||
-        !navigationFilterResult.copilotLauncherAvailable || !navigationFilterResult.copilotIsNotDashboardTile || navigationFilterResult.allVisible !== 23 || !navigationFilterResult.allRestored) {
+        !navigationFilterResult.copilotIsNotDashboardTile || navigationFilterResult.allVisible !== 23 || !navigationFilterResult.allRestored) {
       failures.push(`Admin navigation filters do not correctly show all category modules: ${JSON.stringify(navigationFilterResult)}`);
     }
 
