@@ -64,9 +64,16 @@ export type DailyRecordIntent =
   | "business_expenses"
   | "business_income"
   | "deliveries"
-  | "daily_cash_close";
+  | "daily_cash_close"
+  | "tank_balance"
+  | "owner_withdrawals";
 
 export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null {
+  if (/\b(tank balance|water tank balance|how much water in tank)\b/.test(text) ||
+      /(ٹنکی کا بیلنس|ٹنکی میں کتنا پانی|دکان والی ٹنکی|پروڈکشن والی ٹنکی|پانی کی ٹنکی کا حساب)/.test(text)) return "tank_balance";
+  if (/\b(owner withdrawals?|withdrawal history|who withdrew)\b/.test(text) ||
+      /(مالک کی نکاسی|مالکان کی نکاسی|نکاسی کی ہسٹری|کس نے کتنی رقم نکالی|رقم کس نے نکالی)/.test(text)) return "owner_withdrawals";
+
   if (/\b(product sales?|packaged sales?|bottled product sales?)\b/.test(text) ||
       /(مصنوعات کی سیل|پیک شدہ مصنوعات کی فروخت|پروڈکٹ سیل|بوتلوں کی سیل)/.test(text)) return "product_sales";
   if (/\b(production|manufacturing|made today)\b/.test(text) ||
