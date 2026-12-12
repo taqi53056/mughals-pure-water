@@ -1358,6 +1358,24 @@ body.customer-portal #adminBottomNav{display:none!important}
 .labor-entry[open]>summary{border-bottom:1px solid #eee8dc;background:#faf9f5}
 .labor-entry>.card{margin:0;border:0;border-radius:0;box-shadow:none}
 </style>
+<style id="mpw-ai-chat-polish">
+#adminPanel[data-view="ai"] #moduleBody> :not(.copilot-chat),#adminPanel[data-view="ai"] #moduleTitle,#adminPanel[data-view="ai"] #module>button:first-child,#adminPanel[data-view="ai"] .copilot-chat-header,#adminPanel[data-view="ai"] .copilot-welcome,#adminPanel[data-view="ai"] .copilot-prompt-grid,#adminPanel[data-view="ai"] .copilot-composer-foot,#adminPanel[data-view="ai"] .copilot-limit-note{display:none!important}
+#adminPanel[data-view="ai"] .copilot-chat{background:transparent!important;border:0!important;box-shadow:none!important}
+#adminPanel[data-view="ai"] .copilot-chat-content{padding-bottom:4px!important}
+#adminPanel[data-view="ai"] .copilot-composer-wrap{padding:8px 10px max(9px,env(safe-area-inset-bottom))!important;background:transparent!important}
+#adminPanel[data-view="ai"] .copilot-composer{min-height:54px!important;max-width:820px!important;gap:8px!important;padding:5px 7px 5px 16px!important;border:1px solid #dce2dc!important;border-radius:28px!important;background:#fff!important;box-shadow:0 3px 16px #172c2610!important}
+#adminPanel[data-view="ai"] #copilotQuestion{min-height:42px!important;height:42px!important;max-height:42px!important;resize:none!important;padding:9px 4px!important;font-size:15px!important}
+#adminPanel[data-view="ai"] #copilotQuestion::placeholder{color:#9aa59d!important;opacity:.78!important;font-weight:450!important}
+#adminPanel[data-view="ai"] #copilotVoiceButton,#adminPanel[data-view="ai"] #copilotAskButton{width:39px!important;min-width:39px!important;height:39px!important;min-height:39px!important;flex:0 0 39px!important;border-radius:50%!important;box-shadow:none!important}
+#adminPanel[data-view="ai"] #copilotVoiceButton{background:#f1f4f0!important;color:#385344!important;border:1px solid #e6ebe5!important}
+#adminPanel[data-view="ai"] #copilotAskButton{background:#183f30!important;color:#fff!important;border:0!important}
+.copilot-message-actions{display:flex;align-items:center;gap:3px;margin:5px 0 0 2px;min-height:30px}.copilot-message-actions[hidden]{display:none!important}
+#app .copilot-action{display:inline-grid;place-items:center;width:30px;min-width:30px;height:29px;min-height:29px;padding:0;margin:0;border:0!important;border-radius:8px;background:transparent!important;color:#718078!important;box-shadow:none!important;font-size:16px;font-weight:500;line-height:1}
+#app .copilot-action:hover,#app .copilot-action.is-selected{background:#edf3ed!important;color:#1c6548!important}
+.copilot-action-more{position:relative}.copilot-action-menu{position:absolute;z-index:50;left:0;bottom:34px;min-width:165px;padding:5px;border:1px solid #e2e8e1;border-radius:11px;background:#fff;box-shadow:0 8px 24px #172c2620}.copilot-action-menu[hidden]{display:none!important}
+#app .copilot-action-menu button{width:100%;min-height:36px;margin:0;padding:7px 10px;text-align:left;border:0!important;border-radius:7px;background:#fff!important;color:#34483b!important;box-shadow:none!important;font-size:12px}
+@media(max-width:699px){#adminPanel[data-view="ai"] .copilot-composer-wrap{padding:6px 7px max(8px,env(safe-area-inset-bottom))!important}#adminPanel[data-view="ai"] .copilot-composer{min-height:52px!important;border-radius:26px!important}}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -2315,31 +2333,27 @@ async function businessCopilotModule(){
  }
 }
 function appendCopilotMessage(role,content,isHtml=false){
- const log=$("copilotAnswer");
- if(!log)return null;
- const item=document.createElement("article");
- item.className="copilot-message "+(role==="user"?"from-user":"from-assistant");
- const body=document.createElement("div");
- body.className="copilot-message-body";
- if(isHtml)body.innerHTML=content;
- else body.textContent=content;
- item.append(body);
- if(role!=="user"){
-  const speakButton=document.createElement("button");
-  speakButton.type="button";
-  speakButton.className="copilot-message-speak";
-  speakButton.textContent="🔊 سنیں";
-  speakButton.setAttribute("aria-label","جواب آواز میں سنیں");
-  speakButton.addEventListener("click",()=>copilotSpeak(body.innerText||body.textContent||""));
-  item.append(speakButton);
-  const syncSpeakButton=()=>{const value=String(body.innerText||body.textContent||"").trim();speakButton.hidden=!value||value==="…";};
-  new MutationObserver(syncSpeakButton).observe(body,{childList:true,subtree:true,characterData:true});
-  syncSpeakButton();
+  const log=$("copilotAnswer");if(!log)return null;
+  const item=document.createElement("article");item.className="copilot-message "+(role==="user"?"from-user":"from-assistant");
+  const body=document.createElement("div");body.className="copilot-message-body";
+  if(isHtml)body.innerHTML=content;else body.textContent=content;item.append(body);
+  if(role!=="user"){
+   const actions=document.createElement("div");actions.className="copilot-message-actions";
+   const makeAction=(label,icon,title,handler)=>{const b=document.createElement("button");b.type="button";b.className="copilot-action";b.textContent=icon;b.setAttribute("aria-label",label);b.title=title||label;b.addEventListener("click",handler);actions.append(b);return b;};
+   const responseText=()=>String(body.innerText||body.textContent||"").trim();
+   const copyButton=makeAction("Copy response","⧉","Copy response",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.textContent="✓";}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.textContent="✓";}catch(e){}helper.remove();}setTimeout(()=>{copyButton.textContent="⧉";},1300);});
+   const likeButton=makeAction("Good response","♡","Good response",()=>{const active=likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");likeButton.textContent=active?"♥":"♡";dislikeButton.textContent="♧";});
+   const dislikeButton=makeAction("Bad response","♧","Bad response",()=>{const active=dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");likeButton.textContent="♡";dislikeButton.textContent="♧";});
+   makeAction("Listen to response","◖))","Listen to response",()=>copilotSpeak(responseText()));
+   const moreWrap=document.createElement("div");moreWrap.className="copilot-action-more";
+   const moreButton=document.createElement("button");moreButton.type="button";moreButton.className="copilot-action";moreButton.textContent="⋯";moreButton.title="More";moreButton.setAttribute("aria-label","More actions");
+   const menu=document.createElement("div");menu.className="copilot-action-menu";menu.hidden=true;
+   const clearButton=document.createElement("button");clearButton.type="button";clearButton.textContent="Clear conversation";clearButton.addEventListener("click",()=>{copilotConversation=[];log.replaceChildren();});
+   menu.append(clearButton);moreButton.addEventListener("click",()=>{menu.hidden=!menu.hidden;});moreWrap.append(moreButton,menu);actions.append(moreWrap);item.append(actions);
+   const syncActions=()=>{const value=responseText();actions.hidden=!value||value==="…";};new MutationObserver(syncActions).observe(body,{childList:true,subtree:true,characterData:true});syncActions();
+  }
+  log.appendChild(item);log.scrollTop=log.scrollHeight;return item;
  }
- log.appendChild(item);
- log.scrollTop=log.scrollHeight;
- return body;
-}
 function handleCopilotComposerKeydown(event){
  if(event.key==="Enter"&&!event.shiftKey){
   event.preventDefault();
