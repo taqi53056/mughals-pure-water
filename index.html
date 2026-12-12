@@ -2634,6 +2634,7 @@ let copilotLiveSilentGain=null;
 let copilotLiveAudioSources=new Set();
 let copilotLivePlaybackTime=0;
 let copilotLiveReady=false;
+let copilotLiveSetupReceived=false;
 let copilotLiveStarting=false;
 let copilotLiveStartRequest=0;
 let copilotLiveUserTranscript="";
@@ -2799,6 +2800,7 @@ async function toggleCopilotLiveVoice(){
   return;
  }
  const request=++copilotLiveStartRequest;
+ copilotLiveSetupReceived=false;
  copilotLiveStarting=true;
  const button=$("copilotLiveVoiceButton");
  if(button){button.textContent="…";button.disabled=false;}
@@ -2822,16 +2824,14 @@ async function toggleCopilotLiveVoice(){
   const {GoogleGenAI}=await import("https://esm.sh/@google/genai@3.2.0?bundle");
   if(request!==copilotLiveStartRequest){cleanupCopilotLiveVoice();return;}
   const ai=new GoogleGenAI({apiKey:tokenData.token,httpOptions:{apiVersion:"v1beta"}});
-  const language=$("copilotVoiceLanguage")?.value||"ur-PK";
   const instruction=[
    "You are the general conversational voice assistant inside the MUGHAL'S PURE WATER admin app.",
-   "Speak naturally and warmly. Match the language the user speaks. If the user speaks Urdu, answer in natural Pakistani Urdu using Urdu script; if the user speaks English, answer in English. Understand conversational Urdu and Roman Urdu.",
-   "Respect the user's selected language preference: "+(language==="ur-PK"?"Prefer Urdu unless the user switches to English.":"Prefer English unless the user switches to Urdu."),
-   "Respond naturally to greetings including Assalam-o-Alaikum.",
-   "You can discuss general topics and explain how the app works.",
-   "You do not have access to business records, customers, sales, cash, stock, collections, reports, or settings. Never claim to have checked or changed them.",
-   "Never invent business figures, execute actions, or ask for passwords, API keys, or access tokens.",
-   "Keep answers concise and conversational. Let the user interrupt you at any time."
+   "Reply naturally in the language and script the user speaks. If the user speaks Urdu, reply in Urdu script; if English, reply in English. Understand conversational Urdu and Roman Urdu.",
+   "Be respectful and respond naturally to greetings, including Assalam-o-Alaikum.",
+   "You may explain app workflows and answer general questions.",
+   "You have no access to business databases, customer records, sales, cash, stock, collections, or financial reports. Never claim you checked or know those records.",
+   "Never invent business figures or claim to have changed any app data.",
+   "Never request passwords, API keys, access tokens, or other secrets."
   ].join(" ");
   const session=await ai.live.connect({
    model:"gemini-4-live",
@@ -2844,7 +2844,7 @@ async function toggleCopilotLiveVoice(){
    },
    callbacks:{
     onopen:()=>{if(request===copilotLiveStartRequest)setCopilotLiveStatus("کنکشن بن گیا؛ آواز کی تیاری جاری ہے…");},
-    onmessage:(message)=>handleCopilotLiveMessage(message,copilotLiveSession),
+    onmessage:(message)=>{if(copilotLiveSession)handleCopilotLiveMessage(message,copilotLiveSession);else if(message?.setupComplete)copilotLiveSetupReceived=true;},
     onerror:(error)=>{console.error("Gemini Live session error.",error);if(request===copilotLiveStartRequest)setCopilotLiveStatus("Live سروس سے رابطہ منقطع ہوا۔ دوبارہ کوشش کریں۔");},
     onclose:()=>{if(request===copilotLiveStartRequest){cleanupCopilotLiveVoice();setCopilotLiveStatus("Live گفتگو ختم ہوگئی۔ دوبارہ شروع کرنے کے لیے ◉ دبائیں۔");}}
    }
@@ -2852,6 +2852,11 @@ async function toggleCopilotLiveVoice(){
   if(request!==copilotLiveStartRequest){try{session.close();}catch(error){}cleanupCopilotLiveVoice();return;}
   copilotLiveSession=session;
   copilotLiveStarting=false;
+  if(copilotLiveSetupReceived){
+   copilotLiveSetupReceived=false;
+   copilotLiveReady=true;
+   startCopilotLiveMicrophone(session);
+  }
   if(button){button.textContent="◉";button.disabled=false;}
   setCopilotLiveStatus("کنکشن مکمل ہو رہا ہے…");
  }catch(error){
@@ -2871,6 +2876,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
  const conversationVersion=copilotConversationVersion;
  if(!question){input?.focus();return;}
  if(question.length>2000){$("copilotVoiceStatus").textContent="سوال 2000 حروف سے کم رکھیں۔";input?.focus();return;}
+ stopCopilotLiveVoice();
  cancelCopilotVoiceInput();
  copilotBusy=true;
  const send=$("copilotAskButton");
