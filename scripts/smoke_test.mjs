@@ -302,6 +302,8 @@ for (const required of [
   "async function askBusinessCopilot(",
   'db.rpc("is_assistant_admin")',
   'db.functions.invoke("business-copilot-read"',
+  '<details class="labor-entry" open>',
+  '<details class="labor-entry">',
   'if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;',
   "function refreshTodaySummaryIfDateChanged()",
   "window.__mpwTodaySummaryLoadedDate!==currentDate",
