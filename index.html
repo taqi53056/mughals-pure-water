@@ -2960,7 +2960,7 @@ function renderCopilotDailyRecords(report){
  };
  const renderRows=(rows)=>{
   if(!Array.isArray(rows)||!rows.length)return '<p class="muted">اس تاریخ کا کوئی اندراج نہیں ملا۔</p>';
-  const keys=Object.keys(rows[0]).filter(k=>!["id","request_id","created_at","entered_by"].includes(k));
+  const keys=Object.keys(rows[0]).filter(k=>!["id","key","request_id","created_at","entered_by"].includes(k));
   return '<div class="tablewrap"><table><thead><tr>'+keys.map(k=>'<th>'+esc(labels[k]||k)+'</th>').join("")+'</tr></thead><tbody>'+
    rows.slice(0,50).map(row=>'<tr>'+keys.map(k=>'<td>'+esc(showValue(k,row[k]))+'</td>').join("")+'</tr>').join("")+
    '</tbody></table></div>'+(rows.length>50?'<p class="muted">پہلے 50 اندراجات دکھائے گئے ہیں۔ کل: '+rows.length+'</p>':"");
