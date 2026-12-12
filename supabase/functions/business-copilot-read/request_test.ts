@@ -60,6 +60,26 @@ function mockSupabase(options: {
         url.includes("/rest/v1/unassigned_19l_deliveries?")) {
       return jsonResponse([]);
     }
+    if (url.endsWith("/rest/v1/rpc/prepare_copilot_raw_material_purchase")) {
+      return jsonResponse({
+        status: "pending",
+        draft_id: "11111111-1111-4111-8111-111111111111",
+        action_type: "raw_material_purchase",
+        payload: {
+          purchase_date: "2026-12-13",
+          record_type: "purchase",
+          material_type: "bottle_500ml",
+          quantity: 1000,
+          unit: "bottle",
+          total_amount: 5000,
+          supplier: null,
+          payment_method: "cash",
+          details: null
+        },
+        paired_cap_type: "cap_500ml",
+        expires_at: "2026-12-13T23:10:00.000Z"
+      });
+    }
     if (url.endsWith("/rest/v1/rpc/assistant_get_finished_stock_summary")) {
       return jsonResponse(stockRows);
     }
@@ -293,6 +313,74 @@ Deno.test("returns raw material stock from the protected purchase and production
   assert(mock.calls.some(url => url.includes("/rest/v1/raw_material_purchases?")), "Raw material purchases must be read");
   assert(mock.calls.some(url => url.includes("/rest/v1/production?")), "Production consumption must be read");
   assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/assistant_get_finished_stock_summary")), "Raw material stock must not call the finished goods report");
+});
+
+Deno.test("prepares a raw-material purchase draft but does not write the business ledger", async () => {
+  const mock = mockSupabase();
+  const extracted = {
+    material_type: "bottle_500ml",
+    record_type: "purchase",
+    purchase_date: "2026-12-13",
+    quantity: 1000,
+    total_amount: 5000,
+    payment_method: "cash",
+    supplier: null,
+    details: null,
+  };
+  let extractionRequest: Request | null = null;
+  const fetcher: typeof fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes("generativelanguage.googleapis.com")) {
+      extractionRequest = new Request(url, init);
+      return jsonResponse({ candidates: [{ content: { parts: [{ text: JSON.stringify(extracted) }] } }] });
+    }
+    return mock.fetcher(input, init);
+  };
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "آج 500ml بوتل 1000 عدد 5000 روپے نقد خریداری درج کرو" }),
+    fetcher,
+    { ...ENV, GEMINI_API_KEY: "unit-test-gemini-key" },
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "action_preview", "Purchase command must return a preview");
+  assert(body.intent === "raw_material_purchase_action", "Purchase preview intent is incorrect");
+  assert(body.draft.draft_id === "11111111-1111-4111-8111-111111111111", "Prepared draft ID is missing");
+  assert(mock.calls.some(url => url.endsWith("/rest/v1/rpc/prepare_copilot_raw_material_purchase")), "Secure prepare RPC must be called");
+  assert(!mock.calls.some(url => url.includes("/rest/v1/raw_material_purchases?")), "Preparing a draft must not write the business ledger");
+  assert(extractionRequest !== null, "Structured extraction request must be sent to Gemini");
+  const extractionBody = await extractionRequest!.json();
+  assert(extractionBody.generationConfig.responseMimeType === "application/json", "Purchase extraction must require JSON output");
+  assert(extractionBody.generationConfig.responseSchema.required.includes("quantity"), "Purchase extraction schema must require quantity");
+});
+
+Deno.test("asks for missing purchase details without preparing a draft", async () => {
+  const mock = mockSupabase();
+  const extracted = {
+    material_type: "bottle_500ml",
+    record_type: "purchase",
+    purchase_date: null,
+    quantity: null,
+    total_amount: null,
+    payment_method: null,
+    supplier: null,
+    details: null,
+  };
+  const fetcher: typeof fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes("generativelanguage.googleapis.com")) {
+      return jsonResponse({ candidates: [{ content: { parts: [{ text: JSON.stringify(extracted) }] } }] });
+    }
+    return mock.fetcher(input, init);
+  };
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "خام مال کی خریداری درج کرو" }),
+    fetcher,
+    { ...ENV, GEMINI_API_KEY: "unit-test-gemini-key" },
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "needs_clarification", "Missing purchase fields must request clarification");
+  assert(body.intent === "raw_material_purchase_action", "Clarification intent is incorrect");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/prepare_copilot_raw_material_purchase")), "Incomplete purchase must not create a draft");
 });
 
 Deno.test("returns allowlisted navigation without reading business records", async () => {
