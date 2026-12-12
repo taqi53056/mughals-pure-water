@@ -5,6 +5,7 @@ import {
   normalizeText,
   resolveRequestedDate,
   resolveRequestedMonth,
+  resolveDailyRecordIntent,
 } from "./intent.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -111,4 +112,22 @@ Deno.test("detects counter sale questions and resolves supported date formats", 
   assert(resolveRequestedDate(normalizeText("counter sale 13/12/2026"), now) === "2026-12-13", "day/month/year date should resolve");
   assert(resolveRequestedDate(normalizeText("counter sale ۱۳/۱۲/۲۰۲۶"), now) === "2026-12-13", "Urdu digits should resolve");
   assert(resolveRequestedDate(normalizeText("counter sale 14 December 2026"), now) === null, "Future date should not resolve");
+});
+
+Deno.test("recognizes deterministic daily record report intents", () => {
+  assert(resolveDailyRecordIntent(normalizeText("product sales 2026-12-13")) === "product_sales", "Product sales intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("آج کی پروڈکشن")) === "production", "Production intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("خام مال کی خریداری 2026-12-13")) === "raw_material_purchases", "Raw material intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("ٹینکر کی خریداری آج")) === "water_tanker_purchases", "Tanker intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("اس تاریخ کے اخراجات")) === "business_expenses", "Expenses intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("روزانہ آمدن")) === "business_income", "Income intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("19L delivery records")) === "deliveries", "Delivery intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("daily cash closing")) === "daily_cash_close", "Cash close intent missing");
+});
+
+Deno.test("resolves today and yesterday in Karachi time", () => {
+  const now = new Date("2026-12-13T20:30:00Z");
+  assert(resolveRequestedDate(normalizeText("today sales"), now) === "2026-12-14", "Today must use Karachi date");
+  assert(resolveRequestedDate(normalizeText("yesterday sales"), now) === "2026-12-13", "Yesterday must use Karachi date");
+  assert(resolveRequestedDate(normalizeText("آج کی سیل"), now) === "2026-12-14", "Urdu today must resolve");
 });
