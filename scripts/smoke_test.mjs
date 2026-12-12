@@ -293,6 +293,10 @@ const tileElements = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].m
 if (tileElements.length !== 23 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
   throw new Error("Every admin module tile must support keyboard activation");
 }
+const tileTargets = tileElements.map(tile => (tile.match(/onclick="openModule\\('([^']+)'\\)"/) || [])[1]);
+if (tileTargets.length !== 23 || new Set(tileTargets).size !== 23) {
+  throw new Error("Admin Modules contains duplicate or missing module destinations: " + tileTargets.join(","));
+}
 for (const required of [
   'class="mpw-ai-launch"',
   "async function businessCopilotModule()",
@@ -1652,15 +1656,14 @@ try {
           }
         };
         await businessCopilotModule();
-        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && document.querySelector("#copilotVoiceButton"));
+        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && !document.querySelector("#copilotVoiceButton"));
         const cleanAiWorkspace = !document.querySelector(".copilot-chat-header") &&
           !document.querySelector(".copilot-prompt-grid") &&
-          document.querySelector("#copilotWelcome")?.textContent.includes("کاروبار کے کس حصے");
-        showCopilotView("settings");
-        const settingsPageWorks = !document.querySelector("#copilotSettingsView")?.classList.contains("hidden");
-        showCopilotView("profile");
-        const profilePageWorks = !document.querySelector("#copilotProfileView")?.classList.contains("hidden");
-        showCopilotView("chat");
+          !document.querySelector("#copilotWelcome") &&
+          !document.querySelector("#copilotSettingsView") &&
+          !document.querySelector("#copilotProfileView") &&
+          !document.querySelector(".copilot-composer-foot") &&
+          Boolean(document.querySelector(".copilot-composer textarea") && document.querySelector(".copilot-composer .copilot-send-button"));
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
         const stockText = document.querySelector("#copilotAnswer")?.textContent || "";
         await askBusinessCopilot("اس مہینے کا منافع");
@@ -1677,15 +1680,9 @@ try {
         myCustomer = { id: 7 };
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
         const afterCustomerAttempt = calls.filter(call => call.type === "function").length;
-        startNewCopilotChat();
-        const newChatWorks = (document.querySelector("#copilotAnswer")?.children.length||0)===0 &&
-          !document.querySelector("#copilotWelcome")?.classList.contains("is-dismissed");
         return {
           formVisible,
           cleanAiWorkspace,
-          settingsPageWorks,
-          profilePageWorks,
-          newChatWorks,
           stockRendered: stockText.includes("500ml") && stockText.includes("2"),
           monthlyRendered: monthlyText.includes("خالص مالی حرکت (تمام ذرائع)") && monthlyText.includes("تمام ذرائع") && monthlyText.includes("Rs 1,234") && !monthlyText.includes("نقد اخراجات") && !monthlyText.includes("نقدی کی خالص حرکت"),
           reportWarningsEscaped,
@@ -1701,7 +1698,7 @@ try {
         if (app) app.dataset.portal = originalPortal;
       }
     });
-    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.settingsPageWorks || !copilotUi.profilePageWorks || !copilotUi.newChatWorks ||
+    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace ||
         !copilotUi.stockRendered || !copilotUi.monthlyRendered || !copilotUi.reportWarningsEscaped ||
         copilotUi.navigationTarget !== "delivery" || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
         copilotUi.membershipChecks < 2) {
