@@ -1052,6 +1052,86 @@ body.admin-view #adminBottomNav{display:grid}
  #app .copilot-icon-button,#app .copilot-send-button{flex-basis:39px;width:39px;min-width:39px;height:39px;min-height:39px}
 }
 @media(prefers-reduced-motion:reduce){#adminBottomNav button,.mpw-home-actions button{transition:none!important}}
+
+/* Persistent admin toolbar: real search, signup alerts, and account navigation. */
+@media(max-width:520px){
+}
+/* Clear task-choice cards for the two ambiguous daily workflows. */
+.mpw-route-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
+.mpw-route-card{min-width:0;padding:17px;border:1px solid #e4e8df;border-radius:16px;background:linear-gradient(145deg,#fff,#faf9f5);box-shadow:0 5px 16px rgba(20,20,20,.045)}
+.mpw-route-card .mpw-route-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:10px;border:1px solid #e3d5b5;border-radius:13px;background:#f7f2e6;font-size:21px}
+.mpw-route-card h3{margin:0 0 6px;color:#1c3027;font-size:16px}
+.mpw-route-card p{min-height:48px;margin:0 0 12px;color:#69746d;font-size:13px;line-height:1.8}
+.mpw-route-card button{width:100%!important;min-height:48px;margin:0!important;white-space:normal}
+@media(max-width:520px){.mpw-route-hub{grid-template-columns:1fr;gap:9px}.mpw-route-card{padding:14px}.mpw-route-card p{min-height:0}}
+/* Complaint handling: actionable, readable on phones, and status-driven. */
+.mpw-complaint-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px}
+.mpw-complaint-toolbar button{width:auto!important;min-height:40px;margin:0!important;padding:8px 12px!important;border:1px solid #e3e7df!important;border-radius:999px!important;background:#fff!important;color:#355344!important;box-shadow:none!important;font-size:12px}
+.mpw-complaint-toolbar button[aria-pressed="true"]{background:#173b2e!important;border-color:#173b2e!important;color:#fff!important}
+.mpw-complaint-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mpw-complaint-card{min-width:0;padding:15px;border:1px solid #e5e9e2;border-radius:16px;background:#fff;box-shadow:0 4px 15px #183c2a09}
+.mpw-complaint-card[hidden]{display:none!important}
+.mpw-complaint-head,.mpw-customer-complaint-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mpw-complaint-head>div{display:grid;gap:4px;min-width:0}
+.mpw-complaint-head strong{color:#20392d}
+.mpw-complaint-head small,.mpw-customer-complaint>small{color:#78847b;font-size:11px}
+.mpw-complaint-status{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:5px 9px;border-radius:99px;background:#f1f3ef;color:#45574c;font-size:11px;font-weight:800}
+.mpw-complaint-status.new{background:#fff1dc;color:#85520b}
+.mpw-complaint-status.in_progress{background:#e8f0ff;color:#28518c}
+.mpw-complaint-status.resolved{background:#e7f5eb;color:#21613a}
+.mpw-complaint-description{margin:13px 0;padding:12px;border-radius:12px;background:#f8f9f6}
+.mpw-complaint-description p,.mpw-customer-complaint>p{margin:5px 0 0;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.mpw-complaint-response{display:grid;gap:7px}
+.mpw-complaint-response label{margin-top:4px;font-size:12px;font-weight:750;color:#46584c}
+.mpw-complaint-response textarea{min-height:76px}
+.mpw-complaint-response button{width:100%!important;min-height:44px;margin:0!important}
+.mpw-complaint-intro{padding:12px;margin-bottom:12px;border-radius:12px;background:#f4f7f2;color:#33483a}
+.mpw-complaint-intro p{margin:5px 0 0;font-size:12px;line-height:1.7}
+#complaintForm{display:grid;gap:8px}
+#complaintForm label{font-size:12px;font-weight:750;color:#405548}
+#complaintForm button{width:100%!important;min-height:46px}
+#complaintSubmitStatus{margin:0;font-size:12px;line-height:1.7}
+.mpw-customer-complaint{padding:13px;margin:10px 0;border:1px solid #e5e9e2;border-radius:14px;background:#fff}
+.mpw-customer-complaint>small{display:block;margin-top:5px}
+.mpw-admin-reply{margin-top:10px;padding:10px;border-radius:11px;background:#f0f6f1;border-inline-start:3px solid #4b795d}
+.mpw-admin-reply p{margin:4px 0 0;line-height:1.7;overflow-wrap:anywhere}
+.mpw-empty-state{padding:18px;border:1px dashed #d8e0d7;border-radius:14px;color:#718075;text-align:center;background:#fafbf9}
+@media(max-width:760px){.mpw-complaint-list{grid-template-columns:1fr}.mpw-complaint-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mpw-complaint-toolbar button{width:100%!important}}
+/* Home is a command centre; the complete module catalogue stays in Modules. */
+#adminPanel[data-view="home"] #homeTiles{display:none!important}
+#adminPanel[data-view="home"] #dashboard{grid-column:1/-1!important;grid-row:1!important;min-width:0}
+#adminPanel[data-view="modules"] #dashboard{display:none!important}
+.mpw-home-welcome{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:8px 2px 18px;border-bottom:1px solid #e9e4d8;margin-bottom:16px}
+.mpw-home-eyebrow{font-size:10px;font-weight:850;letter-spacing:.14em;color:#9b7b43}
+.mpw-home-welcome h2{margin:5px 0 2px;color:#173b2e;font-size:clamp(21px,3vw,28px)}
+.mpw-home-welcome p{margin:0;font-size:13px}
+.mpw-home-attention{padding:16px;border:1px solid #e8e0ce;border-radius:17px;background:linear-gradient(135deg,#fffdf8,#f8f5ec);margin-bottom:18px}
+.mpw-home-attention .executive-section-title{margin-bottom:12px}
+.mpw-attention-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mpw-attention-summary>div{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:12px;background:#fff;border:1px solid #eee7d8;color:#647168;font-size:12px}
+.mpw-attention-count{font-size:25px;font-weight:850;color:#173b2e;font-variant-numeric:tabular-nums}
+.mpw-attention-action{width:100%!important;min-height:44px;margin:12px 0 0!important;border-radius:12px!important;background:#173b2e!important;color:#fff!important;box-shadow:none!important}
+.mpw-home-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.mpw-home-actions button{display:flex!important;align-items:center;justify-content:flex-start;gap:9px;min-height:58px;width:100%!important;margin:0!important;padding:12px!important;border:1px solid #e7e1d4!important;border-radius:14px!important;background:#fff!important;color:#20382d!important;box-shadow:0 3px 12px #1b39200b!important;font-weight:750;text-align:right}
+.mpw-home-actions button span{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#f3eee2;font-size:18px}
+.mpw-monthly-disclosure{margin-top:18px}
+.mpw-monthly-disclosure>summary{padding:14px 16px;border:1px solid #e6e0d4;border-radius:14px;background:#faf9f5;color:#234334;font-weight:800;cursor:pointer}
+.mpw-monthly-disclosure[open]>summary{margin-bottom:14px}
+@media(min-width:1100px){#adminPanel[data-view="home"]{grid-template-columns:minmax(0,1fr)!important}#adminPanel[data-view="home"] #dashboard{grid-column:1/-1!important;grid-row:1!important}}
+@media(max-width:699px){.mpw-home-welcome{align-items:flex-start}.mpw-home-welcome>button{width:100%!important}.mpw-home-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mpw-home-actions button{min-height:64px;font-size:13px}.mpw-attention-summary{gap:6px}.mpw-attention-summary>div{padding:8px;font-size:11px}.mpw-attention-count{font-size:22px}}
+/* Navigation correctness: Home is the right-most mobile tab in the RTL app. */
+#adminBottomNav{direction:rtl!important}
+#adminBottomNav button{direction:rtl!important}
+
+/* Settings is its own destination, not an item inside the Modules tab. */
+#adminPanel[data-view="settings"] #homeTiles,
+#adminPanel[data-view="settings"] #dashboard{display:none!important}
+#adminPanel[data-view="settings"] #module{
+ display:block!important;
+ grid-column:1/-1!important;
+ grid-row:auto!important;
+ min-height:calc(100dvh - 116px);
+}
 </style>
 
 <style id="mpw-english-layout">
@@ -1369,10 +1449,20 @@ body.customer-portal #adminBottomNav{display:none!important}
 </div>
 
 <div id="dashboard" class="card">
+ <section class="mpw-home-welcome" aria-labelledby="homeWelcomeTitle">
+  <div><span class="mpw-home-eyebrow">MUGHAL'S PURE WATER</span><h2 id="homeWelcomeTitle">آج کا کاروباری مرکز</h2><p id="homeDate" class="muted"></p></div>
+  <button type="button" class="secondary" onclick="showAdminHome()">ڈیش بورڈ تازہ کریں</button>
+ </section>
+ <section class="mpw-home-attention" aria-labelledby="homeAttentionTitle">
+  <div class="executive-section-title"><h3 id="homeAttentionTitle">توجہ طلب کام</h3><span class="muted">صرف اصل ریکارڈ</span></div>
+  <div id="homeAttentionContent"><p class="muted">توجہ طلب کام لوڈ ہو رہے ہیں...</p></div>
+ </section>
  <div class="mpw-home-actions" aria-label="فوری کام">
- <button type="button" onclick="openModule('delivery')"><span>🚚</span>ڈلیوری</button>
- <button type="button" onclick="openModule('sales')"><span>🧾</span>سیل</button>
- <button type="button" onclick="openModule('customers')"><span>👤</span>گاہک</button>
+ <button type="button" onclick="openModule('delivery')"><span>🚚</span>نئی ڈلیوری</button>
+ <button type="button" onclick="openModule('saleEntry')"><span>🧾</span>نئی فروخت</button>
+ <button type="button" onclick="openModule('collections')"><span>💳</span>وصولی درج کریں</button>
+ <button type="button" onclick="openModule('labor')"><span>🏭</span>پروڈکشن</button>
+ <button type="button" onclick="openModule('complaints')"><span>✉</span>شکایات</button>
  <button type="button" onclick="openModule('finished')"><span>📦</span>اسٹاک</button>
 </div>
 
@@ -1385,7 +1475,8 @@ body.customer-portal #adminBottomNav{display:none!important}
    <div class="stat muted">آج کا خلاصہ لوڈ ہو رہا ہے...</div>
   </div>
  </section>
- <section class="executive-today">
+ <details class="executive-today mpw-monthly-disclosure">
+  <summary>ماہانہ انتظامی ڈیش بورڈ اور مالی کارکردگی</summary>
   <div class="executive-section-title">
    <h3>ماہانہ انتظامی ڈیش بورڈ</h3>
    <label for="execMonth">رپورٹ کا مہینہ</label>
@@ -1395,7 +1486,7 @@ body.customer-portal #adminBottomNav{display:none!important}
   <div id="execDashboard">
    <div class="stat muted">ماہانہ حساب لوڈ ہو رہا ہے...</div>
   </div>
- </section>
+ </details>
 </div>
 
 <div id="module" class="card hidden">
@@ -1601,6 +1692,8 @@ function renderAdminSignupNotice(rows,count,newCustomer=null){
  const box=$("adminSignupNotice"),text=$("adminSignupNoticeText");
  if(!box||!text)return;
  const total=Number(count)||0;
+ if(badge){badge.textContent=total>0?String(total):"";badge.hidden=total<1;}
+ if(button)button.setAttribute("aria-label",total>0?"اطلاعات، "+total+" نئی گاہک درخواستیں":"اطلاعات");
  if(total<1){box.classList.add("hidden");text.textContent="";return;}
  box.classList.remove("hidden");
  let message=total+" گاہک منظوری کے منتظر ہیں۔";
@@ -2330,6 +2423,8 @@ async function openModule(name){
  setAdminView(name==="copilot"?"ai":name==="settings"?"settings":"module");
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
  setTitle("");
+ if(name==="saleEntry")return saleEntryModule();
+ if(name==="collections")return collectionsModule();
  if(name==="customers")return customersModule();
  if(name==="stores")return storesModule();
  if(name==="delivery")return deliveryModule();
@@ -2355,6 +2450,30 @@ async function openModule(name){
  if(name==="monthClose")return monthCloseModule();
  if(name==="dailyCashClose")return dailyCashCloseModule();
  if(name==="copilot")return businessCopilotModule();
+}
+
+
+
+/* Task-first hubs route to the existing guarded entry forms; they do not create duplicate ledgers. */
+function saleEntryModule(){
+ setTitle("فروخت کا مرکز");
+ $("moduleBody").innerHTML=`
+  <p class="muted">فروخت کی قسم منتخب کریں۔ ہر قسم اپنے اصل ریکارڈ اور موجودہ اسٹاک کنٹرول کے ساتھ محفوظ ہوگی۔</p>
+  <div class="mpw-route-hub">
+   <section class="mpw-route-card"><span class="mpw-route-icon">💧</span><h3>19L کاؤنٹر فروخت</h3><p>دکان کے کاؤنٹر سے 19L پانی کی فوری فروخت درج کریں۔</p><button type="button" onclick="openModule('counterWater')">19L فروخت درج کریں</button></section>
+   <section class="mpw-route-card"><span class="mpw-route-icon">📦</span><h3>پیک شدہ مصنوعات کی فروخت</h3><p>500ml، 1.5L اور 6L مصنوعات کی فروخت درج کریں۔</p><button type="button" onclick="openModule('sales')">مصنوعات کی فروخت درج کریں</button></section>
+  </div>`;
+}
+function collectionsModule(){
+ setTitle("وصولی کا مرکز");
+ $("moduleBody").innerHTML=`
+  <p class="muted">وصولی کی نوعیت منتخب کریں۔ ہر راستہ اسی موجودہ محفوظ فارم کو کھولے گا؛ کوئی دوسرا یا متوازی کھاتہ نہیں بنایا جائے گا۔</p>
+  <div class="mpw-route-hub">
+   <section class="mpw-route-card"><span class="mpw-route-icon">👤</span><h3>رجسٹرڈ ماہانہ گاہک</h3><p>ایپ اکاؤنٹ رکھنے والے گاہک کا بل، بقایا اور ادائیگی درج کریں۔</p><button type="button" onclick="openModule('billing')">رجسٹرڈ گاہک کی وصولی درج کریں</button></section>
+   <section class="mpw-route-card"><span class="mpw-route-icon">📒</span><h3>غیر رجسٹرڈ ماہانہ گاہک</h3><p>ایپ لاگ اِن کے بغیر ماہانہ کھاتے کی وصولی درج کریں۔</p><button type="button" onclick="openModule('monthlyAccounts')">غیر رجسٹرڈ ماہانہ کھاتے کی وصولی درج کریں</button></section>
+   <section class="mpw-route-card"><span class="mpw-route-icon">🚚</span><h3>غیر منسلک ایک وقتی سپلائی</h3><p>کسی ماہانہ کھاتے سے منسلک نہ ہونے والی سپلائی کی وصولی درج کریں۔</p><button type="button" onclick="openModule('unassigned19l')">ایک وقتی سپلائی کی وصولی درج کریں</button></section>
+  </div>
+  <p class="warning">فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔</p>`;
 }
 
 /* دکانوں کا رجسٹر — صرف نقد/فوری فروخت کی شناخت؛ ادھار کی سہولت نہیں */
@@ -5706,10 +5825,38 @@ async function complaintsModule(){
  await loadComplaints();
 }
 async function loadComplaints(){
+ $("moduleTable").innerHTML="";
  const {data,error}=await db.from("customer_complaints").select("id,customer_id,category,details,status,admin_note,created_at,customers(name,customer_code)").order("created_at",{ascending:false}).limit(100);
  if(error){$("moduleTable").textContent="شکایات لوڈ نہیں ہوئیں: "+error.message;return;}
- const labels={new:"نئی",in_progress:"جاری",resolved:"حل ہوگئی"};
- $("moduleTable").innerHTML='<table><tr><th>کسٹمر</th><th>قسم / تفصیل</th><th>حیثیت اور جواب</th><th>محفوظ</th></tr>'+(data||[]).map(c=>`<tr><td>${esc(c.customers?.name||c.customer_id)}</td><td>${esc(c.category)}<p>${esc(c.details)}</p></td><td><select id="cs${c.id}"><option value="new" ${c.status==='new'?'selected':''}>نئی</option><option value="in_progress" ${c.status==='in_progress'?'selected':''}>جاری</option><option value="resolved" ${c.status==='resolved'?'selected':''}>حل ہوگئی</option></select><textarea id="cn${c.id}" rows="2" placeholder="کسٹمر کے لیے جواب / نوٹ">${esc(c.admin_note||"")}</textarea></td><td><button id="complaintSave_${c.id}" onclick="updateComplaint(${c.id})">محفوظ</button></td></tr>`).join("")+'</table>';
+ const rows=data||[],counts={all:rows.length,new:0,in_progress:0,resolved:0};
+ rows.forEach(c=>{if(counts[c.status]!==undefined)counts[c.status]++;});
+ const labels={new:"نئی",in_progress:"زیرِ کارروائی",resolved:"حل ہوگئی"};
+ $("moduleBody").innerHTML='<div class="mpw-complaint-toolbar" role="group" aria-label="شکایات فلٹر">'+
+  '<button type="button" data-complaint-filter="all" aria-pressed="true" onclick="filterAdminComplaints(\'all\')"><span>تمام</span> (<b>'+counts.all+'</b>)</button>'+
+  '<button type="button" data-complaint-filter="new" aria-pressed="false" onclick="filterAdminComplaints(\'new\')"><span>نئی</span> (<b>'+counts.new+'</b>)</button>'+
+  '<button type="button" data-complaint-filter="in_progress" aria-pressed="false" onclick="filterAdminComplaints(\'in_progress\')"><span>زیرِ کارروائی</span> (<b>'+counts.in_progress+'</b>)</button>'+
+  '<button type="button" data-complaint-filter="resolved" aria-pressed="false" onclick="filterAdminComplaints(\'resolved\')"><span>حل شدہ</span> (<b>'+counts.resolved+'</b>)</button></div>'+
+  '<div id="adminComplaintList" class="mpw-complaint-list">'+rows.map(c=>{
+   const status=labels[c.status]||c.status;
+   return '<article class="mpw-complaint-card" data-complaint-status="'+esc(c.status)+'">'+
+    '<div class="mpw-complaint-head"><div><strong>'+esc(c.customers?.name||("Customer #"+c.customer_id))+'</strong><small>'+esc(c.customers?.customer_code||"")+' · '+esc(customerDateLabel(c.created_at,true))+'</small></div><span class="mpw-complaint-status '+esc(c.status)+'">'+esc(status)+'</span></div>'+
+    '<div class="mpw-complaint-description"><b>'+esc(c.category)+'</b><p>'+esc(c.details)+'</p></div>'+
+    '<div class="mpw-complaint-response"><label for="cs'+c.id+'">شکایت کی حیثیت</label><select id="cs'+c.id+'"><option value="new" '+(c.status==="new"?"selected":"")+'>نئی</option><option value="in_progress" '+(c.status==="in_progress"?"selected":"")+'>زیرِ کارروائی</option><option value="resolved" '+(c.status==="resolved"?"selected":"")+'>حل ہوگئی</option></select>'+
+    '<label for="cn'+c.id+'">گاہک کے لیے جواب / نوٹ</label><textarea id="cn'+c.id+'" rows="3" maxlength="1200" placeholder="گاہک کو واضح جواب لکھیں">'+esc(c.admin_note||"")+'</textarea>'+
+    '<button id="complaintSave_'+c.id+'" type="button" onclick="updateComplaint('+c.id+')">تبدیلی محفوظ کریں اور گاہک کو اطلاع دیں</button></div></article>';
+  }).join("")+'</div>'+
+  (rows.length?'':'<div class="mpw-empty-state">ابھی کوئی شکایت موصول نہیں ہوئی۔</div>');
+ filterAdminComplaints(window.__mpwComplaintFilter||"all");
+}
+function filterAdminComplaints(status="all"){
+ const allowed=["all","new","in_progress","resolved"],selected=allowed.includes(status)?status:"all";
+ window.__mpwComplaintFilter=selected;
+ document.querySelectorAll("#adminComplaintList [data-complaint-status]").forEach(card=>{
+  card.hidden=selected!=="all"&&card.dataset.complaintStatus!==selected;
+ });
+ document.querySelectorAll(".mpw-complaint-toolbar [data-complaint-filter]").forEach(button=>{
+  button.setAttribute("aria-pressed",String(button.dataset.complaintFilter===selected));
+ });
 }
 async function updateComplaint(id){
  const button=$("complaintSave_"+id);if(button?.disabled)return;if(button)button.disabled=true;
@@ -5757,9 +5904,11 @@ async function updateComplaint(id){
  finally{if(button)button.disabled=false;}
 }
 async function submitComplaint(){
- const category=$("complaintCategory").value,details=$("complaintDetails").value.trim();
- if(!details){$("myComplaints").textContent="براہ کرم مسئلے کی تفصیل لکھیں۔";return;}
+ const category=$("complaintCategory")?.value,details=$("complaintDetails")?.value.trim(),status=$("complaintSubmitStatus");
+ if(!details){if(status)status.textContent="براہ کرم مسئلے کی تفصیل لکھیں۔";return;}
+ if(details.length>1200){if(status)status.textContent="تفصیل 1200 حروف سے زیادہ نہیں ہونی چاہیے۔";return;}
  const button=$("complaintSubmitButton");if(button?.disabled)return;if(button)button.disabled=true;
+ if(status)status.textContent="شکایت محفوظ کی جا رہی ہے...";
  try{
   const signature=[myCustomer.id,category,details].join("|");
   const requestId=mpwPendingRequestId("customer-complaint",signature);
@@ -5770,11 +5919,19 @@ async function submitComplaint(){
    if(existing.error||!existing.data)throw existing.error||new Error("شکایت محفوظ ہونے کی تصدیق نہیں ہوئی۔");
   }
   mpwClearPendingRequestId("customer-complaint");
-  $("complaintDetails").value="";await loadCustomerComplaints();
- }catch(e){$("myComplaints").textContent="شکایت محفوظ نہیں ہوئی: "+(e?.message||String(e));}
+  $("complaintDetails").value="";
+  if(status)status.textContent="شکایت موصول ہوگئی۔ آپ اسی حصے میں اس کی پیش رفت اور انتظامیہ کا جواب دیکھ سکتے ہیں۔";
+  await loadCustomerComplaints();
+ }catch(e){if(status)status.textContent="شکایت محفوظ نہیں ہوئی: "+(e?.message||String(e));}
  finally{if(button)button.disabled=false;}
 }
-async function loadCustomerComplaints(){const {data,error}=await db.from("customer_complaints").select("category,details,status,created_at,admin_note").eq("customer_id",myCustomer.id).order("created_at",{ascending:false});if(error){$("myComplaints").textContent="شکایات لوڈ نہیں ہوئیں";return;}const labels={new:"موصول",in_progress:"زیرِ کارروائی",resolved:"حل ہوگئی"};$("myComplaints").innerHTML=(data||[]).map(c=>`<div class="stat"><b>${esc(c.category)}</b> — ${labels[c.status]||c.status}<p>${esc(c.details)}</p><small>${esc(c.admin_note||"")}</small></div>`).join("")||"ابھی کوئی شکایت درج نہیں۔";}
+async function loadCustomerComplaints(){
+ const box=$("myComplaints");if(!box||!myCustomer)return;
+ const {data,error}=await db.from("customer_complaints").select("category,details,status,created_at,admin_note").eq("customer_id",myCustomer.id).order("created_at",{ascending:false});
+ if(error){box.textContent="شکایات لوڈ نہیں ہوئیں";return;}
+ const labels={new:"موصول",in_progress:"زیرِ کارروائی",resolved:"حل ہوگئی"};
+ box.innerHTML=(data||[]).map(c=>'<article class="mpw-customer-complaint"><div class="mpw-customer-complaint-head"><b>'+esc(c.category)+'</b><span class="mpw-complaint-status '+esc(c.status)+'">'+esc(labels[c.status]||c.status)+'</span></div><small>'+esc(customerDateLabel(c.created_at,true))+'</small><p>'+esc(c.details)+'</p>'+(c.admin_note?'<div class="mpw-admin-reply"><b>انتظامیہ کا جواب</b><p>'+esc(c.admin_note)+'</p></div>':'<small class="muted">انتظامیہ کے جواب کا انتظار ہے۔</small>')+'</article>').join("")||'<div class="mpw-empty-state">ابھی کوئی شکایت درج نہیں۔</div>';
+}
 function customerDateLabel(value,withTime=false){
  if(!value)return "—";
  const isDateOnly=/^\d{4}-\d{2}-\d{2}$/.test(String(value));
@@ -5959,7 +6116,7 @@ async function loadCustomerPanel(){
  if(paymentError){$("myPayments").innerHTML='<div class="customer-empty">ادائیگیوں کا ریکارڈ لوڈ نہیں ہوا: '+esc(paymentError.message||"دوبارہ کوشش کریں")+'</div>';}else{renderCustomerPaymentRows(payments,false);}
  $("myDeliveries").innerHTML=deliveryError?'<div class="customer-empty">ڈلیوری کا ریکارڈ لوڈ نہیں ہوا۔</div>':deliveries.map(r=>'<div class="customer-record"><div class="customer-record-head"><b>'+esc(r.delivery_date)+'</b><span class="customer-record-number">'+Number(r.successful_bottles||0).toLocaleString("en-PK")+' Bottles</span></div><div class="customer-info-grid"><div class="customer-info-item"><small>دی گئی بھری بوتلیں</small><b>'+Number(r.bottles_delivered||0)+'</b></div><div class="customer-info-item"><small>گاہک کی اپنی بوتلیں</small><b>'+Number(r.customer_owned_bottles||0)+'</b></div><div class="customer-info-item"><small>کمپنی کی بوتلیں</small><b>'+Number(r.company_bottles_delivered??((Number(r.bottles_delivered)||0)-(Number(r.customer_owned_bottles)||0)))+'</b></div><div class="customer-info-item"><small>واپس موصول خالی بوتلیں</small><b>'+Number(r.empty_bottles_returned||0)+'</b></div><div class="customer-info-item"><small>بل میں شامل بوتلیں</small><b>'+Number(r.successful_bottles||0)+'</b></div></div><p>بوتلوں کی رقم: <b>'+money((Number(r.successful_bottles)||0)*100)+'</b></p></div>').join("")||'<div class="customer-empty">ابھی کوئی ڈلیوری درج نہیں۔</div>';
  await Promise.all([loadCustomerNotifications(),loadCustomerComplaints()]);
- $("complaintForm").innerHTML='<select id="complaintCategory"><option>پانی کے معیار کا مسئلہ</option><option>بوتل کا مسئلہ</option><option>ڈیلیوری میں تاخیر</option><option>بل میں غلطی</option><option>دیگر</option></select><textarea id="complaintDetails" rows="3" placeholder="اپنا مسئلہ تفصیل سے لکھیں"></textarea><button id="complaintSubmitButton" onclick="submitComplaint()">شکایت جمع کریں</button>';
+ $("complaintForm").innerHTML='<div class="mpw-complaint-intro"><b>آپ کا مسئلہ ہماری توجہ میں لائیں</b><p>درست قسم منتخب کریں اور مسئلہ مختصر مگر واضح لکھیں۔ آپ کی شکایت صرف آپ کے اکاؤنٹ اور انتظامیہ کو نظر آئے گی۔</p></div><label for="complaintCategory">مسئلے کی قسم</label><select id="complaintCategory" required><option value="پانی کے معیار کا مسئلہ">پانی کے معیار کا مسئلہ</option><option value="بوتل کا مسئلہ">بوتل یا ڈھکن کا مسئلہ</option><option value="ڈیلیوری میں تاخیر">ڈلیوری میں تاخیر یا کمی</option><option value="بل میں غلطی">بل یا ادائیگی میں فرق</option><option value="عملے کا رویہ">عملے کے رویے سے متعلق</option><option value="دیگر">دیگر مسئلہ</option></select><label for="complaintDetails">مسئلے کی تفصیل</label><textarea id="complaintDetails" rows="4" maxlength="1200" required aria-describedby="complaintHelp" placeholder="کیا مسئلہ پیش آیا؟ کب پیش آیا؟ ضروری تفصیل یہاں لکھیں۔"></textarea><small id="complaintHelp" class="muted">ذاتی پاس ورڈ یا بینک معلومات نہ لکھیں۔ زیادہ سے زیادہ 1200 حروف۔</small><button id="complaintSubmitButton" type="button" onclick="submitComplaint()">شکایت جمع کریں</button><p id="complaintSubmitStatus" role="status" aria-live="polite"></p>';
 }
 </script>
 <script>
@@ -6022,9 +6179,30 @@ function showAdminHome(){
  setAdminView("home");
  $("adminPanel")?.classList.remove("module-open");
  $("module")?.classList.add("hidden");
+ $("homeTiles")?.classList.add("hidden");
  $("dashboard")?.classList.remove("hidden");
- $("homeTiles")?.classList.remove("hidden");
- Promise.all([loadTodaySummary(),loadExecutiveDashboard()]);
+ setHomeDate();
+ Promise.all([loadHomeAttention(),loadTodaySummary(),loadExecutiveDashboard()]);
+}
+function setHomeDate(){
+ const el=$("homeDate");
+ if(el)el.textContent=new Intl.DateTimeFormat("en-PK",{timeZone:"Asia/Karachi",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+}
+async function loadHomeAttention(){
+ const box=$("homeAttentionContent");if(!box)return;
+ box.innerHTML='<p class="muted">توجہ طلب کام لوڈ ہو رہے ہیں...</p>';
+ try{
+  const [newRows,activeRows]=await Promise.all([
+   db.from("customer_complaints").select("id",{count:"exact",head:true}).eq("status","new"),
+   db.from("customer_complaints").select("id",{count:"exact",head:true}).eq("status","in_progress")
+  ]);
+  if(newRows.error||activeRows.error)throw new Error(newRows.error?.message||activeRows.error?.message||"");
+  const fresh=Number(newRows.count)||0,active=Number(activeRows.count)||0,total=fresh+active;
+  box.innerHTML='<div class="mpw-attention-summary"><div><span class="mpw-attention-count">'+total+'</span><span>کھلی شکایات</span></div><div><span class="mpw-attention-count">'+fresh+'</span><span>نئی</span></div><div><span class="mpw-attention-count">'+active+'</span><span>زیرِ کارروائی</span></div></div><button type="button" class="mpw-attention-action" onclick="openModule(\'complaints\')">شکایات دیکھیں <span aria-hidden="true">←</span></button>';
+ }catch(error){
+  console.error("Home attention panel failed",error);
+  box.innerHTML='<p class="muted" role="status">شکایات کی تعداد اس وقت لوڈ نہیں ہو سکی۔ <button type="button" class="secondary" onclick="loadHomeAttention()">دوبارہ کوشش کریں</button></p>';
+ }
 }
 function showAdminModules(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
@@ -6808,7 +6986,11 @@ function showAdminProfile(){
   "یہ افتتاحی بیلنس منتخب تاریخ کے آغاز کا اصل بیلنس ہونا چاہیے۔ حساب اسی منتخب تاریخ سے شروع ہوگا؛ اس سے پہلے کی تاریخوں کی وصولیاں اور ادائیگیاں اس پہلی کلوزنگ میں شامل نہیں ہوں گی۔ اصل ریکارڈ/والٹ سے رقم دیکھیں، اندازہ نہ لگائیں۔":"The opening balance must be the actual balance in each payment channel at the start of the selected date. The first closing period starts on that date; receipts and payments dated earlier are not included. Use the original cashbook or wallet records; do not estimate."
  });
 
- const phraseTranslations={};
+ Object.assign(dictionary,{
+"فوری کام":"Quick Actions","آج کا کاروباری مرکز":"Today's Business Centre","ڈیش بورڈ تازہ کریں":"Refresh Dashboard","توجہ طلب کام":"Needs Attention","صرف اصل ریکارڈ":"Live Records Only","کھلی شکایات":"Open Complaints","شکایات دیکھیں":"View Complaints","نئی ڈلیوری":"New Delivery","وصولی درج کریں":"Record Collection","ماہانہ انتظامی ڈیش بورڈ اور مالی کارکردگی":"Monthly Management Dashboard & Financial Performance","تمام":"All","نئی":"New","زیرِ کارروائی":"In Progress","حل شدہ":"Resolved","مسئلے کی قسم":"Issue Type","مسئلے کی تفصیل":"Issue Details","آپ کا مسئلہ ہماری توجہ میں لائیں":"Tell Us What Happened","درست قسم منتخب کریں اور مسئلہ مختصر مگر واضح لکھیں۔ آپ کی شکایت صرف آپ کے اکاؤنٹ اور انتظامیہ کو نظر آئے گی۔":"Choose a category and describe the issue clearly. Your complaint is visible only to your account and the administration.","کیا مسئلہ پیش آیا؟ کب پیش آیا؟ ضروری تفصیل یہاں لکھیں۔":"What happened and when? Include the details we need to help.","ذاتی پاس ورڈ یا بینک معلومات نہ لکھیں۔ زیادہ سے زیادہ 1200 حروف۔":"Do not include passwords or bank details. Maximum 1,200 characters.","انتظامیہ کا جواب":"Administration Reply","انتظامیہ کے جواب کا انتظار ہے۔":"Waiting for the administration's reply.","ابھی کوئی شکایت موصول نہیں ہوئی۔":"No complaints have been received yet.","ابھی کوئی شکایت درج نہیں۔":"No complaints have been submitted yet.","شکایت کی حیثیت":"Complaint Status","تبدیلی محفوظ کریں اور گاہک کو اطلاع دیں":"Save Changes & Notify Customer","شکایت موصول ہوگئی۔ آپ اسی حصے میں اس کی پیش رفت اور انتظامیہ کا جواب دیکھ سکتے ہیں۔":"Your complaint has been received. You can follow its progress and the administration's reply here.","شکایت محفوظ کی جا رہی ہے...":"Submitting your complaint...","براہ کرم مسئلے کی تفصیل لکھیں۔":"Please describe the issue.","تفصیل 1200 حروف سے زیادہ نہیں ہونی چاہیے۔":"Details must not exceed 1,200 characters.","شکایت محفوظ نہیں ہوئی: ":"Could not submit complaint: ","شکایت لوڈ نہیں ہوئیں":"Could not load complaints.","گاہک کے لیے جواب / نوٹ":"Reply / Note to Customer","کسٹمر شکایات":"Customer Complaints","پانی کے معیار کا مسئلہ":"Water Quality Issue","بوتل یا ڈھکن کا مسئلہ":"Bottle or Cap Issue","ڈلیوری میں تاخیر یا کمی":"Delivery Delay or Shortage","بل یا ادائیگی میں فرق":"Billing or Payment Discrepancy","عملے کے رویے سے متعلق":"Staff Conduct","دیگر مسئلہ":"Other Issue","شکایت جمع کریں":"Submit Complaint","آج کا کاروباری مرکز":"Today's Business Centre","ڈیش بورڈ تازہ کریں":"Refresh Dashboard","توجہ طلب کام":"Needs Attention","صرف اصل ریکارڈ":"Live Records Only","کھلی شکایات":"Open Complaints","شکایات دیکھیں":"View Complaints","نئی ڈلیوری":"New Delivery","وصولی درج کریں":"Record Collection","پروڈکشن":"Production","ماہانہ انتظامی ڈیش بورڈ اور مالی کارکردگی":"Monthly Management Dashboard & Financial Performance","ایڈمن ٹولز":"Admin Tools","تلاش":"Search","اطلاعات":"Notifications","اکاؤنٹ":"Account","اطلاعات اور الرٹس":"Notifications & Alerts","اس وقت کوئی نئی رجسٹریشن درخواست نہیں۔":"There are no pending customer registration requests.","نئی گاہک رجسٹریشن":"New Customer Registrations","درخواستیں دیکھیں":"Review Requests","گاہکوں کا ریکارڈ کھولیں":"Open Customer Records","گاہکوں کی شکایات":"Customer Complaints","نئی اور زیرِ کارروائی شکایات دیکھیں، جواب دیں اور پیش رفت محفوظ کریں۔":"Review new and active complaints, reply, and track progress.","شکایات کھولیں":"Open Complaints","اسٹاک وارننگز":"Stock Alerts","اپنی مقرر کردہ کم از کم مقدار کے مطابق اسٹاک وارننگز چیک کریں۔":"Check stock alerts against your configured minimum levels.","اسٹاک وارننگز دیکھیں":"View Stock Alerts","یہاں صرف حقیقی کاروباری پیغامات اور زیرِ توجہ کام دکھائے جاتے ہیں۔ کوئی فرضی اطلاع یا خود ساختہ گنتی نہیں دکھائی جاتی۔":"Only real business notices and actionable items appear here. No fabricated notifications or counts are shown.","فروخت کا مرکز":"Sales Centre","وصولی کا مرکز":"Payment Collection","نئی فروخت":"New Sale","وصولی":"Receive Payment","فروخت کی قسم منتخب کریں۔":"Choose the type of sale to record.","فروخت کی نوعیت منتخب کریں۔":"Choose the type of sale to record.","وصولی کی نوعیت منتخب کریں۔":"Choose the type of payment to collect.","19L کاؤنٹر فروخت":"19L Counter Sale","پیک شدہ مصنوعات کی فروخت":"Packaged Product Sale","رجسٹرڈ ماہانہ گاہک":"Registered Monthly Customer","غیر رجسٹرڈ ماہانہ گاہک":"Unregistered Monthly Customer","غیر منسلک ایک وقتی سپلائی":"One-time Unassigned Supply","دکان کے کاؤنٹر سے 19L پانی کی فوری فروخت درج کریں۔":"Record an immediate 19L counter sale.","500ml، 1.5L اور 6L مصنوعات کی فروخت درج کریں۔":"Record sales of 500ml, 1.5L and 6L products.","ایپ اکاؤنٹ رکھنے والے گاہک کا بل، بقایا اور ادائیگی درج کریں۔":"View the bill, balance and payments of a registered customer.","ایپ لاگ اِن کے بغیر ماہانہ کھاتے کی وصولی درج کریں۔":"Record a payment for a monthly account without an app login.","کسی ماہانہ کھاتے سے منسلک نہ ہونے والی سپلائی کی وصولی درج کریں۔":"Record a collection for a one-time supply not linked to a monthly account.","19L فروخت درج کریں":"Record 19L Sale","مصنوعات کی فروخت درج کریں":"Record Product Sale","رجسٹرڈ گاہک کی وصولی درج کریں":"Record Registered Customer Payment","غیر رجسٹرڈ ماہانہ کھاتے کی وصولی درج کریں":"Record Unregistered Monthly Payment","ایک وقتی سپلائی کی وصولی درج کریں":"Record One-time Supply Collection","فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔":"Do not record counter-sale receipts again here; they are recorded with the sale.","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
+});
+
+const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
   if((phrase.split(/\s+/u).length>=2||["صفائی","پروڈکشن"].includes(phrase))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value.trimEnd();
