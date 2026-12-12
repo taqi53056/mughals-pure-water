@@ -1,0 +1,28 @@
+name: Gemini Live token endpoint validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/business-copilot-live-token/**"
+      - ".github/workflows/copilot-live-token-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Live token Edge Function
+        run: deno check supabase/functions/business-copilot-live-token/index.ts
+      - name: Test token issuance and security boundaries
+        run: deno test --allow-read supabase/functions/business-copilot-live-token
