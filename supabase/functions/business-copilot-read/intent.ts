@@ -38,6 +38,36 @@ export function normalizeText(value: string): string {
     .trim();
 }
 
+export type DailyRecordIntent =
+  | "product_sales"
+  | "production"
+  | "raw_material_purchases"
+  | "water_tanker_purchases"
+  | "business_expenses"
+  | "business_income"
+  | "deliveries"
+  | "daily_cash_close";
+
+export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null {
+  if (/\\b(product sales?|packaged sales?|bottled product sales?)\\b/.test(text) ||
+      /(مصنوعات کی سیل|پیک شدہ مصنوعات کی فروخت|پروڈکٹ سیل|بوتلوں کی سیل)/.test(text)) return "product_sales";
+  if (/\\b(production|manufacturing|made today)\\b/.test(text) ||
+      /(پروڈکشن|پیداوار|تیار کیا)/.test(text)) return "production";
+  if (/\\b(raw material purchases?|material purchases?)\\b/.test(text) ||
+      /(خام مال).*(خرید|خریدار|اندراج|ریکارڈ)|(خرید|خریدار|اندراج|ریکارڈ).*(خام مال)/.test(text)) return "raw_material_purchases";
+  if (/\\b(water tanker purchases?|tanker purchase|water purchase)\\b/.test(text) ||
+      /(ٹینکر|ٹنکر).*(خرید|خریدار|اندراج|ریکارڈ)|(پانی کی خرید|پانی خریدا)/.test(text)) return "water_tanker_purchases";
+  if (/\\b(daily expenses?|expense entries)\\b/.test(text) ||
+      /(روزانہ اخراجات|اس تاریخ کے اخراجات|اس دن کے اخراجات|خرچوں کا ریکارڈ|اخراجات کی تفصیل)/.test(text)) return "business_expenses";
+  if (/\\b(other income|daily income|income entries)\\b/.test(text) ||
+      /(دیگر آمدن|روزانہ آمدن|آمدن کا ریکارڈ|آمدن کی تفصیل)/.test(text)) return "business_income";
+  if (/\\b(19l deliveries|delivery records|daily deliveries)\\b/.test(text) ||
+      /(19 ?لیٹر ڈلیوری|19 ?ایل ڈلیوری|ڈلیوری کا ریکارڈ|ڈلیوری کی تفصیل|سپلائی کا ریکارڈ)/.test(text)) return "deliveries";
+  if (/\\b(daily cash close|cash closing|cash close record)\\b/.test(text) ||
+      /(روزانہ کیش کلوزنگ|روزانہ کیش بندش|کیش کلوزنگ کا ریکارڈ|روزانہ نقد بندش)/.test(text)) return "daily_cash_close";
+  return null;
+}
+
 export function isStockQuestion(text: string): boolean {
   return /\b(finished stock|finished goods|finished product stock|ready stock|tayyar stock|tayyar maal|tayyar maal ka stock|maujooda tayyar maal)\b/.test(text) ||
     /(تیار مال|تیار شدہ مال|موجودہ تیار مال|تیار اسٹاک|تیار مال کا اسٹاک)/.test(text);
@@ -51,6 +81,16 @@ export function isCounterSaleQuestion(text: string): boolean {
 }
 
 export function resolveRequestedDate(text: string, now = new Date()): string | null {
+  const normalized = text.replace(/[۰-۹]/g, digit => URDU_DIGITS[digit]);
+  const today = karachiDateParts(now);
+  if (/\\b(today|aaj)\\b/.test(normalized) || /آج/.test(normalized)) {
+    return `${today.year}-${pad2(today.month)}-${pad2(today.day)}`;
+  }
+  if (/\\b(yesterday|kal)\\b/.test(normalized) || /گزشتہ روز|کل/.test(normalized)) {
+    const previous = new Date(Date.UTC(today.year, today.month - 1, today.day - 1));
+    return `${previous.getUTCFullYear()}-${pad2(previous.getUTCMonth() + 1)}-${pad2(previous.getUTCDate())}`;
+  }
+
   const normalized = text.replace(/[۰-۹]/g, digit => URDU_DIGITS[digit]);
   const monthNames: Record<string, string> = {
     january:"01", jan:"01", february:"02", feb:"02", march:"03", mar:"03",
