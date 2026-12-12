@@ -1695,7 +1695,10 @@ try {
           },
           functions: {
             invoke: async (name, options) => {
-              calls.push({ type: "function", name, text: options?.body?.text || "" });
+              calls.push({ type: "function", name, text: options?.body?.text || "", history: options?.body?.history || [] });
+              if (options?.body?.text === "عام گفتگو ٹیسٹ") {
+                return { data: { status: "answer", intent: "general_chat", message: "میں آپ کی بات سمجھ گیا ہوں۔" }, error: null };
+              }
               if (options?.body?.text === "open 19l delivery") {
                 return { data: { status: "navigate", module: "delivery", title: "19L ڈلیوری" }, error: null };
               }
@@ -1755,6 +1758,11 @@ try {
           !document.querySelector("#copilotProfileView") &&
           !document.querySelector(".copilot-composer-foot") &&
           Boolean(document.querySelector(".copilot-composer textarea") && document.querySelector(".copilot-composer .copilot-send-button"));
+        await askBusinessCopilot("عام گفتگو ٹیسٹ");
+        const generalChatText = document.querySelector("#copilotAnswer")?.textContent || "";
+        const generalChatCall = calls.filter(call => call.type === "function").find(call => call.text === "عام گفتگو ٹیسٹ");
+        const generalChatRendered = generalChatText.includes("میں آپ کی بات سمجھ گیا ہوں۔");
+        const generalChatHistorySaved = Array.isArray(generalChatCall?.history) && generalChatCall.history.length === 0;
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
         const stockText = document.querySelector("#copilotAnswer")?.textContent || "";
         await askBusinessCopilot("اس مہینے کا منافع");
@@ -1774,6 +1782,8 @@ try {
         return {
           formVisible,
           cleanAiWorkspace,
+          generalChatRendered,
+          generalChatHistorySaved,
           stockRendered: stockText.includes("500ml") && stockText.includes("2"),
           monthlyRendered: monthlyText.includes("خالص مالی حرکت (تمام ذرائع)") && monthlyText.includes("تمام ذرائع") && monthlyText.includes("Rs 1,234") && !monthlyText.includes("نقد اخراجات") && !monthlyText.includes("نقدی کی خالص حرکت"),
           reportWarningsEscaped,
@@ -1789,7 +1799,7 @@ try {
         if (app) app.dataset.portal = originalPortal;
       }
     });
-    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace ||
+    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.generalChatRendered || !copilotUi.generalChatHistorySaved ||
         !copilotUi.stockRendered || !copilotUi.monthlyRendered || !copilotUi.reportWarningsEscaped ||
         copilotUi.navigationTarget !== "delivery" || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
         copilotUi.membershipChecks < 2) {
