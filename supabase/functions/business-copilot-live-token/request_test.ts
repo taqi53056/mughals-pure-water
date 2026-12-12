@@ -81,8 +81,11 @@ Deno.test("issues a one-use short-lived token only after admin and rate-limit ch
     if (url === "https://generativelanguage.googleapis.com/v1beta/auth_tokens") {
       const payload = JSON.parse(String(init?.body || "{}"));
       if (payload.uses !== 1) throw new Error("Token must be single-use");
-      if (payload.liveConnectConstraints?.model !== "models/gemini-3.8-live") {
+      if (payload.liveConnectConstraints?.model !== "models/gemini-4-live") {
         throw new Error("Unexpected Live model");
+      }
+      if (!payload.liveConnectConstraints?.config?.sessionResumption) {
+        throw new Error("Session resumption must be enabled");
       }
       if (payload.liveConnectConstraints?.config?.responseModalities?.[0] !== "AUDIO") {
         throw new Error("Audio response modality must be locked");
