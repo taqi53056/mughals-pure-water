@@ -33,6 +33,7 @@ CASHFLOW_MIGRATION = ROOT / "supabase/migrations/20261211132525_include_unassign
 PRODUCT_RULES_MIGRATION = ROOT / "supabase/migrations/20261211132549_remove_special_100_carton_price_and_store_credit.sql"
 STORE_LINK_MIGRATION = ROOT / "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"
 SIX_LITRE_SPECIAL_PRICE_TRIGGER_MIGRATION = ROOT / "supabase/migrations/20261211165131_fix_reasoned_6l_sale_price_trigger.sql"
+SIX_LITRE_PRICE_FLEX_MIGRATION = ROOT / "supabase/migrations/20261212100000_allow_admin_entered_6l_sale_prices.sql"
 COPILOT_MEMBERSHIP_MIGRATION = ROOT / "supabase/migrations/20261211132707_add_assistant_admin_membership.sql"
 ADMIN_WORKFLOW_INDEX_MIGRATION = ROOT / "supabase/migrations/20261211132833_index_new_admin_workflow_foreign_keys.sql"
 ADMIN_WORKFLOW_SECURITY_MIGRATION = ROOT / "supabase/migrations/20261211133019_move_admin_workflow_definers_to_private.sql"
@@ -68,7 +69,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -414,8 +415,8 @@ for required in (
 ):
     if required not in product_rules_migration:
         fail("Product pricing and retailer-credit database guards are incomplete: " + required)
-if '$("saleUnitPrice").min=is6?"1":"280";' not in source or 'c.price<55&&!priceReason' not in source or 'p_price_reason:priceReason||null' not in source or 'id="salePriceReason"' not in source:
-    fail("The 6L sale form must require a stored reason for prices below Rs.55 and preserve the Rs.280 carton minimum.")
+if '$("saleUnitPrice").min=is6?"1":"280";' not in source or 'c.price<55' in source or 'p_price_reason:priceReason' in source or 'id="salePriceReason"' in source or 'کوئی مقررہ کم از کم حد نہیں' not in source:
+    fail("6L sales must use admin-entered positive prices without a minimum or reason field; carton minimum remains Rs.280.")
 if 'saleDate===today()&&currentStock&&c.qty>Number(currentStock.available_quantity)' not in source:
     fail("Same-day sales must be blocked when the selected finished stock is insufficient.")
 
@@ -436,6 +437,27 @@ for required in (
 ):
     if required not in six_litre_special_price_trigger_migration:
         fail("The 6L special-price trigger fix is incomplete: " + required)
+
+
+six_litre_price_flex_migration = SIX_LITRE_PRICE_FLEX_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "create or replace function private.enforce_product_sale_minimum_price()",
+    "create or replace function public.enforce_product_sale_price_floor()",
+    "create or replace function private.record_product_sale_for_store(",
+    "p_price_reason text",
+    "new.unit_price<=0",
+    "new.unit_price<280",
+    "security definer",
+    "set search_path to ''",
+):
+    if required not in six_litre_price_flex_migration:
+        fail("6L flexible-price migration is incomplete: " + required)
+if "new.unit_price<55" in six_litre_price_flex_migration or "current_setting('mpw.special_6l_price_reason'" in six_litre_price_flex_migration:
+    fail("6L flexible-price migration must remove all Rs.55 and transaction-local reason checks.")
+record_store_body = six_litre_price_flex_migration.split("create or replace function private.record_product_sale_for_store(", 1)[1]
+record_store_body = record_store_body.split("$function$;", 1)[0].split("as $function$", 1)[1]
+if "p_price_reason" in record_store_body or "mpw.special_6l_price_reason" in six_litre_price_flex_migration:
+    fail("The store-linked sale RPC must not validate or store a special-price reason.")
 
 store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
 for required in (

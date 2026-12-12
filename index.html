@@ -4536,12 +4536,12 @@ async function salesModule(){
  <select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
  <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false);saleStockPreview()">
  <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
- <div id="salePriceReasonWrap" class="hidden"><label for="salePriceReason">خصوصی قیمت کی وجہ (55 روپے سے کم 6L قیمت پر لازمی)</label><input id="salePriceReason" maxlength="200" placeholder="مثلاً دکان کو خصوصی رعایتی نرخ"></div>
+
  <select id="salePaymentMethod"><option value="cash">نقد وصولی</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select>
  <div class="stat">فی یونٹ قیمت: <b id="salePrice">—</b></div>
  <div class="stat" id="saleSpecialNote">ہر سیل کی اصل قیمت آپ خود درج کر سکتے ہیں؛ کم از کم Rs.280 فی کارٹن۔</div>
  <div class="total">کل رقم: <span id="saleTotal">Rs. 0</span></div>
- <p class="muted">500ml: 24 بوتلیں فی کارٹن؛ 1.5L: 12 بوتلیں فی کارٹن۔ دونوں کی کم از کم قیمت Rs.280 فی کارٹن ہے۔ 6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم خصوصی قیمت صرف وجہ درج کرنے پر محفوظ ہوگی، اور وجہ سیل کے ریکارڈ میں رہے گی۔</p>
+ <p class="muted">500ml: 24 بوتلیں فی کارٹن؛ 1.5L: 12 بوتلیں فی کارٹن۔ دونوں کی کم از کم قیمت Rs.280 فی کارٹن ہے۔ 6L کی فی بوتل اصل قیمت ایڈمن ہر فروخت کے وقت خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔</p>
  <button onclick="saveSale()">سیل محفوظ کریں</button>
  <button class="secondary" onclick="loadSales()">سیل ریکارڈ تازہ کریں</button>`;
  salePricePreview(true);
@@ -4567,13 +4567,10 @@ function salePricePreview(resetDefault=false){
  if(resetDefault)$("saleUnitPrice").value="";
  const rawPrice=$("saleUnitPrice").value.trim();
  const c=getSaleCalc();
- const special6L=is6&&rawPrice!==""&&Number(rawPrice)<55;
- $("salePriceReasonWrap")?.classList.toggle("hidden",!special6L);
- if($("salePriceReason"))$("salePriceReason").required=special6L;
  $("salePrice").textContent=rawPrice===""?"—":money(c.price);
  $("saleTotal").textContent=money(c.total);
  $("saleSpecialNote").textContent=is6
-  ?(special6L?"55 روپے سے کم خصوصی قیمت ہے؛ وجہ درج کرنا لازمی ہے۔ وجہ آڈٹ ریکارڈ میں محفوظ ہوگی۔":"عام کم از کم Rs.55 فی بوتل؛ کم قیمت پر خصوصی وجہ درج کریں۔")
+  ?"6L کی فی بوتل اصل قیمت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔"
   :"کم از کم Rs.280 فی کارٹن؛ اس سے زیادہ اصل قیمت آپ خود درج کریں۔";
  saleStockPreview();
 }
@@ -4581,9 +4578,7 @@ function salePricePreview(resetDefault=false){
 async function saveSale(){
  const c=getSaleCalc(),button=document.querySelector('button[onclick="saveSale()"]');
  if(!Number.isInteger(c.qty)||c.qty<=0){msg("کارٹن یا 6L بوتلوں کی مقدار مکمل عدد میں درج کریں۔");return}
- const priceReason=$("salePriceReason")?.value.trim()||"";
  if((c.type==="6L"&&(!Number.isFinite(c.price)||c.price<=0))||(c.type!=="6L"&&(!Number.isFinite(c.price)||c.price<280))){msg(c.type==="6L"?"6L کی فی بوتل قیمت صفر سے زیادہ درج کریں۔":"500ml اور 1.5L کی قیمت کم از کم 280 روپے فی کارٹن ہونی چاہیے۔");return}
- if(c.type==="6L"&&c.price<55&&!priceReason){msg("55 روپے سے کم 6L خصوصی قیمت کے لیے وجہ درج کریں۔");$("salePriceReason")?.focus();return}
  const saleDate=$("saleDate").value;
  const currentStock=saleStockMap[c.type];
  if(saleDate===today()&&currentStock&&c.qty>Number(currentStock.available_quantity)){
@@ -4598,7 +4593,7 @@ async function saveSale(){
   const salePaymentMethod=$("salePaymentMethod").value;
   if(salePaymentMethod==="credit"){msg("اس کاروبار میں دکانوں کو ادھار سیل کی اجازت نہیں ہے۔");return;}
   const storeId=Number($("saleStore").value)||null;
-  const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,storeId||"",priceReason].join("|");
+  const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,storeId||""].join("|");
   const requestId=mpwPendingRequestId("product-sale",requestSignature);
   const {data,error}=await db.rpc("record_product_sale_for_store",{
    p_sale_date:saleDate,
@@ -4609,14 +4604,14 @@ async function saveSale(){
    p_payment_method:salePaymentMethod,
    p_request_id:requestId,
    p_store_id:storeId,
-   p_price_reason:priceReason||null
+   p_price_reason:null
   });
   if(error)throw error;
   if(!data||!data.sale_id)throw new Error("ڈیٹابیس سے سیل کی تصدیق موصول نہیں ہوئی۔");
   mpwClearPendingRequestId("product-sale");
   const ownerSelected=$("saleWorker")?.selectedOptions?.[0]?.dataset.owner==="true";
   msg("سیل محفوظ ہوگئی: "+money(data.total_amount)+(ownerSelected?"۔ مالک کی ممکنہ بچت: "+money(data.owner_saved_labor||0):(data.labor_amount?"۔ ورکر کی واجب الادا مزدوری: "+money(data.labor_amount):"۔ ورکر منتخب نہیں، اس لیے مزدوری درج نہیں ہوئی۔")),true);
-  $("saleQty").value="";$("salePriceReason").value="";salePricePreview();
+  $("saleQty").value="";salePricePreview();
   await refreshSaleStockSummary();await loadSales();await loadTodaySummary();
  }catch(e){msg("سیل محفوظ نہیں ہوئی: "+(e?.message||String(e)))}
  finally{if(button)button.disabled=false}
@@ -4631,12 +4626,12 @@ async function loadSales(){
   if(sr.error){$("moduleTable").textContent="دکانوں کے نام لوڈ نہیں ہوئے: "+sr.error.message;return;}
   storeNames=Object.fromEntries((sr.data||[]).map(s=>[s.id,s.store_name]));
  }
- $("moduleTable").innerHTML="<div class='tablewrap'><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>فی یونٹ</th><th>کل</th><th>ادائیگی / دکان</th><th>خصوصی قیمت کی وجہ</th></tr>"+
+ $("moduleTable").innerHTML="<div class='tablewrap'><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>فی یونٹ</th><th>کل</th><th>ادائیگی / دکان</th><th>نوٹ / پرانی وضاحت</th></tr>"+
  (data||[]).map(r=>{
   const payment=r.payment_method==="credit"?"ادھار":esc(r.payment_method||"cash");
   const linkedStore=r.store_id||r.credit_store_id;
   const storeCell=linkedStore?payment+" — "+esc(storeNames[linkedStore]||"دکان"):(saleStoreCache.length?payment+'<select id="saleStoreLink_'+Number(r.id)+'"><option value="">دکان منسلک کریں</option>'+saleStoreCache.map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")+'</select><button class="secondary" onclick="linkExistingSaleToStore('+Number(r.id)+')">محفوظ کریں</button>':payment+" — دکان منسلک نہیں");
-  const priceReason=r.notes?esc(r.notes):(r.product_type==="6L"&&Number(r.unit_price)<55?"پرانے ریکارڈ میں وجہ درج نہیں":"—");
+  const priceReason=r.notes?esc(r.notes):"—";
   return `<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${storeCell}</td><td>${priceReason}</td></tr>`;
  }).join("")+"</table></div>";
 }
@@ -5911,7 +5906,7 @@ async function settingsModule(){
    <td>${carton?`<button onclick="saveProductSettings(${Number(p.id)},'${esc(p.product_type)}')">قیمت محفوظ کریں</button>`:"مقررہ"}</td>
   </tr>`;
  }).join("");
- $("settingsStatus").innerHTML='<h3>مقررہ کاروباری قواعد</h3><div class="stat">19L کامیاب بوتل: <b>Rs. 100</b> + فی بوتل ڈلیوری مزدوری <b>Rs. 20</b></div><div class="stat">خراب ڈھکن: <b>Rs. 10</b> فی عدد</div><div class="stat">500ml اور 1.5L کارٹن کی کم از کم قیمت: <b>Rs. 280</b> فی کارٹن؛ ہر سیل میں زیادہ قیمت درج ہوسکتی ہے</div><h3>پروڈکٹ قیمتوں کا کنٹرول</h3><p class="muted">500ml اور 1.5L کے لیے ایک ہی فی کارٹن قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>پیک</th><th>قیمت کا طریقہ</th><th>مزدوری</th><th>فعال</th><th>عمل</th></tr>'+productRows+'</table></div><h3>ایڈمن اکاؤنٹس</h3><p>مستقل ایڈمن: <b>'+(admins||[]).length+'</b></p><ul>'+(admins||[]).map(a=>'<li>'+esc(a.full_name||a.id)+'</li>').join("")+'</ul><h3>ورکرز</h3><p>فعال ورکرز: <b>'+(workers||[]).filter(w=>w.is_active).length+'</b> — مالک: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p class="muted">غیر فعال ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی کے لیے محفوظ رہتے ہیں؛ نئی ڈلیوری یا سیل میں منتخب نہیں ہوتے۔</p><p class="muted">ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔</p>';
+ $("settingsStatus").innerHTML='<h3>مقررہ کاروباری قواعد</h3><div class="stat">19L کامیاب بوتل: <b>Rs. 100</b> + فی بوتل ڈلیوری مزدوری <b>Rs. 20</b></div><div class="stat">خراب ڈھکن: <b>Rs. 10</b> فی عدد</div><div class="stat">500ml اور 1.5L کارٹن کی کم از کم قیمت: <b>Rs. 280</b> فی کارٹن؛ ہر سیل میں زیادہ قیمت درج ہوسکتی ہے</div><h3>پروڈکٹ قیمتوں کا کنٹرول</h3><p class="muted">500ml اور 1.5L کے لیے ایک ہی فی کارٹن قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>پیک</th><th>قیمت کا طریقہ</th><th>مزدوری</th><th>فعال</th><th>عمل</th></tr>'+productRows+'</table></div><h3>ایڈمن اکاؤنٹس</h3><p>مستقل ایڈمن: <b>'+(admins||[]).length+'</b></p><ul>'+(admins||[]).map(a=>'<li>'+esc(a.full_name||a.id)+'</li>').join("")+'</ul><h3>ورکرز</h3><p>فعال ورکرز: <b>'+(workers||[]).filter(w=>w.is_active).length+'</b> — مالک: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p class="muted">غیر فعال ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی کے لیے محفوظ رہتے ہیں؛ نئی ڈلیوری یا سیل میں منتخب نہیں ہوتے۔</p><p class="muted">ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔</p>';
 }
 
 async function saveProductSettings(id,productType){
@@ -6275,7 +6270,7 @@ function showAdminProfile(){
  "خراب بوتل واپسی محفوظ ہوگئی۔ مفت متبادل تیار اسٹاک سے منہا ہوگا؛ کوئی نئی فروخت یا نقد آمدن درج نہیں ہوئی۔":"Damaged product return saved. Free replacements are deducted from finished stock; no sale or cash income was recorded.",
  "سیل محفوظ نہیں ہوئی: ":"Sale could not be saved: ","سیل محفوظ ہوگئی: ":"Sale saved: ",
  "کم از کم Rs.280 فی کارٹن؛ اس سے زیادہ اصل قیمت آپ خود درج کریں۔":"Minimum Rs. 280 per carton. Enter the actual price if it is higher.",
- "عام کم از کم Rs.55 فی بوتل؛ کم قیمت پر خصوصی وجہ درج کریں۔":"Standard minimum is Rs. 55 per bottle. Enter a reason for a lower price.",
+ "6L کی فی بوتل اصل قیمت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔":"Enter the actual price for each 6L bottle sale; there is no fixed minimum.",
  "کارٹن یا 6L بوتلوں کی مقدار مکمل عدد میں درج کریں۔":"Enter a whole-number quantity of cartons or 6L bottles.",
  "اس کاروبار میں دکانوں کو ادھار سیل کی اجازت نہیں ہے۔":"Credit sales to stores are not allowed in this business.",
  "روزانہ کلوزنگ منظور ہوگئی۔ اگلی کلوزنگ کا افتتاحی بیلنس اسی سے آئے گا۔":"Daily cash closing approved. The next closing will use this as its opening balance.",
@@ -6685,7 +6680,7 @@ function showAdminProfile(){
   "یہ صفحہ صرف Finished Stock دیکھنے کے لیے ہے۔ نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"This page is for viewing Finished Stock only. Record new production in Production; stock increases here automatically when saved. Stock decreases automatically when a sale is recorded. No new entries or stock adjustments can be made on this page.",
   "محفوظ ماہانہ رپورٹس":"Saved Monthly Reports",
   "Carton Loading / اَن لوڈنگ":"Carton Loading / Unloading","2026-12 کا ورکر حساب":"Worker Summary for 2026-12",
-  "500ml اور 1.5L کی ایک ہی Per Carton قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"500ml and 1.5L share one minimum price of Rs.280 per carton. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons. The normal minimum price for 6L is Rs.55 per bottle. A lower special price can be saved only with a required reason. Labour and pack sizes remain governed by business rules.",
+  "500ml اور 1.5L کی ایک ہی Per Carton قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"500ml and 1.5L share one minimum price of Rs.280 per carton. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons. For 6L, the admin enters the actual per-bottle price for every sale; there is no fixed minimum price. Labour and pack sizes remain governed by business rules.",
   "Close Month کرنے سے پہلے بل، لاگت اور اسٹاک کی جانچ ہوگی۔ بند مہینے کے اصل Record Changed نہیں ہوگی؛ اصلاح موجودہ مہینے میں الگ اندراج سے ہوگی۔ Close Month ہوتے ہی رجسٹرڈ گاہکوں کے بل کی موبائل Push قطار میں جائے گی؛ ترسیل صرف ان فونز پر ہوگی جن پر Push فعال ہے۔":"Before closing a month, bills, costs and stock are reviewed. Original records in a closed month cannot be changed; corrections must be recorded separately in the current month. When a month is closed, registered customers' bills are queued for mobile push notifications. Delivery occurs only on phones where push notifications are enabled.",
   "باقی: 0 Pieces":"Remaining: 0 Pieces","لاگت Not Set":"Cost Not Set",
   "تاریخ":"Date","کام":"Task","ورکر":"Worker","رقم":"Amount","تفصیل":"Details","پروڈکٹ":"Product","مقدار":"Quantity","شرح":"Rate","تقسیم":"Allocation"
@@ -6702,7 +6697,7 @@ function showAdminProfile(){
   "یہ صفحہ صرف تیار مال دیکھنے کے لیے ہے۔ نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"This page is for viewing Finished Stock only. Record new production in Production; stock increases here automatically when saved. Stock decreases automatically when a sale is recorded. No new entries or stock adjustments can be made on this page.",
   "اس تاریخ سے پہلے کی سپلائی اس ماہانہ کھاتے میں شامل نہیں ہوگی۔":"Supplies dated before this date will not be included in this monthly account.",
   "مقررہ حد کے مطابق فی الحال کوئی کم اسٹاک وارننگ نہیں۔ جن اشیاء کی حد مقرر نہیں، وہ اس جانچ میں شامل نہیں۔":"There are currently no low-stock alerts for items with a defined threshold. Items without a threshold are excluded from this check.",
-  "500ml اور 1.5L for ایک ہی Per Carton قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"500ml and 1.5L share one minimum price of Rs.280 per carton. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons. The normal minimum price for 6L is Rs.55 per bottle. A lower special price can be saved only with a required reason. Labour and pack sizes remain governed by business rules.",
+  "500ml اور 1.5L for ایک ہی Per Carton قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"500ml and 1.5L share one minimum price of Rs.280 per carton. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons. For 6L, the admin enters the actual per-bottle price for every sale; there is no fixed minimum price. Labour and pack sizes remain governed by business rules.",
   "خریدے: 0 — استعمال: 0 (صرف کسٹمر اور بغیر کسٹمر سپلائی کے خراب ڈھکن)":"Purchased: 0 — Used: 0 (Damaged caps from customer and unassigned supplies only)",
   "0 اسٹیکر/عدد":"0 Stickers / Pieces","فی یونٹ / فی کلو ریٹ":"Rate per Unit / kg",
   "یہ صفحہ صرف Finished Stock دیکھنے کے لیے ہے۔ نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔":"This page is for viewing Finished Stock only. Record new production in Production; stock increases here automatically when saved. Stock decreases automatically when a sale is recorded. No new entries or stock adjustments can be made on this page."
@@ -6725,7 +6720,7 @@ function showAdminProfile(){
  Object.assign(dictionary,{
   "پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم؛ کلوزنگ میں Unallocated":"Legacy mixed record — payment-channel allocation unknown; unallocated for closing",
   "کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔":"Minimum Rs.280. The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons.",
-  "6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔":"The normal minimum price for 6L is Rs.55 per bottle. A lower price can be saved only with a required special reason.",
+  "6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔":"For 6L, the admin enters the actual per-bottle price for every sale; there is no fixed minimum price.",
   "مزدوری اور پیک سائز کاروباری قواعد کے مطابق رہیں گے۔":"Labour and pack sizes remain governed by business rules."
  });
 
@@ -6737,7 +6732,7 @@ function showAdminProfile(){
   "غیر فعال ورکر کا پرانا بقایا بھی یہاں ادا یا درست کیا جا سکتا ہے":"Previous balances for inactive workers can also be paid or corrected here",
   "500ml اور 1.5L کے لیے ایک ہی فی کارٹن قیمت ہوگی، کم از کم Rs.280۔":"500ml and 1.5L share one minimum price of Rs.280 per carton.",
   "ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔":"The admin must enter the actual price of Rs.280 or more for each sale; no special discount applies to 100 cartons.",
-  "6L کی عام کم از کم قیمت Rs.55 فی بوتل ہے؛ اس سے کم قیمت صرف خصوصی وجہ درج کرکے محفوظ ہوگی۔":"The normal minimum price for 6L is Rs.55 per bottle. A lower price can be saved only with a required special reason.",
+  "6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔":"For 6L, the admin enters the actual per-bottle price for every sale; there is no fixed minimum price.",
   "مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔":"Labour and pack sizes are fixed by business rules."
  });
 
