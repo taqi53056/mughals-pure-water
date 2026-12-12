@@ -2392,14 +2392,14 @@ function appendCopilotMessage(role,content,isHtml=false){
    const actions=document.createElement("div");actions.className="copilot-message-actions";
    const makeAction=(label,icon,title,handler)=>{const b=document.createElement("button");b.type="button";b.className="copilot-action";b.textContent=icon;b.setAttribute("aria-label",label);b.title=title||label;b.addEventListener("click",handler);actions.append(b);return b;};
    const responseText=()=>String(body.innerText||body.textContent||"").trim();
-   const copyButton=makeAction("Copy response","⧉","Copy response",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.textContent="✓";}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.textContent="✓";}catch(e){}helper.remove();}setTimeout(()=>{copyButton.textContent="⧉";},1300);});
-   const likeButton=makeAction("Good response","👍","Good response",()=>{const active=likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");likeButton.textContent=active?"♥":"♡";dislikeButton.textContent="👎";});
-   const dislikeButton=makeAction("Bad response","👎","Bad response",()=>{const active=dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");likeButton.textContent="👍";dislikeButton.textContent="👎";});
-   makeAction("Listen to response","◖))","Listen to response",()=>copilotSpeak(responseText()));
+   const copyButton=makeAction("جواب کاپی کریں","⧉","جواب کاپی کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.textContent="✓";}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.textContent="✓";}catch(e){}helper.remove();}setTimeout(()=>{copyButton.textContent="⧉";},1300);});
+   const likeButton=makeAction("اچھا جواب","👍","اچھا جواب",()=>{const active=likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");likeButton.textContent="👍";dislikeButton.textContent="👎";});
+   const dislikeButton=makeAction("ناپسندیدہ جواب","👎","ناپسندیدہ جواب",()=>{const active=dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");likeButton.textContent="👍";dislikeButton.textContent="👎";});
+   makeAction("جواب سنیں","◖))","جواب سنیں",()=>copilotSpeak(responseText()));
    const moreWrap=document.createElement("div");moreWrap.className="copilot-action-more";
-   const moreButton=document.createElement("button");moreButton.type="button";moreButton.className="copilot-action";moreButton.textContent="⋯";moreButton.title="More";moreButton.setAttribute("aria-label","More actions");
+   const moreButton=document.createElement("button");moreButton.type="button";moreButton.className="copilot-action";moreButton.textContent="⋯";moreButton.title="مزید";moreButton.setAttribute("aria-label","مزید اختیارات");
    const menu=document.createElement("div");menu.className="copilot-action-menu";menu.hidden=true;
-   const clearButton=document.createElement("button");clearButton.type="button";clearButton.textContent="Clear conversation";clearButton.addEventListener("click",()=>{copilotConversation=[];log.replaceChildren();});
+   const clearButton=document.createElement("button");clearButton.type="button";clearButton.textContent="گفتگو صاف کریں";clearButton.addEventListener("click",()=>{copilotConversation=[];log.replaceChildren();});
    menu.append(clearButton);moreButton.addEventListener("click",()=>{menu.hidden=!menu.hidden;});moreWrap.append(moreButton,menu);actions.append(moreWrap);item.append(actions);
    const syncActions=()=>{const value=responseText();actions.hidden=!value||value==="…";};new MutationObserver(syncActions).observe(body,{childList:true,subtree:true,characterData:true});syncActions();
   }
