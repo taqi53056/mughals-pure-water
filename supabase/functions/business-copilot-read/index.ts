@@ -465,6 +465,95 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     }
     const pattern = `%${lookupName.replace(/[\\%_]/g, "\\  const dailyIntent = resolveDailyRecordIntent(text);")}%`;
 
+    if (entityIntent === "customer_history") {
+      const [registeredResult, unregisteredResult] = await Promise.all([
+        userClient.from("customers").select("id,customer_code,name,is_active")
+          .ilike("name", pattern).limit(6),
+        userClient.from("unregistered_monthly_customers").select("id,name,is_active")
+          .ilike("name", pattern).limit(6),
+      ]);
+      if (registeredResult.error || unregisteredResult.error) {
+        console.error("Customer history lookup failed", registeredResult.error?.code || unregisteredResult.error?.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      const candidates = [
+        ...(registeredResult.data || []).map(row => ({ kind: "registered", id: row.id, name: row.name, code: row.customer_code, active: row.is_active })),
+        ...(unregisteredResult.data || []).map(row => ({ kind: "unregistered", id: row.id, name: row.name, code: null, active: row.is_active })),
+      ];
+      if (candidates.length > 1) {
+        return jsonResponse(200, { status: "needs_clarification",
+          message: "اس نام سے ایک سے زیادہ کھاتے ملے: " + candidates.map(row => `${row.name} (${row.kind === "registered" ? "رجسٹرڈ" : "غیر رجسٹرڈ ماہانہ"})`).join("، ") + "۔ درست کھاتہ واضح کریں۔" }, origin);
+      }
+      if (!candidates.length) {
+        return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: "customer_history",
+          title: "گاہک کی مکمل کھاتہ ہسٹری", date: lookupName, groups: [], record_count: 0 }, origin);
+      }
+      const customer = candidates[0];
+      if (customer.kind === "registered") {
+        const [billsResult, paymentsResult, deliveriesResult, returnsResult, depositsResult] = await Promise.all([
+          userClient.from("customer_monthly_bills")
+            .select("bill_month,bottles_19l,bottle_amount,damaged_caps,cap_amount,previous_balance,payments,advance_used,current_due,closing_advance")
+            .eq("customer_id", customer.id).order("bill_month", { ascending: false }).limit(50),
+          userClient.from("customer_payments")
+            .select("payment_date,amount,payment_type,payment_method")
+            .eq("customer_id", customer.id).order("payment_date", { ascending: false }).limit(50),
+          userClient.from("customer_19l_deliveries")
+            .select("delivery_date,bottles_delivered,empty_bottles_returned,successful_bottles,damaged_caps,delivery_labor,owner_labor_saving,customer_owned_bottles,company_bottles_delivered")
+            .eq("customer_id", customer.id).order("delivery_date", { ascending: false }).limit(50),
+          userClient.from("customer_19l_bottle_returns")
+            .select("return_date,quantity,details")
+            .eq("customer_id", customer.id).order("return_date", { ascending: false }).limit(50),
+          userClient.from("customer_bottle_deposit_ledger")
+            .select("transaction_date,transaction_type,quantity,unit_amount,total_amount,payment_method,bottle_return_confirmed,details")
+            .eq("customer_id", customer.id).order("transaction_date", { ascending: false }).limit(50),
+        ]);
+        const failed = billsResult.error || paymentsResult.error || deliveriesResult.error || returnsResult.error || depositsResult.error;
+        if (failed) {
+          console.error("Registered customer history query failed", failed.code || "unknown");
+          return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+        }
+        const groups = [
+          { label: "ماہانہ بل — حالیہ 50 تک", rows: billsResult.data || [] },
+          { label: "وصولیاں — حالیہ 50 تک", rows: paymentsResult.data || [] },
+          { label: "19L ڈلیوریاں — حالیہ 50 تک", rows: deliveriesResult.data || [] },
+          { label: "خالی بوتل واپسی — حالیہ 50 تک", rows: returnsResult.data || [] },
+          { label: "بوتل ضمانت / ڈپازٹ — حالیہ 50 تک", rows: depositsResult.data || [] },
+        ];
+        const recordCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
+        const truncated = groups.some(group => group.rows.length >= 50);
+        return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: "customer_history",
+          title: "رجسٹرڈ گاہک کا مکمل کھاتہ — " + customer.name, date: customer.code || "",
+          groups, record_count: recordCount, truncated }, origin);
+      }
+
+      const [billsResult, deliveriesResult, receiptsResult] = await Promise.all([
+        userClient.from("unregistered_monthly_bills")
+          .select("bill_month,bottles_19l,bottle_amount,damaged_caps,cap_amount,previous_balance,payments,advance_used,current_due,closing_advance")
+          .eq("customer_id", customer.id).order("bill_month", { ascending: false }).limit(50),
+        userClient.from("unassigned_19l_deliveries")
+          .select("delivery_date,bottles_delivered,empty_bottles_returned,damaged_caps,labor_amount,performed_by_owner,worker_id,details")
+          .eq("customer_classification", "monthly").eq("monthly_customer_id", customer.id)
+          .order("delivery_date", { ascending: false }).limit(50),
+        userClient.rpc("list_unregistered_monthly_customer_receipts", { p_customer_id: customer.id }),
+      ]);
+      const failed = billsResult.error || deliveriesResult.error || receiptsResult.error;
+      if (failed) {
+        console.error("Unregistered customer history query failed", failed.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      const receipts = Array.isArray(receiptsResult.data) ? receiptsResult.data : [];
+      const groups = [
+        { label: "ماہانہ بل — حالیہ 50 تک", rows: billsResult.data || [] },
+        { label: "ماہانہ 19L ڈلیوریاں — حالیہ 50 تک", rows: deliveriesResult.data || [] },
+        { label: "وصولیاں — موجودہ رسیدی ریکارڈ", rows: receipts },
+      ];
+      const recordCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
+      const truncated = groups.some(group => group.rows.length >= 50);
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: "customer_history",
+        title: "غیر رجسٹرڈ ماہانہ گاہک کا مکمل کھاتہ — " + customer.name,
+        date: customer.active ? "فعال کھاتہ" : "غیر فعال کھاتہ", groups, record_count: recordCount, truncated }, origin);
+    }
+
     if (entityIntent === "customer_balance") {
       const [registeredResult, unregisteredResult] = await Promise.all([
         userClient.from("customer_current_status")
