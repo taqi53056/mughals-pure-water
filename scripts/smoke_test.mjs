@@ -2848,12 +2848,12 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     await counterWaterModule();
     const html = document.querySelector("#moduleTable")?.innerHTML || "";
     const result = {
-      knownCashChannelShown: html.includes("Counter payment channel: Cash"),
-      mixedLegacyMarkedUnallocated: html.includes("Legacy mixed record — payment-channel allocation unknown"),
-      approvalWarningShown: html.includes("Daily Cash Closing cannot be approved"),
-      allocationPanelShown: html.includes("Reconcile legacy payment allocations"),
+      knownCashChannelShown: html.includes("کاؤنٹر رقم کا ذریعہ: نقد"),
+      mixedLegacyMarkedUnallocated: html.includes("پرانا مشترکہ ریکارڈ") && html.includes("کلوزنگ میں غیر مختص"),
+      approvalWarningShown: html.includes("روزانہ کیش کلوزنگ کی منظوری"),
+      allocationPanelShown: html.includes("پرانے ادائیگی ذرائع کی تقسیم درست کریں"),
       allocationInputsShown: html.includes('id="legacyCounterCash_2"') && html.includes('id="legacyCounterOther_2"'),
-      grossPreservationExplained: html.includes("original gross receipt is not edited") && html.includes("server revalidates linked one-time collections and stock rules"),
+      grossPreservationExplained: html.includes("اصل مجموعی وصولی تبدیل نہیں ہوگی") && html.includes("سرور منسلک ایک وقتی وصولیوں"),
       renderedHistoryHtml: html.slice(0, 4200)
     };
     db = originalDb;
