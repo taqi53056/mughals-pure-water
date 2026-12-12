@@ -286,11 +286,11 @@ for (const required of adminQuickSearchChecks) {
   if (!appSource.includes(required)) throw new Error("Admin quick search is missing: " + required);
 }
 const adminTiles = adminHome.match(/class="tile /g) || [];
-if (adminTiles.length !== 24) {
-  throw new Error("Admin home must expose 24 operational modules; AI must launch separately from the session bar. Found " + adminTiles.length);
+if (adminTiles.length !== 23) {
+  throw new Error("Admin Modules must expose 23 operational modules; Settings is a dedicated bottom-navigation destination and AI launches separately. Found " + adminTiles.length);
 }
 const tileElements = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(match => match[0]);
-if (tileElements.length !== 24 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
+if (tileElements.length !== 23 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
   throw new Error("Every admin module tile must support keyboard activation");
 }
 for (const required of [
@@ -1120,7 +1120,7 @@ try {
       const financeCorrect = finance.length === 5;
       filterAdminModules("management");
       const management = tiles.filter(tile => tile.style.display !== "none");
-      const managementCorrect = management.length === 8;
+      const managementCorrect = management.length === 7;
       filterAdminModules("all");
       const all = tiles.filter(tile => tile.style.display !== "none");
       return {
@@ -1138,7 +1138,7 @@ try {
     if (navigationFilterResult.filters !== "operations,inventory,finance,management,all" ||
         !navigationFilterResult.operationsCorrect || !navigationFilterResult.inventoryCorrect ||
         !navigationFilterResult.financeCorrect || !navigationFilterResult.managementCorrect ||
-        !navigationFilterResult.copilotLauncherAvailable || !navigationFilterResult.copilotIsNotDashboardTile || navigationFilterResult.allVisible !== 24 || !navigationFilterResult.allRestored) {
+        !navigationFilterResult.copilotLauncherAvailable || !navigationFilterResult.copilotIsNotDashboardTile || navigationFilterResult.allVisible !== 23 || !navigationFilterResult.allRestored) {
       failures.push(`Admin navigation filters do not correctly show all category modules: ${JSON.stringify(navigationFilterResult)}`);
     }
 
@@ -1798,6 +1798,8 @@ try {
       await window.settingsModule();
       const rendered = Boolean(document.querySelector("#psDefault_1") && !document.querySelector("#psSpecial_1"));
       const sixLiterSettingsNoFloor = document.querySelector("#settingsStatus")?.textContent.includes("6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں");
+      const nativeSettingsLayout = Boolean(document.querySelector(".settings-page .settings-product-grid") && document.querySelector(".settings-page .settings-details"));
+      const settingsTileRemoved = ![...document.querySelectorAll("#homeTiles .tile")].some(tile => tile.textContent.includes("ترتیبات"));
       document.querySelector("#psDefault_1").value = "279";
       await window.saveProductSettings(1, "500ml");
       const belowFloorBlocked = updates.length === 0;
@@ -1844,6 +1846,8 @@ try {
       const sixLiterCustomPrice = document.querySelector("#saleUnitPrice").value;
       return {
         rendered,
+        nativeSettingsLayout,
+        settingsTileRemoved,
         sixLiterSettingsNoFloor,
         belowFloorBlocked,
         specialControlAbsent: !document.querySelector("#psSpecial_1"),
@@ -1869,6 +1873,7 @@ try {
     });
     console.log("6L flexible-price diagnostics:", JSON.stringify(settingsResult));
     if (!settingsResult.rendered) failures.push("Admin settings price controls did not render");
+    if (!settingsResult.nativeSettingsLayout || !settingsResult.settingsTileRemoved) failures.push("Settings must use one native app destination with grouped sections and no duplicate module tile");
     if (!settingsResult.sixLiterSettingsNoFloor) failures.push("6L settings must state that the admin enters the actual per-bottle price without a fixed minimum");
     if (!settingsResult.belowFloorBlocked) failures.push("Admin settings allowed a carton price below Rs.280");
     if (!settingsResult.specialControlAbsent || !settingsResult.standardPriceSaved) {
