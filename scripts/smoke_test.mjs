@@ -2483,7 +2483,7 @@ try {
         homeButton: home ? rect(home) : null,
         modulesButton: modules ? rect(modules) : null,
         navTargetsAtLeast48: [...(nav?.querySelectorAll("button") || [])].every(button => rect(button).height >= 48),
-        quickActionsAtLeast48: quick.length === 4 && quick.every(button => rect(button).height >= 48),
+        quickActionsAtLeast48: quick.length === 6 && quick.every(button => rect(button).height >= 48),
         quickActionsInsideViewport: quick.every(button => rect(button).left >= -1 && rect(button).right <= innerWidth + 1)
       };
     });
