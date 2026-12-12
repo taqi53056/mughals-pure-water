@@ -2428,6 +2428,7 @@ function copilotMetric(label,value,note=""){
 }
 let copilotBusy = false;
 let copilotConversation = [];
+let copilotPendingActionDraft = null;
 let copilotConversationVersion = 0;
 function toggleCopilotDrawer(){
  const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(!drawer)return;
@@ -2440,6 +2441,7 @@ function clearCopilotConversation(){
  stopCopilotLiveVoice();
  copilotConversationVersion++;
  copilotConversation=[];
+ copilotPendingActionDraft=null;
  const log=$("copilotAnswer");if(log)log.replaceChildren();$("copilotWelcome")?.classList.remove("is-dismissed");
 }
 function startNewCopilotChat(){
@@ -2499,6 +2501,9 @@ async function businessCopilotModule(){
   copilotConversation.forEach(message=>{
    if(message&&typeof message.text==="string")appendCopilotMessage(message.role==="user"?"user":"assistant",message.text);
   });
+  if(copilotPendingActionDraft&&Date.parse(copilotPendingActionDraft.expires_at)>Date.now()){
+   appendCopilotMessage("assistant",renderCopilotActionPreview(copilotPendingActionDraft),true);
+  }else copilotPendingActionDraft=null;
  }catch(error){
   $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے ذہین معاون بند رکھا گیا ہے۔</div>';
  }
@@ -2975,6 +2980,69 @@ function renderCopilotDailyRecords(report){
    (report.summary.negative_stock?.length?'<p class="warning">منفی اسٹاک ملا؛ متعلقہ خریداری اور پروڈکشن دوبارہ چیک کریں: '+report.summary.negative_stock.map(esc).join("، ")+'</p>':""):"")+
   groups.map(g=>'<section class="copilot-report-section"><h4>'+esc(g.label||"تفصیل")+'</h4>'+renderRows(g.rows)+'</section>').join("")+
   '</div>';
+}
+
+function renderCopilotActionPreview(draft){
+ const payload=draft?.payload||{};
+ const materialLabels={
+  bottle_500ml:"500ml خالی بوتل",bottle_1_5l:"1.5L خالی بوتل",bottle_6l:"6L خالی بوتل",
+  cap_19l:"19L ڈھکن",carton_500ml:"500ml کارٹن",carton_1_5l:"1.5L کارٹن",
+  tape_bundle:"سرخ ٹیپ کا بنڈل",sticker:"اسٹیکر",sticker_500ml:"500ml اسٹیکر",
+  sticker_1_5l_6l:"1.5L / 6L مشترکہ اسٹیکر"
+ };
+ const paymentLabels={cash:"نقد",bank:"بینک",jazzcash:"جاز کیش",easypaisa:"ایزی پیسہ",other:"دیگر",free:"مفت سپلائر کلیم"};
+ const amount=Number(payload.total_amount||0);
+ const draftId=String(draft?.draft_id||"");
+ if(!/^[0-9a-f-]{36}$/i.test(draftId))return '<div class="warning">مسودے کی شناخت درست نہیں۔</div>';
+ const paired=draft.paired_cap_type?'<p>بوتل کے ساتھ '+esc(materialLabels[draft.paired_cap_type]||draft.paired_cap_type)+' بھی خودکار طور پر شامل ہوگا؛ اس کی الگ قیمت صفر ہوگی۔</p>':"";
+ return '<section class="copilot-action-preview">'+
+  '<h3>خام مال کی خریداری — محفوظ کرنے سے پہلے جائزہ</h3>'+
+  '<p class="warning">یہ صرف مسودہ ہے۔ ابھی کاروباری ریکارڈ محفوظ نہیں ہوا۔ نیچے تصدیق کرنے پر ہی اندراج ہوگا۔</p>'+
+  '<div class="tablewrap"><table><tbody>'+
+  '<tr><th>تاریخ</th><td>'+esc(payload.purchase_date||"—")+'</td></tr>'+
+  '<tr><th>اندراج</th><td>'+(payload.record_type==="free_claim"?"مفت سپلائر کلیم":"خریداری")+'</td></tr>'+
+  '<tr><th>خام مال</th><td>'+esc(materialLabels[payload.material_type]||payload.material_type||"—")+'</td></tr>'+
+  '<tr><th>مقدار</th><td>'+esc(payload.quantity??"—")+' '+esc(payload.unit||"")+'</td></tr>'+
+  '<tr><th>کل رقم</th><td><b>Rs '+amount.toLocaleString("en-PK",{maximumFractionDigits:2})+'</b></td></tr>'+
+  '<tr><th>ادائیگی</th><td>'+esc(paymentLabels[payload.payment_method]||payload.payment_method||"—")+'</td></tr>'+
+  '<tr><th>سپلائر</th><td>'+esc(payload.supplier||"درج نہیں")+'</td></tr>'+
+  '<tr><th>تفصیل</th><td>'+esc(payload.details||"—")+'</td></tr>'+
+  '</tbody></table></div>'+paired+
+  '<p class="muted">مسودہ 10 منٹ بعد خود ختم ہو جائے گا۔ غلطی ہو تو محفوظ نہ کریں۔</p>'+
+  '<div class="copilot-action-buttons"><button type="button" class="copilot-send-button" onclick="confirmCopilotActionDraft(\''+draftId+'\',this)">تصدیق کریں اور محفوظ کریں</button>'+
+  '<button type="button" class="secondary" onclick="dismissCopilotActionDraft(this)">ابھی نہیں</button></div>'+
+  '<p class="copilot-action-status" role="status" aria-live="polite"></p>'+
+  '</section>';
+}
+function dismissCopilotActionDraft(button){
+ const card=button?.closest(".copilot-action-preview");
+ if(card){const status=card.querySelector(".copilot-action-status");if(status)status.textContent="یہ مسودہ ابھی محفوظ نہیں ہوا؛ یہ 10 منٹ میں خود ختم ہو جائے گا۔";}
+ copilotPendingActionDraft=null;
+}
+async function confirmCopilotActionDraft(draftId,button){
+ if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!button||button.disabled)return;
+ const card=button.closest(".copilot-action-preview"),status=card?.querySelector(".copilot-action-status");
+ button.disabled=true;if(status)status.textContent="اندراج محفوظ کیا جا رہا ہے...";
+ try{
+  const {data,error}=await db.rpc("confirm_copilot_action_draft",{p_draft_id:draftId});
+  if(error)throw error;
+  if(data?.status==="expired"){
+   if(status)status.textContent="مسودے کی مدت ختم ہو گئی؛ کوئی ریکارڈ محفوظ نہیں ہوا۔ دوبارہ مسودہ بنائیں۔";
+   copilotPendingActionDraft=null;return;
+  }
+  if(data?.status!=="confirmed")throw new Error("اندراج کی تصدیق موصول نہیں ہوئی۔");
+  const result=data.result||{};
+  const savedText="خام مال کی خریداری کامیابی سے محفوظ ہوگئی۔ بنیادی اندراج نمبر: "+String(result.primary_id||"تصدیق شدہ")+
+   (result.paired_cap_id?"؛ ساتھ ڈھکن کا اندراج بھی محفوظ ہوگیا۔":"");
+  if(status)status.textContent=savedText;
+  const actions=card?.querySelector(".copilot-action-buttons");if(actions)actions.remove();
+  copilotPendingActionDraft=null;
+  copilotConversation.push({role:"model",text:savedText});
+  if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
+ }catch(error){
+  if(status)status.textContent="محفوظ نہیں ہوا: "+String(error?.message||"عارضی مسئلہ")+". دوبارہ کوشش کرنے سے اسی مسودے کا ڈپلیکیٹ اندراج نہیں بنے گا۔";
+  button.disabled=false;
+ }
 }
 
 async function askBusinessCopilot(suggestedQuestion=null){
