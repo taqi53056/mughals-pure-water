@@ -570,3 +570,27 @@ if 'select("id,name,mobile,address,start_date,is_active,created_at")' not in sou
     fail("Monthly account ledger must load the effective start date.")
 if "آغاز: " not in source:
     fail("Monthly account statement must display the effective start date.")
+
+bill_push_source = (ROOT / "supabase/functions/send-pending-customer-bill-push/index.ts").read_text(encoding="utf-8")
+if 'replace(' not in bill_push_source or r'Rs\.' not in bill_push_source or 'روپے ' not in bill_push_source:
+    fail("Scheduled customer bill push must localize legacy Rs. currency labels before sending.")
+
+bill_currency_migration = ROOT / "supabase/migrations/20261212161632_urdu_monthly_bill_currency_format_20261212.sql"
+if not bill_currency_migration.exists():
+    fail("Urdu monthly bill currency migration is missing from the repository.")
+bill_currency_sql = bill_currency_migration.read_text(encoding="utf-8")
+if "روپے" not in bill_currency_sql or "Rs." in bill_currency_sql or "customer_notifications.created_at >=" not in bill_currency_sql:
+    fail("Monthly bill notifications must use Urdu currency and preserve pre-existing notification rows.")
+
+billing_cutoff_migration = ROOT / "supabase/migrations/20261212161918_fix_monthly_billing_after_local_midnight_20261212.sql"
+if not billing_cutoff_migration.exists():
+    fail("Monthly billing cutoff migration is missing from the repository.")
+billing_cutoff_sql = billing_cutoff_migration.read_text(encoding="utf-8")
+for required in (
+    "v_month := (date_trunc('month', v_local_date::timestamp)",
+    "interval '1 month')::date;",
+    "schedule := '5 19 * * *'",
+    "schedule := '15 19 * * *'",
+):
+    if required not in billing_cutoff_sql:
+        fail("Month-end billing and report schedules must run after Pakistan local midnight: " + required)
