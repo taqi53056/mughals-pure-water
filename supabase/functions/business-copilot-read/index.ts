@@ -832,6 +832,33 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         groups, record_count: groups.reduce((sum, group) => sum + group.rows.length, 0) }, origin);
     }
 
+    if (dailyIntent === "product_returns") {
+      const reportDate = resolveRequestedDate(text);
+      if (!reportDate) {
+        return jsonResponse(200, {
+          status: "needs_clarification",
+          message: "پروڈکٹ ریٹرن کی کس تاریخ کی ہسٹری چاہیے؟ آج، کل، یا تاریخ YYYY-MM-DD / 13/12/2026 لکھیں۔",
+        }, origin);
+      }
+      const { data, error } = await userClient.from("product_returns")
+        .select("return_date,product_type,quantity,replacement_quantity,reason,details,store_id,original_sale_id,defective_status,disposition_date,disposition_notes")
+        .eq("return_date", reportDate).order("created_at", { ascending: true }).limit(300);
+      if (error) {
+        console.error("Product return report failed", error.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      const rows = data || [];
+      return jsonResponse(200, {
+        status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "پروڈکٹ ریٹرن کا ریکارڈ", date: reportDate, rows, record_count: rows.length,
+        summary: {
+          returned_quantity: rows.reduce((sum, row) => sum + Number(row.quantity || 0), 0),
+          replacement_quantity: rows.reduce((sum, row) => sum + Number(row.replacement_quantity || 0), 0),
+          truncated: rows.length === 300,
+        },
+      }, origin);
+    }
+
     if (dailyIntent === "owner_withdrawals") {
       const period = resolveRequestedMonth(text);
       const exactDate = period ? null : resolveRequestedDate(text);
