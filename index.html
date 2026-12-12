@@ -7204,7 +7204,7 @@ const urduDictionary={};
   if((english.split(/\s+/u).length>=2||["Cleaning","Production"].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
  }
  const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length).slice(0,350);
- const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\</body>");
+ const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
  const phrasePattern=phraseKeys.length
   ?new RegExp("(?<![\\p{L}\\p{M}\\p{N}])(?:"+phraseKeys.map(escapeRegExp).join("|")+")(?![\\p{L}\\p{M}\\p{N}])","gu")
   :null;
