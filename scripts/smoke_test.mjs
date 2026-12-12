@@ -1572,10 +1572,15 @@ try {
       const ai = document.querySelector("#adminPanel")?.dataset.view === "ai" &&
         document.querySelector("#adminBottomNav") &&
         document.querySelector("#adminBottomNav [data-admin-tab=ai]");
-      return {home,modules,ai};
+      setAdminView("settings");
+      const settings = document.querySelector("#adminPanel")?.dataset.view === "settings" &&
+        document.querySelector('#adminBottomNav [data-admin-tab="settings"]')?.getAttribute("aria-current") === "page" &&
+        ![...document.querySelectorAll("#homeTiles .tile")].some(tile => tile.textContent.includes("ترتیبات"));
+      setAdminView("home");
+      return {home,modules,ai,settings};
     });
-    if (!shellNavigation.home || !shellNavigation.modules || !shellNavigation.ai) {
-      failures.push("Compact app navigation did not switch between Home, Modules and AI");
+    if (!shellNavigation.home || !shellNavigation.modules || !shellNavigation.ai || !shellNavigation.settings) {
+      failures.push("Compact app navigation did not switch between Home, Modules, AI and the single-destination Settings screen");
     }
 
     const copilotUi = await page.evaluate(async () => {
