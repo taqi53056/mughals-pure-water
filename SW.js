@@ -1,4 +1,4 @@
-const CACHE_NAME = "mughals-pure-water-v2026-urdu-rtl-ui";
+const CACHE_NAME = "mughals-pure-water-v2026-urdu-rtl-complete";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png"];
 const APP_SHELL_PATHS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).pathname));
 
