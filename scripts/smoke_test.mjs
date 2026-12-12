@@ -2769,6 +2769,17 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
             const value = (node.nodeValue || "").trim();
             if (value && /[\u0600-\u06FF]/u.test(value) && node.parentElement?.getClientRects().length) remainingUrdu.push(value.slice(0, 220));
           }
+          const visibleEnglishLabels = [];
+          const allowedLatin = /MUGHAL'S PURE WATER|19L|500ml|1\.5L|6L|Rs\.?|PKR|AI|ID|PIN|SMS|API|PWA|PDF|QR|OTP|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
+          const inspectEnglish = (value, source) => {
+            const stripped = String(value || "").replace(allowedLatin, " ").replace(/[0-9.,:/#()%+_-]+/gu, " ").trim();
+            if (/\b[A-Za-z]{2,}\b/u.test(stripped)) visibleEnglishLabels.push({ source, text: String(value).trim().slice(0, 180) });
+          };
+          for (const element of root?.querySelectorAll("button,label,h1,h2,h3,h4,th,summary,input,select,textarea,[aria-label],[title]") || []) {
+            if (element.id === "customerGreeting" || !element.getClientRects().length || getComputedStyle(element).visibility === "hidden") continue;
+            inspectEnglish(element.matches("input,select,textarea") ? "" : element.innerText || element.textContent, element.tagName.toLowerCase());
+            for (const attr of ["placeholder","aria-label","title"]) if (element.getAttribute(attr)) inspectEnglish(element.getAttribute(attr), attr);
+          }
           const attributeUrdu = [...(root?.querySelectorAll("input,textarea,select,button,[aria-label],[title]") || [])]
             .filter(element => element.getClientRects().length)
             .flatMap(element => ["placeholder","aria-label","title"].map(name => element.getAttribute(name)).filter(Boolean))
@@ -2779,7 +2790,8 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
             documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
             panelWidth: Math.round(root?.getBoundingClientRect().width || 0),
             smallTargets, clippedControls,
-            remainingUrdu: [...new Set([...remainingUrdu, ...attributeUrdu])].slice(0, 100)
+            remainingUrdu: [...new Set([...remainingUrdu, ...attributeUrdu])].slice(0, 100),
+            visibleEnglishLabels: visibleEnglishLabels.slice(0, 15)
           };
         };
         await loadCustomerPanel();
@@ -2821,6 +2833,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       if (result.smallTargets.length) customerPortalFailures.push({ width, issue: "customer controls below 48px", controls: result.smallTargets });
       if (result.clippedControls.length) customerPortalFailures.push({ width, issue: "customer controls clipped", controls: result.clippedControls });
       if (!result.remainingUrdu.length) customerPortalFailures.push({ width, issue: "customer portal has no visible Urdu interface text" });
+      if (result.visibleEnglishLabels.length) customerPortalFailures.push({ width, issue: "visible English customer interface labels remain", labels: result.visibleEnglishLabels });
     } catch (error) {
       customerPortalFailures.push({ width, issue: "customer portal render exception", error: error?.message || String(error) });
     }
