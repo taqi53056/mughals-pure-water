@@ -2960,7 +2960,7 @@ function renderCopilotDailyRecords(report){
   credit_approved:"ادھار کی منظوری",measured_at:"آخری پیمائش کا وقت",measured_litres:"حقیقی ناپ",ledger_litres:"پیمائش کے وقت لیجر",
   variance_litres:"پیمائش کا فرق",inflow_litres:"درج شدہ آمد",outflow_litres:"درج شدہ استعمال",
   current_balance_litres:"موجودہ پانی",measurement_method:"پیمائش کا طریقہ",counterparty:"وصول کنندہ",
-  withdrawal_source:"رقم کا ماخذ",key:"آئٹم کوڈ",material:"خام مال",purchased:"کل خریدا / شامل شدہ",
+  withdrawal_source:"رقم کا ماخذ",return_date:"ریٹرن کی تاریخ",replacement_quantity:"متبادل دی گئی مقدار",reason:"واپسی کی وجہ",defective_status:"خرابی کی حالت",disposition_date:"فیصلے کی تاریخ",disposition_notes:"فیصلے کی تفصیل",original_sale_id:"اصل فروخت نمبر",store_id:"دکان نمبر",key:"آئٹم کوڈ",material:"خام مال",purchased:"کل خریدا / شامل شدہ",
   used:"استعمال شدہ",remaining:"باقی مقدار",unit:"اکائی",average_unit_cost:"اوسط فی اکائی لاگت",
   estimated_value:"باقی اسٹاک کی تخمینی مالیت",payment_date:"وصولی کی تاریخ",payment_type:"وصولی کی قسم",
   receipt_label:"رسید",receipt_type:"رسید کی قسم",owner_labor_saving:"مالک کی بچت",
@@ -2991,9 +2991,9 @@ function renderCopilotDailyRecords(report){
   '<p class="muted">ڈیٹابیس کے اصل ریکارڈ؛ کل اندراجات: '+Number(report?.record_count||0)+'</p>'+
   (report?.note?'<p class="muted">'+esc(report.note)+'</p>':"")+
   (report?.truncated?'<p class="warning">صرف حالیہ 50 تک اندراجات دکھائے گئے ہیں؛ مکمل ہسٹری کے لیے متعلقہ کھاتہ ماڈیول کھولیں۔</p>':"")+
-  (report?.summary?'<div class="copilot-report-grid">'+copilotMetric(String(report.summary.total_label||"مجموعی نکاسی"),"Rs "+Number(report.summary.total||0).toLocaleString("en-PK"))+
+  (report?.summary?'<div class="copilot-report-grid">'+(Number.isFinite(Number(report.summary.returned_quantity))?copilotMetric("واپس شدہ مقدار",Number(report.summary.returned_quantity).toLocaleString("en-PK")):"")+ (Number.isFinite(Number(report.summary.replacement_quantity))?copilotMetric("متبادل مقدار",Number(report.summary.replacement_quantity).toLocaleString("en-PK")):"")+ (report.summary.total!==undefined?copilotMetric(String(report.summary.total_label||"مجموعی نکاسی"),"Rs "+Number(report.summary.total||0).toLocaleString("en-PK")):"")+
    (Array.isArray(report.summary.by_recipient)?report.summary.by_recipient.map(r=>copilotMetric(String(r.name||"وصول کنندہ"),"Rs "+Number(r.amount||0).toLocaleString("en-PK"))).join(""):"")+
-   '</div>'+(report.summary.truncated?'<p class="warning">ریکارڈ 500 اندراجات تک محدود ہے؛ مکمل ہسٹری کے لیے ماڈیول کھولیں۔</p>':"")+
+   '</div>'+(report.summary.truncated?'<p class="warning">ریکارڈ مقررہ حد تک محدود ہے؛ مکمل ہسٹری کے لیے متعلقہ ماڈیول کھولیں۔</p>':"")+
    (report.summary.missing_costs?.length?'<p class="warning">ان خام مال کی لاگت درج نہیں، اس لیے تخمینی مالیت میں شامل نہیں: '+report.summary.missing_costs.map(esc).join("، ")+'</p>':"")+
    (report.summary.negative_stock?.length?'<p class="warning">منفی اسٹاک ملا؛ متعلقہ خریداری اور پروڈکشن دوبارہ چیک کریں: '+report.summary.negative_stock.map(esc).join("، ")+'</p>':""):"")+
   groups.map(g=>'<section class="copilot-report-section"><h4>'+esc(g.label||"تفصیل")+'</h4>'+renderRows(g.rows)+'</section>').join("")+

@@ -186,3 +186,9 @@ Deno.test("recognizes named supplier purchase history without claiming supplier 
   assert(extractEntityLookupName(text, "supplier_history") === "ahmed raza", "Supplier name extraction failed");
   assert(resolveEntityBalanceIntent(normalizeText("سپلائر احمد کی خریداری کا ریکارڈ")) === "supplier_history", "Urdu supplier history intent missing");
 });
+
+
+Deno.test("recognizes Urdu and English product return history requests", () => {
+  assert(resolveDailyRecordIntent(normalizeText("آج پروڈکٹ ریٹرن کا ریکارڈ دکھاؤ")) === "product_returns", "Urdu product return intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("show product returns")) === "product_returns", "English product return intent missing");
+});

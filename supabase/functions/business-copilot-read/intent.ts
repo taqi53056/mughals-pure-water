@@ -81,6 +81,7 @@ export type DailyRecordIntent =
   | "daily_cash_close"
   | "tank_balance"
   | "owner_withdrawals"
+  | "product_returns"
   | "raw_material_stock";
 
 export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null {
@@ -89,6 +90,8 @@ export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null
 
   if (/\b(tank balance|water tank balance|how much water in tank)\b/.test(text) ||
       /(ٹنکی کا بیلنس|ٹنکی میں کتنا پانی|دکان والی ٹنکی|پروڈکشن والی ٹنکی|پانی کی ٹنکی کا حساب)/.test(text)) return "tank_balance";
+  if (/\b(product returns?|returned products?|customer returns?)\b/.test(text) ||
+      /(پروڈکٹ ریٹرن|مصنوعات کی واپسی|واپس آنے والی بوتلیں|واپس شدہ مال|واپسی کا ریکارڈ|ریٹرن کا ریکارڈ)/.test(text)) return "product_returns";
   if (/\b(owner withdrawals?|withdrawal history|who withdrew)\b/.test(text) ||
       /(مالک کی نکاسی|مالکان کی نکاسی|نکاسی کی ہسٹری|کس نے کتنی رقم نکالی|رقم کس نے نکالی)/.test(text)) return "owner_withdrawals";
 
