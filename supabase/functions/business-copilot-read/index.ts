@@ -2,6 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { resolveNavigation } from "./navigation.ts";
 import {
   isCounterSaleQuestion,
+  resolveEntityBalanceIntent,
+  extractEntityLookupName,
   resolveDailyRecordIntent,
   isMonthlyReportQuestion,
   isStockQuestion,
@@ -272,6 +274,134 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         other: sum("other_received_amount"),
       },
     }, origin);
+  }
+
+  const entityIntent = resolveEntityBalanceIntent(text);
+  if (entityIntent) {
+    const lookupName = extractEntityLookupName(text, entityIntent);
+    if (!lookupName || lookupName.length < 2) {
+      const label = entityIntent === "customer_balance" ? "گاہک" : entityIntent === "worker_balance" ? "ورکر" : "دکان";
+      return jsonResponse(200, {
+        status: "needs_clarification",
+        message: `${label} کا پورا یا واضح نام لکھیں تاکہ اسی کا درست بیلنس تلاش کیا جا سکے۔`,
+      }, origin);
+    }
+    const pattern = `%${lookupName.replace(/[\\%_]/g, "\\  const dailyIntent = resolveDailyRecordIntent(text);")}%`;
+
+    if (entityIntent === "customer_balance") {
+      const [registeredResult, unregisteredResult] = await Promise.all([
+        userClient.from("customer_current_status")
+          .select("customer_id,customer_code,name,bottles_19l,bottle_amount,damaged_caps,cap_amount,previous_balance,payments,advance_used,current_due,advance_balance")
+          .ilike("name", pattern).limit(6),
+        userClient.from("unregistered_monthly_customers")
+          .select("id,name,is_active").eq("is_active", true).ilike("name", pattern).limit(6),
+      ]);
+      if (registeredResult.error || unregisteredResult.error) {
+        console.error("Customer balance lookup failed", registeredResult.error?.code || unregisteredResult.error?.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      const candidates = [
+        ...(registeredResult.data || []).map(row => ({ kind: "registered", id: row.customer_id, name: row.name, row })),
+        ...(unregisteredResult.data || []).map(row => ({ kind: "unregistered", id: row.id, name: row.name, row })),
+      ];
+      if (candidates.length > 1) {
+        return jsonResponse(200, {
+          status: "needs_clarification",
+          message: "اس نام سے ایک سے زیادہ گاہک ملے: " + candidates.map(row => `${row.name} (${row.kind === "registered" ? "رجسٹرڈ" : "غیر رجسٹرڈ ماہانہ کھاتہ"})`).join("، ") + "۔ درست کھاتہ واضح کریں۔",
+        }, origin);
+      }
+      if (!candidates.length) {
+        return jsonResponse(200, { status: "answer", intent: "entity_balance", entity_type: entityIntent,
+          title: "گاہک کا کھاتہ", query: lookupName, rows: [], record_count: 0 }, origin);
+      }
+      const match = candidates[0];
+      if (match.kind === "registered") {
+        const row = match.row as Record<string, unknown>;
+        const { data: currentBill, error: billError } = await userClient.from("customer_monthly_bills")
+          .select("bill_month,current_due,closing_advance")
+          .eq("customer_id", match.id)
+          .eq("bill_month", `${karachiDateParts().year}-${pad2(karachiDateParts().month)}-01`)
+          .maybeSingle();
+        if (billError) {
+          console.error("Customer current bill lookup failed", billError.code || "unknown");
+          return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+        }
+        return jsonResponse(200, { status: "answer", intent: "entity_balance", entity_type: entityIntent,
+          title: "رجسٹرڈ گاہک کا موجودہ کھاتہ", query: match.name,
+          rows: [{ customer_code: row.customer_code, name: row.name, bill_month: currentBill?.bill_month || null,
+            current_due: currentBill?.current_due ?? row.current_due, advance_balance: currentBill?.closing_advance ?? row.advance_balance,
+            bottles_19l: row.bottles_19l, bottle_amount: row.bottle_amount, damaged_caps: row.damaged_caps,
+            cap_amount: row.cap_amount, previous_balance: row.previous_balance, payments: row.payments,
+            advance_used: row.advance_used, bill_available: !!currentBill }],
+          record_count: 1 }, origin);
+      }
+      const { data: latestBill, error: latestBillError } = await userClient.from("unregistered_monthly_bills")
+        .select("bill_month,bottles_19l,bottle_amount,damaged_caps,cap_amount,previous_balance,payments,advance_used,current_due,closing_advance")
+        .eq("customer_id", match.id).order("bill_month", { ascending: false }).limit(1).maybeSingle();
+      if (latestBillError) {
+        console.error("Unregistered customer balance lookup failed", latestBillError.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      return jsonResponse(200, { status: "answer", intent: "entity_balance", entity_type: entityIntent,
+        title: "غیر رجسٹرڈ ماہانہ گاہک کا کھاتہ", query: match.name,
+        rows: [{ name: match.name, bill_month: latestBill?.bill_month || null,
+          current_due: latestBill?.current_due ?? null, advance_balance: latestBill?.closing_advance ?? null,
+          bottles_19l: latestBill?.bottles_19l ?? null, bottle_amount: latestBill?.bottle_amount ?? null,
+          damaged_caps: latestBill?.damaged_caps ?? null, cap_amount: latestBill?.cap_amount ?? null,
+          previous_balance: latestBill?.previous_balance ?? null, payments: latestBill?.payments ?? null,
+          advance_used: latestBill?.advance_used ?? null, bill_available: !!latestBill }],
+        record_count: latestBill ? 1 : 0 }, origin);
+    }
+
+    if (entityIntent === "worker_balance") {
+      const { data: workers, error: workerError } = await userClient.from("workers")
+        .select("id,full_name,is_owner").ilike("full_name", pattern).limit(6);
+      if (workerError) {
+        console.error("Worker lookup failed", workerError.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      if ((workers || []).length > 1) {
+        return jsonResponse(200, { status: "needs_clarification",
+          message: "اس نام سے ایک سے زیادہ ورکر ملے: " + workers.map(row => row.full_name).join("، ") + "۔ درست نام واضح کریں۔" }, origin);
+      }
+      if (!(workers || []).length) {
+        return jsonResponse(200, { status: "answer", intent: "entity_balance", entity_type: entityIntent,
+          title: "ورکر کا حساب", query: lookupName, rows: [], record_count: 0 }, origin);
+      }
+      const worker = workers[0];
+      const { data: ledger, error: ledgerError } = await userClient.from("worker_ledger")
+        .select("entry_date,entry_type,work_category,amount,note,payment_method")
+        .eq("worker_id", worker.id).order("entry_date", { ascending: false }).limit(1000);
+      if (ledgerError) {
+        console.error("Worker ledger lookup failed", ledgerError.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      if ((ledger || []).length >= 1000) {
+        return jsonResponse(200, { status: "needs_clarification",
+          message: "اس ورکر کی ہسٹری 1000 اندراجات تک پہنچ گئی ہے؛ مکمل حساب کے لیے محدود نتیجہ دکھانا درست نہیں ہوگا۔" }, origin);
+      }
+      const totalEarned = (ledger || []).filter(row => row.entry_type === "earning").reduce((sum, row) => sum + Number(row.amount || 0), 0);
+      const totalPaid = (ledger || []).filter(row => ["payment", "advance", "deduction"].includes(row.entry_type)).reduce((sum, row) => sum + Number(row.amount || 0), 0);
+      return jsonResponse(200, { status: "answer", intent: "entity_balance", entity_type: entityIntent,
+        title: "ورکر کا مکمل حساب", query: worker.full_name,
+        summary: { total_earned: totalEarned, total_paid: totalPaid, balance_due: totalEarned - totalPaid },
+        rows: ledger || [], record_count: (ledger || []).length }, origin);
+    }
+
+    if (entityIntent === "store_credit_balance") {
+      const { data: stores, error: storeError } = await userClient.from("business_store_credit_balances")
+        .select("store_name,credit_approved,balance_due").ilike("store_name", pattern).limit(6);
+      if (storeError) {
+        console.error("Store credit balance lookup failed", storeError.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      if ((stores || []).length > 1) {
+        return jsonResponse(200, { status: "needs_clarification",
+          message: "اس نام سے ایک سے زیادہ دکانیں ملیں: " + stores.map(row => row.store_name).join("، ") + "۔ درست دکان واضح کریں۔" }, origin);
+      }
+      return jsonResponse(200, { status: "answer", intent: "entity_balance", entity_type: entityIntent,
+        title: "دکان کا ادھار بیلنس", query: lookupName, rows: stores || [], record_count: (stores || []).length }, origin);
+    }
   }
 
   const dailyIntent = resolveDailyRecordIntent(text);
