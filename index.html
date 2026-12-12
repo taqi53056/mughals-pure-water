@@ -2301,6 +2301,7 @@ async function businessCopilotModule(){
     <div class="copilot-composer-wrap">
      <div class="copilot-composer">
       <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="اپنا سوال لکھیں" placeholder="پیغام لکھیں..." onkeydown="handleCopilotComposerKeydown(event)"></textarea>
+      <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="بول کر سوال کریں" title="بول کر سوال کریں">🎙</button>
       <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="پیغام بھیجیں" title="پیغام بھیجیں">➤</button>
      </div>
      <span id="copilotVoiceStatus" class="copilot-sr-only" role="status" aria-live="polite"></span>
@@ -2330,6 +2331,40 @@ function handleCopilotComposerKeydown(event){
   event.preventDefault();
   askBusinessCopilot();
  }
+}
+let copilotRecognition=null;
+function copilotSpeak(text){
+ if(!("speechSynthesis" in window)||!text)return;
+ try{
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(String(text).slice(0,900));
+  utterance.lang=/[\\u0600-\\u06FF]/.test(text)?"ur-PK":"en-US";
+  utterance.rate=0.94;
+  window.speechSynthesis.speak(utterance);
+ }catch(error){console.warn("Copilot speech output unavailable.",error);}
+}
+function startCopilotVoiceInput(){
+ const status=$("copilotVoiceStatus"),input=$("copilotQuestion");
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  if(status)status.textContent="اس براؤزر میں آواز سے لکھنے کی سہولت دستیاب نہیں۔ کی بورڈ سے سوال لکھیں۔";
+  return;
+ }
+ if(copilotRecognition){try{copilotRecognition.stop();}catch(error){}copilotRecognition=null;return;}
+ const recognition=new SpeechRecognition();
+ copilotRecognition=recognition;
+ recognition.lang="ur-PK";
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+ recognition.onstart=()=>{if(status)status.textContent="سن رہا ہوں؛ اب اپنا سوال بولیں۔";const button=$("copilotVoiceButton");if(button)button.textContent="■";};
+ recognition.onresult=(event)=>{
+  const transcript=event.results?.[0]?.[0]?.transcript?.trim()||"";
+  if(input&&transcript){input.value=transcript;askBusinessCopilot();}
+  else if(status)status.textContent="آواز واضح نہیں آئی؛ دوبارہ کوشش کریں۔";
+ };
+ recognition.onerror=(event)=>{if(status)status.textContent=event.error==="not-allowed"?"مائیکروفون کی اجازت دیں، پھر دوبارہ کوشش کریں۔":"آواز شناخت نہیں ہوسکی؛ دوبارہ کوشش کریں۔";};
+ recognition.onend=()=>{copilotRecognition=null;const button=$("copilotVoiceButton");if(button)button.textContent="🎙";};
+ try{recognition.start();}catch(error){copilotRecognition=null;if(status)status.textContent="مائیکروفون شروع نہیں ہوسکا۔";}
 }
 function renderCopilotStock(payload){
  const rows=Array.isArray(payload.data)?payload.data:[];
@@ -2388,6 +2423,12 @@ async function askBusinessCopilot(suggestedQuestion=null){
  appendCopilotMessage("user",question);
  if(input)input.value="";
  const pending=appendCopilotMessage("assistant","…");
+ const greeting=/^(السلام علیکم|سلام علیکم|assalam ?o ?alaikum|assalamu ?alaikum|salam|hello|hi|hey)[۔!,.\s]*$/i.test(question);
+ if(greeting){
+  const reply="وعلیکم السلام ورحمۃ اللہ وبرکاتہ۔ میں آپ کی مدد کے لیے حاضر ہوں۔ کاروباری رپورٹ یا ایپ کے کسی مسئلے کے بارے میں پوچھیں۔";
+  pending.textContent=reply;copilotSpeak(reply);
+  copilotBusy=false;if(send)send.disabled=false;input?.focus();return;
+ }
  try{
   const {data:membership,error:membershipError}=await db.rpc("is_assistant_admin");
   if(membershipError||membership!==true)throw new Error("ACCESS_DENIED");
@@ -2408,17 +2449,19 @@ async function askBusinessCopilot(suggestedQuestion=null){
    return;
   }
   if(data.status==="needs_clarification"){
-   pending.textContent=data.message||"مزید وضاحت درکار ہے۔";
+   pending.textContent=data.message||"مزید وضاحت درکار ہے۔";copilotSpeak(pending.textContent);
    return;
   }
   if(data.status!=="answer")throw new Error("INVALID_RESPONSE");
   if(data.intent==="finished_stock")pending.innerHTML=renderCopilotStock(data);
   else if(data.intent==="monthly_business_review")pending.innerHTML=renderCopilotMonthly(data);
   else pending.textContent="یہ جواب اس وقت دستیاب نہیں۔";
+  if(pending.textContent)copilotSpeak(pending.textContent);
   $("copilotAnswer").scrollTop=$("copilotAnswer").scrollHeight;
  }catch(error){
   const code=error?.message||"";
   pending.textContent=code==="ACCESS_DENIED"?"اس اکاؤنٹ کی کوپائلٹ اجازت فعال نہیں۔":code==="RATE_LIMITED"?"درخواستوں کی حد پوری ہوگئی؛ ایک منٹ بعد دوبارہ کوشش کریں۔":"جواب دستیاب نہیں۔ سروس ابھی فعال نہ ہونے یا نیٹ ورک مسئلے کی وجہ سے درخواست مکمل نہیں ہوئی۔";
+  copilotSpeak(pending.textContent);
  }finally{
   copilotBusy=false;
   if(send)send.disabled=false;
