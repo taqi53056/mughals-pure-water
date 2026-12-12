@@ -1628,17 +1628,21 @@ try {
         const headerVisible = getComputedStyle(document.querySelector(".brand-header")).display !== "none";
         const controls = ["adminSearchButton","adminNotificationsButton","adminAccountButton"]
           .every(id => !!document.getElementById(id));
+        const touchTargets = [...document.querySelectorAll(".brand-action")].every(button => {
+          const rect = button.getBoundingClientRect();
+          return rect.width >= 48 && rect.height >= 48;
+        });
         renderAdminSignupNotice([], 3);
         const badgeShowsPending = document.getElementById("adminNotificationsBadge")?.textContent === "3" &&
           !document.getElementById("adminNotificationsBadge")?.hidden;
         renderAdminSignupNotice([], 0);
         const badgeClears = !!document.getElementById("adminNotificationsBadge")?.hidden;
-        return {headerVisible,controls,badgeShowsPending,badgeClears};
+        return {headerVisible,controls,touchTargets,badgeShowsPending,badgeClears};
       } finally {
         added.forEach(name => document.body.classList.remove(name));
       }
     });
-    if (!adminToolbar.headerVisible || !adminToolbar.controls ||
+    if (!adminToolbar.headerVisible || !adminToolbar.controls || !adminToolbar.touchTargets ||
         !adminToolbar.badgeShowsPending || !adminToolbar.badgeClears) {
       failures.push("Persistent admin toolbar and real pending-registration notification badge failed");
     }
