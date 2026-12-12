@@ -1250,7 +1250,7 @@ body.customer-portal #adminBottomNav{display:none!important}
 
 
 <style id="mpw-minimal-ai-chat">
-#adminPanel[data-view="ai"] .copilot-welcome,#adminPanel[data-view="ai"] .copilot-welcome-symbol,#adminPanel[data-view="ai"] .copilot-welcome h2,#adminPanel[data-view="ai"] .copilot-welcome p,#adminPanel[data-view="ai"] .copilot-prompt-grid,#adminPanel[data-view="ai"] .copilot-composer-foot,#adminPanel[data-view="ai"] .copilot-icon-button{display:none!important}
+#adminPanel[data-view="ai"] #module>button:first-child,#adminPanel[data-view="ai"] #moduleTitle{display:none!important}\n#adminPanel[data-view="ai"] .copilot-welcome,#adminPanel[data-view="ai"] .copilot-welcome-symbol,#adminPanel[data-view="ai"] .copilot-welcome h2,#adminPanel[data-view="ai"] .copilot-welcome p,#adminPanel[data-view="ai"] .copilot-prompt-grid,#adminPanel[data-view="ai"] .copilot-composer-foot,#adminPanel[data-view="ai"] .copilot-icon-button{display:none!important}
 #adminPanel[data-view="ai"] .copilot-chat{height:calc(100dvh - 180px);min-height:360px;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent}
 #adminPanel[data-view="ai"] .copilot-chat-content{flex:1;min-height:0;justify-content:flex-end;padding:12px clamp(10px,3vw,28px)}
 #adminPanel[data-view="ai"] .copilot-messages{width:100%;max-width:850px;max-height:none;flex:1;margin:0 auto;overflow-y:auto}
@@ -6057,9 +6057,9 @@ function showAdminProfile(){
  "ہوم":"Home","ماڈیولز":"Modules","AI معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
  "فوری کام":"Quick Actions","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
  "ممکنہ فنکشنز":"Suggested features","انتظامی ماڈیولز کی اقسام":"Module Categories","لاگ آؤٹ":"Log Out","لاگ اِن":"Log In",
- "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
- "ماہانہ غیر رجسٹرڈ کھاتے":"Monthly Accounts","نام، ڈلیوری، وصولی اور بقایا":"Customer, deliveries, payments and balance",
- "19L فروخت":"19L Counter Sales","سیل":"Sales","فروخت درج کریں، اسٹاک خود گھٹے":"Record sales; stock updates automatically",
+ "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","عارضی سپلائی وصولیاں":"Temporary Supply Receipts","بغیر گاہک 19L سپلائی کی وصولی اور ہسٹری":"Receipts and history for supplies without a customer","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
+ "ماہانہ غیر رجسٹرڈ کھاتے":"Monthly Accounts","غیر رجسٹرڈ ماہانہ کھاتے":"Unregistered Monthly Accounts","ایپ اکاؤنٹ کے بغیر ماہانہ گاہک":"Monthly customers without an app account","نام، ڈلیوری، وصولی اور بقایا":"Customer, deliveries, payments and balance",
+ "19L فروخت":"19L Counter Sales","19L کاؤنٹر سیل":"19L Counter Sales","کاؤنٹر پر 19L پانی کی فروخت":"19L water sold at the counter","پیکڈ واٹر سیل":"Packaged Water Sales","500ml، 1.5L اور 6L کی فروخت":"Sales of 500ml, 1.5L and 6L","سیل":"Sales","فروخت درج کریں، اسٹاک خود گھٹے":"Record sales; stock updates automatically",
  "پروڈکشن":"Production","پروڈکشن اور صفائی کی مزدوری":"Production and cleaning work",
  "پانی اسٹاک":"Water Stock","پانی کی خریداری اور اسٹاک":"Water purchases and stock",
  "خام مال":"Raw Materials","بوتل، ڈھکن، کارٹن اور اسٹیکر":"Bottles, caps, cartons and labels",
@@ -6067,7 +6067,7 @@ function showAdminProfile(){
  "کم اسٹاک وارننگ":"Low Stock Alerts","کم از کم مقدار مقرر کریں":"Set minimum stock levels",
  "خراب مال واپسی":"Product Returns","واپس یا خراب مال":"Returned or damaged products",
  "دکانوں کا رجسٹر":"Store Register","گاہکوں کا ریکارڈ":"Customers","کسٹمر":"Customer","گاہک":"Customer","دکان":"Store","دکانیں":"Stores",
- "بلنگ":"Billing","ماہانہ بل":"Monthly Bill","ورکر":"Worker","مزدور":"Worker","ورکرز":"Workers","مزدوری":"Labour",
+ "بلنگ":"Billing","ماہانہ بل":"Monthly Bill","رجسٹرڈ ماہانہ بل":"Registered Monthly Bills","ایپ اکاؤنٹ والے گاہکوں کے بل":"Bills for customers with app accounts","ورکر":"Worker","مزدور":"Worker","ورکرز":"Workers","مزدوری":"Labour",
  "اخراجات":"Expenses","خرچ":"Expense","آمدن":"Income","مالی رپورٹ":"Financial Reports","منافع اور نقصان":"Profit & Loss",
  "منافع و نقصان":"Profit & Loss","مالک کی نکاسی":"Owner Withdrawals","روزانہ کلوزنگ":"Daily Cash Closing","مہینہ بند":"Close Month",
  "شکایات":"Complaints","کسٹمر شکایات":"Customer Complaints","آڈٹ":"Audit Log","ترتیبات":"Settings","ترتیبات / کنٹرول سینٹر":"Settings & Control Center","ایپ کی ترتیبات":"App Settings","کاروباری قیمتیں، مقررہ اصول اور رسائی کی معلومات ایک جگہ۔ یہاں صرف وہی اختیارات دکھائے گئے ہیں جنہیں محفوظ طریقے سے تبدیل کیا جا سکتا ہے۔":"Business prices, fixed rules and access information in one place. Only safely configurable options are shown here.","مصنوعات اور قیمتیں":"Products & Prices","قیمت تبدیل کرنے کے بعد تصدیق ہوگی اور تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔":"Price changes require confirmation and are recorded in the audit log.","مقررہ کاروباری اصول":"Fixed Business Rules","یہ اصول اس صفحے سے تبدیل نہیں کیے جا سکتے، تاکہ غیر ارادی تبدیلی سے حساب متاثر نہ ہو۔":"These rules cannot be changed here, preventing unintended changes to business calculations.","ایڈمن اکاؤنٹس":"Admin Accounts","ورکرز اور رسائی":"Workers & Access","فعال":"Active","غیر فعال":"Inactive","پروڈکٹس":"Products","فعال ورکرز":"Active Workers","مقررہ رسائی":"Assigned access","نئی انٹری کے لیے":"For new entries","فعال پروڈکٹس":"Active products","ایڈمن رول یا اکاؤنٹ کی اجازت اس اسکرین سے تبدیل نہیں ہوتی۔":"Admin roles and account permissions cannot be changed from this screen.","فعال ورکرز: ":"Active workers: ","مالک کے طور پر نشان زد: ":"Marked as owner: ","حفاظتی اصول: کاروباری ریکارڈ، پرانی انٹریاں اور ایڈمن اجازتیں اس صفحے سے تبدیل نہیں ہوتیں۔ قیمت کی ہر تبدیلی کی تصدیق ضروری ہے۔":"Safety: Business records, historical entries and admin permissions cannot be changed here. Every price change requires confirmation.",
