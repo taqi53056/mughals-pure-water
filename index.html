@@ -2827,7 +2827,7 @@ function startCopilotLiveMicrophone(session){
 function isCopilotLiveBusinessQuery(value){
  const text=String(value||"").toLowerCase();
  if(/\b(how to|how do i|how can i|explain how|what is the process)\b|کیسے|کس طرح|طریقہ|سمجھائیں/.test(text))return false;
- return /\b(sale|sales|sell|sold|counter|stock|inventory|customer|account|balance|due|outstanding|worker|salary|wage|monthly|profit|expense|income|purchase|delivery|production|tanker|tank|withdrawal|withdrawn|supplier|statement|history|cash closing|raw material)\b|19l|500ml|1\.5l|6l|سیل|فروخت|کاؤنٹر|اسٹاک|گاہک|کسٹمر|کھاتہ|بیلنس|بقایا|واجبات|ورکر|مزدوری|ماہانہ|منافع|اخراجات|آمدن|خریداری|ڈلیوری|پروڈکشن|ٹینکر|ٹنکی|نکاسی|سپلائر|وصولی|خام مال|تیار مال|پیداوار|نقدی|کیش/.test(text);
+ return /\b(sale|sales|sell|sold|counter|stock|inventory|customer|account|balance|due|outstanding|worker|salary|wage|month|monthly|report|profit|earnings|earned|revenue|expense|income|purchase|delivery|production|tanker|tank|withdrawal|withdrawn|supplier|statement|history|collection|receipt|store|shop|cash closing|closing cash|raw material)\b|19l|500ml|1\.5l|6l|سیل|فروخت|کاؤنٹر|اسٹاک|گاہک|کسٹمر|کھاتہ|بیلنس|بقایا|واجبات|ورکر|مزدوری|مہینہ|ماہانہ|رپورٹ|منافع|آمدنی|اخراجات|آمدن|خریداری|ڈلیوری|پروڈکشن|ٹینکر|ٹنکی|نکاسی|سپلائر|وصولی|جمع|رسید|دکان|اسٹور|خام مال|تیار مال|پیداوار|نقدی|کیش/.test(text);
 }
 function speakCopilotLiveBusinessText(value,session){
  const text=String(value||"").trim().slice(0,900);
