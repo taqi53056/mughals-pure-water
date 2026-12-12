@@ -2338,7 +2338,7 @@ function copilotSpeak(text){
  try{
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(String(text).slice(0,900));
-  utterance.lang=/[\\u0600-\\u06FF]/.test(text)?"ur-PK":"en-US";
+  utterance.lang=/[\u0600-\u06FF]/.test(text)?"ur-PK":"en-US";
   utterance.rate=0.94;
   window.speechSynthesis.speak(utterance);
  }catch(error){console.warn("Copilot speech output unavailable.",error);}
