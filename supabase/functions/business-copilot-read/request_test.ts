@@ -101,11 +101,11 @@ Deno.test("validates conversation history shape and size", async () => {
 
 Deno.test("routes general conversation to Gemini only when a server key is configured", async () => {
   const mock = mockSupabase();
-  let providerRequest: Request | null = null;
+  const captured: { request?: Request } = {};
   const fetcher: typeof fetch = async (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
     if (url.includes("generativelanguage.googleapis.com")) {
-      providerRequest = new Request(url, init);
+      captured.request = new Request(url, init);
       return jsonResponse({
         candidates: [{ content: { parts: [{ text: "وعلیکم السلام، میں حاضر ہوں۔" }] } }],
       });
@@ -123,8 +123,8 @@ Deno.test("routes general conversation to Gemini only when a server key is confi
   const body = await response.json();
   assert(response.status === 200 && body.intent === "general_chat", "General conversation must return a chat answer");
   assert(body.message === "وعلیکم السلام، میں حاضر ہوں۔", "Provider text must be returned");
-  assert(providerRequest?.headers.get("x-goog-api-key") === "server-only-test-key", "API key must be sent only server-side");
-  const requestBody = await providerRequest!.json();
+  assert(captured.request?.headers.get("x-goog-api-key") === "server-only-test-key", "API key must be sent only server-side");
+  const requestBody = await captured.request!.json();
   assert(requestBody.contents.length === 3, "Prior turns and current question must reach the model in order");
   assert(requestBody.contents[0].role === "user" && requestBody.contents[1].role === "model", "Conversation roles must be preserved");
   assert(!JSON.stringify(requestBody).includes("stockRows"), "Business report data must not be sent to Gemini");
@@ -239,7 +239,7 @@ Deno.test("rejects non-JSON request content", async () => {
 Deno.test("enforces the byte limit on streamed request bodies", async () => {
   const mock = mockSupabase();
   const response = await handleCopilotRequest(
-    makeRequest({ text: "x".repeat(5000) }),
+    makeRequest({ text: "x".repeat(17000) }),
     mock.fetcher,
     ENV,
   );
