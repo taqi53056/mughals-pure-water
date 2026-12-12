@@ -1621,6 +1621,28 @@ try {
       failures.push("Task-first sale and collection hubs must route to existing entry forms without duplicate paths");
     }
 
+    const adminToolbar = await page.evaluate(() => {
+      const added = ["admin-view","admin-workspace"];
+      added.forEach(name => document.body.classList.add(name));
+      try {
+        const headerVisible = getComputedStyle(document.querySelector(".brand-header")).display !== "none";
+        const controls = ["adminSearchButton","adminNotificationsButton","adminAccountButton"]
+          .every(id => !!document.getElementById(id));
+        renderAdminSignupNotice([], 3);
+        const badgeShowsPending = document.getElementById("adminNotificationsBadge")?.textContent === "3" &&
+          !document.getElementById("adminNotificationsBadge")?.hidden;
+        renderAdminSignupNotice([], 0);
+        const badgeClears = !!document.getElementById("adminNotificationsBadge")?.hidden;
+        return {headerVisible,controls,badgeShowsPending,badgeClears};
+      } finally {
+        added.forEach(name => document.body.classList.remove(name));
+      }
+    });
+    if (!adminToolbar.headerVisible || !adminToolbar.controls ||
+        !adminToolbar.badgeShowsPending || !adminToolbar.badgeClears) {
+      failures.push("Persistent admin toolbar and real pending-registration notification badge failed");
+    }
+
     const copilotUi = await page.evaluate(async () => {
       const originalDb = window.db;
       const originalUser = user;
