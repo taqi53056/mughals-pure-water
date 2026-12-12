@@ -50,7 +50,7 @@ export function resolveEntityBalanceIntent(text: string): EntityBalanceIntent | 
 export function extractEntityLookupName(text: string, intent: EntityBalanceIntent): string {
   let value = text;
   const common = "what|is|the|of|for|please|show|tell|me|how|much|current|registered|unregistered|monthly|customer|account|balance|due|outstanding|ledger|worker|staff|labor|labour|wage|salary|store|shop|credit|udhar|batao|btao|bataye|kitna|kitni|hai|ka|ki|ke|hisab|khata|baqaya|wusooli|wasooli";
-  value = value.replace(new RegExp(`\\b(${common})\\b`, "gi"), " ");
+  value = value.replace(new RegExp(`\b(${common})\b`, "gi"), " ");
   value = value.replace(/گاہک|کسٹمر|رجسٹرڈ|غیر رجسٹرڈ|ماہانہ|اکاؤنٹ|کھاتہ|بیلنس|بقایا|واجبات|حساب|وصولی|ورکر|مزدور|مزدوری|اجرت|تنخواہ|دکان|اسٹور|ادھار|کریڈٹ|بتائیں|بتاؤ|بتا|کتنا|کتنی|ہے|کا|کی|کے|مجھے|ذرا|دکھائیں|دکھاؤ|کیا/g, " ");
   if (intent === "store_credit_balance") value = value.replace(/business|mpw/g, " ");
   return value.replace(/[؟?!،,؛;۔:]/g, " ").replace(/\s+/g, " ").trim();
@@ -69,9 +69,9 @@ export type DailyRecordIntent =
   | "owner_withdrawals";
 
 export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null {
-  if (/\\b(tank balance|water tank balance|how much water in tank)\\b/.test(text) ||
+  if (/\b(tank balance|water tank balance|how much water in tank)\b/.test(text) ||
       /(ٹنکی کا بیلنس|ٹنکی میں کتنا پانی|دکان والی ٹنکی|پروڈکشن والی ٹنکی|پانی کی ٹنکی کا حساب)/.test(text)) return "tank_balance";
-  if (/\\b(owner withdrawals?|withdrawal history|who withdrew)\\b/.test(text) ||
+  if (/\b(owner withdrawals?|withdrawal history|who withdrew)\b/.test(text) ||
       /(مالک کی نکاسی|مالکان کی نکاسی|نکاسی کی ہسٹری|کس نے کتنی رقم نکالی|رقم کس نے نکالی)/.test(text)) return "owner_withdrawals";
 
   if (/\b(product sales?|packaged sales?|bottled product sales?)\b/.test(text) ||
