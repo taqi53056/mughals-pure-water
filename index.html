@@ -2989,6 +2989,7 @@ function renderCopilotDailyRecords(report){
  const dateLabel=report?.date?' — '+esc(report.date):"";
  return '<div class="copilot-report"><h3>'+esc(report?.title||"کاروباری ریکارڈ")+dateLabel+'</h3>'+
   '<p class="muted">ڈیٹابیس کے اصل ریکارڈ؛ کل اندراجات: '+Number(report?.record_count||0)+'</p>'+
+  (report?.note?'<p class="muted">'+esc(report.note)+'</p>':"")+
   (report?.truncated?'<p class="warning">صرف حالیہ 50 تک اندراجات دکھائے گئے ہیں؛ مکمل ہسٹری کے لیے متعلقہ کھاتہ ماڈیول کھولیں۔</p>':"")+
   (report?.summary?'<div class="copilot-report-grid">'+copilotMetric(String(report.summary.total_label||"مجموعی نکاسی"),"Rs "+Number(report.summary.total||0).toLocaleString("en-PK"))+
    (Array.isArray(report.summary.by_recipient)?report.summary.by_recipient.map(r=>copilotMetric(String(r.name||"وصول کنندہ"),"Rs "+Number(r.amount||0).toLocaleString("en-PK"))).join(""):"")+
