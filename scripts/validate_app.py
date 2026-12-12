@@ -123,6 +123,13 @@ except Exception as exc:
 
 if not any(icon.get("src") == "./logo.svg" for icon in manifest_data.get("icons", [])):
     fail("PWA manifest does not use the unified MPW logo")
+icons_by_size = {(icon.get("sizes"), icon.get("type")): icon for icon in manifest_data.get("icons", [])}
+for size, filename in (("192x192", "icon-192.png"), ("512x512", "icon-512.png")):
+    icon = icons_by_size.get((size, "image/png"))
+    if not icon or icon.get("src") != "./" + filename or not (ROOT / filename).is_file():
+        fail("PWA manifest is missing the standard " + size + " PNG icon")
+if not all(name in SW.read_text(encoding="utf-8") for name in ("icon-192.png", "icon-512.png")):
+    fail("Service Worker does not precache both standard PWA icons")
 if 'src="./logo.svg"' not in source or 'icon: "./logo.svg"' not in SW.read_text(encoding="utf-8"):
     fail("App header or push notification does not use the unified MPW logo")
 if "CREATE UNIQUE INDEX IF NOT EXISTS customer_19l_deliveries_customer_date_uidx" not in DELIVERY_MIGRATION.read_text(encoding="utf-8"):

@@ -1,5 +1,5 @@
-const CACHE_NAME = "mughals-pure-water-v2026-executive-revenue-margin";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./logo.svg"];
+const CACHE_NAME = "mughals-pure-water-v2026-ai-chat-polish-pwa";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png"];
 const APP_SHELL_PATHS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).pathname));
 
 self.addEventListener("install", event => {
