@@ -94,7 +94,9 @@ begin
   end;
 
   if v_unit is null
+     or v_record_type is null
      or v_record_type not in ('purchase','free_claim')
+     or v_payment is null
      or v_date is null
      or v_date > (now() at time zone 'Asia/Karachi')::date
      or v_quantity is null or v_quantity <= 0
