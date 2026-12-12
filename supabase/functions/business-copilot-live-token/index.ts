@@ -213,4 +213,4 @@ export async function handleLiveTokenRequest(
   }, origin);
 }
 
-Deno.serve((req: Request) => handleLiveTokenRequest(req));
+if (import.meta.main) Deno.serve((req: Request) => handleLiveTokenRequest(req));
