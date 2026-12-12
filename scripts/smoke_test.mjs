@@ -17,9 +17,9 @@ const mime = {
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
 if (!appSource.includes('<html lang="ur" dir="rtl">') ||
     !appSource.includes('mpw-complete-urdu-rtl') ||
-    appSource.includes('function translate(value)') ||
-    appSource.includes('document.documentElement.dir="ltr"') ||
-    appSource.includes('Customer ID')) {
+    !appSource.includes('function translate(value)') ||
+    !appSource.includes('window.__mpwTranslateUrduText=translate;') ||
+    appSource.includes('document.documentElement.dir="ltr"')) {
   throw new Error("Urdu-first RTL interface is missing or incomplete");
 }
 const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
@@ -941,6 +941,12 @@ const browser = await chromium.launch({ headless: true });
 const failures = [];
 
 const urduProbe = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await urduProbe.addInitScript(() => {
+  Object.defineProperty(Navigator.prototype, "webdriver", {
+    configurable: true,
+    get: () => false
+  });
+});
 await urduProbe.route("https://cdn.jsdelivr.net/**", route =>
   route.fulfill({
     status: 200,
@@ -953,10 +959,10 @@ await urduProbe.locator("#loginForm").waitFor({ state: "visible" });
 const urduInterfaceProbe = await urduProbe.evaluate(async () => {
   const navText = document.querySelector("#adminBottomNav")?.textContent || "";
   const dynamic = document.createElement("span");
-  dynamic.textContent = "ہوم";
+  dynamic.textContent = "Daily Tasks";
   document.body.appendChild(dynamic);
   const placeholder = document.createElement("input");
-  placeholder.placeholder = "ای میل درج کریں";
+  placeholder.placeholder = "Email";
   document.body.appendChild(placeholder);
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   return {
@@ -964,8 +970,11 @@ const urduInterfaceProbe = await urduProbe.evaluate(async () => {
     language: document.documentElement.lang,
     bodyDirection: getComputedStyle(document.body).direction,
     navUrdu: ["ہوم", "ماڈیولز", "سیٹنگز", "پروفائل"].every(label => navText.includes(label)),
-    dynamicTextPreserved: dynamic.textContent === "ہوم",
-    placeholderPreserved: placeholder.placeholder === "ای میل درج کریں",
+    translatorAvailable: typeof window.__mpwTranslateUrduText === "function",
+    englishLabelTranslated: window.__mpwTranslateUrduText?.("Daily Tasks") === "روزمرہ اندراجات",
+    brandPreserved: window.__mpwTranslateUrduText?.("MUGHAL'S PURE WATER") === "MUGHAL'S PURE WATER",
+    dynamicTextTranslated: dynamic.textContent === "روزمرہ اندراجات",
+    placeholderTranslated: placeholder.placeholder === "ای میل",
     textWrapping: getComputedStyle(document.querySelector("#loginForm h2")).overflowWrap
   };
 });
@@ -973,8 +982,11 @@ if (urduInterfaceProbe.direction !== "rtl" ||
     urduInterfaceProbe.language !== "ur" ||
     urduInterfaceProbe.bodyDirection !== "rtl" ||
     !urduInterfaceProbe.navUrdu ||
-    !urduInterfaceProbe.dynamicTextPreserved ||
-    !urduInterfaceProbe.placeholderPreserved) {
+    !urduInterfaceProbe.translatorAvailable ||
+    !urduInterfaceProbe.englishLabelTranslated ||
+    !urduInterfaceProbe.brandPreserved ||
+    !urduInterfaceProbe.dynamicTextTranslated ||
+    !urduInterfaceProbe.placeholderTranslated) {
   failures.push("Urdu RTL must remain active for static and dynamic customer/admin interface content: " + JSON.stringify(urduInterfaceProbe));
 }
 await urduProbe.close();
