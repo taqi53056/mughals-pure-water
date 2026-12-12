@@ -25,7 +25,7 @@ const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migra
 const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"), "utf8");
 const sixLitrePriceFlexMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261212100000_allow_admin_entered_6l_sale_prices.sql"), "utf8");
 const sixLitrePriceFlexMigrationLower = sixLitrePriceFlexMigrationSource.toLowerCase();
-for (const required of ["create or replace function private.enforce_product_sale_minimum_price()", "create or replace function public.enforce_product_sale_price_floor()", "create or replace function private.record_product_sale_for_store(", "new.unit_price <= 0", "new.unit_price<280", "security definer"]) {
+for (const required of ["create or replace function private.enforce_product_sale_minimum_price()", "create or replace function public.enforce_product_sale_price_floor()", "create or replace function private.record_product_sale_for_store(", "new.unit_price<=0", "new.unit_price<280", "security definer"]) {
   if (!sixLitrePriceFlexMigrationLower.includes(required)) throw new Error("6L flexible-price migration is incomplete: " + required);
 }
 if (/new\\.unit_price\\s*<\\s*55|current_setting\\(\x27mpw\\.special_6l_price_reason\x27/i.test(sixLitrePriceFlexMigrationSource)) {
