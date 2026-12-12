@@ -323,8 +323,12 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     const materialType = typeof extracted.material_type === "string" && materialTypes.includes(extracted.material_type)
       ? extracted.material_type : null;
     const recordType = extracted.record_type === "free_claim" ? "free_claim" : "purchase";
-    const purchaseDate = typeof extracted.purchase_date === "string" &&
+    const purchaseDateCandidate = typeof extracted.purchase_date === "string" &&
       /^\d{4}-\d{2}-\d{2}$/.test(extracted.purchase_date) ? extracted.purchase_date : null;
+    const parsedPurchaseDate = purchaseDateCandidate ? new Date(`${purchaseDateCandidate}T00:00:00Z`) : null;
+    const purchaseDate = parsedPurchaseDate && !Number.isNaN(parsedPurchaseDate.getTime()) &&
+      parsedPurchaseDate.toISOString().slice(0,10) === purchaseDateCandidate && purchaseDateCandidate! <= currentDate
+      ? purchaseDateCandidate : null;
     const quantity = typeof extracted.quantity === "number" && Number.isFinite(extracted.quantity) ? extracted.quantity : null;
     const totalAmount = recordType === "free_claim" ? 0 :
       (typeof extracted.total_amount === "number" && Number.isFinite(extracted.total_amount) ? extracted.total_amount : null);
@@ -342,6 +346,8 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     }
     if (totalAmount === null || (recordType === "purchase" && totalAmount <= 0)) missing.push("کل ادا شدہ رقم");
     if (!paymentMethod) missing.push("ادائیگی کا طریقہ");
+    if (typeof extracted.supplier === "string" && extracted.supplier.length > 120) missing.push("مختصر سپلائر نام (120 حروف تک)");
+    if (typeof extracted.details === "string" && extracted.details.length > 300) missing.push("مختصر تفصیل (300 حروف تک)");
     if (missing.length) {
       return jsonResponse(200, {
         status: "needs_clarification",
@@ -358,9 +364,9 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       quantity,
       unit: units[materialType!],
       total_amount: totalAmount,
-      supplier: typeof extracted.supplier === "string" ? extracted.supplier.trim().slice(0,120) || null : null,
+      supplier: typeof extracted.supplier === "string" ? extracted.supplier.trim() || null : null,
       payment_method: paymentMethod,
-      details: typeof extracted.details === "string" ? extracted.details.trim().slice(0,300) || null : null,
+      details: typeof extracted.details === "string" ? extracted.details.trim() || null : null,
     };
     const { data: draft, error: draftError } = await userClient.rpc("prepare_copilot_raw_material_purchase", {
       p_purchase: purchasePayload,
