@@ -2860,7 +2860,7 @@ async function toggleCopilotLiveVoice(){
    startCopilotLiveMicrophone(session);
   }
   if(button){button.textContent="◉";button.disabled=false;}
-  setCopilotLiveStatus("کنکشن مکمل ہو رہا ہے…");
+  if(!copilotLiveReady)setCopilotLiveStatus("کنکشن مکمل ہو رہا ہے…");
  }catch(error){
   if(request!==copilotLiveStartRequest)return;
   const code=error?.message||"";
