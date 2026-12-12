@@ -972,6 +972,13 @@ const urduInterfaceProbe = await urduProbe.evaluate(async () => {
     navUrdu: ["ہوم", "ماڈیولز", "سیٹنگز", "پروفائل"].every(label => navText.includes(label)),
     translatorAvailable: typeof window.__mpwTranslateUrduText === "function",
     englishLabelTranslated: window.__mpwTranslateUrduText?.("Daily Tasks") === "روزمرہ اندراجات",
+    aiLabelTranslated: window.__mpwTranslateUrduText?.("AI Assistant") === "ذہین معاون",
+    currencyTranslated: window.__mpwTranslateUrduText?.("Rs. 100") === "روپے 100",
+    voiceBrowserTranslated: window.__mpwTranslateUrduText?.("Android Chrome") === "اینڈرائیڈ کروم",
+    pinTranslated: window.__mpwTranslateUrduText?.("PIN") === "خفیہ نمبر",
+    idTranslated: window.__mpwTranslateUrduText?.("ID") === "شناختی نمبر",
+    smsTranslated: window.__mpwTranslateUrduText?.("SMS") === "متنی پیغام",
+    otpTranslated: window.__mpwTranslateUrduText?.("OTP") === "تصدیقی کوڈ",
     brandPreserved: window.__mpwTranslateUrduText?.("MUGHAL'S PURE WATER") === "MUGHAL'S PURE WATER",
     dynamicTextTranslated: dynamic.textContent === "روزمرہ اندراجات",
     placeholderTranslated: placeholder.placeholder === "ای میل",
@@ -984,6 +991,13 @@ if (urduInterfaceProbe.direction !== "rtl" ||
     !urduInterfaceProbe.navUrdu ||
     !urduInterfaceProbe.translatorAvailable ||
     !urduInterfaceProbe.englishLabelTranslated ||
+    !urduInterfaceProbe.aiLabelTranslated ||
+    !urduInterfaceProbe.currencyTranslated ||
+    !urduInterfaceProbe.voiceBrowserTranslated ||
+    !urduInterfaceProbe.pinTranslated ||
+    !urduInterfaceProbe.idTranslated ||
+    !urduInterfaceProbe.smsTranslated ||
+    !urduInterfaceProbe.otpTranslated ||
     !urduInterfaceProbe.brandPreserved ||
     !urduInterfaceProbe.dynamicTextTranslated ||
     !urduInterfaceProbe.placeholderTranslated) {
@@ -2641,7 +2655,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         if (text && /[\u0600-\u06FF]/u.test(text) && node.parentElement?.getClientRects().length) remainingUrdu.push(text.slice(0, 300));
       }
       const visibleEnglishLabels = [];
-      const allowedLatin = /MUGHAL'S PURE WATER|19L|500ml|1\.5L|6L|Rs\.?|PKR|AI|ID|PIN|SMS|API|PWA|PDF|QR|OTP|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
+      const allowedLatin = /MUGHAL'S PURE WATER|19L|500ml|1\.5L|6L|API|PWA|PDF|QR|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
       const inspectEnglish = (value, source) => {
         const stripped = String(value || "").replace(allowedLatin, " ").replace(/[0-9.,:/#()%+_-]+/gu, " ").trim();
         if (/\b[A-Za-z]{2,}\b/u.test(stripped)) visibleEnglishLabels.push({ source, text: String(value).trim().slice(0, 180) });
@@ -2770,7 +2784,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
             if (value && /[\u0600-\u06FF]/u.test(value) && node.parentElement?.getClientRects().length) remainingUrdu.push(value.slice(0, 220));
           }
           const visibleEnglishLabels = [];
-          const allowedLatin = /MUGHAL'S PURE WATER|19L|500ml|1\.5L|6L|Rs\.?|PKR|AI|ID|PIN|SMS|API|PWA|PDF|QR|OTP|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
+          const allowedLatin = /MUGHAL'S PURE WATER|19L|500ml|1\.5L|6L|API|PWA|PDF|QR|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
           const inspectEnglish = (value, source) => {
             const stripped = String(value || "").replace(allowedLatin, " ").replace(/[0-9.,:/#()%+_-]+/gu, " ").trim();
             if (/\b[A-Za-z]{2,}\b/u.test(stripped)) visibleEnglishLabels.push({ source, text: String(value).trim().slice(0, 180) });
