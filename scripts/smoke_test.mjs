@@ -1696,8 +1696,8 @@ try {
           functions: {
             invoke: async (name, options) => {
               calls.push({ type: "function", name, text: options?.body?.text || "", history: options?.body?.history || [] });
-              if (options?.body?.text === "عام گفتگو ٹیسٹ") {
-                return { data: { status: "answer", intent: "general_chat", message: "میں آپ کی بات سمجھ گیا ہوں۔" }, error: null };
+              if (String(options?.body?.text || "").startsWith("عام گفتگو")) {
+                return { data: { status: "answer", intent: "general_chat", message: options.body.text === "عام گفتگو ٹیسٹ" ? "میں آپ کی بات سمجھ گیا ہوں۔" : "پچھلی گفتگو بھی یاد ہے۔" }, error: null };
               }
               if (options?.body?.text === "open 19l delivery") {
                 return { data: { status: "navigate", module: "delivery", title: "19L ڈلیوری" }, error: null };
@@ -1760,9 +1760,14 @@ try {
           Boolean(document.querySelector(".copilot-composer textarea") && document.querySelector(".copilot-composer .copilot-send-button"));
         await askBusinessCopilot("عام گفتگو ٹیسٹ");
         const generalChatText = document.querySelector("#copilotAnswer")?.textContent || "";
-        const generalChatCall = calls.filter(call => call.type === "function").find(call => call.text === "عام گفتگو ٹیسٹ");
-        const generalChatRendered = generalChatText.includes("میں آپ کی بات سمجھ گیا ہوں۔");
-        const generalChatHistorySaved = Array.isArray(generalChatCall?.history) && generalChatCall.history.length === 0;
+        const generalChatCalls = calls.filter(call => call.type === "function" && String(call.text).startsWith("عام گفتگو"));
+        await askBusinessCopilot("عام گفتگو دوسرا سوال");
+        const generalChatHistorySaved = generalChatCalls.length === 1 && generalChatCalls[0].history.length === 0 &&
+          generalChatCalls[0].text === "عام گفتگو ٹیسٹ" &&
+          calls.find(call => call.type === "function" && call.text === "عام گفتگو دوسرا سوال")?.history?.length === 2 &&
+          calls.find(call => call.type === "function" && call.text === "عام گفتگو دوسرا سوال")?.history?.[1]?.role === "model";
+        const generalChatRendered = generalChatText.includes("میں آپ کی بات سمجھ گیا ہوں۔") &&
+          (document.querySelector("#copilotAnswer")?.textContent || "").includes("پچھلی گفتگو بھی یاد ہے۔");
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
         const stockText = document.querySelector("#copilotAnswer")?.textContent || "";
         await askBusinessCopilot("اس مہینے کا منافع");
