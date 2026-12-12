@@ -231,5 +231,4 @@ BEGIN
   v_count := v_count + private.generate_unregistered_monthly_bills(v_month);
   RETURN v_count;
 END;
-$function$
-
+$function$;
