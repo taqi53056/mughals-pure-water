@@ -6,6 +6,8 @@ import {
   resolveRequestedDate,
   resolveRequestedMonth,
   resolveDailyRecordIntent,
+  resolveEntityBalanceIntent,
+  extractEntityLookupName,
 } from "./intent.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -130,4 +132,22 @@ Deno.test("resolves today and yesterday in Karachi time", () => {
   assert(resolveRequestedDate(normalizeText("today sales"), now) === "2026-12-14", "Today must use Karachi date");
   assert(resolveRequestedDate(normalizeText("yesterday sales"), now) === "2026-12-13", "Yesterday must use Karachi date");
   assert(resolveRequestedDate(normalizeText("آج کی سیل"), now) === "2026-12-14", "Urdu today must resolve");
+});
+
+Deno.test("recognizes customer, worker, and store balance lookups", () => {
+  const customer = normalizeText("registered customer Muhammad Taqi Mughal ka balance");
+  const worker = normalizeText("worker Ahmed Raza ka hisab");
+  const store = normalizeText("store Al Madina credit balance");
+  assert(resolveEntityBalanceIntent(customer) === "customer_balance", "Customer balance intent missing");
+  assert(resolveEntityBalanceIntent(worker) === "worker_balance", "Worker balance intent missing");
+  assert(resolveEntityBalanceIntent(store) === "store_credit_balance", "Store credit intent missing");
+  assert(extractEntityLookupName(customer, "customer_balance") === "muhammad taqi mughal", "Customer name extraction failed");
+  assert(extractEntityLookupName(worker, "worker_balance") === "ahmed raza", "Worker name extraction failed");
+  assert(extractEntityLookupName(store, "store_credit_balance") === "al madina", "Store name extraction failed");
+});
+
+Deno.test("asks for a name when a balance lookup is generic", () => {
+  const text = normalizeText("customer balance batao");
+  assert(resolveEntityBalanceIntent(text) === "customer_balance", "Generic customer balance should be recognized");
+  assert(extractEntityLookupName(text, "customer_balance") === "", "Generic request must not fabricate a name");
 });
