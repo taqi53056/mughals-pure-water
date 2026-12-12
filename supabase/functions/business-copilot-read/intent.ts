@@ -39,13 +39,13 @@ export function normalizeText(value: string): string {
 }
 
 export function isRawMaterialPurchaseCommand(text: string): boolean {
-  const hasMaterial = /\b(raw material|bottle|cap|carton|tape|sticker)\b/.test(text) ||
+  const hasMaterial = /\\b(raw material|bottle|cap|carton|tape|sticker|botal|dhakkan|kacha maal)\\b/.test(text) ||
     /(خام مال|بوتل|ڈھکن|کارٹن|ٹیپ|اسٹیکر)/.test(text);
-  const hasPurchase = /\b(purchase|purchased|buy|bought)\b/.test(text) ||
+  const hasPurchase = /\\b(purchase|purchased|buy|bought|khareedari|khareed|kharidi)\\b/.test(text) ||
     /(خریداری|خرید|خریدا)/.test(text);
-  const hasAction = /\b(add|record|save|enter|log)\b/.test(text) ||
+  const hasAction = /\\b(add|record|save|enter|log|darj karo|darj kar do|likh do|kar do|shamil karo)\\b/.test(text) ||
     /(درج کرو|درج کریں|محفوظ کرو|محفوظ کریں|اندراج کرو|اندراج کریں|لکھ دو|شامل کرو)/.test(text);
-  const isHowTo = /\b(how to|how do i|how can i)\b/.test(text) ||
+  const isHowTo = /\\b(how to|how do i|how can i|kaise|kis tarah|tareeqa|samjhao|bataye)\\b/.test(text) ||
     /(کیسے|کس طرح|طریقہ|سمجھائیں|بتائیں)/.test(text);
   return hasMaterial && hasPurchase && hasAction && !isHowTo;
 }
