@@ -1049,6 +1049,14 @@ body.admin-view #adminBottomNav{display:grid}
 }
 @media(prefers-reduced-motion:reduce){#adminBottomNav button,.mpw-home-actions button{transition:none!important}}
 
+/* Clear task-choice cards for the two ambiguous daily workflows. */
+.mpw-route-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
+.mpw-route-card{min-width:0;padding:17px;border:1px solid #e4e8df;border-radius:16px;background:linear-gradient(145deg,#fff,#faf9f5);box-shadow:0 5px 16px rgba(20,20,20,.045)}
+.mpw-route-card .mpw-route-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:10px;border:1px solid #e3d5b5;border-radius:13px;background:#f7f2e6;font-size:21px}
+.mpw-route-card h3{margin:0 0 6px;color:#1c3027;font-size:16px}
+.mpw-route-card p{min-height:48px;margin:0 0 12px;color:#69746d;font-size:13px;line-height:1.8}
+.mpw-route-card button{width:100%!important;min-height:48px;margin:0!important;white-space:normal}
+@media(max-width:520px){.mpw-route-hub{grid-template-columns:1fr;gap:9px}.mpw-route-card{padding:14px}.mpw-route-card p{min-height:0}}
 /* Navigation correctness: Home is the right-most mobile tab in the RTL app. */
 #adminBottomNav{direction:rtl!important}
 #adminBottomNav button{direction:rtl!important}
@@ -1304,8 +1312,8 @@ body.customer-portal #adminBottomNav{display:none!important}
 <div id="dashboard" class="card">
  <div class="mpw-home-actions" aria-label="فوری کام">
  <button type="button" onclick="openModule('delivery')"><span>🚚</span>ڈلیوری</button>
- <button type="button" onclick="openModule('sales')"><span>🧾</span>سیل</button>
- <button type="button" onclick="openModule('customers')"><span>👤</span>گاہک</button>
+ <button type="button" onclick="openModule('saleEntry')"><span>🧾</span>نئی فروخت</button>
+ <button type="button" onclick="openModule('collections')"><span>💳</span>وصولی</button>
  <button type="button" onclick="openModule('finished')"><span>📦</span>اسٹاک</button>
 </div>
 
@@ -2373,6 +2381,8 @@ async function openModule(name){
  setAdminView(name==="copilot"?"ai":name==="settings"?"settings":"module");
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
  setTitle("");
+ if(name==="saleEntry")return saleEntryModule();
+ if(name==="collections")return collectionsModule();
  if(name==="customers")return customersModule();
  if(name==="stores")return storesModule();
  if(name==="delivery")return deliveryModule();
@@ -2398,6 +2408,29 @@ async function openModule(name){
  if(name==="monthClose")return monthCloseModule();
  if(name==="dailyCashClose")return dailyCashCloseModule();
  if(name==="copilot")return businessCopilotModule();
+}
+
+
+/* Task-first hubs route to the existing guarded entry forms; they do not create duplicate ledgers. */
+function saleEntryModule(){
+ setTitle("فروخت کا مرکز");
+ $("moduleBody").innerHTML=`
+  <p class="muted">فروخت کی قسم منتخب کریں۔ ہر قسم اپنے اصل ریکارڈ اور موجودہ اسٹاک کنٹرول کے ساتھ محفوظ ہوگی۔</p>
+  <div class="mpw-route-hub">
+   <section class="mpw-route-card"><span class="mpw-route-icon">💧</span><h3>19L کاؤنٹر فروخت</h3><p>دکان کے کاؤنٹر سے 19L پانی کی فوری فروخت درج کریں۔</p><button type="button" onclick="openModule('counterWater')">19L فروخت درج کریں</button></section>
+   <section class="mpw-route-card"><span class="mpw-route-icon">📦</span><h3>پیک شدہ مصنوعات کی فروخت</h3><p>500ml، 1.5L اور 6L مصنوعات کی فروخت درج کریں۔</p><button type="button" onclick="openModule('sales')">مصنوعات کی فروخت درج کریں</button></section>
+  </div>`;
+}
+function collectionsModule(){
+ setTitle("وصولی کا مرکز");
+ $("moduleBody").innerHTML=`
+  <p class="muted">وصولی کی نوعیت منتخب کریں۔ ہر راستہ اسی موجودہ محفوظ فارم کو کھولے گا؛ کوئی دوسرا یا متوازی کھاتہ نہیں بنایا جائے گا۔</p>
+  <div class="mpw-route-hub">
+   <section class="mpw-route-card"><span class="mpw-route-icon">👤</span><h3>رجسٹرڈ ماہانہ گاہک</h3><p>ایپ اکاؤنٹ رکھنے والے گاہک کا بل، بقایا اور ادائیگی درج کریں۔</p><button type="button" onclick="openModule('billing')">رجسٹرڈ گاہک کی وصولی درج کریں</button></section>
+   <section class="mpw-route-card"><span class="mpw-route-icon">📒</span><h3>غیر رجسٹرڈ ماہانہ گاہک</h3><p>ایپ لاگ اِن کے بغیر ماہانہ کھاتے کی وصولی درج کریں۔</p><button type="button" onclick="openModule('monthlyAccounts')">غیر رجسٹرڈ ماہانہ کھاتے کی وصولی درج کریں</button></section>
+   <section class="mpw-route-card"><span class="mpw-route-icon">🚚</span><h3>غیر منسلک ایک وقتی سپلائی</h3><p>کسی ماہانہ کھاتے سے منسلک نہ ہونے والی سپلائی کی وصولی درج کریں۔</p><button type="button" onclick="openModule('unassigned19l')">ایک وقتی سپلائی کی وصولی درج کریں</button></section>
+  </div>
+  <p class="warning">فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔</p>`;
 }
 
 /* دکانوں کا رجسٹر — صرف نقد/فوری فروخت کی شناخت؛ ادھار کی سہولت نہیں */
@@ -6095,7 +6128,7 @@ function showAdminProfile(){
  const dictionary = {
  "روزمرہ اندراجات":"Daily Tasks","اسٹاک":"Stock","مالیاتی ریکارڈ":"Finance","انتظامی کنٹرول":"Management","تمام":"All",
  "ہوم":"Home","ماڈیولز":"Modules","AI معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
- "فوری کام":"Quick Actions","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
+ "فوری کام":"Quick Actions","فروخت کا مرکز":"Sales Centre","وصولی کا مرکز":"Payment Collection","نئی فروخت":"New Sale","وصولی":"Receive Payment","فروخت کی قسم منتخب کریں۔":"Choose the type of sale to record.","فروخت کی نوعیت منتخب کریں۔":"Choose the type of sale to record.","وصولی کی نوعیت منتخب کریں۔":"Choose the type of payment to collect.","19L کاؤنٹر فروخت":"19L Counter Sale","پیک شدہ مصنوعات کی فروخت":"Packaged Product Sale","رجسٹرڈ ماہانہ گاہک":"Registered Monthly Customer","غیر رجسٹرڈ ماہانہ گاہک":"Unregistered Monthly Customer","غیر منسلک ایک وقتی سپلائی":"One-time Unassigned Supply","دکان کے کاؤنٹر سے 19L پانی کی فوری فروخت درج کریں۔":"Record an immediate 19L counter sale.","500ml، 1.5L اور 6L مصنوعات کی فروخت درج کریں۔":"Record sales of 500ml, 1.5L and 6L products.","ایپ اکاؤنٹ رکھنے والے گاہک کا بل، بقایا اور ادائیگی درج کریں۔":"View the bill, balance and payments of a registered customer.","ایپ لاگ اِن کے بغیر ماہانہ کھاتے کی وصولی درج کریں۔":"Record a payment for a monthly account without an app login.","کسی ماہانہ کھاتے سے منسلک نہ ہونے والی سپلائی کی وصولی درج کریں۔":"Record a collection for a one-time supply not linked to a monthly account.","19L فروخت درج کریں":"Record 19L Sale","مصنوعات کی فروخت درج کریں":"Record Product Sale","رجسٹرڈ گاہک کی وصولی درج کریں":"Record Registered Customer Payment","غیر رجسٹرڈ ماہانہ کھاتے کی وصولی درج کریں":"Record Unregistered Monthly Payment","ایک وقتی سپلائی کی وصولی درج کریں":"Record One-time Supply Collection","فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔":"Do not record counter-sale receipts again here; they are recorded with the sale.","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
  "ممکنہ فنکشنز":"Suggested features","انتظامی ماڈیولز کی اقسام":"Module Categories","لاگ آؤٹ":"Log Out","لاگ اِن":"Log In",
  "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
  "ماہانہ غیر رجسٹرڈ کھاتے":"Monthly Accounts","نام، ڈلیوری، وصولی اور بقایا":"Customer, deliveries, payments and balance",
