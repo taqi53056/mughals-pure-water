@@ -2831,15 +2831,16 @@ function isCopilotLiveBusinessQuery(value){
 }
 function speakCopilotLiveBusinessText(value,session){
  const text=String(value||"").trim().slice(0,900);
- if(!text||!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window))return;
+ if(!text||!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){setCopilotLiveStatus("جواب چیٹ میں دکھا دیا گیا ہے۔");return;}
  window.speechSynthesis.cancel();
  const tracks=copilotLiveStream?.getAudioTracks?.()||[];
  tracks.forEach(track=>track.enabled=false);
  const utterance=new SpeechSynthesisUtterance(text);
  utterance.lang=/[\u0600-\u06FF]/.test(text)?"ur-PK":"en-US";
  utterance.rate=0.94;
- const restore=()=>{if(session===copilotLiveSession)tracks.forEach(track=>track.enabled=true);};
+ const restore=()=>{if(session===copilotLiveSession){tracks.forEach(track=>track.enabled=true);setCopilotLiveStatus("مائیکروفون دوبارہ فعال ہے۔");}};
  utterance.onend=restore;utterance.onerror=restore;
+ setCopilotLiveStatus("مصدقہ کاروباری جواب سنایا جا رہا ہے…");
  window.speechSynthesis.speak(utterance);
 }
 function renderCopilotLiveBusinessAnswer(data){
