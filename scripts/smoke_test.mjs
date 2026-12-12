@@ -1588,6 +1588,37 @@ try {
       failures.push("Admin navigation must keep Home at the right edge and show Settings as its own active destination");
     }
 
+    const homeLayout = await page.evaluate(() => {
+      const app = document.querySelector("#app");
+      const panel = document.querySelector("#adminPanel");
+      const originalUser = user, originalCustomer = myCustomer;
+      app.dataset.portal = "admin";
+      app.classList.remove("hidden");
+      panel.classList.remove("hidden");
+      user = {id:"smoke-admin-home"};
+      myCustomer = null;
+      try {
+        showAdminHome();
+        const home = panel.dataset.view === "home" &&
+          document.querySelector("#homeTiles").classList.contains("hidden") &&
+          !document.querySelector("#dashboard").classList.contains("hidden");
+        const dateExists = !!document.querySelector("#homeDate");
+        showAdminModules();
+        const modules = panel.dataset.view === "modules" &&
+          !document.querySelector("#homeTiles").classList.contains("hidden") &&
+          document.querySelector("#dashboard").classList.contains("hidden");
+        return {home,modules,dateExists};
+      } finally {
+        user = originalUser;
+        myCustomer = originalCustomer;
+        app.dataset.portal = "";
+        panel.classList.add("hidden");
+      }
+    });
+    if (!homeLayout.home || !homeLayout.modules || !homeLayout.dateExists) {
+      failures.push("Home must show only the command centre while Modules shows the full catalogue: " + JSON.stringify(homeLayout));
+    }
+
     const taskHubs = await page.evaluate(() => {
       const originalUser = user;
       const originalCustomer = myCustomer;
@@ -1645,6 +1676,31 @@ try {
     if (!adminToolbar.headerVisible || !adminToolbar.controls || !adminToolbar.touchTargets ||
         !adminToolbar.badgeShowsPending || !adminToolbar.badgeClears) {
       failures.push("Persistent admin toolbar and real pending-registration notification badge failed");
+    }
+
+    const complaintWorkflow = await page.evaluate(() => {
+      const body = document.querySelector("#moduleBody");
+      const list = document.createElement("div");
+      list.id = "adminComplaintList";
+      list.innerHTML = '<article data-complaint-status="new"></article><article data-complaint-status="in_progress"></article><article data-complaint-status="resolved"></article>';
+      body.appendChild(list);
+      const toolbar = document.createElement("div");
+      toolbar.className = "mpw-complaint-toolbar";
+      toolbar.innerHTML = '<button data-complaint-filter="all"></button><button data-complaint-filter="new"></button><button data-complaint-filter="in_progress"></button><button data-complaint-filter="resolved"></button>';
+      body.appendChild(toolbar);
+      filterAdminComplaints("new");
+      const newOnly = [...list.children].map(card => !card.hidden);
+      const active = toolbar.querySelector('[data-complaint-filter="new"]')?.getAttribute("aria-pressed");
+      list.remove();toolbar.remove();
+      return {newOnly,active};
+    });
+    if (complaintWorkflow.newOnly.join(",") !== "true,false,false" || complaintWorkflow.active !== "true") {
+      failures.push("Complaint status filters must isolate new, active and resolved cases");
+    }
+    if (!appSource.includes('id="complaintSubmitStatus"') ||
+        !appSource.includes('maxlength="1200"') ||
+        !appSource.includes('async function filterAdminComplaints') && !appSource.includes('function filterAdminComplaints')) {
+      failures.push("Customer complaint intake must be guided, length-bounded and status-filterable");
     }
 
     const copilotUi = await page.evaluate(async () => {
