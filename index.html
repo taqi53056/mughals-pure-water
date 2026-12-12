@@ -2401,6 +2401,7 @@ function closeCopilotDrawer(){
  const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(drawer)drawer.hidden=true;button?.setAttribute("aria-expanded","false");
 }
 function clearCopilotConversation(){
+ stopCopilotLiveVoice();
  copilotConversationVersion++;
  copilotConversation=[];
  const log=$("copilotAnswer");if(log)log.replaceChildren();
@@ -2441,6 +2442,7 @@ async function businessCopilotModule(){
        <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="اپنا سوال لکھیں" placeholder="پیغام لکھیں..." onkeydown="handleCopilotComposerKeydown(event)"></textarea>
        <select id="copilotVoiceLanguage" class="copilot-voice-language" aria-label="آواز کی زبان" title="آواز کی زبان"><option value="ur-PK">اردو</option><option value="en-US">English</option></select>
        <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="Voice input" title="Voice input">🎙</button>
+       <button id="copilotLiveVoiceButton" class="copilot-icon-button" type="button" onclick="toggleCopilotLiveVoice()" aria-label="Live voice conversation" title="براہِ راست آواز میں گفتگو شروع کریں">◉</button>
        <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="Send message" title="Send message">➤</button>
       </div>
       <span id="copilotVoiceStatus" class="copilot-voice-status" role="status" aria-live="polite">مائیک دبائیں اور اپنا سوال بولیں۔</span>
@@ -2511,6 +2513,7 @@ function copilotSpeak(text){
  }catch(error){console.warn("Copilot speech output unavailable.",error);}
 }
 async function startCopilotVoiceInput(){
+ stopCopilotLiveVoice();
  const status=$("copilotVoiceStatus"),input=$("copilotQuestion"),button=$("copilotVoiceButton");
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(copilotRecognition){try{copilotRecognition.stop();}catch(error){}return;}
@@ -2622,6 +2625,251 @@ function renderCopilotMonthly(payload){
  return html;
 }
 
+
+let copilotLiveSession=null;
+let copilotLiveStream=null;
+let copilotLiveAudioContext=null;
+let copilotLiveProcessor=null;
+let copilotLiveSource=null;
+let copilotLiveSilentGain=null;
+let copilotLiveAudioSources=new Set();
+let copilotLivePlaybackTime=0;
+let copilotLiveReady=false;
+let copilotLiveSetupReceived=false;
+let copilotLiveStarting=false;
+let copilotLiveStartRequest=0;
+let copilotLiveUserTranscript="";
+let copilotLiveAssistantTranscript="";
+let copilotLiveTurnHadAudio=false;
+
+function setCopilotLiveStatus(message){
+ const status=$("copilotVoiceStatus");
+ if(status)status.textContent=message;
+}
+function copilotLivePcmBase64(samples,inputRate){
+ const ratio=inputRate/16000;
+ const outputLength=Math.max(1,Math.floor(samples.length/ratio));
+ const pcm=new Int16Array(outputLength);
+ for(let i=0;i<outputLength;i++){
+  const sample=samples[Math.min(samples.length-1,Math.floor(i*ratio))]||0;
+  const clipped=Math.max(-1,Math.min(1,sample));
+  pcm[i]=clipped<0?Math.round(clipped*32768):Math.round(clipped*32767);
+ }
+ const bytes=new Uint8Array(pcm.buffer);
+ let binary="";
+ for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+ return btoa(binary);
+}
+function stopCopilotLivePlayback(){
+ for(const source of copilotLiveAudioSources){
+  try{source.stop();}catch(error){}
+  try{source.disconnect();}catch(error){}
+ }
+ copilotLiveAudioSources.clear();
+ copilotLivePlaybackTime=copilotLiveAudioContext?.currentTime||0;
+}
+function playCopilotLiveAudio(base64){
+ if(!copilotLiveAudioContext||!base64)return;
+ try{
+  const raw=atob(base64);
+  const samples=Math.floor(raw.length/2);
+  if(!samples)return;
+  const buffer=new ArrayBuffer(samples*2);
+  const view=new DataView(buffer);
+  for(let i=0;i<samples;i++)view.setInt16(i*2,raw.charCodeAt(i*2)|(raw.charCodeAt(i*2+1)<<8),true);
+  const pcm=new Int16Array(buffer);
+  const audio=copilotLiveAudioContext.createBuffer(1,samples,24000);
+  const channel=audio.getChannelData(0);
+  for(let i=0;i<samples;i++)channel[i]=pcm[i]/32768;
+  const source=copilotLiveAudioContext.createBufferSource();
+  source.buffer=audio;
+  source.connect(copilotLiveAudioContext.destination);
+  const startAt=Math.max(copilotLiveAudioContext.currentTime,copilotLivePlaybackTime);
+  source.start(startAt);
+  copilotLivePlaybackTime=startAt+audio.duration;
+  copilotLiveAudioSources.add(source);
+  source.onended=()=>{copilotLiveAudioSources.delete(source);try{source.disconnect();}catch(error){}};
+  copilotLiveTurnHadAudio=true;
+ }catch(error){
+  console.warn("Live audio playback failed.",error);
+ }
+}
+function cleanupCopilotLiveVoice(){
+ copilotLiveReady=false;
+ copilotLiveSession=null;
+ stopCopilotLivePlayback();
+ if(copilotLiveProcessor){
+  copilotLiveProcessor.onaudioprocess=null;
+  try{copilotLiveProcessor.disconnect();}catch(error){}
+  copilotLiveProcessor=null;
+ }
+ if(copilotLiveSource){try{copilotLiveSource.disconnect();}catch(error){}copilotLiveSource=null;}
+ if(copilotLiveSilentGain){try{copilotLiveSilentGain.disconnect();}catch(error){}copilotLiveSilentGain=null;}
+ if(copilotLiveStream){
+  copilotLiveStream.getTracks().forEach(track=>{try{track.stop();}catch(error){}});
+  copilotLiveStream=null;
+ }
+ if(copilotLiveAudioContext){
+  const context=copilotLiveAudioContext;copilotLiveAudioContext=null;
+  try{context.close();}catch(error){}
+ }
+ copilotLiveStarting=false;
+ const button=$("copilotLiveVoiceButton");
+ if(button){button.textContent="◉";button.classList.remove("is-listening");button.disabled=false;}
+}
+function stopCopilotLiveVoice(){
+ copilotLiveStartRequest++;
+ const session=copilotLiveSession;
+ copilotLiveSession=null;
+ if(session){try{session.close();}catch(error){}}
+ const wasActive=copilotLiveReady||copilotLiveStarting;
+ cleanupCopilotLiveVoice();
+ if(wasActive)setCopilotLiveStatus("براہِ راست گفتگو بند ہوگئی۔ دوبارہ شروع کرنے کے لیے ◉ دبائیں۔");
+}
+function startCopilotLiveMicrophone(session){
+ if(!copilotLiveAudioContext||!copilotLiveStream||!copilotLiveReady||session!==copilotLiveSession||copilotLiveProcessor)return;
+ try{
+  const context=copilotLiveAudioContext;
+  copilotLiveSource=context.createMediaStreamSource(copilotLiveStream);
+  copilotLiveProcessor=context.createScriptProcessor(4096,1,1);
+  copilotLiveSilentGain=context.createGain();
+  copilotLiveSilentGain.gain.value=0;
+  copilotLiveProcessor.onaudioprocess=(event)=>{
+   if(!copilotLiveReady||copilotLiveSession!==session)return;
+   const samples=event.inputBuffer.getChannelData(0);
+   const data=copilotLivePcmBase64(samples,context.sampleRate);
+   try{
+    session.sendRealtimeInput({audio:{data,mimeType:"audio/pcm;rate=16000"}});
+   }catch(error){
+    console.warn("Live microphone stream stopped.",error);
+    setCopilotLiveStatus("آواز بھیجنے میں مسئلہ آیا؛ گفتگو دوبارہ شروع کریں۔");
+   }
+  };
+  copilotLiveSource.connect(copilotLiveProcessor);
+  copilotLiveProcessor.connect(copilotLiveSilentGain);
+  copilotLiveSilentGain.connect(context.destination);
+  setCopilotLiveStatus("سن رہا ہوں… آپ بات جاری رکھیں۔ جواب آواز میں آئے گا؛ آپ درمیان میں بھی بول سکتے ہیں۔");
+  const button=$("copilotLiveVoiceButton");
+  if(button){button.textContent="■";button.classList.add("is-listening");button.disabled=false;}
+ }catch(error){
+  console.error("Live microphone initialization failed.",error);
+  setCopilotLiveStatus("مائیکروفون شروع نہیں ہو سکا۔ براؤزر کی اجازت چیک کریں۔");
+  stopCopilotLiveVoice();
+ }
+}
+function handleCopilotLiveMessage(message,session){
+ if(session!==copilotLiveSession)return;
+ if(message?.setupComplete){
+  copilotLiveReady=true;
+  startCopilotLiveMicrophone(session);
+  return;
+ }
+ const content=message?.serverContent||message?.server_content;
+ if(!content)return;
+ if(content.interrupted===true)stopCopilotLivePlayback();
+ if(content.inputTranscription?.text)copilotLiveUserTranscript+=content.inputTranscription.text;
+ if(content.outputTranscription?.text)copilotLiveAssistantTranscript+=content.outputTranscription.text;
+ const parts=content.modelTurn?.parts||content.model_turn?.parts||[];
+ for(const part of parts){
+  const inline=part?.inlineData||part?.inline_data;
+  if(inline?.data)playCopilotLiveAudio(inline.data);
+ }
+ if(content.turnComplete===true||content.turn_complete===true){
+  const userText=copilotLiveUserTranscript.trim();
+  const assistantText=copilotLiveAssistantTranscript.trim();
+  if(userText){
+   copilotConversation.push({role:"user",text:userText});
+   appendCopilotMessage("user",userText);
+  }
+  if(assistantText){
+   copilotConversation.push({role:"model",text:assistantText});
+   appendCopilotMessage("assistant",assistantText);
+  }else if(copilotLiveTurnHadAudio){
+   appendCopilotMessage("assistant","جواب آواز میں دیا گیا۔");
+  }
+  if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
+  copilotLiveUserTranscript="";
+  copilotLiveAssistantTranscript="";
+  copilotLiveTurnHadAudio=false;
+  const log=$("copilotAnswer");if(log)log.scrollTop=log.scrollHeight;
+ }
+}
+async function toggleCopilotLiveVoice(){
+ if(copilotLiveSession||copilotLiveStarting){stopCopilotLiveVoice();return;}
+ if(!navigator.mediaDevices?.getUserMedia||!("AudioContext" in window)){
+  setCopilotLiveStatus("اس براؤزر میں Live مائیکروفون دستیاب نہیں۔ Android Chrome استعمال کریں۔");
+  return;
+ }
+ cancelCopilotVoiceInput();
+ const request=++copilotLiveStartRequest;
+ copilotLiveSetupReceived=false;
+ copilotLiveStarting=true;
+ const button=$("copilotLiveVoiceButton");
+ if(button){button.textContent="…";button.disabled=false;}
+ setCopilotLiveStatus("Live گفتگو تیار ہو رہی ہے؛ مائیکروفون کی اجازت دیں۔");
+ try{
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  const context=new AudioContext();
+  copilotLiveAudioContext=context;
+  await context.resume();
+  copilotLiveStream=await navigator.mediaDevices.getUserMedia({
+   audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}
+  });
+  if(request!==copilotLiveStartRequest){cleanupCopilotLiveVoice();return;}
+  setCopilotLiveStatus("محفوظ کنکشن قائم ہو رہا ہے…");
+  const {data:tokenData,error:tokenError}=await db.functions.invoke("business-copilot-live-token",{body:{}});
+  if(request!==copilotLiveStartRequest){cleanupCopilotLiveVoice();return;}
+  if(tokenError||!tokenData||typeof tokenData.token!=="string"){
+   const status=tokenError?.context?.status||tokenError?.status||0;
+   throw new Error(status===429?"RATE_LIMITED":status===403?"ACCESS_DENIED":"TOKEN_UNAVAILABLE");
+  }
+  const {GoogleGenAI}=await import("https://esm.sh/@google/genai@3.2.0?bundle");
+  if(request!==copilotLiveStartRequest){cleanupCopilotLiveVoice();return;}
+  const ai=new GoogleGenAI({apiKey:tokenData.token,httpOptions:{apiVersion:"v1beta"}});
+  const instruction=[
+   "You are the general conversational voice assistant inside the MUGHAL'S PURE WATER admin app.",
+   "Reply naturally in the language and script the user speaks. If the user speaks Urdu, reply in Urdu script; if English, reply in English. Understand conversational Urdu and Roman Urdu.",
+   "Be respectful and respond naturally to greetings, including Assalam-o-Alaikum.",
+   "You may explain app workflows and answer general questions.",
+   "You have no access to business databases, customer records, sales, cash, stock, collections, or financial reports. Never claim you checked or know those records.",
+   "Never invent business figures or claim to have changed any app data.",
+   "Never request passwords, API keys, access tokens, or other secrets."
+  ].join(" ");
+  const session=await ai.live.connect({
+   model:"gemini-4-live",
+   config:{
+    responseModalities:["AUDIO"],
+    sessionResumption:{},
+    inputAudioTranscription:{},
+    outputAudioTranscription:{},
+    systemInstruction:{parts:[{text:instruction}]}
+   },
+   callbacks:{
+    onopen:()=>{if(request===copilotLiveStartRequest)setCopilotLiveStatus("کنکشن بن گیا؛ آواز کی تیاری جاری ہے…");},
+    onmessage:(message)=>{if(copilotLiveSession)handleCopilotLiveMessage(message,copilotLiveSession);else if(message?.setupComplete)copilotLiveSetupReceived=true;},
+    onerror:(error)=>{console.error("Gemini Live session error.",error);if(request===copilotLiveStartRequest)setCopilotLiveStatus("Live سروس سے رابطہ منقطع ہوا۔ دوبارہ کوشش کریں۔");},
+    onclose:()=>{if(request===copilotLiveStartRequest){cleanupCopilotLiveVoice();setCopilotLiveStatus("Live گفتگو ختم ہوگئی۔ دوبارہ شروع کرنے کے لیے ◉ دبائیں۔");}}
+   }
+  });
+  if(request!==copilotLiveStartRequest){try{session.close();}catch(error){}cleanupCopilotLiveVoice();return;}
+  copilotLiveSession=session;
+  copilotLiveStarting=false;
+  if(copilotLiveSetupReceived){
+   copilotLiveSetupReceived=false;
+   copilotLiveReady=true;
+   startCopilotLiveMicrophone(session);
+  }
+  if(button){button.textContent="◉";button.disabled=false;}
+  if(!copilotLiveReady)setCopilotLiveStatus("کنکشن مکمل ہو رہا ہے…");
+ }catch(error){
+  if(request!==copilotLiveStartRequest)return;
+  const code=error?.message||"";
+  cleanupCopilotLiveVoice();
+  setCopilotLiveStatus(code==="RATE_LIMITED"?"AI کی درخواستوں کی حد پوری ہوگئی؛ ایک منٹ بعد دوبارہ کوشش کریں۔":code==="ACCESS_DENIED"?"اس اکاؤنٹ کو Live Voice کی اجازت نہیں۔":code==="NotAllowedError"?"مائیکروفون کی اجازت نہیں ملی؛ Site settings میں Microphone کو Allow کریں۔":"Live Voice شروع نہیں ہو سکی۔ انٹرنیٹ، مائیکروفون اور Gemini سروس کی دستیابی چیک کریں۔");
+  console.error("Copilot Live Voice could not start.",code);
+ }
+}
+
 async function askBusinessCopilot(suggestedQuestion=null){
  const answer=$("copilotAnswer");
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;
@@ -2630,6 +2878,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
  const conversationVersion=copilotConversationVersion;
  if(!question){input?.focus();return;}
  if(question.length>2000){$("copilotVoiceStatus").textContent="سوال 2000 حروف سے کم رکھیں۔";input?.focus();return;}
+ stopCopilotLiveVoice();
  cancelCopilotVoiceInput();
  copilotBusy=true;
  const send=$("copilotAskButton");
@@ -2698,6 +2947,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
 async function openModule(name){
  // Admin modules must never open from a customer session, even if called manually.
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"){console.warn("Blocked admin module access outside an admin session.");return;}
+ if(name!=="copilot")stopCopilotLiveVoice();
  currentModule=name;editingId=null;
  setAdminView(name==="copilot"?"ai":name==="settings"?"settings":"module");
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
@@ -6456,6 +6706,7 @@ function showAdminHome(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
  // Leaving the AI assistant must not leave its microphone or spoken audio running.
  cancelCopilotVoiceInput();
+ stopCopilotLiveVoice();
  if("speechSynthesis" in window)window.speechSynthesis.cancel();
  const voiceStatus=$("copilotVoiceStatus");
  if(voiceStatus)voiceStatus.textContent="مائیک دبائیں اور اپنا سوال بولیں۔";
