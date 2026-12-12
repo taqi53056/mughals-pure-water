@@ -46,7 +46,7 @@ export function isStockQuestion(text: string): boolean {
 const URDU_DIGITS: Record<string, string> = { "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9" };
 
 export function isCounterSaleQuestion(text: string): boolean {
-  return /\\b(counter sales?|counter receipts?|daily counter|counter collection)\\b/.test(text) ||
+  return /\b(counter sales?|counter receipts?|daily counter|counter collection)\b/.test(text) ||
     /(کاؤنٹر|کاؤنٹر).*(سیل|فروخت|وصولی|آمدن)|(سیل|فروخت|وصولی).*(کاؤنٹر|کاؤنٹر)/.test(text);
 }
 
@@ -58,16 +58,16 @@ export function resolveRequestedDate(text: string, now = new Date()): string | n
     august:"08", aug:"08", september:"09", sep:"09", october:"10", oct:"10",
     november:"11", nov:"11", december:"12", dec:"12",
   };
-  let match = normalized.match(/\\b(20\\d{2})[-/](0?[1-9]|1[0-2])[-/](0?[1-9]|[12]\\d|3[01])\\b/);
+  let match = normalized.match(/\b(20\d{2})[-/](0?[1-9]|1[0-2])[-/](0?[1-9]|[12]\d|3[01])\b/);
   let year:number, month:number, day:number;
   if (match) {
     year=Number(match[1]); month=Number(match[2]); day=Number(match[3]);
   } else {
-    match = normalized.match(/\\b(0?[1-9]|[12]\\d|3[01])[-/](0?[1-9]|1[0-2])[-/](20\\d{2})\\b/);
+    match = normalized.match(/\b(0?[1-9]|[12]\d|3[01])[-/](0?[1-9]|1[0-2])[-/](20\d{2})\b/);
     if (match) {
       day=Number(match[1]); month=Number(match[2]); year=Number(match[3]);
     } else {
-      match = normalized.match(/\\b(0?[1-9]|[12]\\d|3[01])\\s+(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sep|october|oct|november|nov|december|dec)\\s+(20\\d{2})\\b/);
+      match = normalized.match(/\b(0?[1-9]|[12]\d|3[01])\s+(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sep|october|oct|november|nov|december|dec)\s+(20\d{2})\b/);
       if (!match) return null;
       day=Number(match[1]); month=Number(monthNames[match[2]]); year=Number(match[3]);
     }

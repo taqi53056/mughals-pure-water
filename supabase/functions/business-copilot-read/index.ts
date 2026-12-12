@@ -1,11 +1,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resolveNavigation } from "./navigation.ts";
 import {
+  isCounterSaleQuestion,
   isMonthlyReportQuestion,
   isStockQuestion,
   karachiDateParts,
   normalizeText,
   pad2,
+  resolveRequestedDate,
   resolveRequestedMonth,
   TIME_ZONE,
 } from "./intent.ts";

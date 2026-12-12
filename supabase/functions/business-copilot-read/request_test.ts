@@ -3,6 +3,7 @@ import { handleCopilotRequest } from "./index.ts";
 const ENV = {
   SUPABASE_URL: "https://unit-test.supabase.co",
   SUPABASE_ANON_KEY: "unit-test-publishable-key",
+  GEMINI_API_KEY: "",
 };
 
 const stockRows = [

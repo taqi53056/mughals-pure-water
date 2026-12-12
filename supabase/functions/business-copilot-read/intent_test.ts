@@ -1,9 +1,9 @@
-import { isCounterSaleQuestion, resolveRequestedDate } from "./intent.ts";
-
 import {
+  isCounterSaleQuestion,
   isMonthlyReportQuestion,
   isStockQuestion,
   normalizeText,
+  resolveRequestedDate,
   resolveRequestedMonth,
 } from "./intent.ts";
 
@@ -103,10 +103,12 @@ Deno.test("recognizes Roman Urdu business issue and missing-cost questions", () 
 
 Deno.test("detects counter sale questions and resolves supported date formats", () => {
   const now = new Date("2026-12-13T12:00:00+05:00");
-  assert(isCounterSaleQuestion("13 December 2026 counter sale kya thi"), "Roman Urdu counter sale should be detected");
-  assert(isCounterSaleQuestion("کاؤنٹر سیل کیا تھی"), "Urdu counter sale should be detected");
-  assert(resolveRequestedDate("counter sale 2026-12-13", now) === "2026-12-13", "ISO date should resolve");
-  assert(resolveRequestedDate("counter sale 13/12/2026", now) === "2026-12-13", "day/month/year date should resolve");
-  assert(resolveRequestedDate("counter sale ۱۳/۱۲/۲۰۲۶", now) === "2026-12-13", "Urdu digits should resolve");
-  assert(resolveRequestedDate("counter sale 14 December 2026", now) === null, "Future date should not resolve");
+  const roman = normalizeText("13 December 2026 counter sale kya thi");
+  const urdu = normalizeText("کاؤنٹر سیل کیا تھی");
+  assert(isCounterSaleQuestion(roman), "Roman Urdu counter sale should be detected");
+  assert(isCounterSaleQuestion(urdu), "Urdu counter sale should be detected");
+  assert(resolveRequestedDate(normalizeText("counter sale 2026-12-13"), now) === "2026-12-13", "ISO date should resolve");
+  assert(resolveRequestedDate(normalizeText("counter sale 13/12/2026"), now) === "2026-12-13", "day/month/year date should resolve");
+  assert(resolveRequestedDate(normalizeText("counter sale ۱۳/۱۲/۲۰۲۶"), now) === "2026-12-13", "Urdu digits should resolve");
+  assert(resolveRequestedDate(normalizeText("counter sale 14 December 2026"), now) === null, "Future date should not resolve");
 });
