@@ -6740,7 +6740,10 @@ function showAdminProfile(){
  "فعال حیثیت":"Active Status","کام کی اقسام":"Task Types","کام":"Task","دی گئی بوتلیں":"Bottles Delivered","واپس خالی بوتلیں":"Empty Bottles Returned",
  "کارٹن لوڈنگ":"Carton Loading","کوئی نہیں":"None","تفصیل محفوظ":"Details Saved","نیا ریکارڈ درج ہوا":"New Record Added",
  "ریکارڈ حذف کیا گیا":"Record Deleted","کوئی نمایاں تبدیلی درج نہیں":"No significant changes recorded","ایڈمن کا جواب":"Admin Reply"
- };
+  "جاز کیش":"JazzCash",
+ "ایزی پیسہ":"Easypaisa",
+ "واٹس ایپ":"WhatsApp"
+};
 
  Object.assign(dictionary,{
  "مثلاً name@example.com":"e.g. name@example.com","03XXXXXXXXX یا +923XXXXXXXXX":"03XXXXXXXXX or +923XXXXXXXXX",
@@ -7227,7 +7230,7 @@ const urduDictionary={};
  }
  const phraseTranslations={};
  for(const [english,urdu] of Object.entries(urduDictionary)){
-  if((english.split(/\s+/u).length>=2||["Cleaning","Production"].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
+  if((english.split(/\s+/u).length>=2||["Cleaning","Production","JazzCash","Easypaisa","WhatsApp"].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
  }
  const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length).slice(0,1200);
  const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
