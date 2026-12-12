@@ -2207,14 +2207,11 @@ function appendCopilotMessage(role,content,isHtml=false){
  if(!log)return null;
  const item=document.createElement("article");
  item.className="copilot-message "+(role==="user"?"from-user":"from-assistant");
- const avatar=document.createElement("span");
- avatar.className="copilot-message-avatar";
- avatar.textContent=role==="user"?"آپ":"✦";
  const body=document.createElement("div");
  body.className="copilot-message-body";
  if(isHtml)body.innerHTML=content;
  else body.textContent=content;
- item.append(avatar,body);
+ item.append(body);
  log.appendChild(item);
  log.scrollTop=log.scrollHeight;
  return body;
@@ -2281,7 +2278,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
  if(send)send.disabled=true;
  appendCopilotMessage("user",question);
  if(input)input.value="";
- const pending=appendCopilotMessage("assistant","آپ کا سوال سمجھ کر دستیاب رپورٹ دیکھی جا رہی ہے...");
+ const pending=appendCopilotMessage("assistant","…");
  try{
   const {data:membership,error:membershipError}=await db.rpc("is_assistant_admin");
   if(membershipError||membership!==true)throw new Error("ACCESS_DENIED");
