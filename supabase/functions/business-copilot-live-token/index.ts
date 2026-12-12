@@ -1,5 +1,5 @@
 const APP_ORIGIN = "https://taqi53056.github.io";
-const LIVE_MODEL = "models/gemini-3.8-live";
+const LIVE_MODEL = "models/gemini-4-live";
 const MAX_BODY_BYTES = 1024;
 
 export type LiveTokenEnvironment = {
@@ -184,6 +184,7 @@ export async function handleLiveTokenRequest(
         liveConnectConstraints: {
           model: LIVE_MODEL,
           config: {
+            sessionResumption: {},
             responseModalities: ["AUDIO"],
             inputAudioTranscription: {},
             outputAudioTranscription: {},
