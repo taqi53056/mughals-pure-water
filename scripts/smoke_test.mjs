@@ -1763,6 +1763,10 @@ try {
           !actionPreviewHost.querySelector("img,script") &&
           actionPreviewHost.innerHTML.includes("&lt;img") &&
           actionPreviewHost.innerHTML.includes("&lt;script");
+        const liveBusinessBridge = typeof isCopilotLiveBusinessQuery === "function" &&
+          isCopilotLiveBusinessQuery("اس مہینے کا منافع") &&
+          isCopilotLiveBusinessQuery("customer Ahmed account balance") &&
+          !isCopilotLiveBusinessQuery("how do I use the stock module");
         const voiceButton = document.querySelector("#copilotVoiceButton");
         const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
         const welcomeState = Boolean(document.querySelector("#copilotWelcome") &&
@@ -1806,6 +1810,7 @@ try {
           formVisible,
           cleanAiWorkspace,
           actionPreviewRendered,
+          liveBusinessBridge,
           welcomeState,
           welcomeHiddenAfterFirstMessage,
           welcomeRestoredAfterClear,
@@ -1826,7 +1831,7 @@ try {
         if (app) app.dataset.portal = originalPortal;
       }
     });
-    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.actionPreviewRendered || !copilotUi.welcomeState ||
+    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.actionPreviewRendered || !copilotUi.liveBusinessBridge || !copilotUi.welcomeState ||
         !copilotUi.welcomeHiddenAfterFirstMessage || !copilotUi.welcomeRestoredAfterClear ||
         !copilotUi.generalChatRendered || !copilotUi.generalChatHistorySaved ||
         !copilotUi.stockRendered || !copilotUi.monthlyRendered || !copilotUi.reportWarningsEscaped ||
