@@ -15,11 +15,12 @@ const mime = {
 };
 
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
-if (!appSource.includes('<html lang="en" dir="ltr">') ||
+if (!appSource.includes('<html lang="ur" dir="rtl">') ||
+    !appSource.includes('mpw-complete-urdu-rtl') ||
     !appSource.includes('function translate(value)') ||
-    !appSource.includes('How can I help with your business today?') ||
-    !appSource.includes('document.documentElement.dir="ltr"')) {
-  throw new Error("English-first interface is missing or incomplete");
+    !appSource.includes('window.__mpwTranslateUrduText=translate;') ||
+    appSource.includes('document.documentElement.dir="ltr"')) {
+  throw new Error("Urdu-first RTL interface is missing or incomplete");
 }
 const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
 const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"), "utf8");
@@ -939,81 +940,56 @@ await new Promise(resolveListen => server.listen(4173, "0.0.0.0", resolveListen)
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 
-const englishProbe = await browser.newPage({ viewport: { width: 390, height: 844 } });
-await englishProbe.addInitScript(() => {
+const urduProbe = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await urduProbe.addInitScript(() => {
   Object.defineProperty(Navigator.prototype, "webdriver", {
     configurable: true,
     get: () => false
   });
 });
-await englishProbe.route("https://cdn.jsdelivr.net/**", route =>
+await urduProbe.route("https://cdn.jsdelivr.net/**", route =>
   route.fulfill({
     status: 200,
     contentType: "application/javascript",
     body: "window.supabase = { createClient: () => ({}) };"
   })
 );
-await englishProbe.goto("http://localhost:4173/index.html", { waitUntil: "load" });
-await englishProbe.locator("#loginForm").waitFor({ state: "visible" });
-const englishTranslationProbe = await englishProbe.evaluate(async () => {
+await urduProbe.goto("http://localhost:4173/index.html", { waitUntil: "load" });
+await urduProbe.locator("#loginForm").waitFor({ state: "visible" });
+const urduInterfaceProbe = await urduProbe.evaluate(async () => {
   const navText = document.querySelector("#adminBottomNav")?.textContent || "";
-  const staticTranslated = navText.includes("Home") && navText.includes("Modules") && navText.includes("Settings");
   const dynamic = document.createElement("span");
-  dynamic.textContent = "ہوم";
+  dynamic.textContent = "Daily Tasks";
   document.body.appendChild(dynamic);
-  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  const dynamicTranslated = dynamic.textContent === "Home";
-  const attribute = document.createElement("input");
-  attribute.placeholder = "ای میل";
-  document.body.appendChild(attribute);
+  const placeholder = document.createElement("input");
+  placeholder.placeholder = "Email";
+  document.body.appendChild(placeholder);
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   return {
     direction: document.documentElement.dir,
     language: document.documentElement.lang,
-    translatorAvailable: typeof window.__mpwTranslateEnglishText === "function",
-    staticTranslated,
-    dynamicTranslated,
-    attributeTranslated: attribute.placeholder === "Email",
-    embeddedUrduWordPreserved: window.__mpwTranslateEnglishText("قابلِ اعتماد") === "قابلِ اعتماد",
-    brandSloganTranslated: window.__mpwTranslateEnglishText("خالص پانی • منظم کاروبار • قابلِ اعتماد خدمت") === "Pure Water • Organized Business • Trusted Service",
-    installActionTranslated: window.__mpwTranslateEnglishText("موبائل میں ایپ انسٹال کریں") === "Install App on Mobile",
-    forgotPasswordTranslated: window.__mpwTranslateEnglishText("پاس ورڈ بھول گئے؟") === "Forgot Password?",
-    standaloneLabelTranslated: window.__mpwTranslateEnglishText("بلنگ") === "Billing",
-    urduExplanationPreserved: window.__mpwTranslateEnglishText("منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا") === "منظوری تک موجودہ لیجر یا ٹنکی کا بیلنس تبدیل نہیں ہوگا",
-    statusMessageTranslated: window.__mpwTranslateEnglishText("آج منافع و نقصان کی سرگرمی درج نہیں ہوئی") === "No profit and loss activity has been recorded today.",
-    dynamicMessageSpacingTranslated: window.__mpwTranslateEnglishText("ریکارڈ لوڈ نہیں ہوئے: 3") === "Records could not be loaded: 3",
-    moduleTitlesTranslated: [
-      ["ماہانہ بل اور ادائیگیاں", "Monthly Billing & Payments"],
-      ["پانی کی خریداری اور ابتدائی اسٹاک", "Water Purchase & Opening Stock"],
-      ["روزانہ کاؤنٹر وصولی", "Daily Counter Receipts"],
-      ["سیل / مال کا اخراج", "Sales & Stock Outflow"],
-      ["خراب مال کی واپسی / مفت متبادل", "Damaged Goods Returns / Free Replacement"],
-      ["مالکان/دیگر وصول کنندگان کی نکاسی", "Owner & Other Recipient Withdrawals"],
-      ["ماہانہ کلوزنگ اور مالی کنٹرول", "Monthly Closing & Financial Controls"],
-      ["ورکر لیجر", "Worker Ledger"],
-      ["اخراجات", "Expenses"],
-      ["آمدن", "Income"]
-    ].every(([source, expected]) => window.__mpwTranslateEnglishText(source) === expected)
+    bodyDirection: getComputedStyle(document.body).direction,
+    navUrdu: ["ہوم", "ماڈیولز", "سیٹنگز", "پروفائل"].every(label => navText.includes(label)),
+    translatorAvailable: typeof window.__mpwTranslateUrduText === "function",
+    englishLabelTranslated: window.__mpwTranslateUrduText?.("Daily Tasks") === "روزمرہ اندراجات",
+    brandPreserved: window.__mpwTranslateUrduText?.("MUGHAL'S PURE WATER") === "MUGHAL'S PURE WATER",
+    dynamicTextTranslated: dynamic.textContent === "روزمرہ اندراجات",
+    placeholderTranslated: placeholder.placeholder === "ای میل",
+    textWrapping: getComputedStyle(document.querySelector("#loginForm h2")).overflowWrap
   };
 });
-if (englishTranslationProbe.direction !== "ltr" ||
-    englishTranslationProbe.language !== "en" ||
-    !englishTranslationProbe.translatorAvailable ||
-    !englishTranslationProbe.staticTranslated ||
-    !englishTranslationProbe.dynamicTranslated ||
-    !englishTranslationProbe.attributeTranslated ||
-    !englishTranslationProbe.embeddedUrduWordPreserved ||
-    !englishTranslationProbe.brandSloganTranslated ||
-    !englishTranslationProbe.installActionTranslated ||
-    !englishTranslationProbe.forgotPasswordTranslated ||
-    !englishTranslationProbe.standaloneLabelTranslated ||
-    !englishTranslationProbe.urduExplanationPreserved ||
-    !englishTranslationProbe.statusMessageTranslated ||
-    !englishTranslationProbe.dynamicMessageSpacingTranslated ||
-    !englishTranslationProbe.moduleTitlesTranslated) {
-  failures.push("English-first translation must run in a real browser page, including existing text, dynamically added text and placeholders: " + JSON.stringify(englishTranslationProbe));
+if (urduInterfaceProbe.direction !== "rtl" ||
+    urduInterfaceProbe.language !== "ur" ||
+    urduInterfaceProbe.bodyDirection !== "rtl" ||
+    !urduInterfaceProbe.navUrdu ||
+    !urduInterfaceProbe.translatorAvailable ||
+    !urduInterfaceProbe.englishLabelTranslated ||
+    !urduInterfaceProbe.brandPreserved ||
+    !urduInterfaceProbe.dynamicTextTranslated ||
+    !urduInterfaceProbe.placeholderTranslated) {
+  failures.push("Urdu RTL must remain active for static and dynamic customer/admin interface content: " + JSON.stringify(urduInterfaceProbe));
 }
-await englishProbe.close();
+await urduProbe.close();
 
 const shellProbe = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await shellProbe.addInitScript(() => {
@@ -1036,14 +1012,14 @@ const desktopShell = await shellProbe.evaluate(() => {
     navPosition: style.position,
     navWidth: Math.round(nav.getBoundingClientRect().width),
     navColumns: style.gridTemplateColumns,
-    mainMarginLeft: Math.round(parseFloat(getComputedStyle(main).marginLeft)),
+    mainMarginRight: Math.round(parseFloat(getComputedStyle(main).marginRight)),
     navVisible: style.display !== "none"
   };
 });
 if (desktopShell.navPosition !== "fixed" || desktopShell.navWidth < 70 ||
     desktopShell.navColumns.split(" ").length !== 1 ||
-    desktopShell.mainMarginLeft < 100 || !desktopShell.navVisible) {
-  failures.push("Desktop admin navigation must use a fixed left app rail with reserved content space: " + JSON.stringify(desktopShell));
+    desktopShell.mainMarginRight < 100 || !desktopShell.navVisible) {
+  failures.push("Desktop admin navigation must use a fixed right app rail with reserved content space: " + JSON.stringify(desktopShell));
 }
 await shellProbe.setViewportSize({ width: 390, height: 844 });
 const mobileShell = await shellProbe.evaluate(() => {
@@ -1155,7 +1131,7 @@ try {
     }));
 
     if (!state.title.includes("MUGHAL'S PURE WATER")) failures.push("Incorrect page title");
-    if (state.direction !== "ltr") failures.push("Document direction is not LTR");
+    if (state.direction !== "rtl") failures.push("Document direction is not RTL");
     if (state.width > state.viewport + 1) failures.push(`Horizontal overflow at ${viewport.width}px`);
     if (!state.manifest) failures.push("PWA manifest link is missing");
     const logoResponse = await page.request.get("http://localhost:4173/logo.svg");
@@ -2698,7 +2674,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         if (result.moduleWidth > width + 1) moduleViewportFailures.push({ width, route, issue: "module panel wider than viewport", moduleWidth: result.moduleWidth });
         if (result.smallTargets.length) moduleViewportFailures.push({ width, route, issue: "interactive controls below 48px", controls: result.smallTargets });
         if (result.clippedControls.length) moduleViewportFailures.push({ width, route, issue: "interactive controls clipped outside viewport", controls: result.clippedControls });
-        if (result.remainingUrdu.length) moduleViewportFailures.push({ width, route, issue: "visible Urdu UI text remains in English mode", text: result.remainingUrdu });
+        if (!result.remainingUrdu.length) moduleViewportFailures.push({ width, route, issue: "module has no visible Urdu interface text" });
       } catch (error) {
         moduleViewportFailures.push({ width, route, issue: "module threw during responsive render", error: error?.message || String(error) });
       }
@@ -2831,7 +2807,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       if (result.documentWidth > width + 1 || result.panelWidth > width + 1) customerPortalFailures.push({ width, issue: "customer portal horizontal overflow", documentWidth: result.documentWidth, panelWidth: result.panelWidth });
       if (result.smallTargets.length) customerPortalFailures.push({ width, issue: "customer controls below 48px", controls: result.smallTargets });
       if (result.clippedControls.length) customerPortalFailures.push({ width, issue: "customer controls clipped", controls: result.clippedControls });
-      if (result.remainingUrdu.length) customerPortalFailures.push({ width, issue: "visible Urdu UI text remains in English mode", text: result.remainingUrdu });
+      if (!result.remainingUrdu.length) customerPortalFailures.push({ width, issue: "customer portal has no visible Urdu interface text" });
     } catch (error) {
       customerPortalFailures.push({ width, issue: "customer portal render exception", error: error?.message || String(error) });
     }
@@ -2872,12 +2848,12 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     await counterWaterModule();
     const html = document.querySelector("#moduleTable")?.innerHTML || "";
     const result = {
-      knownCashChannelShown: html.includes("Counter payment channel: Cash"),
-      mixedLegacyMarkedUnallocated: html.includes("Legacy mixed record — payment-channel allocation unknown"),
-      approvalWarningShown: html.includes("Daily Cash Closing cannot be approved"),
-      allocationPanelShown: html.includes("Reconcile legacy payment allocations"),
+      knownCashChannelShown: html.includes("کاؤنٹر رقم کا ذریعہ: نقد"),
+      mixedLegacyMarkedUnallocated: html.includes("پرانا مشترکہ ریکارڈ") && html.includes("کلوزنگ میں غیر مختص"),
+      approvalWarningShown: html.includes("روزانہ کیش کلوزنگ کی منظوری"),
+      allocationPanelShown: html.includes("پرانے ادائیگی ذرائع کی تقسیم درست کریں"),
       allocationInputsShown: html.includes('id="legacyCounterCash_2"') && html.includes('id="legacyCounterOther_2"'),
-      grossPreservationExplained: html.includes("original gross receipt is not edited") && html.includes("server revalidates linked one-time collections and stock rules"),
+      grossPreservationExplained: html.includes("اصل مجموعی وصولی تبدیل نہیں ہوگی") && html.includes("سرور منسلک ایک وقتی وصولیوں"),
       renderedHistoryHtml: html.slice(0, 4200)
     };
     db = originalDb;
@@ -2902,4 +2878,4 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log("PASS: desktop/mobile page load, English LTR layout, title, PWA manifest link, signup form, and login navigation.");
+console.log("PASS: desktop/mobile page load, Urdu RTL layout, title, PWA manifest link, signup form, and login navigation.");

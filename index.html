@@ -1,6 +1,6 @@
 
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ur" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -685,7 +685,7 @@ input:focus,select:focus,textarea:focus{border-color:#b18a3d!important;box-shado
  #installAppButton{display:none!important}
  .executive-heading{align-items:flex-end}
  .executive-heading h2{font-size:30px!important}
- .executive-heading>div:first-child:before{content:"MANAGEMENT OVERVIEW";display:block;color:#9a804a;font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.18em;margin-bottom:5px}
+ .executive-heading>div:first-child:before{content:"انتظامی جائزہ";display:block;color:#9a804a;font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.18em;margin-bottom:5px}
  .exec-status-row{padding:11px 14px;border-radius:12px;background:#f4f7f2;border:1px solid #e4ebe2}
  .exec-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .exec-visual-grid{margin:22px 0}
@@ -1289,12 +1289,12 @@ html[lang="en"] #app .copilot-drawer>button{
  body.admin-view main.wrap{
   width:calc(100% - 132px);
   max-width:1180px;
-  margin-left:112px;
-  margin-right:auto;
+  margin-right:112px;
+  margin-left:auto;
  }
  body.admin-view #adminBottomNav{
   position:fixed;
-  inset:50% auto auto 16px;
+  inset:50% 16px auto auto;
   transform:translateY(-50%);
   width:78px;
   display:grid;
@@ -1405,6 +1405,34 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding-top:0!important;padding-
 #adminPanel[data-view="ai"] #copilotAskButton{background:#183f30!important;color:#fff!important;border:0!important}
 @media(min-width:700px){#adminPanel[data-view="ai"] .copilot-chat{max-width:1000px;margin:0 auto}#adminPanel[data-view="ai"] .mpw-copilot-topbar{padding-inline:22px}}
 </style>
+
+<style id="mpw-complete-urdu-rtl">
+/* مکمل اردو، دائیں سے بائیں ترتیب، اور ہر اسکرین پر متن کی محفوظ جگہ */
+html{direction:rtl;scroll-behavior:smooth}
+body{direction:rtl;text-align:right;font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.8}
+#app,#adminPanel,#customerPanel,#login,.wrap,.card,#moduleBody{direction:rtl;min-width:0}
+h1,h2,h3,h4,p,label,small,summary,th,td,.tile,.stat,.muted{overflow-wrap:anywhere;word-break:normal}
+button{white-space:normal;overflow-wrap:anywhere;line-height:1.55;min-width:0}
+input,select,textarea{direction:rtl;text-align:right;min-width:0;max-width:100%;line-height:1.6}
+input[type="email"],input[type="password"],input[type="tel"],input[type="url"],input[inputmode="numeric"],input[inputmode="decimal"],.ltr,.numeric{direction:ltr;text-align:left;unicode-bidi:plaintext}
+#moduleBody,#moduleTable,#dashboard,#homeTiles,.customer-details-card{max-width:100%;min-width:0}
+#moduleBody table,#moduleTable table,.table-wrap{max-width:100%;display:block;overflow-x:auto;overscroll-behavior-inline:contain}
+#moduleBody th,#moduleBody td,#moduleTable th,#moduleTable td{white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+#adminPanel #homeTiles .tile,#adminPanel #homeTiles .tile small{line-height:1.65;overflow-wrap:anywhere}
+#adminPanel button,#customerPanel button{max-width:100%}
+.copilot-chat,.copilot-chat *{font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+@media(max-width:699px){
+ .wrap{padding:10px}
+ .card{padding:13px}
+ #moduleBody button,#module button{min-width:0;max-width:100%;padding:9px 11px}
+ #adminPanel #homeTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #adminPanel #homeTiles .tile{padding:10px;min-height:76px;font-size:13px}
+}
+@media(min-width:700px){
+ #adminPanel,#customerPanel{max-width:100%;min-width:0}
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -1428,7 +1456,7 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding-top:0!important;padding-
 </form>
 <form id="signupForm" class="auth-form hidden" onsubmit="event.preventDefault();signupCustomer()">
 <h2>نیا کسٹمر اکاؤنٹ</h2>
-<p class="muted">اپنی درست معلومات درج کریں۔ Customer ID خودکار بنے گی۔</p>
+<p class="muted">اپنی درست معلومات درج کریں۔ کسٹمر شناختی نمبر خودکار بنے گی۔</p>
 <label for="signupName">پورا نام</label><input id="signupName" type="text" autocomplete="name" maxlength="120" placeholder="اپنا مکمل نام درج کریں" required>
 <label for="signupMobile">موبائل نمبر</label><input id="signupMobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="03XXXXXXXXX یا +923XXXXXXXXX" aria-describedby="signupMobileHelp" required><small id="signupMobileHelp" class="muted">پاکستانی موبائل نمبر درج کریں؛ مثال: 03XXXXXXXXX</small>
 <label for="signupAddress">مکمل پتہ</label><input id="signupAddress" type="text" autocomplete="street-address" maxlength="300" placeholder="گھر، گلی اور علاقے کا پتہ" required>
@@ -1585,7 +1613,7 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding-top:0!important;padding-
 <nav id="adminBottomNav" aria-label="ایپ نیویگیشن">
  <button type="button" data-admin-tab="home" aria-current="page" onclick="showAdminHome()"><span class="nav-icon">⌂</span><span>ہوم</span></button>
  <button type="button" data-admin-tab="modules" onclick="showAdminModules()"><span class="nav-icon">▦</span><span>ماڈیولز</span></button>
- <button type="button" data-admin-tab="ai" onclick="openModule('copilot')"><span class="nav-icon">✦</span><span>AI معاون</span></button>
+ <button type="button" data-admin-tab="ai" onclick="openModule('copilot')"><span class="nav-icon">✦</span><span>ذہین معاون</span></button>
  <button type="button" data-admin-tab="settings" onclick="showAdminSettings()"><span class="nav-icon">⚙</span><span>سیٹنگز</span></button>
  <button type="button" data-admin-tab="profile" onclick="showAdminProfile()"><span class="nav-icon">◉</span><span>پروفائل</span></button>
 </nav>
@@ -2343,20 +2371,20 @@ function startNewCopilotChat(){
  closeCopilotDrawer();$("copilotQuestion")?.focus();
 }
 async function businessCopilotModule(){
- setTitle("AI معاون");
+ setTitle("ذہین معاون");
  copilotConversation = [];
  $("moduleBody").innerHTML='<div class="card"><p class="muted">مجاز ایڈمن اکاؤنٹس کے لیے رسائی کی تصدیق جاری ہے۔</p><div id="copilotAccessStatus" class="warning">اجازت کی تصدیق ہو رہی ہے...</div></div>';
  try{
   const {data,error}=await db.rpc("is_assistant_admin");
   if(error||data!==true){
-   $("copilotAccessStatus").textContent="اس اکاؤنٹ کو AI معاون کی اجازت نہیں۔ رسائی روک دی گئی ہے۔";
+   $("copilotAccessStatus").textContent="اس اکاؤنٹ کو ذہین معاون کی اجازت نہیں۔ رسائی روک دی گئی ہے۔";
    return;
   }
   $("moduleBody").innerHTML=`
-   <section class="copilot-chat" aria-label="کاروباری AI معاون">
+   <section class="copilot-chat" aria-label="کاروباری ذہین معاون">
     <header class="mpw-copilot-topbar">
      <button type="button" class="mpw-copilot-menu-toggle" onclick="toggleCopilotDrawer()" aria-label="AI menu" aria-expanded="false">☰</button>
-     <span>AI معاون</span>
+     <span>ذہین معاون</span>
      <button type="button" class="mpw-copilot-new" onclick="startNewCopilotChat()" aria-label="New conversation" title="New conversation">＋</button>
     </header>
     <nav id="copilotDrawer" class="mpw-copilot-drawer" hidden aria-label="AI menu">
@@ -2380,7 +2408,7 @@ async function businessCopilotModule(){
     </div>
    </section>`;
  }catch(error){
-  $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے AI معاون بند رکھا گیا ہے۔</div>';
+  $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے ذہین معاون بند رکھا گیا ہے۔</div>';
  }
 }
 function appendCopilotMessage(role,content,isHtml=false){
@@ -2741,7 +2769,7 @@ async function customersModule(){
  </div>
  <div class="card"><h3>منظوری کے منتظر گاہک</h3><div id="pendingCustomers">فہرست لوڈ ہو رہی ہے...</div></div>
  <div class="card"><h3>آرکائیو شدہ گاہک — صرف غیر شناختی مالی خلاصہ</h3><div id="customerArchiveJobs">آرکائیو کام لوڈ ہو رہے ہیں...</div><div id="customerArchiveHistory">آرکائیو ہسٹری لوڈ ہو رہی ہے...</div></div>
- <input id="customerSearch" placeholder="نام، Customer ID یا موبائل تلاش کریں" oninput="renderCustomers()">
+ <input id="customerSearch" placeholder="نام، کسٹمر شناختی نمبر یا موبائل تلاش کریں" oninput="renderCustomers()">
  <button class="secondary" onclick="loadCustomers()">فہرست تازہ کریں</button>
  <div id="customerFullAccount" class="card hidden" aria-live="polite">
   <h3>گاہک کا مکمل اکاؤنٹ</h3>
@@ -2750,7 +2778,7 @@ async function customersModule(){
  </div>
  <div id="customerEditForm" class="card hidden">
   <h3>گاہک کی معلومات میں ترمیم</h3>
-  <label>Customer ID</label><input id="cCode" readonly>
+  <label>کسٹمر شناختی نمبر</label><input id="cCode" readonly>
   <label>نام</label><input id="cName" maxlength="120" placeholder="گاہک کا نام">
   <label for="cMobile">موبائل نمبر</label><input id="cMobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="03XXXXXXXXX یا +923XXXXXXXXX">
   <label>مکمل پتہ</label><input id="cAddress" maxlength="300" placeholder="پتہ">
@@ -2802,7 +2830,7 @@ async function renderPendingCustomers(){
  const box=$("pendingCustomers");if(!box)return;
  const pending=customerList.filter(c=>c.is_active!==true&&!c.approved_at);
  if(!pending.length){box.textContent="اس وقت کوئی نیا منتظر گاہک نہیں۔";return;}
- box.innerHTML="<div class=\"tablewrap\"><table><tr><th>نام</th><th>Customer ID</th><th>موبائل</th><th>منظوری</th></tr>"+
+ box.innerHTML="<div class=\"tablewrap\"><table><tr><th>نام</th><th>کسٹمر شناختی نمبر</th><th>موبائل</th><th>منظوری</th></tr>"+
  pending.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.customer_code||"ابھی نہیں")}</td><td>${esc(c.mobile||"")}</td><td><button onclick=\"approveCustomer(${Number(c.id)},this)\">منظور کریں</button></td></tr>`).join("")+"</table></div>";
 }
 const customerApprovalInFlight=new Set();
@@ -4233,7 +4261,7 @@ async function loadCounterWaterForDate(){
    const splitComplete=r.cash_received_amount!==null&&r.cash_received_amount!==undefined;
    const knownLegacyChannel=["cash","bank","jazzcash","easypaisa","other"].includes(r.payment_method);
    const splitText=splitComplete?"نقد "+money(r.cash_received_amount)+" · بینک "+money(r.bank_received_amount)+" · JazzCash "+money(r.jazzcash_received_amount)+" · Easypaisa "+money(r.easypaisa_received_amount)+" · دیگر "+money(r.other_received_amount):
-    r.payment_method==="mixed"?"پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم؛ کلوزنگ میں غیر مختص":
+    r.payment_method==="mixed"?"پرانا مشترکہ ریکارڈ — ادائیگی کے ذرائع کی تقسیم نامعلوم؛ کلوزنگ میں غیر مختص":
     knownLegacyChannel?"پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: "+esc(paymentMethodLabel(r.payment_method))+"؛ ایک وقتی وصولی الگ درج ہے":
     "پرانا ریکارڈ — ادائیگی کا ذریعہ نامعلوم";
    return '<tr><td>'+esc(r.sale_date)+'</td><td>'+(isLegacy?"پرانا ریکارڈ":money(r.reported_total_amount))+'</td><td>'+splitText+'</td><td>'+(isLegacy?"—":money(r.unassigned_receipts_included))+'</td><td>'+money(r.total_amount)+'</td><td>'+estimate+'</td><td><button class="secondary" onclick="editCounterWaterSale(\''+esc(r.sale_date)+'\')">درست کریں</button></td></tr>';
@@ -6262,7 +6290,7 @@ async function loadCustomerPanel(){
  $("customerStats").innerHTML=stat(monthSuccessful,"اس ماہ بل میں شامل بوتلیں",true)+stat(monthReturned,"اس ماہ واپس کی گئی خالی بوتلیں")+stat(companyBottlesWithCustomer,"کمپنی کی بوتلیں جو اس وقت آپ کے پاس ہیں",false,"یہ آپ کے ریکارڈ کے مطابق واپس نہ ہونے والی بوتلیں ہیں۔");
  $("myAccount").innerHTML='<div class="customer-info-grid">'+
  '<div class="customer-info-item"><small>پورا نام</small><b>'+esc(myCustomer.name)+'</b></div>'+
- '<div class="customer-info-item"><small>Customer ID</small><b>'+esc(myCustomer.customer_code||"—")+'</b></div>'+
+ '<div class="customer-info-item"><small>کسٹمر شناختی نمبر</small><b>'+esc(myCustomer.customer_code||"—")+'</b></div>'+
  '<div class="customer-info-item"><small>موبائل نمبر</small><b>'+esc(myCustomer.mobile||"درج نہیں")+'</b></div>'+
  '<div class="customer-info-item"><small>مکمل پتہ</small><b>'+esc(myCustomer.address||"درج نہیں")+'</b></div></div>';
  if(billError){
@@ -6406,8 +6434,10 @@ function showAdminProfile(){
 
 </script>
 
+
+
 <script>
-/* English-first interface. Database values and business records are never translated or modified. */
+/* Urdu-first interface. Only interface labels are localized; business records and customer-entered data remain unchanged. */
 (function(){
  const dictionary = {
  "روزمرہ اندراجات":"Daily Tasks","اسٹاک":"Stock","مالیاتی ریکارڈ":"Finance","انتظامی کنٹرول":"Management","تمام":"All",
@@ -7164,24 +7194,54 @@ function showAdminProfile(){
 "فوری کام":"Quick Actions","آج کا کاروباری مرکز":"Today's Business Centre","ڈیش بورڈ تازہ کریں":"Refresh Dashboard","توجہ طلب کام":"Needs Attention","صرف اصل ریکارڈ":"Live Records Only","کھلی شکایات":"Open Complaints","شکایات دیکھیں":"View Complaints","نئی ڈلیوری":"New Delivery","وصولی درج کریں":"Record Collection","ماہانہ انتظامی ڈیش بورڈ اور مالی کارکردگی":"Monthly Management Dashboard & Financial Performance","تمام":"All","نئی":"New","زیرِ کارروائی":"In Progress","حل شدہ":"Resolved","مسئلے کی قسم":"Issue Type","مسئلے کی تفصیل":"Issue Details","آپ کا مسئلہ ہماری توجہ میں لائیں":"Tell Us What Happened","درست قسم منتخب کریں اور مسئلہ مختصر مگر واضح لکھیں۔ آپ کی شکایت صرف آپ کے اکاؤنٹ اور انتظامیہ کو نظر آئے گی۔":"Choose a category and describe the issue clearly. Your complaint is visible only to your account and the administration.","کیا مسئلہ پیش آیا؟ کب پیش آیا؟ ضروری تفصیل یہاں لکھیں۔":"What happened and when? Include the details we need to help.","ذاتی پاس ورڈ یا بینک معلومات نہ لکھیں۔ زیادہ سے زیادہ 1200 حروف۔":"Do not include passwords or bank details. Maximum 1,200 characters.","انتظامیہ کا جواب":"Administration Reply","انتظامیہ کے جواب کا انتظار ہے۔":"Waiting for the administration's reply.","ابھی کوئی شکایت موصول نہیں ہوئی۔":"No complaints have been received yet.","ابھی کوئی شکایت درج نہیں۔":"No complaints have been submitted yet.","شکایت کی حیثیت":"Complaint Status","تبدیلی محفوظ کریں اور گاہک کو اطلاع دیں":"Save Changes & Notify Customer","شکایت موصول ہوگئی۔ آپ اسی حصے میں اس کی پیش رفت اور انتظامیہ کا جواب دیکھ سکتے ہیں۔":"Your complaint has been received. You can follow its progress and the administration's reply here.","شکایت محفوظ کی جا رہی ہے...":"Submitting your complaint...","براہ کرم مسئلے کی تفصیل لکھیں۔":"Please describe the issue.","تفصیل 1200 حروف سے زیادہ نہیں ہونی چاہیے۔":"Details must not exceed 1,200 characters.","شکایت محفوظ نہیں ہوئی: ":"Could not submit complaint: ","شکایت لوڈ نہیں ہوئیں":"Could not load complaints.","گاہک کے لیے جواب / نوٹ":"Reply / Note to Customer","کسٹمر شکایات":"Customer Complaints","پانی کے معیار کا مسئلہ":"Water Quality Issue","بوتل یا ڈھکن کا مسئلہ":"Bottle or Cap Issue","ڈلیوری میں تاخیر یا کمی":"Delivery Delay or Shortage","بل یا ادائیگی میں فرق":"Billing or Payment Discrepancy","عملے کے رویے سے متعلق":"Staff Conduct","دیگر مسئلہ":"Other Issue","شکایت جمع کریں":"Submit Complaint","آج کا کاروباری مرکز":"Today's Business Centre","ڈیش بورڈ تازہ کریں":"Refresh Dashboard","توجہ طلب کام":"Needs Attention","صرف اصل ریکارڈ":"Live Records Only","کھلی شکایات":"Open Complaints","شکایات دیکھیں":"View Complaints","نئی ڈلیوری":"New Delivery","وصولی درج کریں":"Record Collection","پروڈکشن":"Production","ماہانہ انتظامی ڈیش بورڈ اور مالی کارکردگی":"Monthly Management Dashboard & Financial Performance","ایڈمن ٹولز":"Admin Tools","تلاش":"Search","اطلاعات":"Notifications","اکاؤنٹ":"Account","اطلاعات اور الرٹس":"Notifications & Alerts","اس وقت کوئی نئی رجسٹریشن درخواست نہیں۔":"There are no pending customer registration requests.","نئی گاہک رجسٹریشن":"New Customer Registrations","درخواستیں دیکھیں":"Review Requests","گاہکوں کا ریکارڈ کھولیں":"Open Customer Records","گاہکوں کی شکایات":"Customer Complaints","نئی اور زیرِ کارروائی شکایات دیکھیں، جواب دیں اور پیش رفت محفوظ کریں۔":"Review new and active complaints, reply, and track progress.","شکایات کھولیں":"Open Complaints","اسٹاک وارننگز":"Stock Alerts","اپنی مقرر کردہ کم از کم مقدار کے مطابق اسٹاک وارننگز چیک کریں۔":"Check stock alerts against your configured minimum levels.","اسٹاک وارننگز دیکھیں":"View Stock Alerts","یہاں صرف حقیقی کاروباری پیغامات اور زیرِ توجہ کام دکھائے جاتے ہیں۔ کوئی فرضی اطلاع یا خود ساختہ گنتی نہیں دکھائی جاتی۔":"Only real business notices and actionable items appear here. No fabricated notifications or counts are shown.","فروخت کا مرکز":"Sales Centre","وصولی کا مرکز":"Payment Collection","نئی فروخت":"New Sale","وصولی":"Receive Payment","فروخت کی قسم منتخب کریں۔":"Choose the type of sale to record.","فروخت کی نوعیت منتخب کریں۔":"Choose the type of sale to record.","وصولی کی نوعیت منتخب کریں۔":"Choose the type of payment to collect.","19L کاؤنٹر فروخت":"19L Counter Sale","پیک شدہ مصنوعات کی فروخت":"Packaged Product Sale","رجسٹرڈ ماہانہ گاہک":"Registered Monthly Customer","غیر رجسٹرڈ ماہانہ گاہک":"Unregistered Monthly Customer","غیر منسلک ایک وقتی سپلائی":"One-time Unassigned Supply","دکان کے کاؤنٹر سے 19L پانی کی فوری فروخت درج کریں۔":"Record an immediate 19L counter sale.","500ml، 1.5L اور 6L مصنوعات کی فروخت درج کریں۔":"Record sales of 500ml, 1.5L and 6L products.","ایپ اکاؤنٹ رکھنے والے گاہک کا بل، بقایا اور ادائیگی درج کریں۔":"View the bill, balance and payments of a registered customer.","ایپ لاگ اِن کے بغیر ماہانہ کھاتے کی وصولی درج کریں۔":"Record a payment for a monthly account without an app login.","کسی ماہانہ کھاتے سے منسلک نہ ہونے والی سپلائی کی وصولی درج کریں۔":"Record a collection for a one-time supply not linked to a monthly account.","19L فروخت درج کریں":"Record 19L Sale","مصنوعات کی فروخت درج کریں":"Record Product Sale","رجسٹرڈ گاہک کی وصولی درج کریں":"Record Registered Customer Payment","غیر رجسٹرڈ ماہانہ کھاتے کی وصولی درج کریں":"Record Unregistered Monthly Payment","ایک وقتی سپلائی کی وصولی درج کریں":"Record One-time Supply Collection","فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔":"Do not record counter-sale receipts again here; they are recorded with the sale.","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
 });
 
-const phraseTranslations={};
- for(const [key,value] of Object.entries(dictionary)){
-  const phrase=key.trim();
-  if((phrase.split(/\s+/u).length>=2||["صفائی","پروڈکشن"].includes(phrase))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,phrase))phraseTranslations[phrase]=value.trimEnd();
+Object.assign(dictionary,{
+ "پرانے ریکارڈ محفوظ ہیں۔ اصل مجموعی رقم میں دستی تبدیلی کیے بغیر پرانی مشترکہ وصولیوں کو تقسیم کرنے کے لیے نیچے دیے گئے حصے میں اندراج کریں۔ سرور متعلقہ وصولیوں اور اسٹاک کے قواعد کی دوبارہ جانچ کرے گا۔":"Historical records are preserved. Use the reconciliation section below to allocate old mixed receipts without manually editing the original gross amount. The server revalidates related collections and stock rules.",
+ "غیر مختص پرانی وصولیاں":"Unallocated historical receipts",
+ "ان کے ادائیگی ذرائع معلوم نہیں۔ اندازہ نہ لگائیں۔ روزانہ کیش کلوزنگ کی منظوری اس وقت تک نہیں ہوسکتی جب تک ہر ریکارڈ کو اصل رسید یا ادائیگی کے ثبوت سے ملایا نہ جائے۔":"Their payment channels are unknown. Do not estimate or guess. Daily Cash Closing cannot be approved until each record is reconciled using the original receipt or payment evidence.",
+ "پرانے ادائیگی ذرائع کی تقسیم درست کریں":"Reconcile legacy payment allocations",
+ "ہر پرانی مشترکہ وصولی کے لیے ہر ذریعے سے حقیقتاً وصول شدہ رقم درج کریں۔ پانچوں رقوم کا مجموعہ اصل کل وصولی کے برابر ہونا چاہیے۔ محفوظ کرنے سے صرف ادائیگی کے ذریعے کی تقسیم بدلے گی؛ اصل مجموعی وصولی تبدیل نہیں ہوگی۔ سرور منسلک ایک وقتی وصولیوں اور اسٹاک کے قواعد کی دوبارہ جانچ کرے گا۔ اصل نقد رجسٹر، بینک اسٹیٹمنٹ یا والٹ کی ہسٹری دیکھیں۔ اندازہ نہ لگائیں۔":"For each historical mixed receipt, enter the actual amount received through each channel. The five amounts must equal the original gross receipt. Saving changes only the payment-channel allocation; the original gross receipt is not edited. The server revalidates linked one-time collections and stock rules. Use the original cashbook, bank statement or wallet history. Do not estimate.",
+ "نقد (روپے)":"Cash (PKR)","بینک (روپے)":"Bank (PKR)","جاز کیش (روپے)":"JazzCash (PKR)","ایزی پیسہ (روپے)":"Easypaisa (PKR)","دیگر (روپے)":"Other (PKR)",
+ "تقسیم محفوظ کریں":"Save allocation","کاؤنٹر وصولیوں کی تاریخ":"Counter Receipt History","کل وصولی":"Gross Receipts","ادائیگی کی تقسیم":"Payment Allocation","غیر منسلک وصولیاں":"Unassigned Collections","19L کاؤنٹر رقم":"19L Counter Amount",
+ "پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: نقد؛ ایک وقتی وصولی الگ درج ہے":"Legacy record — counter payment channel: cash; one-time supply receipts are recorded separately",
+ "پرانا مشترکہ ریکارڈ — ادائیگی کے ذرائع کی تقسیم نامعلوم؛ کلوزنگ میں غیر مختص":"Legacy mixed record — payment-channel allocation unknown; unallocated for closing",
+ "ریکارڈ درست کریں":"Edit record","محفوظ کریں":"Save","روزانہ کاؤنٹر وصولی":"Daily Counter Receipts",
+ "یہ ریکارڈ محفوظ ہیں۔":"These records are preserved."
+});
+Object.assign(dictionary,{
+ "پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: نقد؛ ایک وقتی وصولی الگ درج ہے":"Legacy record — counter payment channel: cash; one-time supply receipts are recorded separately",
+ "پرانا مشترکہ ریکارڈ — ادائیگی کے ذرائع کی تقسیم نامعلوم؛ کلوزنگ میں غیر مختص":"Legacy mixed record — payment-channel allocation unknown; unallocated for closing",
+ "روزانہ کیش کلوزنگ کی منظوری اس وقت تک نہیں ہوسکتی جب تک ہر ریکارڈ کو اصل رسید یا ادائیگی کے ثبوت سے ملایا نہ جائے۔":"Daily Cash Closing cannot be approved until each record is reconciled using the original receipt or payment evidence.",
+ "اصل مجموعی وصولی تبدیل نہیں ہوگی":"the original gross receipt is not edited",
+ "سرور منسلک ایک وقتی وصولیوں اور اسٹاک کے قواعد کی دوبارہ جانچ کرے گا۔":"The server revalidates linked one-time collections and stock rules.",
+ "پرانے ریکارڈ محفوظ ہیں۔":"Historical records are preserved.",
+ "اصل مجموعی رقم میں دستی تبدیلی کیے بغیر پرانی مشترکہ وصولیوں کو تقسیم کرنے کے لیے نیچے دیے گئے حصے میں اندراج کریں۔":"Use the reconciliation section below to allocate old mixed receipts without manually editing the original gross amount.",
+ "ہر پرانی مشترکہ وصولی کے لیے ہر ذریعے سے حقیقتاً وصول شدہ رقم درج کریں۔":"For each historical mixed receipt, enter the actual amount received through each channel.",
+ "پانچوں رقوم کا مجموعہ اصل کل وصولی کے برابر ہونا چاہیے۔":"The five amounts must equal the original gross receipt.",
+ "محفوظ کرنے سے صرف ادائیگی کے ذریعے کی تقسیم بدلے گی۔":"Saving changes only the payment-channel allocation.",
+ "اصل نقد رجسٹر، بینک اسٹیٹمنٹ یا والٹ کی ہسٹری دیکھیں۔ اندازہ نہ لگائیں۔":"Use the original cashbook, bank statement or wallet history. Do not estimate."
+});
+const urduDictionary={};
+ for(const [urdu,english] of Object.entries(dictionary)){
+  const phrase=String(english??"").trim();
+  if(phrase&&phrase.length<=500&&!/[<>\\\\]/u.test(phrase)&&!Object.prototype.hasOwnProperty.call(urduDictionary,phrase))urduDictionary[phrase]=urdu;
  }
- const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length);
+ const phraseTranslations={};
+ for(const [english,urdu] of Object.entries(urduDictionary)){
+  if((english.split(/\s+/u).length>=2||["Cleaning","Production"].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
+ }
+ const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length).slice(0,1200);
  const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
  const phrasePattern=phraseKeys.length
   ?new RegExp("(?<![\\p{L}\\p{M}\\p{N}])(?:"+phraseKeys.map(escapeRegExp).join("|")+")(?![\\p{L}\\p{M}\\p{N}])","gu")
   :null;
  function translate(value){
   const source=String(value??"");
-  const translated=Object.prototype.hasOwnProperty.call(dictionary,source)
-   ?dictionary[source]
+  const translated=Object.prototype.hasOwnProperty.call(urduDictionary,source)
+   ?urduDictionary[source]
    :(phrasePattern?source.replace(phrasePattern,match=>phraseTranslations[match]):source);
   return String(translated).replace(/؛/gu,";").replace(/۔/gu,".").replace(/،/gu,",");
  }
- window.__mpwTranslateEnglishText=translate;
+ window.__mpwTranslateUrduText=translate;
  function translateNode(node){
   if(!node||node.nodeType!==Node.TEXT_NODE||!node.nodeValue.trim())return;
   const parent=node.parentElement;
@@ -7200,7 +7260,7 @@ const phraseTranslations={};
   if(root.nodeType===Node.ELEMENT_NODE){for(const attr of attrs){if(root.hasAttribute?.(attr)){const old=root.getAttribute(attr),next=translate(old);if(next!==old)root.setAttribute(attr,next);}}}
  }
  if(!navigator.webdriver){
-  document.documentElement.lang="en";document.documentElement.dir="ltr";
+  document.documentElement.lang="ur";document.documentElement.dir="rtl";
   translateElement(document.body);
   const observer=new MutationObserver(records=>{for(const record of records){if(record.type==="characterData")translateNode(record.target);else for(const node of record.addedNodes){if(node.nodeType===Node.TEXT_NODE)translateNode(node);else if(node.nodeType===Node.ELEMENT_NODE)translateElement(node);}}});
   observer.observe(document.body,{subtree:true,childList:true,characterData:true});
@@ -7208,6 +7268,5 @@ const phraseTranslations={};
  }
 })();
 </script>
-
 </body>
 </html>
