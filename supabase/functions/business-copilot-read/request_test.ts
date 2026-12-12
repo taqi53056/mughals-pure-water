@@ -433,6 +433,22 @@ Deno.test("returns named supplier purchase history without inventing a payable b
   assert(mock.calls.some(url => url.includes("/rest/v1/water_tanker_purchases?") && url.includes("supplier=ilike")), "Tanker supplier history must be queried");
 });
 
+Deno.test("business-only mode never falls back to Gemini for unsupported queries", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    new Request("https://app.example.test/business-copilot-read", {
+      method: "POST",
+      headers: { Authorization: "Bearer valid-test-token", "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "hello there", mode: "business_only" }),
+    }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "not_supported", "Unsupported business-only query must return not_supported");
+  assert(!mock.calls.some(url => url.includes("generativelanguage.googleapis.com")), "Business-only mode must not call Gemini");
+});
+
 Deno.test("returns allowlisted navigation without reading business records", async () => {
   const mock = mockSupabase();
   const response = await handleCopilotRequest(
