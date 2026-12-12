@@ -1049,6 +1049,32 @@ body.admin-view #adminBottomNav{display:grid}
 }
 @media(prefers-reduced-motion:reduce){#adminBottomNav button,.mpw-home-actions button{transition:none!important}}
 
+/* Persistent admin toolbar: real search, signup alerts, and account navigation. */
+body.admin-workspace .brand-header{display:block!important;position:sticky;top:0;z-index:1000;padding:9px 16px!important}
+body.admin-home .brand-header{position:sticky;top:0;z-index:1000}
+body.admin-view .brand-header .brand-wrap{max-width:1840px;min-height:62px;gap:12px;padding:0!important;flex-wrap:nowrap}
+body.admin-view .brand-header .brand-logo{width:46px;height:46px;flex:0 0 46px;border-radius:12px}
+body.admin-view .brand-header .brand-copy h1{font-size:clamp(15px,1.6vw,21px);letter-spacing:.02em}
+body.admin-view .brand-header .brand-copy>div{font-size:11px}
+.brand-actions{display:none;align-items:center;gap:6px;margin-inline-start:auto}
+body.admin-view .brand-actions{display:flex}
+.brand-action{position:relative;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;min-width:44px;min-height:44px;margin:0!important;padding:7px 10px!important;border:1px solid #c7a66a!important;border-radius:11px!important;background:#ffffff12!important;color:#fff!important;box-shadow:none!important;font-size:12px;font-weight:750}
+.brand-action>span:first-child{font-size:19px;line-height:1}
+#adminNotificationsBadge{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;padding:0 5px;border:1px solid #171717;border-radius:99px;background:#c7a66a;color:#171717;font-size:10px;line-height:16px;text-align:center;font-weight:900}
+#adminNotificationsBadge[hidden]{display:none!important}
+body.admin-view #installAppButton{display:none!important}
+@media(max-width:520px){
+ body.admin-view .brand-header{padding:8px 10px!important}
+ body.admin-view .brand-header .brand-wrap{min-height:54px;gap:8px}
+ body.admin-view .brand-header .brand-logo{width:38px;height:38px;flex-basis:38px}
+ body.admin-view .brand-header .brand-copy{min-width:0}
+ body.admin-view .brand-header .brand-copy h1{font-size:13px;letter-spacing:0}
+ body.admin-view .brand-header .brand-copy>div{display:none}
+ .brand-actions{gap:3px}
+ .brand-action{min-width:40px;min-height:44px;padding:6px!important}
+ .brand-action>span:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){.brand-action{transition:none!important}}
 /* Clear task-choice cards for the two ambiguous daily workflows. */
 .mpw-route-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
 .mpw-route-card{min-width:0;padding:17px;border:1px solid #e4e8df;border-radius:16px;background:linear-gradient(145deg,#fff,#faf9f5);box-shadow:0 5px 16px rgba(20,20,20,.045)}
@@ -1213,6 +1239,11 @@ body.customer-portal #adminBottomNav{display:none!important}
 <img class="brand-logo" src="./logo.svg" alt="MPW — MUGHAL'S PURE WATER">
 <div class="brand-copy"><h1>MUGHAL'S PURE WATER</h1>
 <div>خالص پانی • منظم کاروبار • قابلِ اعتماد خدمت</div></div>
+<div class="brand-actions" aria-label="ایڈمن ٹولز">
+ <button id="adminSearchButton" class="brand-action" type="button" onclick="openAdminSearch()" aria-label="تلاش"><span aria-hidden="true">⌕</span><span>تلاش</span></button>
+ <button id="adminNotificationsButton" class="brand-action" type="button" onclick="openModule('alerts')" aria-label="اطلاعات"><span aria-hidden="true">♢</span><span>اطلاعات</span><b id="adminNotificationsBadge" hidden></b></button>
+ <button id="adminAccountButton" class="brand-action" type="button" onclick="showAdminProfile()" aria-label="اکاؤنٹ"><span aria-hidden="true">◉</span><span>اکاؤنٹ</span></button>
+</div>
 <button id="installAppButton" class="secondary" type="button" onclick="installMughalApp()" style="width:auto;margin-top:10px">موبائل میں ایپ انسٹال کریں</button>
 </div></header>
 
@@ -1542,6 +1573,10 @@ function renderAdminSignupNotice(rows,count,newCustomer=null){
  const box=$("adminSignupNotice"),text=$("adminSignupNoticeText");
  if(!box||!text)return;
  const total=Number(count)||0;
+ const badge=$("adminNotificationsBadge");
+ const button=$("adminNotificationsButton");
+ if(badge){badge.textContent=total>0?String(total):"";badge.hidden=total<1;}
+ if(button)button.setAttribute("aria-label",total>0?"اطلاعات، "+total+" نئی گاہک درخواستیں":"اطلاعات");
  if(total<1){box.classList.add("hidden");text.textContent="";return;}
  box.classList.remove("hidden");
  let message=total+" گاہک منظوری کے منتظر ہیں۔";
@@ -2381,6 +2416,7 @@ async function openModule(name){
  setAdminView(name==="copilot"?"ai":name==="settings"?"settings":"module");
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
  setTitle("");
+ if(name==="alerts")return adminAlertsModule();
  if(name==="saleEntry")return saleEntryModule();
  if(name==="collections")return collectionsModule();
  if(name==="customers")return customersModule();
@@ -2411,6 +2447,22 @@ async function openModule(name){
 }
 
 
+
+/* Admin alerts are derived only from existing, authorized business records. */
+async function adminAlertsModule(){
+ setTitle("اطلاعات اور الرٹس");
+ await refreshAdminSignupNotice();
+ const pendingBox=$("adminSignupNotice");
+ const pendingText=$("adminSignupNoticeText")?.textContent||"اس وقت کوئی نئی رجسٹریشن درخواست نہیں۔";
+ const pending=!!pendingBox&&!pendingBox.classList.contains("hidden");
+ $("moduleBody").innerHTML=`
+  <p class="muted">یہاں صرف حقیقی کاروباری پیغامات اور زیرِ توجہ کام دکھائے جاتے ہیں۔ کوئی فرضی اطلاع یا خود ساختہ گنتی نہیں دکھائی جاتی۔</p>
+  <div class="mpw-route-hub">
+   <section class="mpw-route-card"><span class="mpw-route-icon">👤</span><h3>نئی گاہک رجسٹریشن</h3><p>${esc(pendingText)}</p><button type="button" onclick="openModule('customers')">${pending?"درخواستیں دیکھیں":"گاہکوں کا ریکارڈ کھولیں"}</button></section>
+   <section class="mpw-route-card"><span class="mpw-route-icon">✉</span><h3>گاہکوں کی شکایات</h3><p>نئی اور زیرِ کارروائی شکایات دیکھیں، جواب دیں اور پیش رفت محفوظ کریں۔</p><button type="button" onclick="openModule('complaints')">شکایات کھولیں</button></section>
+   <section class="mpw-route-card"><span class="mpw-route-icon">📦</span><h3>اسٹاک وارننگز</h3><p>اپنی مقرر کردہ کم از کم مقدار کے مطابق اسٹاک وارننگز چیک کریں۔</p><button type="button" onclick="openModule('lowStock')">اسٹاک وارننگز دیکھیں</button></section>
+  </div>`;
+}
 /* Task-first hubs route to the existing guarded entry forms; they do not create duplicate ledgers. */
 function saleEntryModule(){
  setTitle("فروخت کا مرکز");
@@ -6102,6 +6154,12 @@ function showAdminModules(){
  $("homeTiles")?.classList.remove("hidden");
  filterAdminModules("operations");
 }
+function openAdminSearch(){
+ if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
+ showAdminModules();
+ requestAnimationFrame(()=>{$("adminQuickSearch")?.focus();});
+}
+
 function showAdminSettings(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
  if(currentModule==="copilot"&&$("copilotSettingsView")){showCopilotView("settings");return;}
@@ -6128,7 +6186,7 @@ function showAdminProfile(){
  const dictionary = {
  "روزمرہ اندراجات":"Daily Tasks","اسٹاک":"Stock","مالیاتی ریکارڈ":"Finance","انتظامی کنٹرول":"Management","تمام":"All",
  "ہوم":"Home","ماڈیولز":"Modules","AI معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
- "فوری کام":"Quick Actions","فروخت کا مرکز":"Sales Centre","وصولی کا مرکز":"Payment Collection","نئی فروخت":"New Sale","وصولی":"Receive Payment","فروخت کی قسم منتخب کریں۔":"Choose the type of sale to record.","فروخت کی نوعیت منتخب کریں۔":"Choose the type of sale to record.","وصولی کی نوعیت منتخب کریں۔":"Choose the type of payment to collect.","19L کاؤنٹر فروخت":"19L Counter Sale","پیک شدہ مصنوعات کی فروخت":"Packaged Product Sale","رجسٹرڈ ماہانہ گاہک":"Registered Monthly Customer","غیر رجسٹرڈ ماہانہ گاہک":"Unregistered Monthly Customer","غیر منسلک ایک وقتی سپلائی":"One-time Unassigned Supply","دکان کے کاؤنٹر سے 19L پانی کی فوری فروخت درج کریں۔":"Record an immediate 19L counter sale.","500ml، 1.5L اور 6L مصنوعات کی فروخت درج کریں۔":"Record sales of 500ml, 1.5L and 6L products.","ایپ اکاؤنٹ رکھنے والے گاہک کا بل، بقایا اور ادائیگی درج کریں۔":"View the bill, balance and payments of a registered customer.","ایپ لاگ اِن کے بغیر ماہانہ کھاتے کی وصولی درج کریں۔":"Record a payment for a monthly account without an app login.","کسی ماہانہ کھاتے سے منسلک نہ ہونے والی سپلائی کی وصولی درج کریں۔":"Record a collection for a one-time supply not linked to a monthly account.","19L فروخت درج کریں":"Record 19L Sale","مصنوعات کی فروخت درج کریں":"Record Product Sale","رجسٹرڈ گاہک کی وصولی درج کریں":"Record Registered Customer Payment","غیر رجسٹرڈ ماہانہ کھاتے کی وصولی درج کریں":"Record Unregistered Monthly Payment","ایک وقتی سپلائی کی وصولی درج کریں":"Record One-time Supply Collection","فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔":"Do not record counter-sale receipts again here; they are recorded with the sale.","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
+ "فوری کام":"Quick Actions","ایڈمن ٹولز":"Admin Tools","تلاش":"Search","اطلاعات":"Notifications","اکاؤنٹ":"Account","اطلاعات اور الرٹس":"Notifications & Alerts","اس وقت کوئی نئی رجسٹریشن درخواست نہیں۔":"There are no pending customer registration requests.","نئی گاہک رجسٹریشن":"New Customer Registrations","درخواستیں دیکھیں":"Review Requests","گاہکوں کا ریکارڈ کھولیں":"Open Customer Records","گاہکوں کی شکایات":"Customer Complaints","نئی اور زیرِ کارروائی شکایات دیکھیں، جواب دیں اور پیش رفت محفوظ کریں۔":"Review new and active complaints, reply, and track progress.","شکایات کھولیں":"Open Complaints","اسٹاک وارننگز":"Stock Alerts","اپنی مقرر کردہ کم از کم مقدار کے مطابق اسٹاک وارننگز چیک کریں۔":"Check stock alerts against your configured minimum levels.","اسٹاک وارننگز دیکھیں":"View Stock Alerts","یہاں صرف حقیقی کاروباری پیغامات اور زیرِ توجہ کام دکھائے جاتے ہیں۔ کوئی فرضی اطلاع یا خود ساختہ گنتی نہیں دکھائی جاتی۔":"Only real business notices and actionable items appear here. No fabricated notifications or counts are shown.","فروخت کا مرکز":"Sales Centre","وصولی کا مرکز":"Payment Collection","نئی فروخت":"New Sale","وصولی":"Receive Payment","فروخت کی قسم منتخب کریں۔":"Choose the type of sale to record.","فروخت کی نوعیت منتخب کریں۔":"Choose the type of sale to record.","وصولی کی نوعیت منتخب کریں۔":"Choose the type of payment to collect.","19L کاؤنٹر فروخت":"19L Counter Sale","پیک شدہ مصنوعات کی فروخت":"Packaged Product Sale","رجسٹرڈ ماہانہ گاہک":"Registered Monthly Customer","غیر رجسٹرڈ ماہانہ گاہک":"Unregistered Monthly Customer","غیر منسلک ایک وقتی سپلائی":"One-time Unassigned Supply","دکان کے کاؤنٹر سے 19L پانی کی فوری فروخت درج کریں۔":"Record an immediate 19L counter sale.","500ml، 1.5L اور 6L مصنوعات کی فروخت درج کریں۔":"Record sales of 500ml, 1.5L and 6L products.","ایپ اکاؤنٹ رکھنے والے گاہک کا بل، بقایا اور ادائیگی درج کریں۔":"View the bill, balance and payments of a registered customer.","ایپ لاگ اِن کے بغیر ماہانہ کھاتے کی وصولی درج کریں۔":"Record a payment for a monthly account without an app login.","کسی ماہانہ کھاتے سے منسلک نہ ہونے والی سپلائی کی وصولی درج کریں۔":"Record a collection for a one-time supply not linked to a monthly account.","19L فروخت درج کریں":"Record 19L Sale","مصنوعات کی فروخت درج کریں":"Record Product Sale","رجسٹرڈ گاہک کی وصولی درج کریں":"Record Registered Customer Payment","غیر رجسٹرڈ ماہانہ کھاتے کی وصولی درج کریں":"Record Unregistered Monthly Payment","ایک وقتی سپلائی کی وصولی درج کریں":"Record One-time Supply Collection","فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔":"Do not record counter-sale receipts again here; they are recorded with the sale.","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
  "ممکنہ فنکشنز":"Suggested features","انتظامی ماڈیولز کی اقسام":"Module Categories","لاگ آؤٹ":"Log Out","لاگ اِن":"Log In",
  "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
  "ماہانہ غیر رجسٹرڈ کھاتے":"Monthly Accounts","نام، ڈلیوری، وصولی اور بقایا":"Customer, deliveries, payments and balance",
