@@ -327,11 +327,12 @@ Deno.test("prepares a raw-material purchase draft but does not write the busines
     supplier: null,
     details: null,
   };
-  let extractionRequest: Request | null = null;
+  const capturedExtraction: { body: unknown } = { body: null };
   const fetcher: typeof fetch = async (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
     if (url.includes("generativelanguage.googleapis.com")) {
-      extractionRequest = new Request(url, init);
+      const request = new Request(url, init);
+      capturedExtraction.body = JSON.parse(await request.clone().text());
       return jsonResponse({ candidates: [{ content: { parts: [{ text: JSON.stringify(extracted) }] } }] });
     }
     return mock.fetcher(input, init);
@@ -347,8 +348,8 @@ Deno.test("prepares a raw-material purchase draft but does not write the busines
   assert(body.draft.draft_id === "11111111-1111-4111-8111-111111111111", "Prepared draft ID is missing");
   assert(mock.calls.some(url => url.endsWith("/rest/v1/rpc/prepare_copilot_raw_material_purchase")), "Secure prepare RPC must be called");
   assert(!mock.calls.some(url => url.includes("/rest/v1/raw_material_purchases?")), "Preparing a draft must not write the business ledger");
-  assert(extractionRequest !== null, "Structured extraction request must be sent to Gemini");
-  const extractionBody = await extractionRequest!.json();
+  assert(capturedExtraction.body !== null, "Structured extraction request must be sent to Gemini");
+  const extractionBody = capturedExtraction.body as { generationConfig: { responseMimeType: string; responseSchema: { required: string[] } } };
   assert(extractionBody.generationConfig.responseMimeType === "application/json", "Purchase extraction must require JSON output");
   assert(extractionBody.generationConfig.responseSchema.required.includes("quantity"), "Purchase extraction schema must require quantity");
 });
