@@ -1048,6 +1048,20 @@ body.admin-view #adminBottomNav{display:grid}
  #app .copilot-icon-button,#app .copilot-send-button{flex-basis:39px;width:39px;min-width:39px;height:39px;min-height:39px}
 }
 @media(prefers-reduced-motion:reduce){#adminBottomNav button,.mpw-home-actions button{transition:none!important}}
+
+/* Navigation correctness: Home is the right-most mobile tab in the RTL app. */
+#adminBottomNav{direction:rtl!important}
+#adminBottomNav button{direction:rtl!important}
+
+/* Settings is its own destination, not an item inside the Modules tab. */
+#adminPanel[data-view="settings"] #homeTiles,
+#adminPanel[data-view="settings"] #dashboard{display:none!important}
+#adminPanel[data-view="settings"] #module{
+ display:block!important;
+ grid-column:1/-1!important;
+ grid-row:auto!important;
+ min-height:calc(100dvh - 116px);
+}
 </style>
 
 <style id="mpw-english-layout">
@@ -2356,7 +2370,7 @@ async function openModule(name){
  // Admin modules must never open from a customer session, even if called manually.
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"){console.warn("Blocked admin module access outside an admin session.");return;}
  currentModule=name;editingId=null;
- setAdminView(name==="copilot"?"ai":"module");
+ setAdminView(name==="copilot"?"ai":name==="settings"?"settings":"module");
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
  setTitle("");
  if(name==="customers")return customersModule();
@@ -6020,7 +6034,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 /* MPW application shell controller: presentation only; all existing server authorization remains authoritative. */
 function setAdminView(view){
- const allowed=["home","modules","module","ai","profile"];
+ const allowed=["home","modules","module","ai","settings","profile"];
  const selected=allowed.includes(view)?view:"home";
  const app=$("app"),admin=$("adminPanel");
  if(!app||!admin)return;
