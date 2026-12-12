@@ -457,7 +457,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
   if (entityIntent) {
     const lookupName = extractEntityLookupName(text, entityIntent);
     if (!lookupName || lookupName.length < 2) {
-      const label = entityIntent === "customer_balance" ? "گاہک" : entityIntent === "worker_balance" ? "ورکر" : "دکان";
+      const label = (entityIntent === "customer_balance" || entityIntent === "customer_history") ? "گاہک" : entityIntent === "worker_balance" ? "ورکر" : "دکان";
       return jsonResponse(200, {
         status: "needs_clarification",
         message: `${label} کا پورا یا واضح نام لکھیں تاکہ اسی کا درست بیلنس تلاش کیا جا سکے۔`,
