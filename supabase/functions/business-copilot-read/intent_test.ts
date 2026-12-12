@@ -192,3 +192,9 @@ Deno.test("recognizes Urdu and English product return history requests", () => {
   assert(resolveDailyRecordIntent(normalizeText("آج پروڈکٹ ریٹرن کا ریکارڈ دکھاؤ")) === "product_returns", "Urdu product return intent missing");
   assert(resolveDailyRecordIntent(normalizeText("show product returns")) === "product_returns", "English product return intent missing");
 });
+
+
+Deno.test("recognizes Urdu and English finished stock adjustment history requests", () => {
+  assert(resolveDailyRecordIntent(normalizeText("آج اسٹاک کی ایڈجسٹمنٹ دکھاؤ")) === "stock_adjustments", "Urdu stock adjustment intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("show stock adjustments")) === "stock_adjustments", "English stock adjustment intent missing");
+});
