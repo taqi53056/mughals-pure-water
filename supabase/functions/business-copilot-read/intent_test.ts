@@ -172,3 +172,10 @@ Deno.test("distinguishes raw material purchase commands from workflow questions"
   assert(!isRawMaterialPurchaseCommand(normalizeText("how do I record a raw material purchase")), "How-to question must not create a draft");
   assert(!isRawMaterialPurchaseCommand(normalizeText("خام مال کی خریداری کا طریقہ سمجھائیں")), "Urdu how-to question must not create a draft");
 });
+
+Deno.test("recognizes named registered and unregistered customer account history", () => {
+  const text = normalizeText("registered customer Muhammad Taqi Mughal account history");
+  assert(resolveEntityBalanceIntent(text) === "customer_history", "Customer history intent missing");
+  assert(extractEntityLookupName(text, "customer_history") === "muhammad taqi mughal", "Customer history name extraction failed");
+  assert(resolveEntityBalanceIntent(normalizeText("گاہک محمد طقی مغل کا مکمل کھاتہ دکھائیں")) === "customer_history", "Urdu customer history intent missing");
+});

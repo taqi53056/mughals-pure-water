@@ -44,6 +44,20 @@ function mockSupabase(options: {
     if (url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")) {
       return jsonResponse(options.rateLimit || "allowed");
     }
+    if (url.includes("/rest/v1/customers?")) {
+      return jsonResponse([{ id: 42, customer_code: "C-042", name: "Ahmed Raza", is_active: true }]);
+    }
+    if (url.includes("/rest/v1/unregistered_monthly_customers?")) return jsonResponse([]);
+    if (url.includes("/rest/v1/customer_monthly_bills?")) {
+      return jsonResponse([{ bill_month: "2026-12-01", bottles_19l: 10, bottle_amount: 1000,
+        damaged_caps: 1, cap_amount: 10, previous_balance: 200, payments: 500,
+        advance_used: 0, current_due: 710, closing_advance: 0 }]);
+    }
+    if (url.includes("/rest/v1/customer_payments?")) {
+      return jsonResponse([{ payment_date: "2026-12-05", amount: 500, payment_type: "monthly", payment_method: "cash" }]);
+    }
+    if (url.includes("/rest/v1/customer_19l_bottle_returns?") ||
+        url.includes("/rest/v1/customer_bottle_deposit_ledger?")) return jsonResponse([]);
     if (url.includes("/rest/v1/counter_water_sales?")) {
       return jsonResponse([{
         id: 9, sale_date: "2026-12-13", total_litres: 500, total_amount: 1200,
@@ -382,6 +396,24 @@ Deno.test("asks for missing purchase details without preparing a draft", async (
   assert(response.status === 200 && body.status === "needs_clarification", "Missing purchase fields must request clarification");
   assert(body.intent === "raw_material_purchase_action", "Clarification intent is incorrect");
   assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/prepare_copilot_raw_material_purchase")), "Incomplete purchase must not create a draft");
+});
+
+Deno.test("returns named registered customer account history without private contact fields", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "registered customer Ahmed Raza account history" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "answer", "Customer history lookup must succeed");
+  assert(body.intent === "daily_records" && body.record_type === "customer_history", "Customer history report intent is incorrect");
+  assert(body.groups.length === 5, "Registered customer history must include bills, payments, deliveries, bottle returns, and deposits");
+  assert(body.groups[0].rows[0].current_due === 710, "Customer monthly bill values must be returned from the ledger");
+  const serialized = JSON.stringify(body);
+  assert(!serialized.includes("mobile") && !serialized.includes("address") && !serialized.includes("pin"), "Customer contact and PIN fields must not be exposed");
+  assert(mock.calls.some(url => url.includes("/rest/v1/customer_payments?")), "Customer payment history must be queried");
+  assert(mock.calls.some(url => url.includes("/rest/v1/customer_19l_deliveries?")), "Customer delivery history must be queried");
 });
 
 Deno.test("returns allowlisted navigation without reading business records", async () => {
