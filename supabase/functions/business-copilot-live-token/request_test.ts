@@ -109,7 +109,7 @@ Deno.test("issues a one-use short-lived token only after admin and rate-limit ch
   const body = await response.json();
   if (response.status !== 200) throw new Error(`Expected 200, got ${response.status}`);
   if (body.token !== "ephemeral-test-token") throw new Error("Token was not returned");
-  if (body.model !== "models/gemini-3.8-live") throw new Error("Model mismatch");
+  if (body.model !== "models/gemini-4-live") throw new Error("Model mismatch");
   if (JSON.stringify(body).includes("test-gemini-key")) throw new Error("API key leaked in response");
   if (calls.length !== 4) throw new Error(`Expected 4 backend calls, got ${calls.length}`);
 });
