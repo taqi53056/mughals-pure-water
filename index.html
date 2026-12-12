@@ -4603,7 +4603,8 @@ async function saveSale(){
    p_unit_price:c.price,
    p_payment_method:salePaymentMethod,
    p_request_id:requestId,
-   p_store_id:storeId
+   p_store_id:storeId,
+   p_price_reason:null
   });
   if(error)throw error;
   if(!data||!data.sale_id)throw new Error("ڈیٹابیس سے سیل کی تصدیق موصول نہیں ہوئی۔");
