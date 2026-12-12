@@ -1376,6 +1376,35 @@ body.customer-portal #adminBottomNav{display:none!important}
 #app .copilot-action-menu button{width:100%;min-height:36px;margin:0;padding:7px 10px;text-align:left;border:0!important;border-radius:7px;background:#fff!important;color:#34483b!important;box-shadow:none!important;font-size:12px}
 @media(max-width:699px){#adminPanel[data-view="ai"] .copilot-composer-wrap{padding:6px 7px max(8px,env(safe-area-inset-bottom))!important}#adminPanel[data-view="ai"] .copilot-composer{min-height:52px!important;border-radius:26px!important}}
 </style>
+<style id="mpw-ai-single-screen-v2">
+body:has(#adminPanel[data-view="ai"]) .brand-header,body:has(#adminPanel[data-view="ai"]) #app>.session-bar,body:has(#adminPanel[data-view="ai"]) #adminBottomNav{display:none!important}
+body:has(#adminPanel[data-view="ai"]) main.wrap{padding-top:0!important;padding-bottom:0!important}
+#adminPanel[data-view="ai"] #module{padding:0!important;margin:0!important;min-height:100dvh!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#adminPanel[data-view="ai"] #moduleBody{padding:0!important;margin:0!important;min-height:100dvh!important;background:transparent!important}
+#adminPanel[data-view="ai"] #moduleTitle,#adminPanel[data-view="ai"] #moduleIntro,#adminPanel[data-view="ai"] #moduleHelp,#adminPanel[data-view="ai"] #moduleMsg,#adminPanel[data-view="ai"] #moduleTable,#adminPanel[data-view="ai"] #module>button:first-child{display:none!important}
+#adminPanel[data-view="ai"] .copilot-chat{position:relative;width:100%;max-width:100%;height:100dvh;min-height:100dvh;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;border:0;border-radius:0;background:#f7f8f6;box-shadow:none}
+.mpw-copilot-topbar{position:relative;z-index:15;flex:0 0 52px;height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#fff;border-bottom:1px solid #e9ede8;color:#263d30;font-size:14px;font-weight:650}
+#app .mpw-copilot-topbar button{width:38px;min-width:38px;height:38px;min-height:38px;margin:0;padding:0;display:grid;place-items:center;border:0!important;border-radius:10px;background:transparent!important;color:#4d6255!important;box-shadow:none!important;font-size:21px}
+#app .mpw-copilot-topbar .mpw-copilot-new{margin-inline-start:auto;background:#edf3ed!important;color:#24513b!important;font-size:24px}
+.mpw-copilot-drawer{position:absolute;z-index:25;top:58px;inset-inline-start:10px;width:min(270px,calc(100% - 20px));padding:9px;display:grid;gap:5px;border:1px solid #e0e7df;border-radius:14px;background:#fff;box-shadow:0 12px 34px #172c2620}
+.mpw-copilot-drawer[hidden]{display:none!important}
+#app .mpw-copilot-drawer button{width:100%;min-height:43px;margin:0;padding:9px 12px;text-align:right;border:0!important;border-radius:9px;background:#f7f9f6!important;color:#31483a!important;box-shadow:none!important;font-size:13px}
+#adminPanel[data-view="ai"] .copilot-page{flex:1;min-height:0;display:flex;flex-direction:column}
+#adminPanel[data-view="ai"] .copilot-chat-content{flex:1;min-height:0;padding:14px 14px 6px;overflow:auto;justify-content:flex-end}
+#adminPanel[data-view="ai"] .copilot-messages{width:100%;max-width:850px;max-height:none;margin:0 auto;padding:8px 0 18px;overflow:visible;gap:14px}
+#adminPanel[data-view="ai"] .copilot-message.from-assistant{flex-direction:column;align-items:flex-start;gap:2px;max-width:95%}
+#adminPanel[data-view="ai"] .copilot-message.from-assistant .copilot-message-body{padding:3px 2px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#26372d}
+#adminPanel[data-view="ai"] .copilot-message.from-user .copilot-message-body{max-width:100%;border-radius:16px 16px 4px 16px}
+#adminPanel[data-view="ai"] .copilot-message-actions{align-self:flex-start;margin:4px 0 0 0;gap:2px}
+#adminPanel[data-view="ai"] .copilot-composer-wrap{position:sticky;bottom:0;z-index:10;width:100%;max-width:900px;margin:0 auto;padding:9px 12px max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#f7f8f600,#f7f8f6 18%)}
+#adminPanel[data-view="ai"] .copilot-composer{min-height:54px;align-items:center;gap:7px;padding:5px 7px 5px 14px;border:1px solid #d9e1da;border-radius:28px;background:#fff;box-shadow:0 3px 16px #172c2610}
+#adminPanel[data-view="ai"] #copilotQuestion{height:42px;min-height:42px;max-height:42px;resize:none;padding:8px 3px;font-size:15px}
+#adminPanel[data-view="ai"] #copilotQuestion::placeholder{color:#9aa59d;opacity:.78}
+#adminPanel[data-view="ai"] #copilotVoiceButton,#adminPanel[data-view="ai"] #copilotAskButton{width:39px;min-width:39px;height:39px;min-height:39px;flex:0 0 39px;border-radius:50%}
+#adminPanel[data-view="ai"] #copilotVoiceButton{background:#f1f4f0!important;color:#385344!important;border:1px solid #e6ebe5!important}
+#adminPanel[data-view="ai"] #copilotAskButton{background:#183f30!important;color:#fff!important;border:0!important}
+@media(min-width:700px){#adminPanel[data-view="ai"] .copilot-chat{max-width:1000px;margin:0 auto}#adminPanel[data-view="ai"] .mpw-copilot-topbar{padding-inline:22px}}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -2302,6 +2331,17 @@ function copilotMetric(label,value,note=""){
 }
 let copilotBusy = false;
 let copilotConversation = [];
+function toggleCopilotDrawer(){
+ const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(!drawer)return;
+ drawer.hidden=!drawer.hidden;button?.setAttribute("aria-expanded",String(!drawer.hidden));
+}
+function closeCopilotDrawer(){
+ const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(drawer)drawer.hidden=true;button?.setAttribute("aria-expanded","false");
+}
+function startNewCopilotChat(){
+ copilotConversation=[];const log=$("copilotAnswer");if(log)log.replaceChildren();
+ closeCopilotDrawer();$("copilotQuestion")?.focus();
+}
 async function businessCopilotModule(){
  setTitle("AI معاون");
  copilotConversation = [];
@@ -2314,19 +2354,30 @@ async function businessCopilotModule(){
   }
   $("moduleBody").innerHTML=`
    <section class="copilot-chat" aria-label="کاروباری AI معاون">
-   <div id="copilotChatView" class="copilot-page">
-    <div class="copilot-chat-content">
-     <div id="copilotAnswer" class="copilot-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
-    </div>
-    <div class="copilot-composer-wrap">
-     <div class="copilot-composer">
-      <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="Ask Mughal Pure Water" placeholder="Ask Mughal Pure Water" onkeydown="handleCopilotComposerKeydown(event)"></textarea>
-      <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="Voice input" title="Voice input">🎙</button>
-      <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="Send message" title="Send message">➤</button>
+    <header class="mpw-copilot-topbar">
+     <button type="button" class="mpw-copilot-menu-toggle" onclick="toggleCopilotDrawer()" aria-label="AI menu" aria-expanded="false">☰</button>
+     <span>AI معاون</span>
+     <button type="button" class="mpw-copilot-new" onclick="startNewCopilotChat()" aria-label="New conversation" title="New conversation">＋</button>
+    </header>
+    <nav id="copilotDrawer" class="mpw-copilot-drawer" hidden aria-label="AI menu">
+     <button type="button" onclick="startNewCopilotChat()">نئی گفتگو</button>
+     <button type="button" onclick="showAdminModules();closeCopilotDrawer()">کاروباری حصے</button>
+     <button type="button" onclick="showAdminSettings();closeCopilotDrawer()">ترتیبات</button>
+     <button type="button" onclick="showAdminProfile();closeCopilotDrawer()">ایڈمن پروفائل</button>
+    </nav>
+    <div id="copilotChatView" class="copilot-page">
+     <div class="copilot-chat-content">
+      <div id="copilotAnswer" class="copilot-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
      </div>
-     <span id="copilotVoiceStatus" class="copilot-sr-only" role="status" aria-live="polite"></span>
+     <div class="copilot-composer-wrap">
+      <div class="copilot-composer">
+       <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="Ask Mughal Pure Water" placeholder="Ask Mughal Pure Water" onkeydown="handleCopilotComposerKeydown(event)"></textarea>
+       <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="Voice input" title="Voice input">🎙</button>
+       <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="Send message" title="Send message">➤</button>
+      </div>
+      <span id="copilotVoiceStatus" class="copilot-sr-only" role="status" aria-live="polite"></span>
+     </div>
     </div>
-   </div>
    </section>`;
  }catch(error){
   $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے AI معاون بند رکھا گیا ہے۔</div>';
