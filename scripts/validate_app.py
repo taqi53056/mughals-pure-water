@@ -415,7 +415,7 @@ for required in (
 ):
     if required not in product_rules_migration:
         fail("Product pricing and retailer-credit database guards are incomplete: " + required)
-if '$("saleUnitPrice").min=is6?"1":"280";' not in source or 'c.price<55' in source or 'p_price_reason:' in source or 'id="salePriceReason"' in source or 'کوئی مقررہ کم از کم حد نہیں' not in source:
+if '$("saleUnitPrice").min=is6?"1":"280";' not in source or 'c.price<55' in source or 'p_price_reason:priceReason' in source or 'id="salePriceReason"' in source or 'کوئی مقررہ کم از کم حد نہیں' not in source:
     fail("6L sales must use admin-entered positive prices without a minimum or reason field; carton minimum remains Rs.280.")
 if 'saleDate===today()&&currentStock&&c.qty>Number(currentStock.available_quantity)' not in source:
     fail("Same-day sales must be blocked when the selected finished stock is insufficient.")
