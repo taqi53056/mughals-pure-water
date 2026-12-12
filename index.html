@@ -5907,10 +5907,10 @@ async function loadComplaints(){
  rows.forEach(c=>{if(counts[c.status]!==undefined)counts[c.status]++;});
  const labels={new:"نئی",in_progress:"زیرِ کارروائی",resolved:"حل ہوگئی"};
  $("moduleBody").innerHTML='<div class="mpw-complaint-toolbar" role="group" aria-label="شکایات فلٹر">'+
-  '<button type="button" data-complaint-filter="all" aria-pressed="true" onclick="filterAdminComplaints(\\'all\\')"><span>تمام</span> (<b>'+counts.all+'</b>)</button>'+
-  '<button type="button" data-complaint-filter="new" aria-pressed="false" onclick="filterAdminComplaints(\\'new\\')"><span>نئی</span> (<b>'+counts.new+'</b>)</button>'+
-  '<button type="button" data-complaint-filter="in_progress" aria-pressed="false" onclick="filterAdminComplaints(\\'in_progress\\')"><span>زیرِ کارروائی</span> (<b>'+counts.in_progress+'</b>)</button>'+
-  '<button type="button" data-complaint-filter="resolved" aria-pressed="false" onclick="filterAdminComplaints(\\'resolved\\')"><span>حل شدہ</span> (<b>'+counts.resolved+'</b>)</button></div>'+
+  '<button type="button" data-complaint-filter="all" aria-pressed="true" onclick="filterAdminComplaints(\'all\')"><span>تمام</span> (<b>'+counts.all+'</b>)</button>'+
+  '<button type="button" data-complaint-filter="new" aria-pressed="false" onclick="filterAdminComplaints(\'new\')"><span>نئی</span> (<b>'+counts.new+'</b>)</button>'+
+  '<button type="button" data-complaint-filter="in_progress" aria-pressed="false" onclick="filterAdminComplaints(\'in_progress\')"><span>زیرِ کارروائی</span> (<b>'+counts.in_progress+'</b>)</button>'+
+  '<button type="button" data-complaint-filter="resolved" aria-pressed="false" onclick="filterAdminComplaints(\'resolved\')"><span>حل شدہ</span> (<b>'+counts.resolved+'</b>)</button></div>'+
   '<div id="adminComplaintList" class="mpw-complaint-list">'+rows.map(c=>{
    const status=labels[c.status]||c.status;
    return '<article class="mpw-complaint-card" data-complaint-status="'+esc(c.status)+'">'+
