@@ -293,7 +293,7 @@ const tileElements = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].m
 if (tileElements.length !== 23 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
   throw new Error("Every admin module tile must support keyboard activation");
 }
-const tileTargets = tileElements.map(tile => (tile.match(/onclick="openModule\\('([^']+)'\\)"/) || [])[1]);
+const tileTargets = tileElements.map(tile => (tile.match(/onclick="openModule\('([^']+)'\)"/) || [])[1]);
 if (tileTargets.length !== 23 || new Set(tileTargets).size !== 23) {
   throw new Error("Admin Modules contains duplicate or missing module destinations: " + tileTargets.join(","));
 }
