@@ -2433,11 +2433,12 @@ async function businessCopilotModule(){
      </div>
      <div class="copilot-composer-wrap">
       <div class="copilot-composer">
-       <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="Ask Mughal Pure Water" placeholder="Ask Mughal Pure Water" onkeydown="handleCopilotComposerKeydown(event)"></textarea>
+       <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="اپنا سوال لکھیں" placeholder="پیغام لکھیں..." onkeydown="handleCopilotComposerKeydown(event)"></textarea>
+       <select id="copilotVoiceLanguage" class="copilot-voice-language" aria-label="آواز کی زبان" title="آواز کی زبان"><option value="ur-PK">اردو</option><option value="en-US">English</option></select>
        <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="Voice input" title="Voice input">🎙</button>
        <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="Send message" title="Send message">➤</button>
       </div>
-      <span id="copilotVoiceStatus" class="copilot-sr-only" role="status" aria-live="polite"></span>
+      <span id="copilotVoiceStatus" class="copilot-voice-status" role="status" aria-live="polite">مائیک دبائیں اور اپنا سوال بولیں۔</span>
      </div>
     </div>
    </section>`;
