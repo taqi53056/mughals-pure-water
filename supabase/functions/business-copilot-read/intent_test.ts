@@ -158,3 +158,9 @@ Deno.test("recognizes tank balance and owner withdrawal history questions", () =
   assert(resolveDailyRecordIntent(normalizeText("مالک کی نکاسی کی ہسٹری")) === "owner_withdrawals", "Owner withdrawal intent missing");
   assert(resolveDailyRecordIntent(normalizeText("who withdrew money")) === "owner_withdrawals", "English withdrawal intent missing");
 });
+
+Deno.test("recognizes raw material stock without confusing it with finished stock", () => {
+  assert(resolveDailyRecordIntent(normalizeText("خام مال کا اسٹاک")) === "raw_material_stock", "Urdu raw stock intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("raw material stock")) === "raw_material_stock", "English raw stock intent missing");
+  assert(!isStockQuestion(normalizeText("خام مال کا اسٹاک")), "Raw stock must not be treated as finished stock");
+});
