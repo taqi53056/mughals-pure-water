@@ -54,6 +54,12 @@ function mockSupabase(options: {
         easypaisa_received_amount: 0, other_received_amount: 0,
       }]);
     }
+    if (url.includes("/rest/v1/raw_material_purchases?") ||
+        url.includes("/rest/v1/production?") ||
+        url.includes("/rest/v1/customer_19l_deliveries?") ||
+        url.includes("/rest/v1/unassigned_19l_deliveries?")) {
+      return jsonResponse([]);
+    }
     if (url.endsWith("/rest/v1/rpc/assistant_get_finished_stock_summary")) {
       return jsonResponse(stockRows);
     }
@@ -273,7 +279,7 @@ Deno.test("returns a requested monthly report through the protected dashboard wr
   assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/get_management_dashboard")), "Original dashboard RPC must not be called directly");
 });
 
-Deno.test("does not misroute raw material stock questions to finished goods stock", async () => {
+Deno.test("returns raw material stock from the protected purchase and production ledgers", async () => {
   const mock = mockSupabase();
   const response = await handleCopilotRequest(
     makeRequest({ text: "raw material stock" }),
@@ -281,7 +287,11 @@ Deno.test("does not misroute raw material stock questions to finished goods stoc
     ENV,
   );
   const body = await response.json();
-  assert(response.status === 200 && body.status === "needs_clarification", "Ambiguous raw material stock must request clarification");
+  assert(response.status === 200 && body.status === "answer", "Raw material stock report must succeed");
+  assert(body.intent === "daily_records" && body.record_type === "raw_material_stock", "Raw material report intent is incorrect");
+  assert(body.rows.length === 12, "All tracked raw material types must be returned");
+  assert(mock.calls.some(url => url.includes("/rest/v1/raw_material_purchases?")), "Raw material purchases must be read");
+  assert(mock.calls.some(url => url.includes("/rest/v1/production?")), "Production consumption must be read");
   assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/assistant_get_finished_stock_summary")), "Raw material stock must not call the finished goods report");
 });
 
