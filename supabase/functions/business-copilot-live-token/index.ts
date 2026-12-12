@@ -1,5 +1,5 @@
 const APP_ORIGIN = "https://taqi53056.github.io";
-const LIVE_MODEL = "models/gemini-4-live";
+const LIVE_MODEL = "models/gemini-3.8-live";
 const MAX_BODY_BYTES = 1024;
 
 export type LiveTokenEnvironment = {
