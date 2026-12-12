@@ -974,6 +974,10 @@ const urduInterfaceProbe = await urduProbe.evaluate(async () => {
     englishLabelTranslated: window.__mpwTranslateUrduText?.("Daily Tasks") === "روزمرہ اندراجات",
     aiLabelTranslated: window.__mpwTranslateUrduText?.("AI Assistant") === "ذہین معاون",
     currencyTranslated: window.__mpwTranslateUrduText?.("Rs. 100") === "روپے 100",
+    size19Translated: window.__mpwTranslateUrduText?.("19L") === "19 لیٹر",
+    size500Translated: window.__mpwTranslateUrduText?.("500ml") === "500 ملی لیٹر",
+    size15Translated: window.__mpwTranslateUrduText?.("1.5L") === "1.5 لیٹر",
+    size6Translated: window.__mpwTranslateUrduText?.("6L") === "6 لیٹر",
     voiceBrowserTranslated: window.__mpwTranslateUrduText?.("Android Chrome") === "اینڈرائیڈ کروم",
     pinTranslated: window.__mpwTranslateUrduText?.("PIN") === "خفیہ نمبر",
     idTranslated: window.__mpwTranslateUrduText?.("ID") === "شناختی نمبر",
@@ -993,6 +997,10 @@ if (urduInterfaceProbe.direction !== "rtl" ||
     !urduInterfaceProbe.englishLabelTranslated ||
     !urduInterfaceProbe.aiLabelTranslated ||
     !urduInterfaceProbe.currencyTranslated ||
+    !urduInterfaceProbe.size19Translated ||
+    !urduInterfaceProbe.size500Translated ||
+    !urduInterfaceProbe.size15Translated ||
+    !urduInterfaceProbe.size6Translated ||
     !urduInterfaceProbe.voiceBrowserTranslated ||
     !urduInterfaceProbe.pinTranslated ||
     !urduInterfaceProbe.idTranslated ||
@@ -2655,7 +2663,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         if (text && /[\u0600-\u06FF]/u.test(text) && node.parentElement?.getClientRects().length) remainingUrdu.push(text.slice(0, 300));
       }
       const visibleEnglishLabels = [];
-      const allowedLatin = /MUGHAL'S PURE WATER|19L|500ml|1\.5L|6L|API|PWA|PDF|QR|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
+      const allowedLatin = /MUGHAL'S PURE WATER|API|PWA|PDF|QR|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
       const inspectEnglish = (value, source) => {
         const stripped = String(value || "").replace(allowedLatin, " ").replace(/[0-9.,:/#()%+_-]+/gu, " ").trim();
         if (/\b[A-Za-z]{2,}\b/u.test(stripped)) visibleEnglishLabels.push({ source, text: String(value).trim().slice(0, 180) });
@@ -2784,7 +2792,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
             if (value && /[\u0600-\u06FF]/u.test(value) && node.parentElement?.getClientRects().length) remainingUrdu.push(value.slice(0, 220));
           }
           const visibleEnglishLabels = [];
-          const allowedLatin = /MUGHAL'S PURE WATER|19L|500ml|1\.5L|6L|API|PWA|PDF|QR|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
+          const allowedLatin = /MUGHAL'S PURE WATER|API|PWA|PDF|QR|UTC|PKT|CSV|JSON|SQL|URL|UUID|RLS|RTL|LTR|UI|UX|DB/giu;
           const inspectEnglish = (value, source) => {
             const stripped = String(value || "").replace(allowedLatin, " ").replace(/[0-9.,:/#()%+_-]+/gu, " ").trim();
             if (/\b[A-Za-z]{2,}\b/u.test(stripped)) visibleEnglishLabels.push({ source, text: String(value).trim().slice(0, 180) });
