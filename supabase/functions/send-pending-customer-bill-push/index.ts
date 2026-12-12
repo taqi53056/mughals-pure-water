@@ -130,7 +130,7 @@ Deno.serve(async (req: Request) => {
 
     const payload = JSON.stringify({
       title: String(notification.title || "ماہانہ بل تیار ہے").slice(0, 120),
-      body: String(notification.message || "").replace(/\\bRs\\.\\s*/gi, "روپے ").slice(0, 1200),
+      body: String(notification.message || "").replace(/\bRs\.\s*/gi, "روپے ").slice(0, 1200),
       url: "https://taqi53056.github.io/mughals-pure-water/",
       tag: "mpw-bill-" + customerId + "-" + notificationId,
     });
