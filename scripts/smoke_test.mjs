@@ -1572,10 +1572,20 @@ try {
       const ai = document.querySelector("#adminPanel")?.dataset.view === "ai" &&
         document.querySelector("#adminBottomNav") &&
         document.querySelector("#adminBottomNav [data-admin-tab=ai]");
-      return {home,modules,ai};
+      setAdminView("settings");
+      const settingsTab = document.querySelector("#adminBottomNav [data-admin-tab=settings]");
+      const settings = document.querySelector("#adminPanel")?.dataset.view === "settings" &&
+        settingsTab?.getAttribute("aria-current") === "page" &&
+        getComputedStyle(document.querySelector("#homeTiles")).display === "none" &&
+        getComputedStyle(document.querySelector("#module")).display !== "none";
+      const nav = document.querySelector("#adminBottomNav");
+      const homeOnRight = getComputedStyle(nav).direction === "rtl" &&
+        nav.firstElementChild?.dataset.adminTab === "home";
+      return {home,modules,ai,settings,homeOnRight};
     });
-    if (!shellNavigation.home || !shellNavigation.modules || !shellNavigation.ai) {
-      failures.push("Compact app navigation did not switch between Home, Modules and AI");
+    if (!shellNavigation.home || !shellNavigation.modules || !shellNavigation.ai ||
+        !shellNavigation.settings || !shellNavigation.homeOnRight) {
+      failures.push("Admin navigation must keep Home at the right edge and show Settings as its own active destination");
     }
 
     const copilotUi = await page.evaluate(async () => {
