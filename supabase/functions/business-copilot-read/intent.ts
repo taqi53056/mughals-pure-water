@@ -53,7 +53,7 @@ export function extractEntityLookupName(text: string, intent: EntityBalanceInten
   value = value.replace(new RegExp(`\\b(${common})\\b`, "gi"), " ");
   value = value.replace(/گاہک|کسٹمر|رجسٹرڈ|غیر رجسٹرڈ|ماہانہ|اکاؤنٹ|کھاتہ|بیلنس|بقایا|واجبات|حساب|وصولی|ورکر|مزدور|مزدوری|اجرت|تنخواہ|دکان|اسٹور|ادھار|کریڈٹ|بتائیں|بتاؤ|بتا|کتنا|کتنی|ہے|کا|کی|کے|مجھے|ذرا|دکھائیں|دکھاؤ|کیا/g, " ");
   if (intent === "store_credit_balance") value = value.replace(/business|mpw/g, " ");
-  return value.replace(/[؟?!،,؛;۔:]/g, " ").replace(/\\s+/g, " ").trim();
+  return value.replace(/[؟?!،,؛;۔:]/g, " ").replace(/\s+/g, " ").trim();
 }
 
 export type DailyRecordIntent =
