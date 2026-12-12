@@ -85,6 +85,51 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
+Deno.test("validates conversation history shape and size", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({
+      text: "Continue",
+      history: [{ role: "model", text: "پچھلی بات" }],
+    }),
+    mock.fetcher,
+    ENV,
+  );
+  assert(response.status === 400, "History must begin with a user message");
+  assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")), "Invalid history must not consume a rate slot");
+});
+
+Deno.test("routes general conversation to Gemini only when a server key is configured", async () => {
+  const mock = mockSupabase();
+  let providerRequest: Request | null = null;
+  const fetcher: typeof fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes("generativelanguage.googleapis.com")) {
+      providerRequest = new Request(url, init);
+      return jsonResponse({
+        candidates: [{ content: { parts: [{ text: "وعلیکم السلام، میں حاضر ہوں۔" }] } }],
+      });
+    }
+    return mock.fetcher(input, init);
+  };
+  const response = await handleCopilotRequest(
+    makeRequest({
+      text: "السلام علیکم",
+      history: [{ role: "user", text: "آپ کون ہیں؟" }, { role: "model", text: "میں AI معاون ہوں۔" }],
+    }),
+    fetcher,
+    { ...ENV, GEMINI_API_KEY: "server-only-test-key", GEMINI_MODEL: "gemini-test-model" },
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.intent === "general_chat", "General conversation must return a chat answer");
+  assert(body.message === "وعلیکم السلام، میں حاضر ہوں۔", "Provider text must be returned");
+  assert(providerRequest?.headers.get("x-goog-api-key") === "server-only-test-key", "API key must be sent only server-side");
+  const requestBody = await providerRequest!.json();
+  assert(requestBody.contents.length === 3, "Prior turns and current question must reach the model in order");
+  assert(requestBody.contents[0].role === "user" && requestBody.contents[1].role === "model", "Conversation roles must be preserved");
+  assert(!JSON.stringify(requestBody).includes("stockRows"), "Business report data must not be sent to Gemini");
+});
+
 Deno.test("rejects requests without a bearer token before contacting Supabase", async () => {
   const mock = mockSupabase();
   const response = await handleCopilotRequest(
