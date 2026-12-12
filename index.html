@@ -2758,6 +2758,10 @@ function playCopilotLiveAudio(base64){
  }
 }
 function cleanupCopilotLiveVoice(){
+ copilotLiveBusinessRequest++;
+ copilotLiveSuppressAssistantAudio=false;
+ copilotLiveUserTranscript="";copilotLiveAssistantTranscript="";
+ if("speechSynthesis" in window)window.speechSynthesis.cancel();
  copilotLiveReady=false;
  copilotLiveSession=null;
  stopCopilotLivePlayback();
