@@ -1,9 +1,9 @@
-import { isCounterSaleQuestion, resolveRequestedDate } from "./intent.ts";
-
 import {
+  isCounterSaleQuestion,
   isMonthlyReportQuestion,
   isStockQuestion,
   normalizeText,
+  resolveRequestedDate,
   resolveRequestedMonth,
 } from "./intent.ts";
 
