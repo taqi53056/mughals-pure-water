@@ -70,7 +70,7 @@ export type DailyRecordIntent =
   | "raw_material_stock";
 
 export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null {
-  if (/\\b(raw material stock|raw materials stock|current raw stock)\\b/.test(text) ||
+  if (/\b(raw material stock|raw materials stock|current raw stock)\b/.test(text) ||
       /(خام مال کا اسٹاک|خام مال کا باقی اسٹاک|موجودہ خام مال|خام مال کتنے باقی)/.test(text)) return "raw_material_stock";
 
   if (/\b(tank balance|water tank balance|how much water in tank)\b/.test(text) ||
