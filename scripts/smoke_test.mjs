@@ -2401,7 +2401,7 @@ try {
         visibleTiles: tiles.filter(tile => !tile.hidden && tile.style.display !== "none").length,
         tileCount: tiles.length,
         tilesInsideViewport: tiles.every(tile => rect(tile).left >= -1 && rect(tile).right <= innerWidth + 1),
-        allTilesHaveIcons: icons.length === 24 && icons.every(icon => icon && icon !== "none" && icon !== '""'),
+        allTilesHaveIcons: icons.length === 23 && icons.every(icon => icon && icon !== "none" && icon !== '""'),
         filterTargetsAtLeast48: [...(filters?.querySelectorAll("button") || [])].every(button => rect(button).height >= 48),
         searchRect: search ? rect(search) : null,
         filterRect: filters ? rect(filters) : null,
