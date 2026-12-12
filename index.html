@@ -4261,7 +4261,7 @@ async function loadCounterWaterForDate(){
    const splitComplete=r.cash_received_amount!==null&&r.cash_received_amount!==undefined;
    const knownLegacyChannel=["cash","bank","jazzcash","easypaisa","other"].includes(r.payment_method);
    const splitText=splitComplete?"نقد "+money(r.cash_received_amount)+" · بینک "+money(r.bank_received_amount)+" · JazzCash "+money(r.jazzcash_received_amount)+" · Easypaisa "+money(r.easypaisa_received_amount)+" · دیگر "+money(r.other_received_amount):
-    r.payment_method==="mixed"?"پرانا Mixed ریکارڈ — چینل تقسیم نامعلوم؛ کلوزنگ میں غیر مختص":
+    r.payment_method==="mixed"?"پرانا مشترکہ ریکارڈ — ادائیگی کے ذرائع کی تقسیم نامعلوم؛ کلوزنگ میں غیر مختص":
     knownLegacyChannel?"پرانا ریکارڈ — کاؤنٹر رقم کا ذریعہ: "+esc(paymentMethodLabel(r.payment_method))+"؛ ایک وقتی وصولی الگ درج ہے":
     "پرانا ریکارڈ — ادائیگی کا ذریعہ نامعلوم";
    return '<tr><td>'+esc(r.sale_date)+'</td><td>'+(isLegacy?"پرانا ریکارڈ":money(r.reported_total_amount))+'</td><td>'+splitText+'</td><td>'+(isLegacy?"—":money(r.unassigned_receipts_included))+'</td><td>'+money(r.total_amount)+'</td><td>'+estimate+'</td><td><button class="secondary" onclick="editCounterWaterSale(\''+esc(r.sale_date)+'\')">درست کریں</button></td></tr>';
