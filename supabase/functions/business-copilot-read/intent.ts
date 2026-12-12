@@ -112,7 +112,6 @@ export function resolveRequestedDate(text: string, now = new Date()): string | n
   }
   const candidate = new Date(Date.UTC(year, month-1, day));
   if (candidate.getUTCFullYear()!==year || candidate.getUTCMonth()!==month-1 || candidate.getUTCDate()!==day) return null;
-  const today=karachiDateParts(now);
   if (year>today.year || (year===today.year && (month>today.month || (month===today.month && day>today.day)))) return null;
   return `${year}-${pad2(month)}-${pad2(day)}`;
 }
