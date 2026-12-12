@@ -6129,7 +6129,6 @@ function showAdminModules(){
 }
 function showAdminSettings(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
- if(currentModule==="copilot"&&$("copilotSettingsView")){showCopilotView("settings");return;}
  openModule("settings");
 }
 function showAdminProfile(){
