@@ -417,7 +417,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
           const { data, error } = await userClient.from(table).select(columns)
             .order(orderColumn, { ascending: true }).range(offset, offset + 999);
           if (error) return { rows: null as Record<string, unknown>[] | null, error, truncated: false };
-          const page = (data || []) as Record<string, unknown>[];
+          const page = (data || []) as unknown as Record<string, unknown>[];
           rows.push(...page);
           if (page.length < 1000) return { rows, error: null, truncated: false };
         }
@@ -449,14 +449,20 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       const openingDate = (key: string) => purchases
         .filter(row => row.record_type === "opening_stock" && row.material_type === key)
         .map(row => String(row.purchase_date)).sort()[0] || null;
-      const relevantPurchases = (key: string) => purchases.filter(row =>
-        row.material_type === key && (!openingDate(key) || row.record_type === "opening_stock" || String(row.purchase_date) >= openingDate(key)));
+      const relevantPurchases = (key: string) => {
+        const baseDate = openingDate(key);
+        return purchases.filter(row =>
+          row.material_type === key && (!baseDate || row.record_type === "opening_stock" || String(row.purchase_date) >= baseDate));
+      };
       const stickerYield: Record<string, number> = { sticker_500ml: 1900, sticker_1_5l_6l: 1100 };
       const purchased = (key: string) => relevantPurchases(key).reduce((sum, row) =>
         sum + Number(row.quantity || 0) * (stickerYield[key] || 1), 0);
-      const made = (product: string, material = product) => productionRows
-        .filter(row => row.product_type === product && (!openingDate(material) || String(row.production_date) >= openingDate(material)))
-        .reduce((sum, row) => sum + Number(row.quantity || 0), 0);
+      const made = (product: string, material = product) => {
+        const baseDate = openingDate(material);
+        return productionRows
+          .filter(row => row.product_type === product && (!baseDate || String(row.production_date) >= baseDate))
+          .reduce((sum, row) => sum + Number(row.quantity || 0), 0);
+      };
       const capBase = openingDate("cap_19l");
       const capsUsed = [...customerDeliveries, ...unassignedDeliveries]
         .filter(row => !capBase || String(row.delivery_date) >= capBase)
