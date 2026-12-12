@@ -2283,8 +2283,10 @@ function copilotMetric(label,value,note=""){
  return '<div class="copilot-metric"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+(note?'<small>'+esc(note)+'</small>':"")+'</div>';
 }
 let copilotBusy = false;
+let copilotConversation = [];
 async function businessCopilotModule(){
  setTitle("AI معاون");
+ copilotConversation = [];
  $("moduleBody").innerHTML='<div class="card"><p class="muted">مجاز ایڈمن اکاؤنٹس کے لیے رسائی کی تصدیق جاری ہے۔</p><div id="copilotAccessStatus" class="warning">اجازت کی تصدیق ہو رہی ہے...</div></div>';
  try{
   const {data,error}=await db.rpc("is_assistant_admin");
@@ -2432,7 +2434,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
  try{
   const {data:membership,error:membershipError}=await db.rpc("is_assistant_admin");
   if(membershipError||membership!==true)throw new Error("ACCESS_DENIED");
-  const {data,error}=await db.functions.invoke("business-copilot-read",{body:{text:question}});
+  const {data,error}=await db.functions.invoke("business-copilot-read",{body:{text:question,history:copilotConversation.slice(-8)}});
   if(error){
    const status=error.context?.status||error.status||0;
    if(status===403)throw new Error("ACCESS_DENIED");
@@ -2446,6 +2448,15 @@ async function askBusinessCopilot(suggestedQuestion=null){
    pending.textContent="آپ کے لیے متعلقہ انتظامی حصہ کھولا جا رہا ہے۔";
    if(typeof window.showAppToast==="function")showAppToast("انتظامی حصہ کھولا جا رہا ہے: "+String(data.title||"منتخب ماڈیول"),"success");
    await openModule(data.module);
+   return;
+  }
+  if(data.status==="answer"&&data.intent==="general_chat"){
+   const reply=String(data.message||"").trim();
+   if(!reply)throw new Error("INVALID_RESPONSE");
+   copilotConversation.push({role:"user",text:question},{role:"model",text:reply});
+   if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
+   pending.textContent=reply;copilotSpeak(reply);
+   $("copilotAnswer").scrollTop=$("copilotAnswer").scrollHeight;
    return;
   }
   if(data.status==="needs_clarification"){
