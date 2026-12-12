@@ -3099,7 +3099,25 @@ async function askBusinessCopilot(suggestedQuestion=null){
    return;
   }
   if(data.status==="needs_clarification"){
-   pending.textContent=data.message||"مزید وضاحت درکار ہے۔";
+   const clarification=String(data.message||"مزید وضاحت درکار ہے۔");
+   pending.textContent=clarification;
+   if(data.intent==="raw_material_purchase_action"){
+    copilotConversation.push({role:"user",text:question},{role:"model",text:"[[RAW_MATERIAL_PURCHASE_PENDING]] "+clarification});
+    if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
+   }
+   return;
+  }
+  if(data.status==="action_preview"&&data.intent==="raw_material_purchase_action"){
+   if(!data.draft||typeof data.draft!=="object")throw new Error("INVALID_RESPONSE");
+   copilotPendingActionDraft=data.draft;
+   pending.innerHTML=renderCopilotActionPreview(data.draft);
+   copilotConversation.push({role:"user",text:question},{role:"model",text:"خام مال کی خریداری کا مسودہ تیار ہے؛ ابھی محفوظ نہیں ہوا۔ تصدیق کے بٹن سے ہی اندراج ہوگا۔"});
+   if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
+   $("copilotAnswer").scrollTop=$("copilotAnswer").scrollHeight;
+   return;
+  }
+  if(data.status==="action_rejected"){
+   pending.textContent=String(data.message||"مسودہ تیار نہیں ہوا؛ کوئی کاروباری ریکارڈ تبدیل نہیں ہوا۔");
    return;
   }
   if(data.status!=="answer")throw new Error("INVALID_RESPONSE");
