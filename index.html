@@ -2513,6 +2513,7 @@ function copilotSpeak(text){
  }catch(error){console.warn("Copilot speech output unavailable.",error);}
 }
 async function startCopilotVoiceInput(){
+ stopCopilotLiveVoice();
  const status=$("copilotVoiceStatus"),input=$("copilotQuestion"),button=$("copilotVoiceButton");
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(copilotRecognition){try{copilotRecognition.stop();}catch(error){}return;}
@@ -2799,6 +2800,7 @@ async function toggleCopilotLiveVoice(){
   setCopilotLiveStatus("اس براؤزر میں Live مائیکروفون دستیاب نہیں۔ Android Chrome استعمال کریں۔");
   return;
  }
+ cancelCopilotVoiceInput();
  const request=++copilotLiveStartRequest;
  copilotLiveSetupReceived=false;
  copilotLiveStarting=true;
