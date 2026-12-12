@@ -1331,7 +1331,7 @@ body.customer-portal #adminBottomNav{display:none!important}
 
 <style id="mpw-minimal-ai-chat">
 #adminPanel[data-view="ai"] #module>button:first-child,#adminPanel[data-view="ai"] #moduleTitle{display:none!important}
-#adminPanel[data-view="ai"] .copilot-welcome,#adminPanel[data-view="ai"] .copilot-welcome-symbol,#adminPanel[data-view="ai"] .copilot-welcome h2,#adminPanel[data-view="ai"] .copilot-welcome p,#adminPanel[data-view="ai"] .copilot-prompt-grid,#adminPanel[data-view="ai"] .copilot-composer-foot,#adminPanel[data-view="ai"] .copilot-icon-button{display:none!important}
+#adminPanel[data-view="ai"] .copilot-welcome,#adminPanel[data-view="ai"] .copilot-welcome-symbol,#adminPanel[data-view="ai"] .copilot-welcome h2,#adminPanel[data-view="ai"] .copilot-welcome p,#adminPanel[data-view="ai"] .copilot-prompt-grid,#adminPanel[data-view="ai"] .copilot-composer-foot{display:none!important}
 #adminPanel[data-view="ai"] .copilot-chat{height:calc(100dvh - 180px);min-height:360px;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent}
 #adminPanel[data-view="ai"] .copilot-chat-content{flex:1;min-height:0;justify-content:flex-end;padding:12px clamp(10px,3vw,28px)}
 #adminPanel[data-view="ai"] .copilot-messages{width:100%;max-width:850px;max-height:none;flex:1;margin:0 auto;overflow-y:auto}
@@ -2302,12 +2302,11 @@ async function businessCopilotModule(){
     </div>
     <div class="copilot-composer-wrap">
      <div class="copilot-composer">
-      <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="اپنا سوال لکھیں" placeholder="پیغام لکھیں..." onkeydown="handleCopilotComposerKeydown(event)"></textarea>
-      <select id="copilotVoiceLanguage" class="copilot-voice-language" aria-label="آواز کی زبان" title="آواز کی زبان"><option value="ur-PK">اردو</option><option value="en-US">English</option></select>
-      <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="بول کر سوال کریں" title="بول کر سوال کریں">🎙</button>
-      <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="پیغام بھیجیں" title="پیغام بھیجیں">➤</button>
+      <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="Ask Mughal Pure Water" placeholder="Ask Mughal Pure Water" onkeydown="handleCopilotComposerKeydown(event)"></textarea>
+      <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="Voice input" title="Voice input">🎙</button>
+      <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="Send message" title="Send message">➤</button>
      </div>
-     <span id="copilotVoiceStatus" class="copilot-voice-status" role="status" aria-live="polite">مائیک دبائیں اور اپنا سوال بولیں۔</span>
+     <span id="copilotVoiceStatus" class="copilot-sr-only" role="status" aria-live="polite"></span>
     </div>
    </div>
    </section>`;
