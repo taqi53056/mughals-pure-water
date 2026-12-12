@@ -2962,14 +2962,20 @@ function renderCopilotDailyRecords(report){
   current_balance_litres:"موجودہ پانی",measurement_method:"پیمائش کا طریقہ",counterparty:"وصول کنندہ",
   withdrawal_source:"رقم کا ماخذ",key:"آئٹم کوڈ",material:"خام مال",purchased:"کل خریدا / شامل شدہ",
   used:"استعمال شدہ",remaining:"باقی مقدار",unit:"اکائی",average_unit_cost:"اوسط فی اکائی لاگت",
-  estimated_value:"باقی اسٹاک کی تخمینی مالیت"
+  estimated_value:"باقی اسٹاک کی تخمینی مالیت",payment_date:"وصولی کی تاریخ",payment_type:"وصولی کی قسم",
+  receipt_label:"رسید",receipt_type:"رسید کی قسم",owner_labor_saving:"مالک کی بچت",
+  return_date:"بوتل واپسی کی تاریخ",return_quantity:"واپس بوتلیں",transaction_date:"لین دین کی تاریخ",
+  transaction_type:"لین دین کی قسم",unit_amount:"فی بوتل رقم",total_amount:"کل رقم",
+  bottle_return_confirmed:"بوتل واپسی کی تصدیق",refund_quantity:"واپسی کی مقدار",
+  refunded_quantity:"واپس شدہ مقدار",available_for_refund:"واپسی کے لیے دستیاب",
+  worker_id:"ورکر نمبر",is_active:"کھاتے کی حیثیت"
  };
  const showValue=(key,value)=>{
   if(value===null||value===undefined||value==="")return "—";
   if(typeof value==="boolean")return value?"ہاں":"نہیں";
   if(typeof value==="object")return JSON.stringify(value);
   if(["measured_litres","ledger_litres","variance_litres","inflow_litres","outflow_litres","current_balance_litres"].includes(key))return Number(value).toLocaleString("en-PK",{maximumFractionDigits:2})+" لیٹر";
-  if(["total_amount","amount","total_labor","delivery_labor","labor_amount","rate_per_tanker","unallocated_inflows","unallocated_outflows","current_due","advance_balance","bottle_amount","previous_balance","payments","advance_used","cap_amount","total_earned","total_paid","balance_due","average_unit_cost","estimated_value"].includes(key))return "Rs "+Number(value).toLocaleString("en-PK",{maximumFractionDigits:2});
+  if(["total_amount","amount","total_labor","delivery_labor","labor_amount","rate_per_tanker","unallocated_inflows","unallocated_outflows","current_due","advance_balance","bottle_amount","previous_balance","payments","advance_used","cap_amount","total_earned","total_paid","balance_due","average_unit_cost","estimated_value","unit_amount","owner_labor_saving"].includes(key))return "Rs "+Number(value).toLocaleString("en-PK",{maximumFractionDigits:2});
   return String(value);
  };
  const renderRows=(rows)=>{
@@ -2980,8 +2986,10 @@ function renderCopilotDailyRecords(report){
    '</tbody></table></div>'+(rows.length>50?'<p class="muted">پہلے 50 اندراجات دکھائے گئے ہیں۔ کل: '+rows.length+'</p>':"");
  };
  const groups=Array.isArray(report?.groups)?report.groups:[{label:report?.title||"ریکارڈ",rows:report?.rows||[]}];
- return '<div class="copilot-report"><h3>'+esc(report?.title||"کاروباری ریکارڈ")+' — '+esc(report?.date||"")+'</h3>'+
+ const dateLabel=report?.date?' — '+esc(report.date):"";
+ return '<div class="copilot-report"><h3>'+esc(report?.title||"کاروباری ریکارڈ")+dateLabel+'</h3>'+
   '<p class="muted">ڈیٹابیس کے اصل ریکارڈ؛ کل اندراجات: '+Number(report?.record_count||0)+'</p>'+
+  (report?.truncated?'<p class="warning">صرف حالیہ 50 تک اندراجات دکھائے گئے ہیں؛ مکمل ہسٹری کے لیے متعلقہ کھاتہ ماڈیول کھولیں۔</p>':"")+
   (report?.summary?'<div class="copilot-report-grid">'+copilotMetric(String(report.summary.total_label||"مجموعی نکاسی"),"Rs "+Number(report.summary.total||0).toLocaleString("en-PK"))+
    (Array.isArray(report.summary.by_recipient)?report.summary.by_recipient.map(r=>copilotMetric(String(r.name||"وصول کنندہ"),"Rs "+Number(r.amount||0).toLocaleString("en-PK"))).join(""):"")+
    '</div>'+(report.summary.truncated?'<p class="warning">ریکارڈ 500 اندراجات تک محدود ہے؛ مکمل ہسٹری کے لیے ماڈیول کھولیں۔</p>':"")+
