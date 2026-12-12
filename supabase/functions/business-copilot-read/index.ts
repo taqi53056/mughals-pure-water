@@ -406,6 +406,60 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
 
   const dailyIntent = resolveDailyRecordIntent(text);
   if (dailyIntent) {
+    if (dailyIntent === "tank_balance") {
+      const [shopResult, fillingResult] = await Promise.all([
+        userClient.from("shop_water_tank_current_balance")
+          .select("measurement_id,measured_at,measured_litres,ledger_litres,variance_litres,inflow_litres,outflow_litres,current_balance_litres,measurement_method,note")
+          .maybeSingle(),
+        userClient.from("product_filling_water_tank_current_balance")
+          .select("measurement_id,measured_at,measured_litres,ledger_litres,variance_litres,inflow_litres,outflow_litres,current_balance_litres,measurement_method,note")
+          .maybeSingle(),
+      ]);
+      if (shopResult.error || fillingResult.error) {
+        console.error("Water tank balance lookup failed", shopResult.error?.code || fillingResult.error?.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      const groups = [
+        { label: "دکان والی ٹنکی — 19L + 6L", rows: shopResult.data ? [shopResult.data] : [] },
+        { label: "پروڈکشن والی ٹنکی — 500ml + 1.5L", rows: fillingResult.data ? [fillingResult.data] : [] },
+      ];
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "دونوں پانی کی ٹنکیوں کا موجودہ بیلنس",
+        date: (() => { const p = karachiDateParts(); return `${p.year}-${pad2(p.month)}-${pad2(p.day)}`; })(),
+        groups, record_count: groups.reduce((sum, group) => sum + group.rows.length, 0) }, origin);
+    }
+
+    if (dailyIntent === "owner_withdrawals") {
+      const period = resolveRequestedMonth(text);
+      const exactDate = period ? null : resolveRequestedDate(text);
+      if (!period && !exactDate) {
+        return jsonResponse(200, {
+          status: "needs_clarification",
+          message: "کس مہینے یا تاریخ کی مالک کی نکاسی کی ہسٹری چاہیے؟ مثال: اس مہینے، پچھلا مہینہ، 2026-12، یا 13/12/2026۔",
+        }, origin);
+      }
+      const start = period?.start || exactDate!;
+      const end = period?.end || exactDate!;
+      const { data, error } = await userClient.from("business_finance_ledger")
+        .select("entry_date,counterparty,amount,category,details,payment_method,withdrawal_source")
+        .eq("entry_type", "owner_withdrawal").gte("entry_date", start).lte("entry_date", end)
+        .order("entry_date", { ascending: false }).limit(500);
+      if (error) {
+        console.error("Owner withdrawal history lookup failed", error.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      const rows = data || [];
+      const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+      const byRecipient = Object.entries(rows.reduce((totals, row) => {
+        const name = String(row.counterparty || "نام درج نہیں");
+        totals[name] = (totals[name] || 0) + Number(row.amount || 0);
+        return totals;
+      }, {} as Record<string, number>)).map(([name, amount]) => ({ name, amount }));
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "مالک کی نکاسی کی ہسٹری", date: `${start} تا ${end}`, rows, record_count: rows.length,
+        summary: { total, by_recipient, truncated: rows.length === 500 } }, origin);
+    }
+
     const reportDate = resolveRequestedDate(text);
     if (!reportDate) {
       return jsonResponse(200, {
