@@ -2964,7 +2964,8 @@ async function askBusinessCopilot(suggestedQuestion=null){
    return;
   }
   if(data.status!=="answer")throw new Error("INVALID_RESPONSE");
-  if(data.intent==="counter_daily_sales")pending.innerHTML=renderCopilotCounterSales(data);\n  else if(data.intent==="finished_stock")pending.innerHTML=renderCopilotStock(data);
+  if(data.intent==="counter_daily_sales")pending.innerHTML=renderCopilotCounterSales(data);
+  else if(data.intent==="finished_stock")pending.innerHTML=renderCopilotStock(data);
   else if(data.intent==="monthly_business_review")pending.innerHTML=renderCopilotMonthly(data);
   else pending.textContent="یہ جواب اس وقت دستیاب نہیں۔";
   
