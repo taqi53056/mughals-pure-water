@@ -2056,7 +2056,7 @@ async function dailyCashCloseModule(){
   const minDate=dailyCashAddOneDay(dailyCashCloseLatestApproved.close_date);dateInput.min=minDate;if(dateInput.value<minDate)dateInput.value=minDate;
   $("dailyCashOpeningArea").innerHTML="<div class='success'>پچھلی منظور شدہ کلوزنگ: "+esc(dailyCashCloseLatestApproved.close_date)+". افتتاحی بیلنس خودکار طور پر اسی سے آئے گا: "+DAILY_CASH_CHANNELS.map(c=>esc(c.label)+" "+money(dailyCashCloseLatestApproved.counted_closing?.[c.key]||0)).join(" · ")+"</div>";
  }else{
-  $("dailyCashOpeningArea").innerHTML="<h3>پہلی کلوزنگ کے افتتاحی بیلنس *</h3><p class='warning'>یہ بیلنس کاروبار کے اصل ریکارڈ/والٹ سے دیکھ کر درج کریں۔ اندازہ نہ لگائیں۔</p><div class='grid'>"+DAILY_CASH_CHANNELS.map(c=>"<div><label for='dailyCashOpen_"+c.key+"'>"+esc(c.label)+" افتتاحی (روپے)</label><input id='dailyCashOpen_"+c.key+"' type='number' min='0' step='0.01' inputmode='decimal' placeholder='0.00'></div>").join("")+"</div>";
+  $("dailyCashOpeningArea").innerHTML="<h3>پہلی کلوزنگ کے افتتاحی بیلنس *</h3><p class='warning'>یہ افتتاحی بیلنس منتخب تاریخ کے آغاز کا اصل بیلنس ہونا چاہیے۔ حساب اسی منتخب تاریخ سے شروع ہوگا؛ اس سے پہلے کی تاریخوں کی وصولیاں اور ادائیگیاں اس پہلی کلوزنگ میں شامل نہیں ہوں گی۔ اصل ریکارڈ/والٹ سے رقم دیکھیں، اندازہ نہ لگائیں۔</p><div class='grid'>"+DAILY_CASH_CHANNELS.map(c=>"<div><label for='dailyCashOpen_"+c.key+"'>"+esc(c.label)+" افتتاحی (روپے)</label><input id='dailyCashOpen_"+c.key+"' type='number' min='0' step='0.01' inputmode='decimal' placeholder='0.00'></div>").join("")+"</div>";
  }
  let draftResult;
  try{draftResult=await db.from("daily_cash_closings").select("*").eq("status","draft").order("close_date",{ascending:false}).limit(1).maybeSingle();}
