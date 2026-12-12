@@ -6830,6 +6830,10 @@ function showAdminProfile(){
   "Close Month کرنے سے پہلے":"Before closing the month,"
  });
 
+ Object.assign(dictionary,{
+  "یہ افتتاحی بیلنس منتخب تاریخ کے آغاز کا اصل بیلنس ہونا چاہیے۔ حساب اسی منتخب تاریخ سے شروع ہوگا؛ اس سے پہلے کی تاریخوں کی وصولیاں اور ادائیگیاں اس پہلی کلوزنگ میں شامل نہیں ہوں گی۔ اصل ریکارڈ/والٹ سے رقم دیکھیں، اندازہ نہ لگائیں۔":"The opening balance must be the actual balance in each payment channel at the start of the selected date. The first closing period starts on that date; receipts and payments dated earlier are not included. Use the original cashbook or wallet records; do not estimate."
+ });
+
  const phraseTranslations={};
  for(const [key,value] of Object.entries(dictionary)){
   const phrase=key.trim();
