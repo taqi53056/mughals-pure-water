@@ -179,3 +179,10 @@ Deno.test("recognizes named registered and unregistered customer account history
   assert(extractEntityLookupName(text, "customer_history") === "muhammad taqi mughal", "Customer history name extraction failed");
   assert(resolveEntityBalanceIntent(normalizeText("گاہک محمد طقی مغل کا مکمل کھاتہ دکھائیں")) === "customer_history", "Urdu customer history intent missing");
 });
+
+Deno.test("recognizes named supplier purchase history without claiming supplier payable balance", () => {
+  const text = normalizeText("supplier Ahmed Raza purchase history");
+  assert(resolveEntityBalanceIntent(text) === "supplier_history", "Supplier history intent missing");
+  assert(extractEntityLookupName(text, "supplier_history") === "ahmed raza", "Supplier name extraction failed");
+  assert(resolveEntityBalanceIntent(normalizeText("سپلائر احمد کی خریداری کا ریکارڈ")) === "supplier_history", "Urdu supplier history intent missing");
+});
