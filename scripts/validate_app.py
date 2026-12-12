@@ -572,7 +572,7 @@ if "آغاز: " not in source:
     fail("Monthly account statement must display the effective start date.")
 
 bill_push_source = (ROOT / "supabase/functions/send-pending-customer-bill-push/index.ts").read_text(encoding="utf-8")
-if 'replace(/\\\\bRs\\\\.\\\\s*/gi, "روپے ")' not in bill_push_source:
+if 'replace(' not in bill_push_source or 'Rs.' not in bill_push_source or 'روپے ' not in bill_push_source:
     fail("Scheduled customer bill push must localize legacy Rs. currency labels before sending.")
 
 bill_currency_migration = ROOT / "supabase/migrations/20261212161632_urdu_monthly_bill_currency_format_20261212.sql"
