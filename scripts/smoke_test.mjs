@@ -286,19 +286,24 @@ for (const required of adminQuickSearchChecks) {
   if (!appSource.includes(required)) throw new Error("Admin quick search is missing: " + required);
 }
 const adminTiles = adminHome.match(/class="tile /g) || [];
-if (adminTiles.length !== 24) {
-  throw new Error("Admin home must expose 24 operational modules; AI must launch separately from the session bar. Found " + adminTiles.length);
+if (adminTiles.length !== 23) {
+  throw new Error("Admin Modules must expose 23 operational modules; Settings is a dedicated bottom-navigation destination and AI launches separately. Found " + adminTiles.length);
 }
 const tileElements = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(match => match[0]);
-if (tileElements.length !== 24 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
+if (tileElements.length !== 23 || tileElements.some(tile => !tile.includes('role="button"') || !tile.includes("onkeydown="))) {
   throw new Error("Every admin module tile must support keyboard activation");
 }
+const tileTargets = tileElements.map(tile => (tile.match(/onclick="openModule\('([^']+)'\)"/) || [])[1]);
+if (tileTargets.length !== 23 || new Set(tileTargets).size !== 23) {
+  throw new Error("Admin Modules contains duplicate or missing module destinations: " + tileTargets.join(","));
+}
 for (const required of [
-  'class="mpw-ai-launch"',
   "async function businessCopilotModule()",
   "async function askBusinessCopilot(",
   'db.rpc("is_assistant_admin")',
   'db.functions.invoke("business-copilot-read"',
+  '<details class="labor-entry" open>',
+  '<details class="labor-entry">',
   'if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;',
   "function refreshTodaySummaryIfDateChanged()",
   "window.__mpwTodaySummaryLoadedDate!==currentDate",
@@ -328,14 +333,14 @@ const categoryCounts = tileCategories.reduce((counts, category) => {
   return counts;
 }, {});
 if (categoryCounts.operations !== 6 || categoryCounts.inventory !== 5 ||
-    categoryCounts.finance !== 5 || categoryCounts.management !== 8) {
-  throw new Error("Admin modules must be grouped into 6 daily, 5 stock, 5 finance and 8 management actions; AI is a separate workspace");
+    categoryCounts.finance !== 5 || categoryCounts.management !== 7) {
+  throw new Error("Admin modules must be grouped into 6 daily, 5 stock, 5 finance and 7 management actions; Settings and AI are separate app destinations");
 }
 const expectedModulesByCategory = {
   operations: ["delivery", "monthlyAccounts", "sales", "labor", "counterWater", "unassigned19l"],
   inventory: ["raw", "finished", "tanker", "returns", "lowStock"],
   finance: ["finance", "expenses", "income", "ownerWithdrawals", "dailyCashClose"],
-  management: ["customers", "stores", "billing", "workers", "complaints", "audit", "settings", "monthClose"]
+  management: ["customers", "stores", "billing", "workers", "complaints", "audit", "monthClose"]
 };
 const tileElementsForMapping = [...adminHome.matchAll(/<div class="tile [^"]*"[^>]*>/g)].map(([tile]) => tile);
 const tileModulePairs = tileElementsForMapping.map(tile => {
@@ -1120,7 +1125,7 @@ try {
       const financeCorrect = finance.length === 5;
       filterAdminModules("management");
       const management = tiles.filter(tile => tile.style.display !== "none");
-      const managementCorrect = management.length === 8;
+      const managementCorrect = management.length === 7;
       filterAdminModules("all");
       const all = tiles.filter(tile => tile.style.display !== "none");
       return {
@@ -1129,7 +1134,6 @@ try {
         inventoryCorrect,
         financeCorrect,
         managementCorrect,
-        copilotLauncherAvailable: Boolean(document.querySelector("#app .mpw-ai-launch")),
         copilotIsNotDashboardTile: !tiles.some(tile => tile.id === "businessCopilotTile"),
         allVisible: all.length,
         allRestored: all.every(tile => tile.getAttribute("aria-hidden") === "false")
@@ -1138,7 +1142,7 @@ try {
     if (navigationFilterResult.filters !== "operations,inventory,finance,management,all" ||
         !navigationFilterResult.operationsCorrect || !navigationFilterResult.inventoryCorrect ||
         !navigationFilterResult.financeCorrect || !navigationFilterResult.managementCorrect ||
-        !navigationFilterResult.copilotLauncherAvailable || !navigationFilterResult.copilotIsNotDashboardTile || navigationFilterResult.allVisible !== 24 || !navigationFilterResult.allRestored) {
+        !navigationFilterResult.copilotIsNotDashboardTile || navigationFilterResult.allVisible !== 23 || !navigationFilterResult.allRestored) {
       failures.push(`Admin navigation filters do not correctly show all category modules: ${JSON.stringify(navigationFilterResult)}`);
     }
 
@@ -1572,10 +1576,15 @@ try {
       const ai = document.querySelector("#adminPanel")?.dataset.view === "ai" &&
         document.querySelector("#adminBottomNav") &&
         document.querySelector("#adminBottomNav [data-admin-tab=ai]");
-      return {home,modules,ai};
+      setAdminView("settings");
+      const settings = document.querySelector("#adminPanel")?.dataset.view === "settings" &&
+        document.querySelector('#adminBottomNav [data-admin-tab="settings"]')?.getAttribute("aria-current") === "page" &&
+        ![...document.querySelectorAll("#homeTiles .tile")].some(tile => tile.textContent.includes("ترتیبات"));
+      setAdminView("home");
+      return {home,modules,ai,settings};
     });
-    if (!shellNavigation.home || !shellNavigation.modules || !shellNavigation.ai) {
-      failures.push("Compact app navigation did not switch between Home, Modules and AI");
+    if (!shellNavigation.home || !shellNavigation.modules || !shellNavigation.ai || !shellNavigation.settings) {
+      failures.push("Compact app navigation did not switch between Home, Modules, AI and the single-destination Settings screen");
     }
 
     const copilotUi = await page.evaluate(async () => {
@@ -1647,15 +1656,14 @@ try {
           }
         };
         await businessCopilotModule();
-        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && document.querySelector("#copilotVoiceButton"));
+        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && !document.querySelector("#copilotVoiceButton"));
         const cleanAiWorkspace = !document.querySelector(".copilot-chat-header") &&
           !document.querySelector(".copilot-prompt-grid") &&
-          document.querySelector("#copilotWelcome")?.textContent.includes("کاروبار کے کس حصے");
-        showCopilotView("settings");
-        const settingsPageWorks = !document.querySelector("#copilotSettingsView")?.classList.contains("hidden");
-        showCopilotView("profile");
-        const profilePageWorks = !document.querySelector("#copilotProfileView")?.classList.contains("hidden");
-        showCopilotView("chat");
+          !document.querySelector("#copilotWelcome") &&
+          !document.querySelector("#copilotSettingsView") &&
+          !document.querySelector("#copilotProfileView") &&
+          !document.querySelector(".copilot-composer-foot") &&
+          Boolean(document.querySelector(".copilot-composer textarea") && document.querySelector(".copilot-composer .copilot-send-button"));
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
         const stockText = document.querySelector("#copilotAnswer")?.textContent || "";
         await askBusinessCopilot("اس مہینے کا منافع");
@@ -1672,15 +1680,9 @@ try {
         myCustomer = { id: 7 };
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
         const afterCustomerAttempt = calls.filter(call => call.type === "function").length;
-        startNewCopilotChat();
-        const newChatWorks = (document.querySelector("#copilotAnswer")?.children.length||0)===0 &&
-          !document.querySelector("#copilotWelcome")?.classList.contains("is-dismissed");
         return {
           formVisible,
           cleanAiWorkspace,
-          settingsPageWorks,
-          profilePageWorks,
-          newChatWorks,
           stockRendered: stockText.includes("500ml") && stockText.includes("2"),
           monthlyRendered: monthlyText.includes("خالص مالی حرکت (تمام ذرائع)") && monthlyText.includes("تمام ذرائع") && monthlyText.includes("Rs 1,234") && !monthlyText.includes("نقد اخراجات") && !monthlyText.includes("نقدی کی خالص حرکت"),
           reportWarningsEscaped,
@@ -1696,7 +1698,7 @@ try {
         if (app) app.dataset.portal = originalPortal;
       }
     });
-    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.settingsPageWorks || !copilotUi.profilePageWorks || !copilotUi.newChatWorks ||
+    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace ||
         !copilotUi.stockRendered || !copilotUi.monthlyRendered || !copilotUi.reportWarningsEscaped ||
         copilotUi.navigationTarget !== "delivery" || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
         copilotUi.membershipChecks < 2) {
@@ -1798,6 +1800,8 @@ try {
       await window.settingsModule();
       const rendered = Boolean(document.querySelector("#psDefault_1") && !document.querySelector("#psSpecial_1"));
       const sixLiterSettingsNoFloor = document.querySelector("#settingsStatus")?.textContent.includes("6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں");
+      const nativeSettingsLayout = Boolean(document.querySelector(".settings-page .settings-product-grid") && document.querySelector(".settings-page .settings-details"));
+      const settingsTileRemoved = ![...document.querySelectorAll("#homeTiles .tile")].some(tile => tile.textContent.includes("ترتیبات"));
       document.querySelector("#psDefault_1").value = "279";
       await window.saveProductSettings(1, "500ml");
       const belowFloorBlocked = updates.length === 0;
@@ -1844,6 +1848,8 @@ try {
       const sixLiterCustomPrice = document.querySelector("#saleUnitPrice").value;
       return {
         rendered,
+        nativeSettingsLayout,
+        settingsTileRemoved,
         sixLiterSettingsNoFloor,
         belowFloorBlocked,
         specialControlAbsent: !document.querySelector("#psSpecial_1"),
@@ -1869,6 +1875,7 @@ try {
     });
     console.log("6L flexible-price diagnostics:", JSON.stringify(settingsResult));
     if (!settingsResult.rendered) failures.push("Admin settings price controls did not render");
+    if (!settingsResult.nativeSettingsLayout || !settingsResult.settingsTileRemoved) failures.push("Settings must use one native app destination with grouped sections and no duplicate module tile");
     if (!settingsResult.sixLiterSettingsNoFloor) failures.push("6L settings must state that the admin enters the actual per-bottle price without a fixed minimum");
     if (!settingsResult.belowFloorBlocked) failures.push("Admin settings allowed a carton price below Rs.280");
     if (!settingsResult.specialControlAbsent || !settingsResult.standardPriceSaved) {
@@ -2391,7 +2398,7 @@ try {
         visibleTiles: tiles.filter(tile => !tile.hidden && tile.style.display !== "none").length,
         tileCount: tiles.length,
         tilesInsideViewport: tiles.every(tile => rect(tile).left >= -1 && rect(tile).right <= innerWidth + 1),
-        allTilesHaveIcons: icons.length === 24 && icons.every(icon => icon && icon !== "none" && icon !== '""'),
+        allTilesHaveIcons: icons.length === 23 && icons.every(icon => icon && icon !== "none" && icon !== '""'),
         filterTargetsAtLeast48: [...(filters?.querySelectorAll("button") || [])].every(button => rect(button).height >= 48),
         searchRect: search ? rect(search) : null,
         filterRect: filters ? rect(filters) : null,
@@ -2399,7 +2406,7 @@ try {
       };
     });
     if (moduleLayout.documentWidth > viewport.width + 1) failures.push(`Admin Modules has horizontal overflow at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
-    if (moduleLayout.tileCount !== 24 || moduleLayout.visibleTiles !== 24 || !moduleLayout.tilesInsideViewport) failures.push(`Admin module tiles are missing or clipped at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
+    if (moduleLayout.tileCount !== 23 || moduleLayout.visibleTiles !== 23 || !moduleLayout.tilesInsideViewport) failures.push(`Admin module tiles are missing or clipped at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
     if (!moduleLayout.allTilesHaveIcons) failures.push(`One or more admin module tiles have no route-specific icon at ${viewport.width}px`);
     if (!moduleLayout.filterTargetsAtLeast48) failures.push(`Admin module filter touch targets are below 48px at ${viewport.width}px`);
     if (!moduleLayout.stickyRowsDoNotOverlap) failures.push(`Admin module search and category filters overlap while scrolling at ${viewport.width}px: ${JSON.stringify(moduleLayout)}`);
@@ -2503,12 +2510,12 @@ try {
   });
   const moduleFailures = moduleRenderAudit.results.filter(result => result.error || !result.title || result.bodyLength === 0);
 const undersizedModuleButtons = moduleRenderAudit.results.filter(result => result.undersizedButtons?.length);
-  if (moduleRenderAudit.results.length !== 24 || moduleFailures.length || undersizedModuleButtons.length || moduleRenderAudit.touchTargets.some(target => target.height < 48)) {
+  if (moduleRenderAudit.results.length !== 23 || moduleFailures.length || undersizedModuleButtons.length || moduleRenderAudit.touchTargets.some(target => target.height < 48)) {
     failures.push("One or more admin modules failed to render with an empty database response: " +
       JSON.stringify({ total: moduleRenderAudit.results.length, failures: moduleFailures, undersizedModuleButtons,
         touchTargets: moduleRenderAudit.touchTargets, tables: moduleRenderAudit.queriedTables, rpcs: moduleRenderAudit.calledRpcs }));
   }
-  // Re-open all 24 admin modules at phone and tablet widths. Earlier
+  // Re-open all 23 operational modules at phone and tablet widths. Earlier
   // responsive checks covered the dashboard and module catalogue; this extends
   // the same viewport checks to every actual module form and table.
   const responsiveModuleRoutes = await moduleAuditPage.evaluate(() => {
@@ -2592,7 +2599,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     }
   }
   await moduleAuditPage.evaluate(() => window.__mpwResponsiveModuleRestore?.());
-  if (responsiveModuleRoutes.length !== 24 || moduleViewportFailures.length) {
+  if (responsiveModuleRoutes.length !== 23 || moduleViewportFailures.length) {
     failures.push("One or more admin modules fail the 320/360/390/430/768/1024px responsive audit: " +
       JSON.stringify({ moduleCount: responsiveModuleRoutes.length, viewportCount: 6, checkedRenders: responsiveModuleRoutes.length * 6, failures: moduleViewportFailures }));
   }

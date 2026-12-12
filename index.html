@@ -970,7 +970,11 @@ body.admin-home #app>.session-bar{display:flex!important}
 #adminPanel[data-view="module"] #module,#adminPanel[data-view="ai"] #module{display:block!important;grid-column:1/-1!important;grid-row:auto!important;min-height:calc(100dvh - 116px)}
 #adminPanel[data-view="ai"] #module{padding:0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #adminPanel[data-view="ai"] #module>button:first-child,#adminPanel[data-view="ai"] #moduleTitle,#adminPanel[data-view="ai"] #moduleHelp,#adminPanel[data-view="ai"] #moduleMsg,#adminPanel[data-view="ai"] #moduleTable{display:none!important}
-#adminPanel[data-view="profile"] #homeTiles,#adminPanel[data-view="profile"] #dashboard{display:none!important}
+#adminPanel[data-view="profile"] #homeTiles,#adminPanel[data-view="profile"] #dashboard,#adminPanel[data-view="settings"] #homeTiles,#adminPanel[data-view="settings"] #dashboard{display:none!important}
+#adminPanel[data-view="settings"] #module{display:block!important;grid-column:1/-1!important;max-width:980px;margin-inline:auto!important}
+#adminPanel[data-view="settings"] #module>button:first-child,#adminPanel[data-view="settings"] #moduleHelp{display:none!important}
+#adminPanel[data-view="settings"] #moduleTitle{font-size:0!important;margin:0!important;padding:0!important}
+#adminPanel[data-view="settings"] #moduleBody{width:100%;min-width:0}
 #adminPanel[data-view="profile"] #module{display:block!important;grid-column:1/-1!important}
 #adminPanel[data-view="modules"] #homeTiles .admin-module-filter{position:sticky;top:0;z-index:12;display:flex!important;overflow-x:auto;grid-template-columns:none!important;gap:7px;padding:8px;background:#f5f8f4}
 #adminPanel[data-view="modules"] #homeTiles .admin-module-filter button{flex:0 0 auto;width:auto;white-space:nowrap}
@@ -1138,6 +1142,65 @@ html[lang="en"] #app .copilot-drawer>button{
 }
 </style>
 
+<style id="mpw-native-settings-screen">
+#adminPanel[data-view="settings"] #module{padding:clamp(14px,2.4vw,28px);border:1px solid #e8e1d1;border-radius:22px;background:#fff;box-shadow:0 12px 36px #17130b0b}
+.settings-page{display:grid;gap:18px;min-width:0}
+.settings-intro{display:flex;align-items:center;gap:14px;padding:17px;border:1px solid #e8dfcb;border-radius:18px;background:linear-gradient(120deg,#fbfaf6,#f5f1e7)}
+.settings-intro-icon{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:16px;background:#171717;color:#d7b56d;font-size:25px}
+.settings-intro h2{margin:0 0 5px;font-size:20px;color:#171717}
+.settings-intro p,.settings-section-heading p{margin:0;color:#6c6a62;font-size:13px;line-height:1.7}
+.settings-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.settings-overview-card{min-width:0;padding:14px;border:1px solid #ece7dc;border-radius:15px;background:#fff}
+.settings-overview-card span,.settings-overview-card small{display:block;color:#777267;font-size:12px}
+.settings-overview-card strong{display:block;margin:5px 0;font-size:25px;color:#171717}
+.settings-section{min-width:0;padding:17px;border:1px solid #ebe6dc;border-radius:18px;background:#fff}
+.settings-section-heading{margin-bottom:13px}
+.settings-section-heading h3{margin:0 0 5px;font-size:17px;color:#171717}
+.settings-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:11px}
+.settings-product-card{min-width:0;padding:14px;border:1px solid #e9e4d9;border-radius:15px;background:#fcfbf8}
+.settings-product-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.settings-product-heading h4{margin:0 0 4px;font-size:16px}
+.settings-product-heading p{margin:0;color:#777267;font-size:12px}
+.settings-status-pill{display:inline-flex;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:750}
+.settings-status-pill.is-active{background:#edf5ee;color:#246044}
+.settings-status-pill.is-inactive{background:#f2f0eb;color:#777}
+.settings-product-meta{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #eee9df;color:#6c6a62;font-size:12px}
+.settings-product-meta b{color:#222}
+.settings-product-card label{display:block;margin:9px 0 5px;font-size:12px;font-weight:750}
+.settings-product-card input{width:100%;min-height:46px;margin:0 0 5px}
+.settings-product-card button{width:100%;min-height:44px;margin-top:8px}
+.settings-help{margin:5px 0 0;color:#777267;font-size:11px;line-height:1.6}
+.settings-live-price{margin-top:9px;padding:11px;border-radius:11px;background:#f4f1e8;color:#635535;font-size:12px;line-height:1.6}
+.settings-rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:9px}
+.settings-rule{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:13px;background:#f8f6f0;border:1px solid #eee8db}
+.settings-rule span,.settings-rule small{font-size:11px;color:#777267}
+.settings-rule strong{font-size:17px;color:#25231e}
+.settings-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.settings-details summary::-webkit-details-marker{display:none}
+.settings-details summary span{display:grid;gap:4px}
+.settings-details summary b{font-size:15px}
+.settings-details summary small{font-size:12px;color:#777267}
+.settings-details summary>strong{font-size:13px;color:#80652f;white-space:nowrap}
+.settings-name-list{list-style:none;margin:13px 0 8px;padding:0}
+.settings-name-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee9df;font-weight:650}
+.settings-name-list li span{color:#777267;font-size:11px;font-weight:500}
+.settings-worker-summary{margin-top:12px;color:#555;font-size:13px;line-height:1.8}
+.settings-worker-summary p{margin:6px 0}
+.settings-footer-note{margin:0;color:#777267;font-size:11px;line-height:1.7}
+.settings-loading{padding:18px;border:1px dashed #ddd4c2;border-radius:14px;color:#777}
+.settings-error{padding:14px;border:1px solid #e6b8b4;border-radius:13px;background:#fff5f4;color:#8a302b;line-height:1.7}
+@media(max-width:560px){
+ #adminPanel[data-view="settings"] #module{padding:12px;border-radius:17px}
+ .settings-intro{align-items:flex-start;padding:13px}
+ .settings-intro-icon{width:44px;height:44px;flex-basis:44px}
+ .settings-intro h2{font-size:17px}
+ .settings-overview-grid{gap:7px}
+ .settings-overview-card{padding:10px}
+ .settings-overview-card span,.settings-overview-card small{font-size:10px}
+ .settings-overview-card strong{font-size:21px}
+ .settings-section{padding:13px}
+}
+</style>
 
 <style id="mpw-professional-desktop-shell">
 /* Desktop: replace the floating bottom bar with a stable app navigation rail. */
@@ -1185,6 +1248,26 @@ html[lang="en"] #app .copilot-drawer>button{
 body.customer-portal #adminBottomNav{display:none!important}
 </style>
 
+
+<style id="mpw-minimal-ai-chat">
+#adminPanel[data-view="ai"] #module>button:first-child,#adminPanel[data-view="ai"] #moduleTitle{display:none!important}
+#adminPanel[data-view="ai"] .copilot-welcome,#adminPanel[data-view="ai"] .copilot-welcome-symbol,#adminPanel[data-view="ai"] .copilot-welcome h2,#adminPanel[data-view="ai"] .copilot-welcome p,#adminPanel[data-view="ai"] .copilot-prompt-grid,#adminPanel[data-view="ai"] .copilot-composer-foot,#adminPanel[data-view="ai"] .copilot-icon-button{display:none!important}
+#adminPanel[data-view="ai"] .copilot-chat{height:calc(100dvh - 180px);min-height:360px;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+#adminPanel[data-view="ai"] .copilot-chat-content{flex:1;min-height:0;justify-content:flex-end;padding:12px clamp(10px,3vw,28px)}
+#adminPanel[data-view="ai"] .copilot-messages{width:100%;max-width:850px;max-height:none;flex:1;margin:0 auto;overflow-y:auto}
+#adminPanel[data-view="ai"] .copilot-composer-wrap{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));width:100%;max-width:900px;margin:0 auto;padding:8px 10px;background:transparent}
+#adminPanel[data-view="ai"] .copilot-composer{max-width:900px;min-height:56px;border-radius:28px;box-shadow:0 4px 18px #173d2b12}
+#adminPanel[data-view="ai"] .copilot-composer textarea{min-height:40px;max-height:110px;resize:none}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px}
+#adminPanel[data-view="ai"] .copilot-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:699px){#adminPanel[data-view="ai"] .copilot-chat{height:calc(100dvh - 166px);min-height:300px}#adminPanel[data-view="ai"] .copilot-composer-wrap{bottom:calc(66px + env(safe-area-inset-bottom));padding:6px 7px}}
+</style>
+<style id="mpw-progressive-labor-forms">
+.labor-entry{margin:0 0 10px;border:1px solid #e7e1d5;border-radius:15px;background:#fff;overflow:hidden}
+.labor-entry>summary{display:flex;align-items:center;min-height:52px;padding:11px 15px;font-weight:800;color:#263a2d;cursor:pointer;list-style-position:inside}
+.labor-entry[open]>summary{border-bottom:1px solid #eee8dc;background:#faf9f5}
+.labor-entry>.card{margin:0;border:0;border-radius:0;box-shadow:none}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -1239,7 +1322,6 @@ body.customer-portal #adminBottomNav{display:none!important}
 <div class="card session-bar">
 <strong id="welcome">خوش آمدید</strong>
 <span id="role" class="muted"></span>
-<button type="button" class="mpw-ai-launch" onclick="openModule('copilot')" aria-label="AI معاون کھولیں"><span aria-hidden="true">✦</span> AI معاون</button>
 <button class="secondary mpw-logout" onclick="logout()">لاگ آؤٹ</button>
 </div>
 
@@ -1262,10 +1344,10 @@ body.customer-portal #adminBottomNav{display:none!important}
 <button type="button" class="secondary" data-filter="all" onclick="filterAdminModules(this.dataset.filter)">تمام</button>
 </nav>
 <div class="tile orange" role="button" tabindex="0" aria-label="19L ڈلیوری" title="روزانہ 19 لیٹر کی ڈلیوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('delivery')" data-category="operations"><span class="tile-title">19L ڈلیوری</span><small>روزانہ 19 لیٹر کی ڈلیوری</small></div>
-<div class="tile orange" role="button" tabindex="0" aria-label="بغیر گاہک 19L سپلائی" title="عارضی سپلائی اور مزدور کی مزدوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('unassigned19l')" data-category="operations"><span class="tile-title">غیر منسلک سپلائی</span><small>بغیر گاہک 19L سپلائی</small></div>
-<div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ غیر رجسٹرڈ کھاتے" title="ایسے ماہانہ گاہک جن کا ایپ اکاؤنٹ نہیں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthlyAccounts')" data-category="operations"><span class="tile-title">ماہانہ غیر رجسٹرڈ کھاتے</span><small>نام، ڈلیوری، وصولی اور بقایا</small></div>
-<div class="tile teal" role="button" tabindex="0" aria-label="19L کاؤنٹر فروخت" title="کاؤنٹر سے پانی کی فروخت" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('counterWater')" data-category="operations"><span class="tile-title">19L فروخت</span><small>کاؤنٹر سے پانی کی فروخت</small></div>
-<div class="tile teal" role="button" tabindex="0" aria-label="سیل / مال کا اخراج" title="فروخت درج کریں، اسٹاک خود گھٹے" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('sales')" data-category="operations"><span class="tile-title">سیل</span><small>فروخت درج کریں، اسٹاک خود گھٹے</small></div>
+<div class="tile orange" role="button" tabindex="0" aria-label="بغیر گاہک 19L سپلائی" title="عارضی سپلائی اور مزدور کی مزدوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('unassigned19l')" data-category="operations"><span class="tile-title">عارضی سپلائی وصولیاں</span><small>بغیر گاہک 19L سپلائی کی وصولی اور ہسٹری</small></div>
+<div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ غیر رجسٹرڈ کھاتے" title="ایسے ماہانہ گاہک جن کا ایپ اکاؤنٹ نہیں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthlyAccounts')" data-category="operations"><span class="tile-title">غیر رجسٹرڈ ماہانہ کھاتے</span><small>ایپ اکاؤنٹ کے بغیر ماہانہ گاہک</small></div>
+<div class="tile teal" role="button" tabindex="0" aria-label="19L کاؤنٹر فروخت" title="کاؤنٹر سے پانی کی فروخت" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('counterWater')" data-category="operations"><span class="tile-title">19L کاؤنٹر سیل</span><small>کاؤنٹر پر 19L پانی کی فروخت</small></div>
+<div class="tile teal" role="button" tabindex="0" aria-label="سیل / مال کا اخراج" title="فروخت درج کریں، اسٹاک خود گھٹے" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('sales')" data-category="operations"><span class="tile-title">پیکڈ واٹر سیل</span><small>500ml، 1.5L اور 6L کی فروخت</small></div>
 <div class="tile yellow" role="button" tabindex="0" aria-label="صفائی / پروڈکشن / دھلائی" title="پروڈکشن اور صفائی کی مزدوری" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('labor')" data-category="operations"><span class="tile-title">پروڈکشن</span><small>پروڈکشن اور صفائی کی مزدوری</small></div>
 <div class="tile blue" role="button" tabindex="0" aria-label="پانی کی خریداری / ابتدائی اسٹاک" title="پانی کی خریداری اور اسٹاک" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('tanker')" data-category="inventory"><span class="tile-title">پانی اسٹاک</span><small>پانی کی خریداری اور اسٹاک</small></div>
 <div class="tile yellow" role="button" tabindex="0" aria-label="خام مال کی خریداری" title="بوتل، ڈھکن، کارٹن اور اسٹیکر" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('raw')" data-category="inventory"><span class="tile-title">خام مال</span><small>بوتل، ڈھکن، کارٹن اور اسٹیکر</small></div>
@@ -1278,11 +1360,10 @@ body.customer-portal #adminBottomNav{display:none!important}
 <div class="tile gold" role="button" tabindex="0" aria-label="نکاسی کا ریکارڈ" title="مالکان یا دوسرے وصول کنندگان نے کتنی رقم لی؟" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('ownerWithdrawals')" data-category="finance"><span class="tile-title">نکاسی کا ریکارڈ</span><small>رقم وصول کرنے والوں کا حساب</small></div>
 <div class="tile teal" role="button" tabindex="0" aria-label="روزانہ نقد، بینک اور والٹ کلوزنگ" title="ہر ادائیگی ذریعہ کا روزانہ اختتامی حساب" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('dailyCashClose')" data-category="finance"><span class="tile-title">روزانہ کلوزنگ</span><small>نقد، بینک، JazzCash اور Easypaisa</small></div>
 <div class="tile blue" role="button" tabindex="0" aria-label="گاہک" title="نیا گاہک اور اس کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('customers')" data-category="management"><span class="tile-title">گاہک</span><small>نیا گاہک اور اس کا ریکارڈ</small></div>
-<div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ بل" title="گاہکوں کے ماہانہ بل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('billing')" data-category="management"><span class="tile-title">ماہانہ بل</span><small>گاہکوں کے ماہانہ بل</small></div>
+<div class="tile gray" role="button" tabindex="0" aria-label="ماہانہ بل" title="گاہکوں کے ماہانہ بل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('billing')" data-category="management"><span class="tile-title">رجسٹرڈ ماہانہ بل</span><small>ایپ اکاؤنٹ والے گاہکوں کے بل</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="ورکر لیجر" title="ورکر، اجرت اور ادائیگی" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('workers')" data-category="management"><span class="tile-title">ورکر لیجر</span><small>ورکر، اجرت اور ادائیگی</small></div>
 <div class="tile red" role="button" tabindex="0" aria-label="کسٹمر شکایات" title="گاہکوں کے مسائل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('complaints')" data-category="management"><span class="tile-title">گاہک شکایات</span><small>گاہکوں کے مسائل</small></div>
 <div class="tile gray" role="button" tabindex="0" aria-label="سکیورٹی / آڈٹ لاگ" title="تبدیلیوں کا ریکارڈ" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('audit')" data-category="management"><span class="tile-title">آڈٹ لاگ</span><small>تبدیلیوں کا ریکارڈ</small></div>
-<div class="tile teal" role="button" tabindex="0" aria-label="ترتیبات / کنٹرول سینٹر" title="قیمتیں اور بنیادی سیٹنگز" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('settings')" data-category="management"><span class="tile-title">ترتیبات</span><small>قیمتیں اور بنیادی سیٹنگز</small></div>
 <div class="tile green" role="button" tabindex="0" aria-label="ماہانہ کلوزنگ" title="حساب کی جانچ، رپورٹ اور مہینہ بند کریں" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('monthClose')" data-category="management"><span class="tile-title">ماہانہ کلوزنگ</span><small>حساب کی جانچ، رپورٹ اور مہینہ بند کریں</small></div>
 <div class="tile gold" role="button" tabindex="0" aria-label="دکانوں کا رجسٹر" title="دکانوں کے نام، رابطہ اور ان سے منسلک سیل" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="openModule('stores')" data-category="management"><span class="tile-title">دکانوں کا رجسٹر</span><small>دکان، سیل اور واپسی کا تعلق</small></div>
 </div>
@@ -2098,7 +2179,6 @@ function copilotQuantity(value){
 function copilotMetric(label,value,note=""){
  return '<div class="copilot-metric"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+(note?'<small>'+esc(note)+'</small>':"")+'</div>';
 }
-let copilotRecognition = null;
 let copilotBusy = false;
 async function businessCopilotModule(){
  setTitle("AI معاون");
@@ -2113,96 +2193,31 @@ async function businessCopilotModule(){
    <section class="copilot-chat" aria-label="کاروباری AI معاون">
    <div id="copilotChatView" class="copilot-page">
     <div class="copilot-chat-content">
-     <div class="copilot-welcome" id="copilotWelcome">
-      <div class="copilot-welcome-symbol" aria-hidden="true">✧</div>
-      <h2>آج کاروبار کے کس حصے میں مدد چاہیے؟</h2>
-      
-
-     </div>
      <div id="copilotAnswer" class="copilot-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
     </div>
     <div class="copilot-composer-wrap">
      <div class="copilot-composer">
-      <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="اپنا سوال لکھیں" placeholder="اپنا پیغام یہاں لکھیں..." onkeydown="handleCopilotComposerKeydown(event)"></textarea>
-      <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="آواز سے سوال لکھیں" title="آواز سے سوال لکھیں">🎙</button>
+      <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="اپنا سوال لکھیں" placeholder="پیغام لکھیں..." onkeydown="handleCopilotComposerKeydown(event)"></textarea>
       <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="پیغام بھیجیں" title="پیغام بھیجیں">➤</button>
      </div>
-     <div class="copilot-composer-foot"><span id="copilotVoiceStatus">مائیک کی سہولت براؤزر کے مطابق دستیاب ہوگی۔</span><span>Enter سے بھیجیں · Shift + Enter نئی لائن</span></div>
+     <span id="copilotVoiceStatus" class="copilot-sr-only" role="status" aria-live="polite"></span>
     </div>
-
-    </div>
-    <section id="copilotSettingsView" class="copilot-subpage hidden">
-     <button class="copilot-back-link" type="button" onclick="showCopilotView('chat')">← گفتگو پر واپس</button>
-     <div class="copilot-subpage-heading"><span>⚙</span><div><h2>AI ترتیبات</h2><p>معاون کے استعمال اور دستیاب سہولتوں کی ترتیب</p></div></div>
-     <div class="copilot-setting-row"><div><b>وائس ان پٹ کی زبان</b><small>بول کر سوال لکھوانے کے لیے زبان منتخب کریں۔</small></div><select id="copilotVoiceLanguage" onchange="setCopilotVoiceLanguage(this.value)"><option value="en-US" selected>English</option></select></div>
-     <div class="copilot-setting-row"><div><b>جواب کی نوعیت</b><small>موجودہ معاون صرف منظور شدہ کاروباری رپورٹ اور اسٹاک ڈیٹا پڑھتا ہے۔</small></div><span class="copilot-setting-value">Read-only</span></div>
-     <div class="copilot-setting-row"><div><b>AI ماڈل</b><small>ابھی آزاد کثیر لسانی جنریٹو ماڈل منسلک نہیں۔</small></div><span class="copilot-setting-value">ابتدائی معاون</span></div>
-     <p class="copilot-settings-note">زبان کا انتخاب صرف وائس ٹائپنگ پر لاگو ہوتا ہے۔ سوال کی ہر زبان میں AI جواب دینے کی سہولت حقیقی کثیر لسانی ماڈل منسلک ہونے کے بعد فعال ہوگی۔</p>
-    </section>
-    <section id="copilotProfileView" class="copilot-subpage hidden">
-     <button class="copilot-back-link" type="button" onclick="showCopilotView('chat')">← گفتگو پر واپس</button>
-     <div class="copilot-subpage-heading"><span>◉</span><div><h2>ایڈمن پروفائل</h2><p>اس نشست میں تصدیق شدہ اکاؤنٹ</p></div></div>
-     <div class="copilot-profile-card"><div class="copilot-profile-avatar">✦</div><div><b>MPW ایڈمن</b><small>کاروباری معاون تک مجاز رسائی</small></div></div>
-     <div class="copilot-setting-row"><div><b>اکاؤنٹ ای میل</b><small>لاگ اِن اکاؤنٹ</small></div><span class="copilot-profile-value">${esc(user?.email||"دستیاب نہیں")}</span></div>
-     <div class="copilot-setting-row"><div><b>اکاؤنٹ کی حیثیت</b><small>Supabase تصدیق شدہ نشست</small></div><span class="copilot-setting-value">تصدیق شدہ</span></div>
-     <div class="copilot-setting-row"><div><b>اجازت</b><small>ڈیٹابیس میں ایڈمن ممبرشپ دوبارہ چیک ہوتی ہے۔</small></div><span class="copilot-setting-value">Admin only</span></div>
-    </section>
+   </div>
    </section>`;
-  const voiceLanguageSelect=$("copilotVoiceLanguage");
-  if(voiceLanguageSelect){try{const saved=localStorage.getItem("mpw.ai.voiceLanguage");if(["en-US"].includes(saved))voiceLanguageSelect.value=saved;}catch(error){}}
-  const voiceButton=$("copilotVoiceButton");
-  if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){
-   voiceButton.disabled=true;
-   voiceButton.title="اس براؤزر میں آواز سے لکھنے کی سہولت دستیاب نہیں";
-   $("copilotVoiceStatus").textContent="اس براؤزر میں آواز سے لکھنے کی سہولت دستیاب نہیں؛ آپ ٹائپ کر سکتے ہیں۔";
-  }
  }catch(error){
   $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے AI معاون بند رکھا گیا ہے۔</div>';
  }
 }
-function toggleCopilotMenu(){
- const drawer=$("copilotDrawer");if(!drawer)return;
- drawer.classList.toggle("hidden");
-}
-function showCopilotView(view){
- const allowed=["chat","settings","profile"];
- const selected=allowed.includes(view)?view:"chat";
- $("copilotDrawer")?.classList.add("hidden");
- $("copilotChatView")?.classList.toggle("hidden",selected!=="chat");
- $("copilotSettingsView")?.classList.toggle("hidden",selected!=="settings");
- $("copilotProfileView")?.classList.toggle("hidden",selected!=="profile");
- const activeTab=selected==="settings"?"settings":selected==="profile"?"profile":"ai";
- document.querySelectorAll("#adminBottomNav [data-admin-tab]").forEach(tab=>tab.setAttribute("aria-current",tab.dataset.adminTab===activeTab?"page":"false"));
-}
-function setCopilotVoiceLanguage(language){
- const allowed=["en-US"];
- const selected=allowed.includes(language)?language:"en-US";
- try{localStorage.setItem("mpw.ai.voiceLanguage",selected);}catch(error){}
- const status=$("copilotVoiceStatus");
- if(status)status.textContent="Voice input language set to English.";
-}
-function startNewCopilotChat(){
- if(copilotBusy)return;
- const log=$("copilotAnswer");
- if(log)log.replaceChildren();
- $("copilotWelcome")?.classList.remove("is-dismissed");
- const input=$("copilotQuestion");if(input)input.value="";
- showCopilotView("chat");
-}
 function appendCopilotMessage(role,content,isHtml=false){
  const log=$("copilotAnswer");
  if(!log)return null;
- $("copilotWelcome")?.classList.add("is-dismissed");
  const item=document.createElement("article");
  item.className="copilot-message "+(role==="user"?"from-user":"from-assistant");
- const avatar=document.createElement("span");
- avatar.className="copilot-message-avatar";
- avatar.textContent=role==="user"?"آپ":"✦";
  const body=document.createElement("div");
  body.className="copilot-message-body";
  if(isHtml)body.innerHTML=content;
  else body.textContent=content;
- item.append(avatar,body);
+ item.append(body);
  log.appendChild(item);
  log.scrollTop=log.scrollHeight;
  return body;
@@ -2211,50 +2226,6 @@ function handleCopilotComposerKeydown(event){
  if(event.key==="Enter"&&!event.shiftKey){
   event.preventDefault();
   askBusinessCopilot();
- }
-}
-function startCopilotVoiceInput(){
- if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
- const SpeechAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechAPI){
-  $("copilotVoiceStatus").textContent="اس براؤزر میں آواز سے لکھنے کی سہولت موجود نہیں۔";
-  return;
- }
- if(copilotRecognition){
-  copilotRecognition.stop();
-  copilotRecognition=null;
-  $("copilotVoiceStatus").textContent="مائیک بند کر دیا گیا۔";
-  return;
- }
- try{
-  const recognition=new SpeechAPI();
-  copilotRecognition=recognition;
-  let voiceLanguage="en-US";try{const savedLanguage=localStorage.getItem("mpw.ai.voiceLanguage");if(["en-US"].includes(savedLanguage))voiceLanguage=savedLanguage;}catch(error){}recognition.lang=voiceLanguage;
-  recognition.interimResults=false;
-  recognition.maxAlternatives=1;
-  $("copilotVoiceButton").classList.add("is-listening");
-  $("copilotVoiceStatus").textContent="سن رہا ہوں؛ اپنا سوال بولیں...";
-  recognition.onresult=event=>{
-   const transcript=String(event.results?.[0]?.[0]?.transcript||"").trim();
-   if(transcript){
-    const input=$("copilotQuestion");
-    input.value=(input.value?input.value+" ":"")+transcript;
-    input.focus();
-    $("copilotVoiceStatus").textContent="آپ کی آواز متن میں تبدیل ہوگئی ہے۔ بھیجنے سے پہلے اسے پڑھ اور درست کر لیں۔";
-   }else $("copilotVoiceStatus").textContent="آواز واضح نہیں تھی؛ دوبارہ کوشش کریں یا لکھیں۔";
-  };
-  recognition.onerror=event=>{
-   $("copilotVoiceStatus").textContent=event.error==="not-allowed"?"مائیک کی اجازت نہیں ملی۔ براؤزر کی اجازتیں چیک کریں۔":"آواز شناخت نہیں ہوسکی؛ سوال ٹائپ کر دیں۔";
-  };
-  recognition.onend=()=>{
-   copilotRecognition=null;
-   $("copilotVoiceButton")?.classList.remove("is-listening");
-  };
-  recognition.start();
- }catch(error){
-  copilotRecognition=null;
-  $("copilotVoiceButton")?.classList.remove("is-listening");
-  $("copilotVoiceStatus").textContent="مائیک شروع نہیں ہوسکا؛ سوال ٹائپ کر دیں۔";
  }
 }
 function renderCopilotStock(payload){
@@ -2306,14 +2277,14 @@ async function askBusinessCopilot(suggestedQuestion=null){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;
  if(copilotBusy)return;
  const input=$("copilotQuestion"),question=String(suggestedQuestion??input?.value??"").trim();
- if(!question){$("copilotVoiceStatus").textContent="پہلے اپنا سوال لکھیں۔";input?.focus();return;}
- if(question.length>2000){$("copilotVoiceStatus").textContent="سوال 2000 حروف سے کم رکھیں۔";return;}
+ if(!question){input?.focus();return;}
+ if(question.length>2000){$("copilotVoiceStatus").textContent="سوال 2000 حروف سے کم رکھیں۔";input?.focus();return;}
  copilotBusy=true;
  const send=$("copilotAskButton");
  if(send)send.disabled=true;
  appendCopilotMessage("user",question);
  if(input)input.value="";
- const pending=appendCopilotMessage("assistant","آپ کا سوال سمجھ کر دستیاب رپورٹ دیکھی جا رہی ہے...");
+ const pending=appendCopilotMessage("assistant","…");
  try{
   const {data:membership,error:membershipError}=await db.rpc("is_assistant_admin");
   if(membershipError||membership!==true)throw new Error("ACCESS_DENIED");
@@ -2356,7 +2327,7 @@ async function openModule(name){
  // Admin modules must never open from a customer session, even if called manually.
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"){console.warn("Blocked admin module access outside an admin session.");return;}
  currentModule=name;editingId=null;
- setAdminView(name==="copilot"?"ai":"module");
+ setAdminView(name==="copilot"?"ai":name==="settings"?"settings":"module");
  $("adminPanel").classList.add("module-open");$("dashboard").classList.add("hidden");$("module").classList.remove("hidden");
  setTitle("");
  if(name==="customers")return customersModule();
@@ -5568,13 +5539,13 @@ async function laborModule(){
  window.productionWorkers=(workers||[]).filter(w=>w.is_owner||(w.work_categories||[]).includes("production"));
  const options=(category)=>'<option value="">مالک / بغیر ورکر</option>'+(workers||[]).filter(w=>(w.work_categories||[]).includes(category)).map(w=>`<option value="${w.id}">${esc(w.full_name)}</option>`).join("");
  $("moduleBody").innerHTML=`
- <div class="card"><h3>صفائی کی مزدوری</h3>
+ <details class="labor-entry"><summary>صفائی کی مزدوری</summary><div class="card">
  <input id="cleanDate" type="date" value="${today()}">
  <select id="cleanWorker">${options("cleaning")}</select>
  <input id="cleanAmount" type="number" min="0.01" step="0.01" placeholder="مزدوری کی رقم (روپے)">
  <input id="cleanNote" maxlength="250" placeholder="تفصیل (اختیاری)">
- <button id="cleanSaveButton" onclick="saveCleaningLabor()">صفائی کا ریکارڈ محفوظ کریں</button></div>
-  <div class="card"><h3>پروڈکشن</h3>
+ <button id="cleanSaveButton" onclick="saveCleaningLabor()">صفائی کا ریکارڈ محفوظ کریں</button></div></details>
+  <details class="labor-entry" open><summary>پروڈکشن</summary><div class="card">
   <input id="prodDate" type="date" value="${today()}">
   <select id="prodType" onchange="updateProductionRatePreview()"><option value="500ml">500ml کارٹن</option><option value="1.5L">1.5L کارٹن</option><option value="6L">6L بوتل</option></select>
   <input id="prodQty" type="number" min="1" step="1" placeholder="کل تیار شدہ کارٹن / بوتلیں" oninput="updateProductionAllocationTotal()">
@@ -5588,13 +5559,13 @@ async function laborModule(){
   </div>
   <p id="prod6LNote" class="muted hidden">6L کی پروڈکشن پر مزدوری صفر ہے۔</p>
   <p class="muted">500ml اور 1.5L: Rs.10 فی تیار کارٹن۔ 6L: پروڈکشن مزدوری صفر۔ ورکر منتخب نہ ہو تو کسی ورکر کے لیجر میں رقم درج نہیں ہوگی۔</p>
-  <button onclick="saveProduction()">پروڈکشن محفوظ کریں</button></div>
- <div class="card"><h3>بوتل دھلائی کی مزدوری</h3>
+  <button onclick="saveProduction()">پروڈکشن محفوظ کریں</button></div></details>
+ <details class="labor-entry"><summary>بوتل دھلائی کی مزدوری</summary><div class="card">
  <input id="washDate" type="date" value="${today()}">
  <select id="washWorker">${options("bottle washing")}</select>
  <input id="washAmount" type="number" min="0.01" step="0.01" placeholder="مزدوری کی رقم (روپے)">
  <input id="washNote" maxlength="250" placeholder="تفصیل (اختیاری)">
- <button id="washSaveButton" onclick="saveWashingLabor()">دھلائی کی مزدوری درج کریں</button></div>
+ <button id="washSaveButton" onclick="saveWashingLabor()">دھلائی کی مزدوری درج کریں</button></div></details>
  <button class="secondary" onclick="loadLaborHistory()">ریکارڈ تازہ کریں</button>`;
  addProductionWorkerRow();
  updateProductionAllocationTotal();
@@ -5887,28 +5858,38 @@ function filterAuditRows(){
 }
 
 async function settingsModule(){
- setTitle("ترتیبات / کنٹرول سینٹر");
- $("moduleBody").innerHTML='<p class="muted">کاروباری قواعد، قیمتوں اور نظامی اختیارات کا محفوظ کنٹرول سینٹر۔ ہر قیمت کی تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔</p><div id="settingsStatus">ترتیبات لوڈ ہو رہی ہیں...</div>';
+ setTitle("ترتیبات");
+ $("moduleBody").innerHTML='<div class="settings-page"><div class="settings-intro"><div class="settings-intro-icon" aria-hidden="true">⚙</div><div><h2>ایپ کی ترتیبات</h2><p>کاروباری قیمتیں، مقررہ اصول اور رسائی کی معلومات ایک جگہ۔ یہاں صرف وہی اختیارات دکھائے گئے ہیں جنہیں محفوظ طریقے سے تبدیل کیا جا سکتا ہے۔</p></div></div><div id="settingsStatus" class="settings-loading">ترتیبات لوڈ ہو رہی ہیں...</div></div>';
  const [{data:products,error:pe},{data:admins,error:ae},{data:workers,error:we}]=await Promise.all([
   db.from("product_settings").select("id,product_type,unit_type,units_per_pack,default_rate,labor_per_unit,is_active").order("product_type"),
   db.from("profiles").select("id,full_name,role").eq("role","admin").order("full_name"),
   db.from("workers").select("id,full_name,is_active,is_owner").order("full_name")
  ]);
- if(pe||ae||we){$("settingsStatus").textContent="ترتیبات مکمل لوڈ نہیں ہوئیں: "+(pe||ae||we).message;return;}
- const productRows=(products||[]).map(p=>{
+ if(pe||ae||we){$("settingsStatus").innerHTML='<div class="settings-error" role="alert">ترتیبات مکمل لوڈ نہیں ہوئیں: '+esc((pe||ae||we).message)+'</div>';return;}
+ const activeProducts=(products||[]).filter(p=>p.is_active).length;
+ const activeWorkers=(workers||[]).filter(w=>w.is_active).length;
+ const productCards=(products||[]).map(p=>{
   const carton=p.product_type!=="6L";
-  return `<tr>
-   <td>${esc(p.product_type)}</td>
-   <td>${p.units_per_pack} ${esc(p.unit_type)}</td>
-   <td>${carton?`<input type="number" min="280" step="1" id="psDefault_${Number(p.id)}" value="${Number(p.default_rate)}" style="max-width:110px">`:"ایڈمن فی سیل طے کرے گا"}</td>
-   <td>${money(p.labor_per_unit)}</td>
-   <td>${p.is_active?"ہاں":"نہیں"}</td>
-   <td>${carton?`<button onclick="saveProductSettings(${Number(p.id)},'${esc(p.product_type)}')">قیمت محفوظ کریں</button>`:"مقررہ"}</td>
-  </tr>`;
+  return '<article class="settings-product-card"><div class="settings-product-heading"><div><h4>'+esc(p.product_type)+'</h4><p>'+Number(p.units_per_pack)+' '+esc(p.unit_type)+' فی پیک</p></div><span class="settings-status-pill '+(p.is_active?"is-active":"is-inactive")+'">'+(p.is_active?"فعال":"غیر فعال")+'</span></div><div class="settings-product-meta"><span>مزدوری</span><b>'+money(p.labor_per_unit)+'</b></div>'+(carton?'<label for="psDefault_'+Number(p.id)+'">مقررہ فی کارٹن قیمت (روپے)</label><input type="number" min="280" step="1" id="psDefault_'+Number(p.id)+'" value="'+Number(p.default_rate)+'" inputmode="decimal"><p class="settings-help">کم از کم 280 روپے؛ اصل سیل قیمت فروخت کے وقت درج ہوگی۔</p><button type="button" onclick="saveProductSettings('+Number(p.id)+',\''+esc(p.product_type)+'\')">قیمت محفوظ کریں</button>':'<div class="settings-live-price">6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔</div>')+'</article>';
  }).join("");
- $("settingsStatus").innerHTML='<h3>مقررہ کاروباری قواعد</h3><div class="stat">19L کامیاب بوتل: <b>Rs. 100</b> + فی بوتل ڈلیوری مزدوری <b>Rs. 20</b></div><div class="stat">خراب ڈھکن: <b>Rs. 10</b> فی عدد</div><div class="stat">500ml اور 1.5L کارٹن کی کم از کم قیمت: <b>Rs. 280</b> فی کارٹن؛ ہر سیل میں زیادہ قیمت درج ہوسکتی ہے</div><h3>پروڈکٹ قیمتوں کا کنٹرول</h3><p class="muted">500ml اور 1.5L کے لیے ایک ہی فی کارٹن قیمت ہوگی، کم از کم Rs.280۔ ہر سیل میں منتظم Rs.280 یا اس سے زیادہ اصل قیمت درج کرے گا؛ 100 کارٹن پر کوئی خصوصی رعایتی قیمت نہیں ہوگی۔ 6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔ مزدوری اور پیک سائز کاروباری قواعد کے مطابق مقرر ہیں۔</p><div class="tablewrap"><table><tr><th>پروڈکٹ</th><th>پیک</th><th>قیمت کا طریقہ</th><th>مزدوری</th><th>فعال</th><th>عمل</th></tr>'+productRows+'</table></div><h3>ایڈمن اکاؤنٹس</h3><p>مستقل ایڈمن: <b>'+(admins||[]).length+'</b></p><ul>'+(admins||[]).map(a=>'<li>'+esc(a.full_name||a.id)+'</li>').join("")+'</ul><h3>ورکرز</h3><p>فعال ورکرز: <b>'+(workers||[]).filter(w=>w.is_active).length+'</b> — مالک: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p class="muted">غیر فعال ورکر صرف سابقہ لیجر اور بقایا کی ادائیگی/درستگی کے لیے محفوظ رہتے ہیں؛ نئی ڈلیوری یا سیل میں منتخب نہیں ہوتے۔</p><p class="muted">ایڈمن رول اور مقررہ بنیادی کاروباری قواعد اس اسکرین سے تبدیل نہیں ہوتے۔ قیمت کی ہر تبدیلی تصدیق کے بعد محفوظ اور آڈٹ لاگ میں درج ہوگی۔</p>';
+ $("settingsStatus").innerHTML=
+ '<div class="settings-overview-grid">'+
+  '<div class="settings-overview-card"><span>پروڈکٹس</span><strong>'+activeProducts+'</strong><small>فعال</small></div>'+
+  '<div class="settings-overview-card"><span>ایڈمن اکاؤنٹس</span><strong>'+(admins||[]).length+'</strong><small>مقررہ رسائی</small></div>'+
+  '<div class="settings-overview-card"><span>فعال ورکرز</span><strong>'+activeWorkers+'</strong><small>نئی انٹری کے لیے</small></div>'+
+ '</div>'+
+ '<section class="settings-section"><div class="settings-section-heading"><div><h3>مصنوعات اور قیمتیں</h3><p>قیمت تبدیل کرنے کے بعد تصدیق ہوگی اور تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔</p></div></div><div class="settings-product-grid">'+(productCards||'<p class="muted">کوئی پروڈکٹ سیٹنگ دستیاب نہیں۔</p>')+'</div></section>'+
+ '<section class="settings-section"><div class="settings-section-heading"><div><h3>مقررہ کاروباری اصول</h3><p>یہ اصول اس صفحے سے تبدیل نہیں کیے جا سکتے، تاکہ غیر ارادی تبدیلی سے حساب متاثر نہ ہو۔</p></div></div><div class="settings-rule-grid">'+
+  '<div class="settings-rule"><span>19L کامیاب بوتل</span><strong>Rs. 100</strong><small>فی بوتل</small></div>'+
+  '<div class="settings-rule"><span>19L ڈلیوری مزدوری</span><strong>Rs. 20</strong><small>فی کامیاب بوتل</small></div>'+
+  '<div class="settings-rule"><span>خراب ڈھکن</span><strong>Rs. 10</strong><small>فی عدد</small></div>'+
+  '<div class="settings-rule"><span>500ml / 1.5L کم از کم</span><strong>Rs. 280</strong><small>فی کارٹن</small></div>'+
+  '<div class="settings-rule"><span>6L قیمت</span><strong>ہر سیل پر</strong><small>ایڈمن اصل قیمت درج کرے گا</small></div>'+
+ '</div></section>'+
+ '<section class="settings-section"><details class="settings-details"><summary><span><b>ایڈمن اکاؤنٹس</b><small>موجودہ مستقل منتظمین کی فہرست</small></span><strong>'+(admins||[]).length+'</strong></summary><ul class="settings-name-list">'+(admins||[]).map(a=>'<li>'+esc(a.full_name||"نام دستیاب نہیں")+'<span>ایڈمن</span></li>').join("")+'</ul><p class="settings-help">ایڈمن رول یا اکاؤنٹ کی اجازت اس اسکرین سے تبدیل نہیں ہوتی۔</p></details></section>'+
+ '<section class="settings-section"><details class="settings-details"><summary><span><b>ورکرز اور رسائی</b><small>فعال اور غیر فعال ورکرز کی وضاحت</small></span><strong>'+activeWorkers+' فعال</strong></summary><div class="settings-worker-summary"><p>فعال ورکرز: <b>'+activeWorkers+'</b></p><p>مالک کے طور پر نشان زد: <b>'+(workers||[]).filter(w=>w.is_owner).length+'</b></p><p>غیر فعال ورکرز کے سابقہ لیجر اور بقایا ریکارڈ محفوظ رہتے ہیں؛ انہیں نئی ڈلیوری یا سیل میں منتخب نہیں کیا جاتا۔</p></div></details></section>'+
+ '<p class="settings-footer-note">حفاظتی اصول: کاروباری ریکارڈ، پرانی انٹریاں اور ایڈمن اجازتیں اس صفحے سے تبدیل نہیں ہوتیں۔ قیمت کی ہر تبدیلی کی تصدیق ضروری ہے۔</p>';
 }
-
 async function saveProductSettings(id,productType){
  const defaultInput=$("psDefault_"+id);
  if(!defaultInput)return;
@@ -6020,7 +6001,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 /* MPW application shell controller: presentation only; all existing server authorization remains authoritative. */
 function setAdminView(view){
- const allowed=["home","modules","module","ai","profile"];
+ const allowed=["home","modules","module","ai","settings","profile"];
  const selected=allowed.includes(view)?view:"home";
  const app=$("app"),admin=$("adminPanel");
  if(!app||!admin)return;
@@ -6031,7 +6012,7 @@ function setAdminView(view){
  document.body.classList.toggle("admin-workspace",app.dataset.portal==="admin"&&selected!=="home");
  const tabs=document.querySelectorAll("#adminBottomNav [data-admin-tab]");
  tabs.forEach(tab=>{
-  const active=tab.dataset.adminTab===selected || (selected==="module"&&tab.dataset.adminTab==="modules") || (selected==="profile"&&tab.dataset.adminTab==="profile");
+  const active=tab.dataset.adminTab===selected || (selected==="module"&&tab.dataset.adminTab==="modules");
   tab.setAttribute("aria-current",active?"page":"false");
  });
 }
@@ -6057,12 +6038,10 @@ function showAdminModules(){
 }
 function showAdminSettings(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
- if(currentModule==="copilot"&&$("copilotSettingsView")){showCopilotView("settings");return;}
  openModule("settings");
 }
 function showAdminProfile(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
- if(currentModule==="copilot"&&$("copilotProfileView")){showCopilotView("profile");return;}
  currentModule="profile";
  setAdminView("profile");
  $("adminPanel")?.classList.add("module-open");
@@ -6083,9 +6062,9 @@ function showAdminProfile(){
  "ہوم":"Home","ماڈیولز":"Modules","AI معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
  "فوری کام":"Quick Actions","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
  "ممکنہ فنکشنز":"Suggested features","انتظامی ماڈیولز کی اقسام":"Module Categories","لاگ آؤٹ":"Log Out","لاگ اِن":"Log In",
- "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
- "ماہانہ غیر رجسٹرڈ کھاتے":"Monthly Accounts","نام، ڈلیوری، وصولی اور بقایا":"Customer, deliveries, payments and balance",
- "19L فروخت":"19L Counter Sales","سیل":"Sales","فروخت درج کریں، اسٹاک خود گھٹے":"Record sales; stock updates automatically",
+ "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","عارضی سپلائی وصولیاں":"Temporary Supply Receipts","بغیر گاہک 19L سپلائی کی وصولی اور ہسٹری":"Receipts and history for supplies without a customer","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
+ "ماہانہ غیر رجسٹرڈ کھاتے":"Monthly Accounts","غیر رجسٹرڈ ماہانہ کھاتے":"Unregistered Monthly Accounts","ایپ اکاؤنٹ کے بغیر ماہانہ گاہک":"Monthly customers without an app account","نام، ڈلیوری، وصولی اور بقایا":"Customer, deliveries, payments and balance",
+ "19L فروخت":"19L Counter Sales","19L کاؤنٹر سیل":"19L Counter Sales","کاؤنٹر پر 19L پانی کی فروخت":"19L water sold at the counter","پیکڈ واٹر سیل":"Packaged Water Sales","500ml، 1.5L اور 6L کی فروخت":"Sales of 500ml, 1.5L and 6L","سیل":"Sales","فروخت درج کریں، اسٹاک خود گھٹے":"Record sales; stock updates automatically",
  "پروڈکشن":"Production","پروڈکشن اور صفائی کی مزدوری":"Production and cleaning work",
  "پانی اسٹاک":"Water Stock","پانی کی خریداری اور اسٹاک":"Water purchases and stock",
  "خام مال":"Raw Materials","بوتل، ڈھکن، کارٹن اور اسٹیکر":"Bottles, caps, cartons and labels",
@@ -6093,10 +6072,10 @@ function showAdminProfile(){
  "کم اسٹاک وارننگ":"Low Stock Alerts","کم از کم مقدار مقرر کریں":"Set minimum stock levels",
  "خراب مال واپسی":"Product Returns","واپس یا خراب مال":"Returned or damaged products",
  "دکانوں کا رجسٹر":"Store Register","گاہکوں کا ریکارڈ":"Customers","کسٹمر":"Customer","گاہک":"Customer","دکان":"Store","دکانیں":"Stores",
- "بلنگ":"Billing","ماہانہ بل":"Monthly Bill","ورکر":"Worker","مزدور":"Worker","ورکرز":"Workers","مزدوری":"Labour",
+ "بلنگ":"Billing","ماہانہ بل":"Monthly Bill","رجسٹرڈ ماہانہ بل":"Registered Monthly Bills","ایپ اکاؤنٹ والے گاہکوں کے بل":"Bills for customers with app accounts","ورکر":"Worker","مزدور":"Worker","ورکرز":"Workers","مزدوری":"Labour",
  "اخراجات":"Expenses","خرچ":"Expense","آمدن":"Income","مالی رپورٹ":"Financial Reports","منافع اور نقصان":"Profit & Loss",
  "منافع و نقصان":"Profit & Loss","مالک کی نکاسی":"Owner Withdrawals","روزانہ کلوزنگ":"Daily Cash Closing","مہینہ بند":"Close Month",
- "شکایات":"Complaints","کسٹمر شکایات":"Customer Complaints","آڈٹ":"Audit Log","ترتیبات":"Settings","ترتیبات / کنٹرول سینٹر":"Settings & Control Center",
+ "شکایات":"Complaints","کسٹمر شکایات":"Customer Complaints","آڈٹ":"Audit Log","ترتیبات":"Settings","ترتیبات / کنٹرول سینٹر":"Settings & Control Center","ایپ کی ترتیبات":"App Settings","کاروباری قیمتیں، مقررہ اصول اور رسائی کی معلومات ایک جگہ۔ یہاں صرف وہی اختیارات دکھائے گئے ہیں جنہیں محفوظ طریقے سے تبدیل کیا جا سکتا ہے۔":"Business prices, fixed rules and access information in one place. Only safely configurable options are shown here.","مصنوعات اور قیمتیں":"Products & Prices","قیمت تبدیل کرنے کے بعد تصدیق ہوگی اور تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔":"Price changes require confirmation and are recorded in the audit log.","مقررہ کاروباری اصول":"Fixed Business Rules","یہ اصول اس صفحے سے تبدیل نہیں کیے جا سکتے، تاکہ غیر ارادی تبدیلی سے حساب متاثر نہ ہو۔":"These rules cannot be changed here, preventing unintended changes to business calculations.","ایڈمن اکاؤنٹس":"Admin Accounts","ورکرز اور رسائی":"Workers & Access","فعال":"Active","غیر فعال":"Inactive","پروڈکٹس":"Products","فعال ورکرز":"Active Workers","مقررہ رسائی":"Assigned access","نئی انٹری کے لیے":"For new entries","فعال پروڈکٹس":"Active products","ایڈمن رول یا اکاؤنٹ کی اجازت اس اسکرین سے تبدیل نہیں ہوتی۔":"Admin roles and account permissions cannot be changed from this screen.","فعال ورکرز: ":"Active workers: ","مالک کے طور پر نشان زد: ":"Marked as owner: ","حفاظتی اصول: کاروباری ریکارڈ، پرانی انٹریاں اور ایڈمن اجازتیں اس صفحے سے تبدیل نہیں ہوتیں۔ قیمت کی ہر تبدیلی کی تصدیق ضروری ہے۔":"Safety: Business records, historical entries and admin permissions cannot be changed here. Every price change requires confirmation.",
  "کاروباری قواعد، قیمتوں اور نظامی اختیارات کا محفوظ کنٹرول سینٹر۔ ہر قیمت کی تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔":"Manage business rules, prices and system settings. Every price change is saved in the audit log.",
  "موجودہ بل":"Current Bill","میری معلومات":"My Details","بل کی تفصیل اور سابقہ بل":"Bill Details & History","ادائیگیوں کا ریکارڈ":"Payment History",
  "ڈلیوری کا مکمل ریکارڈ":"Delivery History","اطلاعات":"Notifications","شکایت / مسئلہ درج کریں":"Report a Problem","کسٹمر آئی ڈی":"Customer ID",
