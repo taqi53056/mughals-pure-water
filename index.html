@@ -2518,7 +2518,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
  }catch(error){
   const code=error?.message||"";
   pending.textContent=code==="ACCESS_DENIED"?"اس اکاؤنٹ کی کوپائلٹ اجازت فعال نہیں۔":code==="RATE_LIMITED"?"درخواستوں کی حد پوری ہوگئی؛ ایک منٹ بعد دوبارہ کوشش کریں۔":"جواب دستیاب نہیں۔ سروس ابھی فعال نہ ہونے یا نیٹ ورک مسئلے کی وجہ سے درخواست مکمل نہیں ہوئی۔";
-  copilotSpeak(pending.textContent);
+
  }finally{
   copilotBusy=false;
   if(send)send.disabled=false;
