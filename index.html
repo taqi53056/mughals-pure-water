@@ -2854,6 +2854,32 @@ function renderCopilotLiveBusinessAnswer(data){
  }
  return data.message?esc(data.message):"";
 }
+function summarizeCopilotLiveBusinessAnswer(data,renderedText){
+ const money=value=>"Rs "+Number(value||0).toLocaleString("en-PK",{maximumFractionDigits:2});
+ if(data.intent==="entity_balance"){
+  const row=data.rows?.[0]||{};
+  if(data.summary)return `${data.title||"ورکر کا حساب"}۔ کل کمائی ${money(data.summary.total_earned)}، کل ادا شدہ ${money(data.summary.total_paid)}، باقی واجب الادا ${money(data.summary.balance_due)}۔`;
+  if(row.current_due!==undefined)return `${data.title||"گاہک کا کھاتہ"}۔ موجودہ بقایا ${row.current_due===null?"درج نہیں":money(row.current_due)}۔ ایڈوانس ${row.advance_balance===null||row.advance_balance===undefined?"درج نہیں":money(row.advance_balance)}۔`;
+ }
+ if(data.intent==="daily_records"){
+  const title=String(data.title||"کاروباری ریکارڈ");
+  const count=Number(data.record_count||0);
+  if(data.record_type==="raw_material_stock")return `${title}۔ باقی خام مال کی تخمینی مالیت ${money(data.summary?.total)}۔`+
+   (data.summary?.missing_costs?.length?" کچھ آئٹمز کی لاگت درج نہیں۔":"");
+  if(data.record_type==="owner_withdrawals")return `${title}۔ کل نکاسی ${money(data.summary?.total)}۔ کل اندراجات ${count}۔`;
+  if(data.record_type==="tank_balance"){
+   const values=(data.groups||[]).map(group=>{
+    const row=group.rows?.[0]||{};
+    return `${group.label}: ${row.current_balance_litres===undefined?"پیمائش دستیاب نہیں":Number(row.current_balance_litres).toLocaleString("en-PK")+" لیٹر"}`;
+   });
+   return values.join("۔ ");
+  }
+  if(data.record_type==="customer_history"||data.record_type==="supplier_history")
+   return `${title}۔ حالیہ ریکارڈز کی تعداد ${count}۔ مکمل تفصیل چیٹ میں دکھا دی ہے۔`;
+  return `${title}۔ تاریخ ${data.date||"درج نہیں"}۔ کل اندراجات ${count}۔`;
+ }
+ return String(renderedText||data.message||"جواب تیار ہے۔").slice(0,700);
+}
 async function answerCopilotLiveBusinessQuery(userText,assistantFallback,history,session){
  const request=++copilotLiveBusinessRequest;
  const addTurn=(answer,marker="")=>{
@@ -2895,7 +2921,7 @@ async function answerCopilotLiveBusinessQuery(userText,assistantFallback,history
    const html=renderCopilotLiveBusinessAnswer(data);
    if(html)appendCopilotMessage("assistant",html,true);
    const host=document.createElement("div");host.innerHTML=html;
-   const spoken=(host.innerText||host.textContent||data.message||"ریکارڈ مل گیا۔").trim().slice(0,1400);
+   const spoken=summarizeCopilotLiveBusinessAnswer(data,(host.innerText||host.textContent||data.message||"ریکارڈ مل گیا۔").trim());
    addTurn(spoken);speakCopilotLiveBusinessText(spoken,session);return;
   }
   throw new Error("Unsupported business response");
