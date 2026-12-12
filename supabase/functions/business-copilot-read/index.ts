@@ -832,6 +832,34 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         groups, record_count: groups.reduce((sum, group) => sum + group.rows.length, 0) }, origin);
     }
 
+    if (dailyIntent === "stock_adjustments") {
+      const reportDate = resolveRequestedDate(text);
+      if (!reportDate) {
+        return jsonResponse(200, {
+          status: "needs_clarification",
+          message: "اسٹاک ایڈجسٹمنٹ کی کس تاریخ کی ہسٹری چاہیے؟ آج، کل، یا تاریخ YYYY-MM-DD / 13/12/2026 لکھیں۔",
+        }, origin);
+      }
+      const { data, error } = await userClient.from("finished_stock_adjustments")
+        .select("adjustment_date,product_type,quantity,adjustment_type,reason,loss_amount")
+        .eq("adjustment_date", reportDate).order("created_at", { ascending: true }).limit(300);
+      if (error) {
+        console.error("Finished stock adjustment report failed", error.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      const rows = data || [];
+      return jsonResponse(200, {
+        status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "تیار مال کے اسٹاک کی ایڈجسٹمنٹ", date: reportDate, rows, record_count: rows.length,
+        summary: {
+          adjustment_count: rows.length,
+          quantity_total: rows.reduce((sum, row) => sum + Math.abs(Number(row.quantity || 0)), 0),
+          loss_amount_total: rows.reduce((sum, row) => sum + Number(row.loss_amount || 0), 0),
+          truncated: rows.length === 300,
+        },
+      }, origin);
+    }
+
     if (dailyIntent === "product_returns") {
       const reportDate = resolveRequestedDate(text);
       if (!reportDate) {
