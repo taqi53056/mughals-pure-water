@@ -217,7 +217,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
   const purchaseContinuationHasDetails = /[0-9۰-۹]/.test(text) ||
     /(cash|bank|jazzcash|easypaisa|نقد|بینک|جاز کیش|ایزی پیسہ|بوتل|ڈھکن|کارٹن|ٹیپ|اسٹیکر|سپلائر|آج|گزشتہ روز)/.test(text);
   const cancelPurchaseDraft = pendingPurchaseContinuation &&
-    /\\b(cancel|stop|forget it)\\b|منسوخ|رہنے دو|چھوڑو/.test(text);
+    /\b(cancel|stop|forget it)\b|منسوخ|رہنے دو|چھوڑو/.test(text);
 
   if (cancelPurchaseDraft) {
     return jsonResponse(200, {
@@ -324,7 +324,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       ? extracted.material_type : null;
     const recordType = extracted.record_type === "free_claim" ? "free_claim" : "purchase";
     const purchaseDate = typeof extracted.purchase_date === "string" &&
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(extracted.purchase_date) ? extracted.purchase_date : null;
+      /^\d{4}-\d{2}-\d{2}$/.test(extracted.purchase_date) ? extracted.purchase_date : null;
     const quantity = typeof extracted.quantity === "number" && Number.isFinite(extracted.quantity) ? extracted.quantity : null;
     const totalAmount = recordType === "free_claim" ? 0 :
       (typeof extracted.total_amount === "number" && Number.isFinite(extracted.total_amount) ? extracted.total_amount : null);
