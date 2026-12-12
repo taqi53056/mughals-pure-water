@@ -23,6 +23,14 @@ if (!appSource.includes('<html lang="en" dir="ltr">') ||
 }
 const archiveAuditMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261129100000_audit_customer_archive_job_updates.sql"), "utf8");
 const storeLinkMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132608_add_store_linked_sales_and_returns.sql"), "utf8");
+const sixLitrePriceFlexMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261212100000_allow_admin_entered_6l_sale_prices.sql"), "utf8");
+const sixLitrePriceFlexMigrationLower = sixLitrePriceFlexMigrationSource.toLowerCase();
+for (const required of ["create or replace function private.enforce_product_sale_minimum_price()", "create or replace function public.enforce_product_sale_price_floor()", "create or replace function private.record_product_sale_for_store(", "new.unit_price <= 0", "new.unit_price<280", "security definer"]) {
+  if (!sixLitrePriceFlexMigrationLower.includes(required)) throw new Error("6L flexible-price migration is incomplete: " + required);
+}
+if (/new\\.unit_price\\s*<\\s*55|current_setting\\(\x27mpw\\.special_6l_price_reason\x27/i.test(sixLitrePriceFlexMigrationSource)) {
+  throw new Error("6L flexible-price migration still contains a Rs.55 floor or reason gate");
+}
 const tankApprovalMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132632_add_approved_tank_measurement_workflow.sql"), "utf8");
 const counterPaymentSplitMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132643_add_counter_payment_channel_splits.sql"), "utf8");
 const dailyCashCloseMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132655_add_daily_cash_closing_workflow.sql"), "utf8");
@@ -1788,7 +1796,7 @@ try {
       window.confirm = () => true;
       await window.settingsModule();
       const rendered = Boolean(document.querySelector("#psDefault_1") && !document.querySelector("#psSpecial_1"));
-      const sixLiterSettingsNoFloor = document.querySelector("#settingsStatus")?.textContent.includes("عام کم از کم قیمت Rs.55") && document.querySelector("#settingsStatus")?.textContent.includes("خصوصی وجہ درج کرکے");
+      const sixLiterSettingsNoFloor = document.querySelector("#settingsStatus")?.textContent.includes("6L کی فی بوتل اصل قیمت ہر فروخت کے وقت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں");
       document.querySelector("#psDefault_1").value = "279";
       await window.saveProductSettings(1, "500ml");
       const belowFloorBlocked = updates.length === 0;
@@ -1817,22 +1825,19 @@ try {
       document.querySelector("#saleUnitPrice").value = "54.99";
       window.salePricePreview(false);
       await window.saveSale();
-      const sixLiterBelowMinimumBlocked = saleRpcCalls === 0;
-      const sixLiterBelowMinimumMessage = document.querySelector("#moduleMsg")?.textContent || "";
       const initialZeroStockSummary = document.querySelector("#saleStockSummary")?.textContent || "";
-      document.querySelector("#salePriceReason").value = "QA: مجاز خصوصی رعایتی قیمت";
-      await window.saveSale();
       const sixLiterZeroStockBlocked = saleRpcCalls === 0 &&
         (document.querySelector("#moduleMsg")?.textContent || "").includes("پہلے پیداوار درج کریں");
       await window.refreshSaleStockSummary();
       await window.saveSale();
-      const sixLiterSpecialPriceAccepted = saleRpcCalls === 1 &&
+      const sixLiterFlexiblePriceAccepted = saleRpcCalls === 1 &&
         saleRpcArguments[0]?.name === "record_product_sale_for_store" &&
-        saleRpcArguments[0]?.args?.p_price_reason === "QA: مجاز خصوصی رعایتی قیمت";
+        saleRpcArguments[0]?.args?.p_unit_price === 54.99 &&
+        !Object.prototype.hasOwnProperty.call(saleRpcArguments[0]?.args || {}, "p_price_reason");
       document.querySelector("#saleQty").value = "1";
       document.querySelector("#saleUnitPrice").value = "55";
       await window.saveSale();
-      const sixLiterMinimumPriceAccepted = saleRpcCalls >= 2;
+      const sixLiterOtherPriceAccepted = saleRpcCalls >= 2;
       document.querySelector("#saleUnitPrice").value = "60";
       window.salePricePreview(false);
       const sixLiterCustomPrice = document.querySelector("#saleUnitPrice").value;
@@ -1850,12 +1855,10 @@ try {
         sixLiterPriceStartsBlank,
         sixLiterDisabled,
         sixLiterMinAttribute,
-        sixLiterBelowMinimumBlocked,
-        sixLiterBelowMinimumMessage,
         initialZeroStockSummary,
         sixLiterZeroStockBlocked,
-        sixLiterSpecialPriceAccepted,
-        sixLiterMinimumPriceAccepted,
+        sixLiterFlexiblePriceAccepted,
+        sixLiterOtherPriceAccepted,
         saleStockSummary: document.querySelector("#saleStockSummary")?.textContent || "",
         saleSelectedStock: document.querySelector("#saleSelectedStock")?.textContent || "",
         sixLiterSaleMessage: document.querySelector("#moduleMsg")?.textContent || "",
@@ -1865,7 +1868,7 @@ try {
     });
     console.log("6L flexible-price diagnostics:", JSON.stringify(settingsResult));
     if (!settingsResult.rendered) failures.push("Admin settings price controls did not render");
-    if (!settingsResult.sixLiterSettingsNoFloor) failures.push("6L settings must show Rs.55 standard price and require a reason for special discounts");
+    if (!settingsResult.sixLiterSettingsNoFloor) failures.push("6L settings must state that the admin enters the actual per-bottle price without a fixed minimum");
     if (!settingsResult.belowFloorBlocked) failures.push("Admin settings allowed a carton price below Rs.280");
     if (!settingsResult.specialControlAbsent || !settingsResult.standardPriceSaved) {
       failures.push("Admin settings must not expose or save a 100-carton special price");
@@ -1878,16 +1881,15 @@ try {
       failures.push("Changing carton quantity must not overwrite the manually entered sale price");
     }
     if (!settingsResult.sixLiterPriceStartsBlank || settingsResult.sixLiterDisabled ||
-        settingsResult.sixLiterMinAttribute !== "1" || !settingsResult.sixLiterBelowMinimumBlocked ||
-        !settingsResult.sixLiterBelowMinimumMessage.includes("وجہ درج کریں") ||
+        settingsResult.sixLiterMinAttribute !== "1" ||
         !settingsResult.initialZeroStockSummary.includes("6L: 0") ||
         !settingsResult.sixLiterZeroStockBlocked ||
-        !settingsResult.sixLiterSpecialPriceAccepted ||
-        !settingsResult.sixLiterMinimumPriceAccepted ||
+        !settingsResult.sixLiterFlexiblePriceAccepted ||
+        !settingsResult.sixLiterOtherPriceAccepted ||
         !settingsResult.sixLiterSaleMessage.includes("سیل محفوظ ہوگئی") || settingsResult.sixLiterCustomPrice !== "60" ||
         !settingsResult.saleStockSummary.includes("6L: 100") ||
         !settingsResult.saleSelectedStock.includes("100 بوتل")) {
-      failures.push("6L sales below Rs.55 must require and store a special-price reason; live stock must be shown in the sales form");
+      failures.push("6L admin-entered prices below Rs.55 must save without a reason while stock validation and carton pricing remain intact");
     }
 
     const monthlyAccountResult = await page.evaluate(async () => {
