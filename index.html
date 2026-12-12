@@ -1466,6 +1466,26 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
 .mpw-route-card .mpw-route-icon,.mpw-home-actions button span{background:#f2ead9!important;color:#6b5428!important}
 .audit-card-top span{background:#f2ead9!important;color:#5f4b26!important}
 </style>
+
+<style id="mpw-ai-focused-layout-v2">
+#adminPanel[data-view="ai"] .copilot-chat{display:flex;flex-direction:column;overflow:hidden;background:#fbfcfa;border:1px solid #e7ebe5;border-radius:18px}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar{display:flex;align-items:center;gap:10px;min-height:54px;padding:7px 12px;background:#fff;border-bottom:1px solid #e9ede7;color:#18251e}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar>span{flex:1;font-weight:800;font-size:16px}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar button{width:auto;min-width:40px;min-height:40px;margin:0;padding:7px 10px;border-radius:12px;background:#f1f4ef;color:#26392e;border:1px solid #e5eae2;box-shadow:none}
+#adminPanel[data-view="ai"] .copilot-chat-content{background:#fbfcfa}
+#adminPanel[data-view="ai"] .copilot-messages{display:flex;flex-direction:column;gap:13px;padding:12px 3px}
+#adminPanel[data-view="ai"] .copilot-message{max-width:min(88%,760px);padding:11px 15px;border:1px solid #e7ebe5;border-radius:17px;background:#fff;color:#202d25;line-height:1.85;box-shadow:0 2px 9px #172c2608;overflow-wrap:anywhere}
+#adminPanel[data-view="ai"] .copilot-message.from-user{align-self:flex-start;background:#f0f3ed;border-color:#e1e8de}
+#adminPanel[data-view="ai"] .copilot-message.from-assistant{align-self:flex-end}
+#adminPanel[data-view="ai"] .copilot-composer-wrap{background:#fbfcfa}
+#adminPanel[data-view="ai"] .copilot-composer{border:1px solid #dfe6dd;background:#fff}
+#adminPanel[data-view="ai"] .copilot-voice-status{display:block;min-height:0;padding:3px 8px;color:#778278;font-size:11px}
+#adminPanel[data-view="ai"] .copilot-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#adminPanel[data-view="ai"] .copilot-report-grid .copilot-metric{padding:10px;border-radius:12px;background:#f4f6f2;border:1px solid #e7ebe5}
+#adminPanel[data-view="ai"] .copilot-report-grid .copilot-metric strong{display:block;margin-top:3px;font-size:17px;color:#16261d}
+#adminPanel[data-view="ai"] .copilot-report h3{margin:0 0 8px}
+@media(max-width:480px){#adminPanel[data-view="ai"] .copilot-message{max-width:94%;padding:10px 12px}#adminPanel[data-view="ai"] .copilot-report-grid{gap:6px}#adminPanel[data-view="ai"] .copilot-report-grid .copilot-metric{padding:8px}}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -2375,6 +2395,22 @@ async function approveDailyCashClose(id){
  try{const {error}=await db.rpc("approve_daily_cash_close",{p_close_id:id,p_review_note:note});if(error)throw error;msg("روزانہ کلوزنگ منظور ہوگئی۔ اگلی کلوزنگ کا افتتاحی بیلنس اسی سے آئے گا۔",true);await dailyCashCloseModule();}catch(error){msg("کلوزنگ منظور نہیں ہوئی: "+(error?.message||String(error)));}finally{if(button)button.disabled=false;}
 }
 /* Admin-only, read-only Business Copilot UI. All report data remains database-authoritative. */
+function renderCopilotCounterSales(report){
+ const d=report?.data||{};
+ if(!report?.date||!Number.isFinite(Number(d.counter_receipts)))return "اس تاریخ کی کاؤنٹر رپورٹ دستیاب نہیں۔";
+ const money=value=>"Rs "+Number(value||0).toLocaleString("en-PK",{maximumFractionDigits:2});
+ const qty=value=>Number(value||0).toLocaleString("en-PK",{maximumFractionDigits:2});
+ return '<div class="copilot-report"><h3>کاؤنٹر سیل — '+esc(report.date)+'</h3>'+
+  '<div class="copilot-report-grid">'+
+  copilotMetric("19L کاؤنٹر وصولی",money(d.counter_receipts))+
+  copilotMetric("رپورٹ شدہ مجموعی وصولی",money(d.reported_gross_receipts))+
+  copilotMetric("کاؤنٹر پانی",qty(d.counter_water_litres)+" لیٹر")+
+  copilotMetric("تخمینی بوتلیں",qty(d.estimated_bottles))+
+  '</div><p class="muted">ایک وقتی سپلائی شامل: '+money(d.one_time_collections_included)+'؛ پیک شدہ مصنوعات کی وصولی شامل: '+money(d.packaged_product_receipts_included)+'.</p>'+
+  '<p>نقد: '+money(d.cash)+' · بینک: '+money(d.bank)+' · JazzCash: '+money(d.jazzcash)+' · Easypaisa: '+money(d.easypaisa)+' · دیگر: '+money(d.other)+'</p>'+
+  (Number(report.record_count)===0?'<p class="warning">اس تاریخ کا کوئی کاؤنٹر ریکارڈ موجود نہیں۔</p>':'')+
+  '</div>';
+}
 function copilotMoney(value){
  if(value===null||value===undefined||value==="")return "—";
  const amount=Number(value);
@@ -2829,7 +2865,7 @@ async function toggleCopilotLiveVoice(){
   const instruction=[
    "You are the general conversational voice assistant inside the MUGHAL'S PURE WATER admin app.",
    "Reply naturally in the language and script the user speaks. If the user speaks Urdu, reply in Urdu script; if English, reply in English. Understand conversational Urdu and Roman Urdu.",
-   "Be respectful and respond naturally to greetings, including Assalam-o-Alaikum.",
+   "Only greet or return a greeting when the user actually greets you. Never add Assalam-o-Alaikum or Wa-Alaikum-Assalam to an unrelated answer. Answer the exact request directly.",
    "You may explain app workflows and answer general questions.",
    "You have no access to business databases, customer records, sales, cash, stock, collections, or financial reports. Never claim you checked or know those records.",
    "Never invent business figures or claim to have changed any app data.",
@@ -2928,7 +2964,8 @@ async function askBusinessCopilot(suggestedQuestion=null){
    return;
   }
   if(data.status!=="answer")throw new Error("INVALID_RESPONSE");
-  if(data.intent==="finished_stock")pending.innerHTML=renderCopilotStock(data);
+  if(data.intent==="counter_daily_sales")pending.innerHTML=renderCopilotCounterSales(data);
+  else if(data.intent==="finished_stock")pending.innerHTML=renderCopilotStock(data);
   else if(data.intent==="monthly_business_review")pending.innerHTML=renderCopilotMonthly(data);
   else pending.textContent="یہ جواب اس وقت دستیاب نہیں۔";
   

@@ -228,6 +228,49 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     }, origin);
   }
 
+  if (isCounterSaleQuestion(text)) {
+    const saleDate = resolveRequestedDate(text);
+    if (!saleDate) {
+      return jsonResponse(200, {
+        status: "needs_clarification",
+        message: "کاؤنٹر سیل کی کون سی تاریخ چاہیے؟ تاریخ YYYY-MM-DD یا 13/12/2026 کی صورت میں لکھیں۔",
+      }, origin);
+    }
+    const { data, error } = await userClient
+      .from("counter_water_sales")
+      .select("id,sale_date,total_litres,total_amount,reported_total_amount,unassigned_receipts_included,product_sales_receipts_included,counter_bottles_estimated,counter_water_litres,cash_received_amount,bank_received_amount,jazzcash_received_amount,easypaisa_received_amount,other_received_amount,payment_method,details")
+      .eq("sale_date", saleDate)
+      .order("created_at", { ascending: true });
+    if (error) {
+      console.error("Daily counter sales report failed", error.code || "unknown");
+      return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+    }
+    const rows = Array.isArray(data) ? data : [];
+    const sum = (key: string) => rows.reduce((total, row) => {
+      const value = Number((row as Record<string, unknown>)[key] ?? 0);
+      return total + (Number.isFinite(value) ? value : 0);
+    }, 0);
+    return jsonResponse(200, {
+      status: "answer",
+      intent: "counter_daily_sales",
+      date: saleDate,
+      record_count: rows.length,
+      data: {
+        counter_receipts: sum("total_amount"),
+        reported_gross_receipts: sum("reported_total_amount"),
+        counter_water_litres: sum("counter_water_litres"),
+        estimated_bottles: sum("counter_bottles_estimated"),
+        one_time_collections_included: sum("unassigned_receipts_included"),
+        packaged_product_receipts_included: sum("product_sales_receipts_included"),
+        cash: sum("cash_received_amount"),
+        bank: sum("bank_received_amount"),
+        jazzcash: sum("jazzcash_received_amount"),
+        easypaisa: sum("easypaisa_received_amount"),
+        other: sum("other_received_amount"),
+      },
+    }, origin);
+  }
+
   if (isStockQuestion(text)) {
     const { data, error } = await userClient.rpc("assistant_get_finished_stock_summary");
     if (error) {
@@ -306,9 +349,9 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
               text: [
                 "You are the general conversational assistant inside the MUGHAL'S PURE WATER admin app.",
                 "Reply naturally and helpfully in the language and script the user uses. If they write Urdu, use Urdu script; if Roman Urdu, Roman Urdu; if English, English.",
-                "Respond respectfully to greetings such as Assalam-o-Alaikum.",
+                "Only greet or return a greeting when the user actually greets you. Never add Assalam-o-Alaikum or Wa-Alaikum-Assalam to an unrelated answer. Answer the exact question directly.",
                 "You may explain app workflows, help plan improvements, debug code, and answer general knowledge questions.",
-                "You have NO access to business databases, customer records, sales, cash, stock, collections, or financial reports. Never claim you checked or know those records.",
+                "You do not have access to business records in this general-chat fallback. Never claim you checked or know any business figures. The server handles explicitly supported reports separately.",
                 "Do not invent business figures. Direct the user to the app's protected stock or monthly report for live figures.",
                 "You cannot execute app actions or modify any data. Never claim an action was completed.",
                 "Never ask the user to share passwords, API keys, access tokens, or other secrets.",

@@ -43,6 +43,16 @@ function mockSupabase(options: {
     if (url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")) {
       return jsonResponse(options.rateLimit || "allowed");
     }
+    if (url.includes("/rest/v1/counter_water_sales?")) {
+      return jsonResponse([{
+        id: 9, sale_date: "2026-12-13", total_litres: 500, total_amount: 1200,
+        reported_total_amount: 1500, unassigned_receipts_included: 200,
+        product_sales_receipts_included: 100, counter_bottles_estimated: 60,
+        counter_water_litres: 1140, cash_received_amount: 900,
+        bank_received_amount: 300, jazzcash_received_amount: 300,
+        easypaisa_received_amount: 0, other_received_amount: 0,
+      }]);
+    }
     if (url.endsWith("/rest/v1/rpc/assistant_get_finished_stock_summary")) {
       return jsonResponse(stockRows);
     }
@@ -297,4 +307,29 @@ Deno.test("does not guess when a navigation request names multiple modules", asy
   const body = await response.json();
   assert(body.status === "needs_clarification", "Multiple module targets must request clarification");
   assert(!mock.calls.some(url => url.includes("assistant_get_")), "Ambiguous navigation must not read report data");
+});
+
+
+Deno.test("returns the actual counter receipt report for the requested date", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "13 December 2026 counter sale kya thi" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.intent === "counter_daily_sales", "Daily counter report should be returned");
+  assert(body.date === "2026-12-13", "Requested date should be preserved");
+  assert(body.data.counter_receipts === 1200, "Counter receipt total should come from the database");
+  assert(body.data.reported_gross_receipts === 1500, "Gross reported receipts should remain distinct");
+  assert(body.data.one_time_collections_included === 200, "Included one-time collections should be identified separately");
+  assert(mock.calls.some(url => url.includes("/rest/v1/counter_water_sales?")), "Counter table should be queried with the authenticated client");
+});
+
+Deno.test("asks for a date instead of guessing a counter sales period", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(makeRequest({ text: "counter sale kya thi" }), mock.fetcher, ENV);
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "needs_clarification", "Missing date must be clarified");
+  assert(!mock.calls.some(url => url.includes("/rest/v1/counter_water_sales?")), "No date means no database query");
 });

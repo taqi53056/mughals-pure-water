@@ -43,6 +43,42 @@ export function isStockQuestion(text: string): boolean {
     /(تیار مال|تیار شدہ مال|موجودہ تیار مال|تیار اسٹاک|تیار مال کا اسٹاک)/.test(text);
 }
 
+const URDU_DIGITS: Record<string, string> = { "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9" };
+
+export function isCounterSaleQuestion(text: string): boolean {
+  return /\\b(counter sales?|counter receipts?|daily counter|counter collection)\\b/.test(text) ||
+    /(کاؤنٹر|کاؤنٹر).*(سیل|فروخت|وصولی|آمدن)|(سیل|فروخت|وصولی).*(کاؤنٹر|کاؤنٹر)/.test(text);
+}
+
+export function resolveRequestedDate(text: string, now = new Date()): string | null {
+  const normalized = text.replace(/[۰-۹]/g, digit => URDU_DIGITS[digit]);
+  const monthNames: Record<string, string> = {
+    january:"01", jan:"01", february:"02", feb:"02", march:"03", mar:"03",
+    april:"04", apr:"04", may:"05", june:"06", jun:"06", july:"07", jul:"07",
+    august:"08", aug:"08", september:"09", sep:"09", october:"10", oct:"10",
+    november:"11", nov:"11", december:"12", dec:"12",
+  };
+  let match = normalized.match(/\\b(20\\d{2})[-/](0?[1-9]|1[0-2])[-/](0?[1-9]|[12]\\d|3[01])\\b/);
+  let year:number, month:number, day:number;
+  if (match) {
+    year=Number(match[1]); month=Number(match[2]); day=Number(match[3]);
+  } else {
+    match = normalized.match(/\\b(0?[1-9]|[12]\\d|3[01])[-/](0?[1-9]|1[0-2])[-/](20\\d{2})\\b/);
+    if (match) {
+      day=Number(match[1]); month=Number(match[2]); year=Number(match[3]);
+    } else {
+      match = normalized.match(/\\b(0?[1-9]|[12]\\d|3[01])\\s+(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sep|october|oct|november|nov|december|dec)\\s+(20\\d{2})\\b/);
+      if (!match) return null;
+      day=Number(match[1]); month=Number(monthNames[match[2]]); year=Number(match[3]);
+    }
+  }
+  const candidate = new Date(Date.UTC(year, month-1, day));
+  if (candidate.getUTCFullYear()!==year || candidate.getUTCMonth()!==month-1 || candidate.getUTCDate()!==day) return null;
+  const today=karachiDateParts(now);
+  if (year>today.year || (year===today.year && (month>today.month || (month===today.month && day>today.day)))) return null;
+  return `${year}-${pad2(month)}-${pad2(day)}`;
+}
+
 export function isMonthlyReportQuestion(text: string): boolean {
   return /\b(profit|p&l|monthly review|monthly report|business review|business summary|report|account|accounts|cash flow|cash movement|cash outflow|collections|receivables|payables|withdrawals|income|expenses|alerts|issues|warnings|data quality|data check|reconciliation|missing costs|last month|previous month|this month|current month|is mahine|iss mahine|is mahiny|iss mahiny|is mahina|current mahina|pichlay mahine|pichle mahine|guzishta mahine|wasooli|wusooli|baqaya|wajibat|nikasi|aamdani|kharcha|kharchay|hisab|hisab kitab|mahine ka hisab|munafa|munafah|masail|ghalti|ghaltiyan|jaanch|khami|khamiyaan)\b/.test(text) ||
     /(منافع|ماہانہ رپورٹ|ماہانہ جائزہ|کاروباری رپورٹ|کاروباری حساب|اس ماہ کی رپورٹ|اس مہینے کی رپورٹ|اس مہینے کا حساب|پچھلے مہینے کی رپورٹ|پچھلے ماہ کی رپورٹ|گزشتہ ماہ کی رپورٹ|گزشتہ مہینے کی رپورٹ|وصولی|وصولیاں|بقایا|واجبات|نکاسی|نقدی|نقدی کی حرکت|کیش فلو|آمدن|اخراجات|حساب کتاب|مالیاتی|مالی رپورٹ|الرٹ|الرٹس|مسائل|غلطیاں|جانچ|تضاد|خرابیاں|کوالٹی|ڈیٹا کی جانچ|ریکارڈ کی جانچ|غائب لاگتیں)/.test(text);

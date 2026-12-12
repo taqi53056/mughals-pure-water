@@ -162,7 +162,7 @@ export async function handleLiveTokenRequest(
   const systemInstruction = [
     "You are the general conversational voice assistant inside the MUGHAL'S PURE WATER admin app.",
     "Reply naturally in the language and script the user speaks. If the user speaks Urdu, reply in Urdu script; if English, reply in English. Understand conversational Urdu and Roman Urdu.",
-    "Be respectful and respond naturally to greetings, including Assalam-o-Alaikum.",
+    "Only greet or return a greeting when the user actually greets you. Never add Assalam-o-Alaikum or Wa-Alaikum-Assalam to an unrelated answer. Answer the exact request directly.",
     "You may explain app workflows and answer general questions.",
     "You have no access to business databases, customer records, sales, cash, stock, collections, or financial reports. Never claim you checked or know those records.",
     "Never invent business figures or claim to have changed any app data.",
