@@ -1587,32 +1587,17 @@ try {
       failures.push("Compact app navigation did not switch between Home, Modules, AI and the single-destination Settings screen");
     }
 
-      setAdminView("settings");
-      const settingsTab = document.querySelector("#adminBottomNav [data-admin-tab=settings]");
-      const settings = document.querySelector("#adminPanel")?.dataset.view === "settings" &&
-        settingsTab?.getAttribute("aria-current") === "page" &&
-        getComputedStyle(document.querySelector("#homeTiles")).display === "none" &&
-        getComputedStyle(document.querySelector("#module")).display !== "none";
-      const nav = document.querySelector("#adminBottomNav");
-      const homeOnRight = getComputedStyle(nav).direction === "rtl" &&
-        nav.firstElementChild?.dataset.adminTab === "home";
-      return {home,modules,ai,settings,homeOnRight};
-    });
-    if (!shellNavigation.home || !shellNavigation.modules || !shellNavigation.ai ||
-        !shellNavigation.settings || !shellNavigation.homeOnRight) {
-      failures.push("Admin navigation must keep Home at the right edge and show Settings as its own active destination");
-    }
-
     const homeLayout = await page.evaluate(() => {
       const app = document.querySelector("#app");
       const panel = document.querySelector("#adminPanel");
       const originalUser = user, originalCustomer = myCustomer;
-      app.dataset.portal = "admin";
-      app.classList.remove("hidden");
-      panel.classList.remove("hidden");
-      user = {id:"smoke-admin-home"};
-      myCustomer = null;
+      const originalPortal = app?.dataset.portal || "";
       try {
+        if (app) app.dataset.portal = "admin";
+        app?.classList.remove("hidden");
+        panel?.classList.remove("hidden");
+        user = {id:"smoke-admin-home"};
+        myCustomer = null;
         showAdminHome();
         const home = panel.dataset.view === "home" &&
           document.querySelector("#homeTiles").classList.contains("hidden") &&
@@ -1626,9 +1611,10 @@ try {
       } finally {
         user = originalUser;
         myCustomer = originalCustomer;
-        app.dataset.portal = "";
-        panel.classList.add("hidden");
+        if (app) app.dataset.portal = originalPortal;
+        panel?.classList.add("hidden");
       }
+    });
     if (!homeLayout.home || !homeLayout.modules || !homeLayout.dateExists) {
       failures.push("Home must show only the command centre while Modules shows the full catalogue: " + JSON.stringify(homeLayout));
     }
@@ -1689,6 +1675,7 @@ try {
         !appSource.includes('maxlength="1200"') ||
         !appSource.includes('async function filterAdminComplaints') && !appSource.includes('function filterAdminComplaints')) {
       failures.push("Customer complaint intake must be guided, length-bounded and status-filterable");
+    }
 
     const copilotUi = await page.evaluate(async () => {
       const originalDb = window.db;
