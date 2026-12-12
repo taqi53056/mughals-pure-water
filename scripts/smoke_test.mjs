@@ -1746,7 +1746,8 @@ try {
           }
         };
         await businessCopilotModule();
-        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && !document.querySelector("#copilotVoiceButton"));
+        const voiceButton = document.querySelector("#copilotVoiceButton");
+        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
         const cleanAiWorkspace = !document.querySelector(".copilot-chat-header") &&
           !document.querySelector(".copilot-prompt-grid") &&
           !document.querySelector("#copilotWelcome") &&
