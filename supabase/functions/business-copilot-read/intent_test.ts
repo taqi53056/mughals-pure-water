@@ -169,6 +169,7 @@ Deno.test("recognizes raw material stock without confusing it with finished stoc
 Deno.test("distinguishes raw material purchase commands from workflow questions", () => {
   assert(isRawMaterialPurchaseCommand(normalizeText("آج 500ml بوتل 1000 عدد 5000 روپے نقد خریداری درج کرو")), "Urdu purchase command missing");
   assert(isRawMaterialPurchaseCommand(normalizeText("record raw material purchase of 1000 bottles")), "English purchase command missing");
+  assert(isRawMaterialPurchaseCommand(normalizeText("500ml botal 1000 pieces 5000 cash khareedari darj kar do")), "Roman Urdu purchase command missing");
   assert(!isRawMaterialPurchaseCommand(normalizeText("how do I record a raw material purchase")), "How-to question must not create a draft");
   assert(!isRawMaterialPurchaseCommand(normalizeText("خام مال کی خریداری کا طریقہ سمجھائیں")), "Urdu how-to question must not create a draft");
 });
