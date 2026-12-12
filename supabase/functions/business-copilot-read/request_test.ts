@@ -71,7 +71,8 @@ function mockSupabase(options: {
     if (url.includes("/rest/v1/raw_material_purchases?") ||
         url.includes("/rest/v1/production?") ||
         url.includes("/rest/v1/customer_19l_deliveries?") ||
-        url.includes("/rest/v1/unassigned_19l_deliveries?")) {
+        url.includes("/rest/v1/unassigned_19l_deliveries?") ||
+        url.includes("/rest/v1/water_tanker_purchases?")) {
       return jsonResponse([]);
     }
     if (url.endsWith("/rest/v1/rpc/prepare_copilot_raw_material_purchase")) {
@@ -414,6 +415,22 @@ Deno.test("returns named registered customer account history without private con
   assert(!serialized.includes("mobile") && !serialized.includes("address") && !serialized.includes("pin"), "Customer contact and PIN fields must not be exposed");
   assert(mock.calls.some(url => url.includes("/rest/v1/customer_payments?")), "Customer payment history must be queried");
   assert(mock.calls.some(url => url.includes("/rest/v1/customer_19l_deliveries?")), "Customer delivery history must be queried");
+});
+
+Deno.test("returns named supplier purchase history without inventing a payable balance", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "supplier Ahmed Raza purchase history" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "answer", "Supplier history lookup must succeed");
+  assert(body.intent === "daily_records" && body.record_type === "supplier_history", "Supplier history report intent is incorrect");
+  assert(body.groups.length === 2, "Supplier history must separate raw-material and tanker purchases");
+  assert(body.note.includes("واجب الادا بیلنس نہیں"), "Supplier history must not claim to calculate a payable balance");
+  assert(mock.calls.some(url => url.includes("/rest/v1/raw_material_purchases?") && url.includes("supplier=ilike")), "Raw-material supplier history must be queried");
+  assert(mock.calls.some(url => url.includes("/rest/v1/water_tanker_purchases?") && url.includes("supplier=ilike")), "Tanker supplier history must be queried");
 });
 
 Deno.test("returns allowlisted navigation without reading business records", async () => {
