@@ -1116,6 +1116,28 @@ body.admin-view #installAppButton{display:none!important}
 .mpw-admin-reply p{margin:4px 0 0;line-height:1.7;overflow-wrap:anywhere}
 .mpw-empty-state{padding:18px;border:1px dashed #d8e0d7;border-radius:14px;color:#718075;text-align:center;background:#fafbf9}
 @media(max-width:760px){.mpw-complaint-list{grid-template-columns:1fr}.mpw-complaint-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mpw-complaint-toolbar button{width:100%!important}}
+/* Home is a command centre; the complete module catalogue stays in Modules. */
+#adminPanel[data-view="home"] #homeTiles{display:none!important}
+#adminPanel[data-view="home"] #dashboard{grid-column:1/-1!important;grid-row:1!important;min-width:0}
+#adminPanel[data-view="modules"] #dashboard{display:none!important}
+.mpw-home-welcome{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:8px 2px 18px;border-bottom:1px solid #e9e4d8;margin-bottom:16px}
+.mpw-home-eyebrow{font-size:10px;font-weight:850;letter-spacing:.14em;color:#9b7b43}
+.mpw-home-welcome h2{margin:5px 0 2px;color:#173b2e;font-size:clamp(21px,3vw,28px)}
+.mpw-home-welcome p{margin:0;font-size:13px}
+.mpw-home-attention{padding:16px;border:1px solid #e8e0ce;border-radius:17px;background:linear-gradient(135deg,#fffdf8,#f8f5ec);margin-bottom:18px}
+.mpw-home-attention .executive-section-title{margin-bottom:12px}
+.mpw-attention-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mpw-attention-summary>div{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:12px;background:#fff;border:1px solid #eee7d8;color:#647168;font-size:12px}
+.mpw-attention-count{font-size:25px;font-weight:850;color:#173b2e;font-variant-numeric:tabular-nums}
+.mpw-attention-action{width:100%!important;min-height:44px;margin:12px 0 0!important;border-radius:12px!important;background:#173b2e!important;color:#fff!important;box-shadow:none!important}
+.mpw-home-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.mpw-home-actions button{display:flex!important;align-items:center;justify-content:flex-start;gap:9px;min-height:58px;width:100%!important;margin:0!important;padding:12px!important;border:1px solid #e7e1d4!important;border-radius:14px!important;background:#fff!important;color:#20382d!important;box-shadow:0 3px 12px #1b39200b!important;font-weight:750;text-align:right}
+.mpw-home-actions button span{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#f3eee2;font-size:18px}
+.mpw-monthly-disclosure{margin-top:18px}
+.mpw-monthly-disclosure>summary{padding:14px 16px;border:1px solid #e6e0d4;border-radius:14px;background:#faf9f5;color:#234334;font-weight:800;cursor:pointer}
+.mpw-monthly-disclosure[open]>summary{margin-bottom:14px}
+@media(min-width:1100px){#adminPanel[data-view="home"]{grid-template-columns:minmax(0,1fr)!important}#adminPanel[data-view="home"] #dashboard{grid-column:1/-1!important;grid-row:1!important}}
+@media(max-width:699px){.mpw-home-welcome{align-items:flex-start}.mpw-home-welcome>button{width:100%!important}.mpw-home-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mpw-home-actions button{min-height:64px;font-size:13px}.mpw-attention-summary{gap:6px}.mpw-attention-summary>div{padding:8px;font-size:11px}.mpw-attention-count{font-size:22px}}
 /* Navigation correctness: Home is the right-most mobile tab in the RTL app. */
 #adminBottomNav{direction:rtl!important}
 #adminBottomNav button{direction:rtl!important}
@@ -1374,10 +1396,20 @@ body.customer-portal #adminBottomNav{display:none!important}
 </div>
 
 <div id="dashboard" class="card">
+ <section class="mpw-home-welcome" aria-labelledby="homeWelcomeTitle">
+  <div><span class="mpw-home-eyebrow">MUGHAL'S PURE WATER</span><h2 id="homeWelcomeTitle">آج کا کاروباری مرکز</h2><p id="homeDate" class="muted"></p></div>
+  <button type="button" class="secondary" onclick="showAdminHome()">ڈیش بورڈ تازہ کریں</button>
+ </section>
+ <section class="mpw-home-attention" aria-labelledby="homeAttentionTitle">
+  <div class="executive-section-title"><h3 id="homeAttentionTitle">توجہ طلب کام</h3><span class="muted">صرف اصل ریکارڈ</span></div>
+  <div id="homeAttentionContent"><p class="muted">توجہ طلب کام لوڈ ہو رہے ہیں...</p></div>
+ </section>
  <div class="mpw-home-actions" aria-label="فوری کام">
- <button type="button" onclick="openModule('delivery')"><span>🚚</span>ڈلیوری</button>
+ <button type="button" onclick="openModule('delivery')"><span>🚚</span>نئی ڈلیوری</button>
  <button type="button" onclick="openModule('saleEntry')"><span>🧾</span>نئی فروخت</button>
- <button type="button" onclick="openModule('collections')"><span>💳</span>وصولی</button>
+ <button type="button" onclick="openModule('collections')"><span>💳</span>وصولی درج کریں</button>
+ <button type="button" onclick="openModule('labor')"><span>🏭</span>پروڈکشن</button>
+ <button type="button" onclick="openModule('complaints')"><span>✉</span>شکایات</button>
  <button type="button" onclick="openModule('finished')"><span>📦</span>اسٹاک</button>
 </div>
 
@@ -1390,7 +1422,8 @@ body.customer-portal #adminBottomNav{display:none!important}
    <div class="stat muted">آج کا خلاصہ لوڈ ہو رہا ہے...</div>
   </div>
  </section>
- <section class="executive-today">
+ <details class="executive-today mpw-monthly-disclosure">
+  <summary>ماہانہ انتظامی ڈیش بورڈ اور مالی کارکردگی</summary>
   <div class="executive-section-title">
    <h3>ماہانہ انتظامی ڈیش بورڈ</h3>
    <label for="execMonth">رپورٹ کا مہینہ</label>
@@ -1400,7 +1433,7 @@ body.customer-portal #adminBottomNav{display:none!important}
   <div id="execDashboard">
    <div class="stat muted">ماہانہ حساب لوڈ ہو رہا ہے...</div>
   </div>
- </section>
+ </details>
 </div>
 
 <div id="module" class="card hidden">
@@ -6210,9 +6243,30 @@ function showAdminHome(){
  setAdminView("home");
  $("adminPanel")?.classList.remove("module-open");
  $("module")?.classList.add("hidden");
+ $("homeTiles")?.classList.add("hidden");
  $("dashboard")?.classList.remove("hidden");
- $("homeTiles")?.classList.remove("hidden");
- Promise.all([loadTodaySummary(),loadExecutiveDashboard()]);
+ setHomeDate();
+ Promise.all([loadHomeAttention(),loadTodaySummary(),loadExecutiveDashboard()]);
+}
+function setHomeDate(){
+ const el=$("homeDate");
+ if(el)el.textContent=new Intl.DateTimeFormat("en-PK",{timeZone:"Asia/Karachi",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+}
+async function loadHomeAttention(){
+ const box=$("homeAttentionContent");if(!box)return;
+ box.innerHTML='<p class="muted">توجہ طلب کام لوڈ ہو رہے ہیں...</p>';
+ try{
+  const [newRows,activeRows]=await Promise.all([
+   db.from("customer_complaints").select("id",{count:"exact",head:true}).eq("status","new"),
+   db.from("customer_complaints").select("id",{count:"exact",head:true}).eq("status","in_progress")
+  ]);
+  if(newRows.error||activeRows.error)throw new Error(newRows.error?.message||activeRows.error?.message||"");
+  const fresh=Number(newRows.count)||0,active=Number(activeRows.count)||0,total=fresh+active;
+  box.innerHTML='<div class="mpw-attention-summary"><div><span class="mpw-attention-count">'+total+'</span><span>کھلی شکایات</span></div><div><span class="mpw-attention-count">'+fresh+'</span><span>نئی</span></div><div><span class="mpw-attention-count">'+active+'</span><span>زیرِ کارروائی</span></div></div><button type="button" class="mpw-attention-action" onclick="openModule(\'complaints\')">شکایات دیکھیں <span aria-hidden="true">←</span></button>';
+ }catch(error){
+  console.error("Home attention panel failed",error);
+  box.innerHTML='<p class="muted" role="status">شکایات کی تعداد اس وقت لوڈ نہیں ہو سکی۔ <button type="button" class="secondary" onclick="loadHomeAttention()">دوبارہ کوشش کریں</button></p>';
+ }
 }
 function showAdminModules(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
@@ -6256,7 +6310,7 @@ function showAdminProfile(){
  const dictionary = {
  "روزمرہ اندراجات":"Daily Tasks","اسٹاک":"Stock","مالیاتی ریکارڈ":"Finance","انتظامی کنٹرول":"Management","تمام":"All",
  "ہوم":"Home","ماڈیولز":"Modules","AI معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
- "فوری کام":"Quick Actions","ایڈمن ٹولز":"Admin Tools","تلاش":"Search","اطلاعات":"Notifications","اکاؤنٹ":"Account","اطلاعات اور الرٹس":"Notifications & Alerts","اس وقت کوئی نئی رجسٹریشن درخواست نہیں۔":"There are no pending customer registration requests.","نئی گاہک رجسٹریشن":"New Customer Registrations","درخواستیں دیکھیں":"Review Requests","گاہکوں کا ریکارڈ کھولیں":"Open Customer Records","گاہکوں کی شکایات":"Customer Complaints","نئی اور زیرِ کارروائی شکایات دیکھیں، جواب دیں اور پیش رفت محفوظ کریں۔":"Review new and active complaints, reply, and track progress.","شکایات کھولیں":"Open Complaints","اسٹاک وارننگز":"Stock Alerts","اپنی مقرر کردہ کم از کم مقدار کے مطابق اسٹاک وارننگز چیک کریں۔":"Check stock alerts against your configured minimum levels.","اسٹاک وارننگز دیکھیں":"View Stock Alerts","یہاں صرف حقیقی کاروباری پیغامات اور زیرِ توجہ کام دکھائے جاتے ہیں۔ کوئی فرضی اطلاع یا خود ساختہ گنتی نہیں دکھائی جاتی۔":"Only real business notices and actionable items appear here. No fabricated notifications or counts are shown.","فروخت کا مرکز":"Sales Centre","وصولی کا مرکز":"Payment Collection","نئی فروخت":"New Sale","وصولی":"Receive Payment","فروخت کی قسم منتخب کریں۔":"Choose the type of sale to record.","فروخت کی نوعیت منتخب کریں۔":"Choose the type of sale to record.","وصولی کی نوعیت منتخب کریں۔":"Choose the type of payment to collect.","19L کاؤنٹر فروخت":"19L Counter Sale","پیک شدہ مصنوعات کی فروخت":"Packaged Product Sale","رجسٹرڈ ماہانہ گاہک":"Registered Monthly Customer","غیر رجسٹرڈ ماہانہ گاہک":"Unregistered Monthly Customer","غیر منسلک ایک وقتی سپلائی":"One-time Unassigned Supply","دکان کے کاؤنٹر سے 19L پانی کی فوری فروخت درج کریں۔":"Record an immediate 19L counter sale.","500ml، 1.5L اور 6L مصنوعات کی فروخت درج کریں۔":"Record sales of 500ml, 1.5L and 6L products.","ایپ اکاؤنٹ رکھنے والے گاہک کا بل، بقایا اور ادائیگی درج کریں۔":"View the bill, balance and payments of a registered customer.","ایپ لاگ اِن کے بغیر ماہانہ کھاتے کی وصولی درج کریں۔":"Record a payment for a monthly account without an app login.","کسی ماہانہ کھاتے سے منسلک نہ ہونے والی سپلائی کی وصولی درج کریں۔":"Record a collection for a one-time supply not linked to a monthly account.","19L فروخت درج کریں":"Record 19L Sale","مصنوعات کی فروخت درج کریں":"Record Product Sale","رجسٹرڈ گاہک کی وصولی درج کریں":"Record Registered Customer Payment","غیر رجسٹرڈ ماہانہ کھاتے کی وصولی درج کریں":"Record Unregistered Monthly Payment","ایک وقتی سپلائی کی وصولی درج کریں":"Record One-time Supply Collection","فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔":"Do not record counter-sale receipts again here; they are recorded with the sale.","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
+ "فوری کام":"Quick Actions","آج کا کاروباری مرکز":"Today's Business Centre","ڈیش بورڈ تازہ کریں":"Refresh Dashboard","توجہ طلب کام":"Needs Attention","صرف اصل ریکارڈ":"Live Records Only","کھلی شکایات":"Open Complaints","شکایات دیکھیں":"View Complaints","نئی ڈلیوری":"New Delivery","وصولی درج کریں":"Record Collection","پروڈکشن":"Production","ماہانہ انتظامی ڈیش بورڈ اور مالی کارکردگی":"Monthly Management Dashboard & Financial Performance","ایڈمن ٹولز":"Admin Tools","تلاش":"Search","اطلاعات":"Notifications","اکاؤنٹ":"Account","اطلاعات اور الرٹس":"Notifications & Alerts","اس وقت کوئی نئی رجسٹریشن درخواست نہیں۔":"There are no pending customer registration requests.","نئی گاہک رجسٹریشن":"New Customer Registrations","درخواستیں دیکھیں":"Review Requests","گاہکوں کا ریکارڈ کھولیں":"Open Customer Records","گاہکوں کی شکایات":"Customer Complaints","نئی اور زیرِ کارروائی شکایات دیکھیں، جواب دیں اور پیش رفت محفوظ کریں۔":"Review new and active complaints, reply, and track progress.","شکایات کھولیں":"Open Complaints","اسٹاک وارننگز":"Stock Alerts","اپنی مقرر کردہ کم از کم مقدار کے مطابق اسٹاک وارننگز چیک کریں۔":"Check stock alerts against your configured minimum levels.","اسٹاک وارننگز دیکھیں":"View Stock Alerts","یہاں صرف حقیقی کاروباری پیغامات اور زیرِ توجہ کام دکھائے جاتے ہیں۔ کوئی فرضی اطلاع یا خود ساختہ گنتی نہیں دکھائی جاتی۔":"Only real business notices and actionable items appear here. No fabricated notifications or counts are shown.","فروخت کا مرکز":"Sales Centre","وصولی کا مرکز":"Payment Collection","نئی فروخت":"New Sale","وصولی":"Receive Payment","فروخت کی قسم منتخب کریں۔":"Choose the type of sale to record.","فروخت کی نوعیت منتخب کریں۔":"Choose the type of sale to record.","وصولی کی نوعیت منتخب کریں۔":"Choose the type of payment to collect.","19L کاؤنٹر فروخت":"19L Counter Sale","پیک شدہ مصنوعات کی فروخت":"Packaged Product Sale","رجسٹرڈ ماہانہ گاہک":"Registered Monthly Customer","غیر رجسٹرڈ ماہانہ گاہک":"Unregistered Monthly Customer","غیر منسلک ایک وقتی سپلائی":"One-time Unassigned Supply","دکان کے کاؤنٹر سے 19L پانی کی فوری فروخت درج کریں۔":"Record an immediate 19L counter sale.","500ml، 1.5L اور 6L مصنوعات کی فروخت درج کریں۔":"Record sales of 500ml, 1.5L and 6L products.","ایپ اکاؤنٹ رکھنے والے گاہک کا بل، بقایا اور ادائیگی درج کریں۔":"View the bill, balance and payments of a registered customer.","ایپ لاگ اِن کے بغیر ماہانہ کھاتے کی وصولی درج کریں۔":"Record a payment for a monthly account without an app login.","کسی ماہانہ کھاتے سے منسلک نہ ہونے والی سپلائی کی وصولی درج کریں۔":"Record a collection for a one-time supply not linked to a monthly account.","19L فروخت درج کریں":"Record 19L Sale","مصنوعات کی فروخت درج کریں":"Record Product Sale","رجسٹرڈ گاہک کی وصولی درج کریں":"Record Registered Customer Payment","غیر رجسٹرڈ ماہانہ کھاتے کی وصولی درج کریں":"Record Unregistered Monthly Payment","ایک وقتی سپلائی کی وصولی درج کریں":"Record One-time Supply Collection","فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔":"Do not record counter-sale receipts again here; they are recorded with the sale.","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
  "ممکنہ فنکشنز":"Suggested features","انتظامی ماڈیولز کی اقسام":"Module Categories","لاگ آؤٹ":"Log Out","لاگ اِن":"Log In",
  "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
  "ماہانہ غیر رجسٹرڈ کھاتے":"Monthly Accounts","نام، ڈلیوری، وصولی اور بقایا":"Customer, deliveries, payments and balance",
