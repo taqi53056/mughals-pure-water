@@ -36,4 +36,4 @@ jobs:
         run: deno check supabase/functions/business-copilot-read/index.ts
 
       - name: Test HTTP handling, intent parsing, and security boundaries
-        run: deno test --allow-read supabase/functions/business-copilot-read
+        run: >-\n          deno test --allow-read --allow-env=GEMINI_API_KEY,GEMINI_MODEL supabase/functions/business-copilot-read/intent_test.ts supabase/functions/business-copilot-read/navigation_test.ts supabase/functions/business-copilot-read/request_test.ts
