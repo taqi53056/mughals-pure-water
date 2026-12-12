@@ -1587,6 +1587,109 @@ try {
       failures.push("Compact app navigation did not switch between Home, Modules, AI and the single-destination Settings screen");
     }
 
+      setAdminView("settings");
+      const settingsTab = document.querySelector("#adminBottomNav [data-admin-tab=settings]");
+      const settings = document.querySelector("#adminPanel")?.dataset.view === "settings" &&
+        settingsTab?.getAttribute("aria-current") === "page" &&
+        getComputedStyle(document.querySelector("#homeTiles")).display === "none" &&
+        getComputedStyle(document.querySelector("#module")).display !== "none";
+      const nav = document.querySelector("#adminBottomNav");
+      const homeOnRight = getComputedStyle(nav).direction === "rtl" &&
+        nav.firstElementChild?.dataset.adminTab === "home";
+      return {home,modules,ai,settings,homeOnRight};
+    });
+    if (!shellNavigation.home || !shellNavigation.modules || !shellNavigation.ai ||
+        !shellNavigation.settings || !shellNavigation.homeOnRight) {
+      failures.push("Admin navigation must keep Home at the right edge and show Settings as its own active destination");
+    }
+
+    const homeLayout = await page.evaluate(() => {
+      const app = document.querySelector("#app");
+      const panel = document.querySelector("#adminPanel");
+      const originalUser = user, originalCustomer = myCustomer;
+      app.dataset.portal = "admin";
+      app.classList.remove("hidden");
+      panel.classList.remove("hidden");
+      user = {id:"smoke-admin-home"};
+      myCustomer = null;
+      try {
+        showAdminHome();
+        const home = panel.dataset.view === "home" &&
+          document.querySelector("#homeTiles").classList.contains("hidden") &&
+          !document.querySelector("#dashboard").classList.contains("hidden");
+        const dateExists = !!document.querySelector("#homeDate");
+        showAdminModules();
+        const modules = panel.dataset.view === "modules" &&
+          !document.querySelector("#homeTiles").classList.contains("hidden") &&
+          document.querySelector("#dashboard").classList.contains("hidden");
+        return {home,modules,dateExists};
+      } finally {
+        user = originalUser;
+        myCustomer = originalCustomer;
+        app.dataset.portal = "";
+        panel.classList.add("hidden");
+      }
+    if (!homeLayout.home || !homeLayout.modules || !homeLayout.dateExists) {
+      failures.push("Home must show only the command centre while Modules shows the full catalogue: " + JSON.stringify(homeLayout));
+    }
+
+    const taskHubs = await page.evaluate(() => {
+      const originalUser = user;
+      const originalCustomer = myCustomer;
+      const app = document.querySelector("#app");
+      const originalPortal = app?.dataset.portal || "";
+      try {
+        user = { id: "smoke-admin-task-hubs" };
+        myCustomer = null;
+        if (app) app.dataset.portal = "admin";
+        openModule("saleEntry");
+        const saleHub = document.querySelector("#moduleBody")?.textContent || "";
+        const saleRoutes = saleHub.includes("19L") && saleHub.includes("500ml") &&
+          document.querySelector('#moduleBody button[onclick*="counterWater"]') &&
+          document.querySelector('#moduleBody button[onclick*="sales"]');
+        openModule("collections");
+        const collectionHub = document.querySelector("#moduleBody")?.textContent || "";
+        const collectionRoutes = collectionHub.includes("رجسٹرڈ ماہانہ") &&
+          collectionHub.includes("غیر رجسٹرڈ ماہانہ") &&
+          collectionHub.includes("غیر منسلک ایک وقتی") &&
+          document.querySelector('#moduleBody button[onclick*="billing"]') &&
+          document.querySelector('#moduleBody button[onclick*="monthlyAccounts"]') &&
+          document.querySelector('#moduleBody button[onclick*="unassigned19l"]');
+        return {saleRoutes:!!saleRoutes,collectionRoutes:!!collectionRoutes};
+      } finally {
+        user = originalUser;
+        myCustomer = originalCustomer;
+        if (app) app.dataset.portal = originalPortal;
+      }
+    });
+    if (!taskHubs.saleRoutes || !taskHubs.collectionRoutes) {
+      failures.push("Task-first sale and collection hubs must route to existing entry forms without duplicate paths");
+    }
+
+    const complaintWorkflow = await page.evaluate(() => {
+      const body = document.querySelector("#moduleBody");
+      const list = document.createElement("div");
+      list.id = "adminComplaintList";
+      list.innerHTML = '<article data-complaint-status="new"></article><article data-complaint-status="in_progress"></article><article data-complaint-status="resolved"></article>';
+      body.appendChild(list);
+      const toolbar = document.createElement("div");
+      toolbar.className = "mpw-complaint-toolbar";
+      toolbar.innerHTML = '<button data-complaint-filter="all"></button><button data-complaint-filter="new"></button><button data-complaint-filter="in_progress"></button><button data-complaint-filter="resolved"></button>';
+      body.appendChild(toolbar);
+      filterAdminComplaints("new");
+      const newOnly = [...list.children].map(card => !card.hidden);
+      const active = toolbar.querySelector('[data-complaint-filter="new"]')?.getAttribute("aria-pressed");
+      list.remove();toolbar.remove();
+      return {newOnly,active};
+    });
+    if (complaintWorkflow.newOnly.join(",") !== "true,false,false" || complaintWorkflow.active !== "true") {
+      failures.push("Complaint status filters must isolate new, active and resolved cases");
+    }
+    if (!appSource.includes('id="complaintSubmitStatus"') ||
+        !appSource.includes('maxlength="1200"') ||
+        !appSource.includes('async function filterAdminComplaints') && !appSource.includes('function filterAdminComplaints')) {
+      failures.push("Customer complaint intake must be guided, length-bounded and status-filterable");
+
     const copilotUi = await page.evaluate(async () => {
       const originalDb = window.db;
       const originalUser = user;
@@ -2365,7 +2468,7 @@ try {
         homeButton: home ? rect(home) : null,
         modulesButton: modules ? rect(modules) : null,
         navTargetsAtLeast48: [...(nav?.querySelectorAll("button") || [])].every(button => rect(button).height >= 48),
-        quickActionsAtLeast48: quick.length === 4 && quick.every(button => rect(button).height >= 48),
+        quickActionsAtLeast48: quick.length === 6 && quick.every(button => rect(button).height >= 48),
         quickActionsInsideViewport: quick.every(button => rect(button).left >= -1 && rect(button).right <= innerWidth + 1)
       };
     });
