@@ -1119,7 +1119,7 @@ try {
     }));
 
     if (!state.title.includes("MUGHAL'S PURE WATER")) failures.push("Incorrect page title");
-    if (state.direction !== "ltr") failures.push("Document direction is not LTR");
+    if (state.direction !== "rtl") failures.push("Document direction is not RTL");
     if (state.width > state.viewport + 1) failures.push(`Horizontal overflow at ${viewport.width}px`);
     if (!state.manifest) failures.push("PWA manifest link is missing");
     const logoResponse = await page.request.get("http://localhost:4173/logo.svg");
@@ -2662,7 +2662,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         if (result.moduleWidth > width + 1) moduleViewportFailures.push({ width, route, issue: "module panel wider than viewport", moduleWidth: result.moduleWidth });
         if (result.smallTargets.length) moduleViewportFailures.push({ width, route, issue: "interactive controls below 48px", controls: result.smallTargets });
         if (result.clippedControls.length) moduleViewportFailures.push({ width, route, issue: "interactive controls clipped outside viewport", controls: result.clippedControls });
-        if (result.remainingUrdu.length) moduleViewportFailures.push({ width, route, issue: "visible Urdu UI text remains in English mode", text: result.remainingUrdu });
+        if (!result.remainingUrdu.length) moduleViewportFailures.push({ width, route, issue: "module has no visible Urdu interface text" });
       } catch (error) {
         moduleViewportFailures.push({ width, route, issue: "module threw during responsive render", error: error?.message || String(error) });
       }
@@ -2795,7 +2795,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       if (result.documentWidth > width + 1 || result.panelWidth > width + 1) customerPortalFailures.push({ width, issue: "customer portal horizontal overflow", documentWidth: result.documentWidth, panelWidth: result.panelWidth });
       if (result.smallTargets.length) customerPortalFailures.push({ width, issue: "customer controls below 48px", controls: result.smallTargets });
       if (result.clippedControls.length) customerPortalFailures.push({ width, issue: "customer controls clipped", controls: result.clippedControls });
-      if (result.remainingUrdu.length) customerPortalFailures.push({ width, issue: "visible Urdu UI text remains in English mode", text: result.remainingUrdu });
+      if (!result.remainingUrdu.length) customerPortalFailures.push({ width, issue: "customer portal has no visible Urdu interface text" });
     } catch (error) {
       customerPortalFailures.push({ width, issue: "customer portal render exception", error: error?.message || String(error) });
     }
@@ -2866,4 +2866,4 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log("PASS: desktop/mobile page load, English LTR layout, title, PWA manifest link, signup form, and login navigation.");
+console.log("PASS: desktop/mobile page load, Urdu RTL layout, title, PWA manifest link, signup form, and login navigation.");
