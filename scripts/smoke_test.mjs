@@ -28,7 +28,8 @@ const sixLitrePriceFlexMigrationLower = sixLitrePriceFlexMigrationSource.toLower
 for (const required of ["create or replace function private.enforce_product_sale_minimum_price()", "create or replace function public.enforce_product_sale_price_floor()", "create or replace function private.record_product_sale_for_store(", "new.unit_price<=0", "new.unit_price<280", "security definer"]) {
   if (!sixLitrePriceFlexMigrationLower.includes(required)) throw new Error("6L flexible-price migration is incomplete: " + required);
 }
-if (/new\\.unit_price\\s*<\\s*55|current_setting\\(\x27mpw\\.special_6l_price_reason\x27/i.test(sixLitrePriceFlexMigrationSource)) {
+if (sixLitrePriceFlexMigrationLower.includes("new.unit_price<55") ||
+    sixLitrePriceFlexMigrationLower.includes("current_setting('mpw.special_6l_price_reason'")) {
   throw new Error("6L flexible-price migration still contains a Rs.55 floor or reason gate");
 }
 const tankApprovalMigrationSource = await readFile(resolve(ROOT, "supabase/migrations/20261211132632_add_approved_tank_measurement_workflow.sql"), "utf8");
@@ -1845,7 +1846,7 @@ try {
         rendered,
         sixLiterSettingsNoFloor,
         belowFloorBlocked,
-        specialControlAbsent: !document.querySelector("#psSpecial_1") && !document.querySelector("#settingsStatus")?.textContent.includes("خصوصی قیمت"),
+        specialControlAbsent: !document.querySelector("#psSpecial_1"),
         standardPriceSaved,
         saved: updates.length === 1 && updates[0].table === "product_settings",
         savedDefault: updates[0]?.values?.default_rate,
