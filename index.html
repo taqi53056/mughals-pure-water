@@ -2392,6 +2392,7 @@ function copilotMetric(label,value,note=""){
 }
 let copilotBusy = false;
 let copilotConversation = [];
+let copilotConversationVersion = 0;
 function toggleCopilotDrawer(){
  const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(!drawer)return;
  drawer.hidden=!drawer.hidden;button?.setAttribute("aria-expanded",String(!drawer.hidden));
@@ -2399,8 +2400,13 @@ function toggleCopilotDrawer(){
 function closeCopilotDrawer(){
  const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(drawer)drawer.hidden=true;button?.setAttribute("aria-expanded","false");
 }
+function clearCopilotConversation(){
+ copilotConversationVersion++;
+ copilotConversation=[];
+ const log=$("copilotAnswer");if(log)log.replaceChildren();
+}
 function startNewCopilotChat(){
- copilotConversation=[];const log=$("copilotAnswer");if(log)log.replaceChildren();
+ clearCopilotConversation();
  closeCopilotDrawer();$("copilotQuestion")?.focus();
 }
 async function businessCopilotModule(){
@@ -2465,7 +2471,7 @@ function appendCopilotMessage(role,content,isHtml=false){
    const moreWrap=document.createElement("div");moreWrap.className="copilot-action-more";
    const moreButton=document.createElement("button");moreButton.type="button";moreButton.className="copilot-action";moreButton.textContent="⋯";moreButton.title="مزید";moreButton.setAttribute("aria-label","مزید اختیارات");
    const menu=document.createElement("div");menu.className="copilot-action-menu";menu.hidden=true;
-   const clearButton=document.createElement("button");clearButton.type="button";clearButton.textContent="گفتگو صاف کریں";clearButton.addEventListener("click",()=>{copilotConversation=[];log.replaceChildren();});
+   const clearButton=document.createElement("button");clearButton.type="button";clearButton.textContent="گفتگو صاف کریں";clearButton.addEventListener("click",()=>{clearCopilotConversation();closeCopilotDrawer();});
    menu.append(clearButton);moreButton.addEventListener("click",()=>{menu.hidden=!menu.hidden;});moreWrap.append(moreButton,menu);actions.append(moreWrap);item.append(actions);
    const syncActions=()=>{const value=responseText();actions.hidden=!value||value==="…";};new MutationObserver(syncActions).observe(body,{childList:true,subtree:true,characterData:true});syncActions();
   }
@@ -2621,6 +2627,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;
  if(copilotBusy)return;
  const input=$("copilotQuestion"),question=String(suggestedQuestion??input?.value??"").trim();
+ const conversationVersion=copilotConversationVersion;
  if(!question){input?.focus();return;}
  if(question.length>2000){$("copilotVoiceStatus").textContent="سوال 2000 حروف سے کم رکھیں۔";input?.focus();return;}
  cancelCopilotVoiceInput();
@@ -2642,6 +2649,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
   const {data:membership,error:membershipError}=await db.rpc("is_assistant_admin");
   if(membershipError||membership!==true)throw new Error("ACCESS_DENIED");
   const {data,error}=await db.functions.invoke("business-copilot-read",{body:{text:question,history:copilotConversation.slice(-8)}});
+  if(conversationVersion!==copilotConversationVersion)return;
   if(error){
    const status=error.context?.status||error.status||0;
    if(status===403)throw new Error("ACCESS_DENIED");
