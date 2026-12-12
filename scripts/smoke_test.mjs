@@ -1749,15 +1749,17 @@ try {
         await businessCopilotModule();
         const voiceButton = document.querySelector("#copilotVoiceButton");
         const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
+        const welcomeState = Boolean(document.querySelector("#copilotWelcome") &&
+          document.querySelector("#copilotWelcome h2")?.textContent.includes("آج میں آپ کی کس طرح مدد کر سکتا ہوں") &&
+          document.querySelectorAll(".copilot-prompt-grid .copilot-prompt").length === 3);
         const cleanAiWorkspace = !document.querySelector(".copilot-chat-header") &&
-          !document.querySelector(".copilot-prompt-grid") &&
-          !document.querySelector("#copilotWelcome") &&
           !document.querySelector("#copilotSettingsView") &&
           !document.querySelector("#copilotProfileView") &&
           !document.querySelector(".copilot-composer-foot") &&
           Boolean(document.querySelector(".copilot-composer textarea") && document.querySelector(".copilot-composer .copilot-send-button"));
         await askBusinessCopilot("عام گفتگو ٹیسٹ");
         const generalChatText = document.querySelector("#copilotAnswer")?.textContent || "";
+        const welcomeHiddenAfterFirstMessage = document.querySelector("#copilotWelcome")?.classList.contains("is-dismissed") === true;
         const generalChatCalls = calls.filter(call => call.type === "function" && String(call.text).startsWith("عام گفتگو"));
         await askBusinessCopilot("عام گفتگو دوسرا سوال");
         const generalChatHistorySaved = generalChatCalls.length === 1 && generalChatCalls[0].history.length === 0 &&
@@ -1782,9 +1784,14 @@ try {
         myCustomer = { id: 7 };
         await askBusinessCopilot("موجودہ تیار مال کا اسٹاک");
         const afterCustomerAttempt = calls.filter(call => call.type === "function").length;
+        clearCopilotConversation();
+        const welcomeRestoredAfterClear = !document.querySelector("#copilotWelcome")?.classList.contains("is-dismissed");
         return {
           formVisible,
           cleanAiWorkspace,
+          welcomeState,
+          welcomeHiddenAfterFirstMessage,
+          welcomeRestoredAfterClear,
           generalChatRendered,
           generalChatHistorySaved,
           stockRendered: stockText.includes("500ml") && stockText.includes("2"),
@@ -1802,7 +1809,9 @@ try {
         if (app) app.dataset.portal = originalPortal;
       }
     });
-    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.generalChatRendered || !copilotUi.generalChatHistorySaved ||
+    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.welcomeState ||
+        !copilotUi.welcomeHiddenAfterFirstMessage || !copilotUi.welcomeRestoredAfterClear ||
+        !copilotUi.generalChatRendered || !copilotUi.generalChatHistorySaved ||
         !copilotUi.stockRendered || !copilotUi.monthlyRendered || !copilotUi.reportWarningsEscaped ||
         copilotUi.navigationTarget !== "delivery" || !copilotUi.callsOnlyExpectedEndpoint || !copilotUi.customerAttemptBlocked ||
         copilotUi.membershipChecks < 2) {
