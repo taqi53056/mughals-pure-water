@@ -2633,6 +2633,8 @@ async function askBusinessCopilot(suggestedQuestion=null){
  const greeting=/^(السلام علیکم|سلام علیکم|assalam ?o ?alaikum|assalamu ?alaikum|salam|hello|hi|hey)[۔!,.\s]*$/i.test(question);
  if(greeting){
   const reply="وعلیکم السلام ورحمۃ اللہ وبرکاتہ۔ میں آپ کی مدد کے لیے حاضر ہوں۔ کاروباری رپورٹ یا ایپ کے کسی مسئلے کے بارے میں پوچھیں۔";
+  copilotConversation.push({role:"user",text:question},{role:"model",text:reply});
+  if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
   pending.textContent=reply;
   copilotBusy=false;if(send)send.disabled=false;input?.focus();return;
  }
