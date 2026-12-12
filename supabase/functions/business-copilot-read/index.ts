@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { resolveNavigation } from "./navigation.ts";
 import {
   isCounterSaleQuestion,
+  resolveDailyRecordIntent,
   isMonthlyReportQuestion,
   isStockQuestion,
   karachiDateParts,
@@ -271,6 +272,102 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         other: sum("other_received_amount"),
       },
     }, origin);
+  }
+
+  const dailyIntent = resolveDailyRecordIntent(text);
+  if (dailyIntent) {
+    const reportDate = resolveRequestedDate(text);
+    if (!reportDate) {
+      return jsonResponse(200, {
+        status: "needs_clarification",
+        message: "کس تاریخ کا ریکارڈ چاہیے؟ آج، کل، یا تاریخ YYYY-MM-DD / 13/12/2026 کی صورت میں لکھیں۔",
+      }, origin);
+    }
+
+    const unavailable = () => jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+    if (dailyIntent === "product_sales") {
+      const { data, error } = await userClient.from("daily_sales_summary")
+        .select("sale_date,product_type,total_quantity,total_amount")
+        .eq("sale_date", reportDate).order("product_type");
+      if (error) { console.error("Daily product sales report failed", error.code || "unknown"); return unavailable(); }
+      const rows = data || [];
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "پیک شدہ مصنوعات کی فروخت", date: reportDate, rows, record_count: rows.length }, origin);
+    }
+    if (dailyIntent === "production") {
+      const { data, error } = await userClient.from("daily_production_summary")
+        .select("production_date,product_type,total_quantity,total_labor")
+        .eq("production_date", reportDate).order("product_type");
+      if (error) { console.error("Daily production report failed", error.code || "unknown"); return unavailable(); }
+      const rows = data || [];
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "روزانہ پروڈکشن", date: reportDate, rows, record_count: rows.length }, origin);
+    }
+    if (dailyIntent === "raw_material_purchases") {
+      const { data, error } = await userClient.from("raw_material_purchases")
+        .select("purchase_date,material_type,quantity,unit,total_amount,supplier,payment_method,record_type,details")
+        .eq("purchase_date", reportDate).order("created_at", { ascending: true }).limit(100);
+      if (error) { console.error("Daily raw material report failed", error.code || "unknown"); return unavailable(); }
+      const rows = data || [];
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "خام مال کی خریداری اور اندراجات", date: reportDate, rows, record_count: rows.length }, origin);
+    }
+    if (dailyIntent === "water_tanker_purchases") {
+      const { data, error } = await userClient.from("water_tanker_purchases")
+        .select("purchase_date,tanker_count,rate_per_tanker,total_amount,water_use,payment_method,supplier,details")
+        .eq("purchase_date", reportDate).order("created_at", { ascending: true }).limit(100);
+      if (error) { console.error("Daily tanker purchase report failed", error.code || "unknown"); return unavailable(); }
+      const rows = data || [];
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "پانی کے ٹینکر کی خریداری", date: reportDate, rows, record_count: rows.length }, origin);
+    }
+    if (dailyIntent === "business_expenses") {
+      const { data, error } = await userClient.from("business_expenses")
+        .select("expense_date,category,business_segment,amount,payment_method,details")
+        .eq("expense_date", reportDate).order("created_at", { ascending: true }).limit(100);
+      if (error) { console.error("Daily business expenses report failed", error.code || "unknown"); return unavailable(); }
+      const rows = data || [];
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "روزانہ کاروباری اخراجات", date: reportDate, rows, record_count: rows.length }, origin);
+    }
+    if (dailyIntent === "business_income") {
+      const { data, error } = await userClient.from("business_income")
+        .select("income_date,category,amount,payment_method,details")
+        .eq("income_date", reportDate).order("created_at", { ascending: true }).limit(100);
+      if (error) { console.error("Daily business income report failed", error.code || "unknown"); return unavailable(); }
+      const rows = data || [];
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "روزانہ دیگر کاروباری آمدن", date: reportDate, rows, record_count: rows.length }, origin);
+    }
+    if (dailyIntent === "deliveries") {
+      const [customerResult, unassignedResult] = await Promise.all([
+        userClient.from("customer_19l_deliveries")
+          .select("delivery_date,bottles_delivered,empty_bottles_returned,successful_bottles,damaged_caps,delivery_labor,customer_owned_bottles,company_bottles_delivered")
+          .eq("delivery_date", reportDate).order("created_at", { ascending: true }).limit(100),
+        userClient.from("unassigned_19l_deliveries")
+          .select("delivery_date,bottles_delivered,empty_bottles_returned,damaged_caps,labor_amount,performed_by_owner,customer_classification")
+          .eq("delivery_date", reportDate).order("created_at", { ascending: true }).limit(100),
+      ]);
+      if (customerResult.error || unassignedResult.error) {
+        console.error("Daily delivery report failed", customerResult.error?.code || unassignedResult.error?.code || "unknown");
+        return unavailable();
+      }
+      const groups = [
+        { label: "رجسٹرڈ گاہکوں کی 19L ڈلیوری", rows: customerResult.data || [] },
+        { label: "غیر منسلک / ایک وقتی 19L ڈلیوری", rows: unassignedResult.data || [] },
+      ];
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "روزانہ 19L ڈلیوری", date: reportDate, groups,
+        record_count: groups.reduce((sum, group) => sum + group.rows.length, 0) }, origin);
+    }
+    if (dailyIntent === "daily_cash_close") {
+      const { data, error } = await userClient.from("daily_cash_closings")
+        .select("close_date,period_start,opening_balances,inflows,outflows,expected_closing,counted_closing,variance,unallocated_inflows,unallocated_outflows,unallocated_transaction_count,notes,status,review_note")
+        .eq("close_date", reportDate).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (error) { console.error("Daily cash close report failed", error.code || "unknown"); return unavailable(); }
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "روزانہ کیش کلوزنگ", date: reportDate, rows: data ? [data] : [], record_count: data ? 1 : 0 }, origin);
+    }
   }
 
   if (isStockQuestion(text)) {
