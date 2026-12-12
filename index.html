@@ -7197,13 +7197,13 @@ function showAdminProfile(){
 const urduDictionary={};
  for(const [urdu,english] of Object.entries(dictionary)){
   const phrase=String(english??"").trim();
-  if(phrase&&!Object.prototype.hasOwnProperty.call(urduDictionary,phrase))urduDictionary[phrase]=urdu;
+  if(phrase&&phrase.length<=180&&!/[<>\\\\]/u.test(phrase)&&!Object.prototype.hasOwnProperty.call(urduDictionary,phrase))urduDictionary[phrase]=urdu;
  }
  const phraseTranslations={};
  for(const [english,urdu] of Object.entries(urduDictionary)){
   if((english.split(/\s+/u).length>=2||["Cleaning","Production"].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
  }
- const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length);
+ const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length).slice(0,350);
  const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\</body>");
  const phrasePattern=phraseKeys.length
   ?new RegExp("(?<![\\p{L}\\p{M}\\p{N}])(?:"+phraseKeys.map(escapeRegExp).join("|")+")(?![\\p{L}\\p{M}\\p{N}])","gu")
