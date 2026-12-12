@@ -165,7 +165,8 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     return jsonResponse(400, { error: "Invalid request" }, origin);
   }
   const input = body as Record<string, unknown>;
-  if (Object.keys(input).some((key) => key !== "text" && key !== "history") ||
+  if (Object.keys(input).some((key) => key !== "text" && key !== "history" && key !== "mode") ||
+      (input.mode !== undefined && input.mode !== "business_only") ||
       typeof input.text !== "string" ||
       input.text.trim().length < 1 ||
       input.text.length > MAX_TEXT_LENGTH) {
@@ -176,6 +177,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
   if (!Array.isArray(rawHistory) || rawHistory.length > MAX_HISTORY_MESSAGES) {
     return jsonResponse(400, { error: "Invalid conversation history" }, origin);
   }
+  const mode = input.mode === "business_only" ? "business_only" : "chat";
   const history: Array<{ role: "user" | "model"; text: string }> = [];
   for (let i = 0; i < rawHistory.length; i++) {
     const item = rawHistory[i];
@@ -228,7 +230,14 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
   }
 
   if (isRawMaterialPurchaseCommand(text) || (pendingPurchaseContinuation && purchaseContinuationHasDetails)) {
-    const geminiApiKey = environment?.GEMINI_API_KEY ?? Deno.env.get("GEMINI_API_KEY") ?? "";
+    if (mode === "business_only") {
+    return jsonResponse(200, {
+      status: "not_supported",
+      message: "اس سوال کے لیے ابھی کوئی مستند لائیو ریکارڈ یا کارروائی دستیاب نہیں۔ عام گفتگو جاری رکھیں یا متعلقہ ماڈیول کھولیں۔",
+    }, origin);
+  }
+
+  const geminiApiKey = environment?.GEMINI_API_KEY ?? Deno.env.get("GEMINI_API_KEY") ?? "";
     if (!geminiApiKey) {
       return jsonResponse(200, {
         status: "needs_clarification",
