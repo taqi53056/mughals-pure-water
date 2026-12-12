@@ -2993,7 +2993,7 @@ function renderCopilotDailyRecords(report){
   (report?.truncated?'<p class="warning">صرف حالیہ 50 تک اندراجات دکھائے گئے ہیں؛ مکمل ہسٹری کے لیے متعلقہ کھاتہ ماڈیول کھولیں۔</p>':"")+
   (report?.summary?'<div class="copilot-report-grid">'+(Number.isFinite(Number(report.summary.returned_quantity))?copilotMetric("واپس شدہ مقدار",Number(report.summary.returned_quantity).toLocaleString("en-PK")):"")+ (Number.isFinite(Number(report.summary.replacement_quantity))?copilotMetric("متبادل مقدار",Number(report.summary.replacement_quantity).toLocaleString("en-PK")):"")+ (report.summary.total!==undefined?copilotMetric(String(report.summary.total_label||"مجموعی نکاسی"),"Rs "+Number(report.summary.total||0).toLocaleString("en-PK")):"")+
    (Array.isArray(report.summary.by_recipient)?report.summary.by_recipient.map(r=>copilotMetric(String(r.name||"وصول کنندہ"),"Rs "+Number(r.amount||0).toLocaleString("en-PK"))).join(""):"")+
-   '</div>'+(report.summary.truncated?'<p class="warning">ریکارڈ 500 اندراجات تک محدود ہے؛ مکمل ہسٹری کے لیے ماڈیول کھولیں۔</p>':"")+
+   '</div>'+(report.summary.truncated?'<p class="warning">ریکارڈ مقررہ حد تک محدود ہے؛ مکمل ہسٹری کے لیے متعلقہ ماڈیول کھولیں۔</p>':"")+
    (report.summary.missing_costs?.length?'<p class="warning">ان خام مال کی لاگت درج نہیں، اس لیے تخمینی مالیت میں شامل نہیں: '+report.summary.missing_costs.map(esc).join("، ")+'</p>':"")+
    (report.summary.negative_stock?.length?'<p class="warning">منفی اسٹاک ملا؛ متعلقہ خریداری اور پروڈکشن دوبارہ چیک کریں: '+report.summary.negative_stock.map(esc).join("، ")+'</p>':""):"")+
   groups.map(g=>'<section class="copilot-report-section"><h4>'+esc(g.label||"تفصیل")+'</h4>'+renderRows(g.rows)+'</section>').join("")+
