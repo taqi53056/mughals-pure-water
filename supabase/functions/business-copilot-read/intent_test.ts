@@ -151,3 +151,10 @@ Deno.test("asks for a name when a balance lookup is generic", () => {
   assert(resolveEntityBalanceIntent(text) === "customer_balance", "Generic customer balance should be recognized");
   assert(extractEntityLookupName(text, "customer_balance") === "", "Generic request must not fabricate a name");
 });
+
+Deno.test("recognizes tank balance and owner withdrawal history questions", () => {
+  assert(resolveDailyRecordIntent(normalizeText("ٹنکی میں کتنا پانی ہے")) === "tank_balance", "Tank balance intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("water tank balance")) === "tank_balance", "English tank balance intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("مالک کی نکاسی کی ہسٹری")) === "owner_withdrawals", "Owner withdrawal intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("who withdrew money")) === "owner_withdrawals", "English withdrawal intent missing");
+});
