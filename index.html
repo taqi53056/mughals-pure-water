@@ -6778,7 +6778,11 @@ function showAdminProfile(){
   "متنی پیغام":"SMS",
   "تصدیقی کوڈ":"OTP",
   "اینڈرائیڈ کروم":"Android Chrome",
-  "واٹس ایپ":"WhatsApp"
+  "واٹس ایپ":"WhatsApp",
+  "19 لیٹر":"19L",
+  "500 ملی لیٹر":"500ml",
+  "1.5 لیٹر":"1.5L",
+  "6 لیٹر":"6L"
 };
 
  Object.assign(dictionary,{
@@ -7266,7 +7270,7 @@ const urduDictionary={};
  }
  const phraseTranslations={};
  for(const [english,urdu] of Object.entries(urduDictionary)){
-  if((english.split(/\s+/u).length>=2||["Cleaning","Production","JazzCash","Easypaisa","WhatsApp","AI","PIN","ID","SMS","OTP","Rs."].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
+  if((english.split(/\s+/u).length>=2||["Cleaning","Production","JazzCash","Easypaisa","WhatsApp","AI","PIN","ID","SMS","OTP","Rs.","19L","500ml","1.5L","6L"].includes(english))&&!Object.prototype.hasOwnProperty.call(phraseTranslations,english))phraseTranslations[english]=urdu;
  }
  const phraseKeys=Object.keys(phraseTranslations).sort((a,b)=>b.length-a.length).slice(0,1200);
  const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
