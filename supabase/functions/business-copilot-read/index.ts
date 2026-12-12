@@ -457,13 +457,37 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
   if (entityIntent) {
     const lookupName = extractEntityLookupName(text, entityIntent);
     if (!lookupName || lookupName.length < 2) {
-      const label = (entityIntent === "customer_balance" || entityIntent === "customer_history") ? "گاہک" : entityIntent === "worker_balance" ? "ورکر" : "دکان";
+      const label = (entityIntent === "customer_balance" || entityIntent === "customer_history") ? "گاہک" : entityIntent === "worker_balance" ? "ورکر" : entityIntent === "supplier_history" ? "سپلائر" : "دکان";
       return jsonResponse(200, {
         status: "needs_clarification",
         message: `${label} کا پورا یا واضح نام لکھیں تاکہ اسی کا درست بیلنس تلاش کیا جا سکے۔`,
       }, origin);
     }
     const pattern = `%${lookupName.replace(/[\\%_]/g, "\\  const dailyIntent = resolveDailyRecordIntent(text);")}%`;
+
+    if (entityIntent === "supplier_history") {
+      const [rawPurchases, tankerPurchases] = await Promise.all([
+        userClient.from("raw_material_purchases")
+          .select("purchase_date,material_type,quantity,unit,total_amount,record_type,payment_method,details")
+          .ilike("supplier", pattern).order("purchase_date", { ascending: false }).limit(50),
+        userClient.from("water_tanker_purchases")
+          .select("purchase_date,tanker_count,rate_per_tanker,total_amount,water_use,payment_method,details")
+          .ilike("supplier", pattern).order("purchase_date", { ascending: false }).limit(50),
+      ]);
+      if (rawPurchases.error || tankerPurchases.error) {
+        console.error("Supplier purchase history lookup failed", rawPurchases.error?.code || tankerPurchases.error?.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      const groups = [
+        { label: "خام مال کی خریداری — حالیہ 50 تک", rows: rawPurchases.data || [] },
+        { label: "پانی کے ٹینکر کی خریداری — حالیہ 50 تک", rows: tankerPurchases.data || [] },
+      ];
+      const recordCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
+      const truncated = groups.some(group => group.rows.length >= 50);
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: "supplier_history",
+        title: "سپلائر کی خریداری ہسٹری — " + lookupName, groups, record_count: recordCount, truncated,
+        note: "یہ خریداریوں کی ہسٹری ہے، سپلائر کا واجب الادا بیلنس نہیں؛ الگ سپلائر ادائیگی/قابلِ ادائیگی لیجر موجود نہیں۔" }, origin);
+    }
 
     if (entityIntent === "customer_history") {
       const [registeredResult, unregisteredResult] = await Promise.all([
