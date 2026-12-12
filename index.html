@@ -1083,6 +1083,39 @@ body.admin-view #installAppButton{display:none!important}
 .mpw-route-card p{min-height:48px;margin:0 0 12px;color:#69746d;font-size:13px;line-height:1.8}
 .mpw-route-card button{width:100%!important;min-height:48px;margin:0!important;white-space:normal}
 @media(max-width:520px){.mpw-route-hub{grid-template-columns:1fr;gap:9px}.mpw-route-card{padding:14px}.mpw-route-card p{min-height:0}}
+/* Complaint handling: actionable, readable on phones, and status-driven. */
+.mpw-complaint-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px}
+.mpw-complaint-toolbar button{width:auto!important;min-height:40px;margin:0!important;padding:8px 12px!important;border:1px solid #e3e7df!important;border-radius:999px!important;background:#fff!important;color:#355344!important;box-shadow:none!important;font-size:12px}
+.mpw-complaint-toolbar button[aria-pressed="true"]{background:#173b2e!important;border-color:#173b2e!important;color:#fff!important}
+.mpw-complaint-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mpw-complaint-card{min-width:0;padding:15px;border:1px solid #e5e9e2;border-radius:16px;background:#fff;box-shadow:0 4px 15px #183c2a09}
+.mpw-complaint-card[hidden]{display:none!important}
+.mpw-complaint-head,.mpw-customer-complaint-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mpw-complaint-head>div{display:grid;gap:4px;min-width:0}
+.mpw-complaint-head strong{color:#20392d}
+.mpw-complaint-head small,.mpw-customer-complaint>small{color:#78847b;font-size:11px}
+.mpw-complaint-status{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:5px 9px;border-radius:99px;background:#f1f3ef;color:#45574c;font-size:11px;font-weight:800}
+.mpw-complaint-status.new{background:#fff1dc;color:#85520b}
+.mpw-complaint-status.in_progress{background:#e8f0ff;color:#28518c}
+.mpw-complaint-status.resolved{background:#e7f5eb;color:#21613a}
+.mpw-complaint-description{margin:13px 0;padding:12px;border-radius:12px;background:#f8f9f6}
+.mpw-complaint-description p,.mpw-customer-complaint>p{margin:5px 0 0;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.mpw-complaint-response{display:grid;gap:7px}
+.mpw-complaint-response label{margin-top:4px;font-size:12px;font-weight:750;color:#46584c}
+.mpw-complaint-response textarea{min-height:76px}
+.mpw-complaint-response button{width:100%!important;min-height:44px;margin:0!important}
+.mpw-complaint-intro{padding:12px;margin-bottom:12px;border-radius:12px;background:#f4f7f2;color:#33483a}
+.mpw-complaint-intro p{margin:5px 0 0;font-size:12px;line-height:1.7}
+#complaintForm{display:grid;gap:8px}
+#complaintForm label{font-size:12px;font-weight:750;color:#405548}
+#complaintForm button{width:100%!important;min-height:46px}
+#complaintSubmitStatus{margin:0;font-size:12px;line-height:1.7}
+.mpw-customer-complaint{padding:13px;margin:10px 0;border:1px solid #e5e9e2;border-radius:14px;background:#fff}
+.mpw-customer-complaint>small{display:block;margin-top:5px}
+.mpw-admin-reply{margin-top:10px;padding:10px;border-radius:11px;background:#f0f6f1;border-inline-start:3px solid #4b795d}
+.mpw-admin-reply p{margin:4px 0 0;line-height:1.7;overflow-wrap:anywhere}
+.mpw-empty-state{padding:18px;border:1px dashed #d8e0d7;border-radius:14px;color:#718075;text-align:center;background:#fafbf9}
+@media(max-width:760px){.mpw-complaint-list{grid-template-columns:1fr}.mpw-complaint-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mpw-complaint-toolbar button{width:100%!important}}
 /* Navigation correctness: Home is the right-most mobile tab in the RTL app. */
 #adminBottomNav{direction:rtl!important}
 #adminBottomNav button{direction:rtl!important}
@@ -5836,8 +5869,35 @@ async function complaintsModule(){
 async function loadComplaints(){
  const {data,error}=await db.from("customer_complaints").select("id,customer_id,category,details,status,admin_note,created_at,customers(name,customer_code)").order("created_at",{ascending:false}).limit(100);
  if(error){$("moduleTable").textContent="شکایات لوڈ نہیں ہوئیں: "+error.message;return;}
- const labels={new:"نئی",in_progress:"جاری",resolved:"حل ہوگئی"};
- $("moduleTable").innerHTML='<table><tr><th>کسٹمر</th><th>قسم / تفصیل</th><th>حیثیت اور جواب</th><th>محفوظ</th></tr>'+(data||[]).map(c=>`<tr><td>${esc(c.customers?.name||c.customer_id)}</td><td>${esc(c.category)}<p>${esc(c.details)}</p></td><td><select id="cs${c.id}"><option value="new" ${c.status==='new'?'selected':''}>نئی</option><option value="in_progress" ${c.status==='in_progress'?'selected':''}>جاری</option><option value="resolved" ${c.status==='resolved'?'selected':''}>حل ہوگئی</option></select><textarea id="cn${c.id}" rows="2" placeholder="کسٹمر کے لیے جواب / نوٹ">${esc(c.admin_note||"")}</textarea></td><td><button id="complaintSave_${c.id}" onclick="updateComplaint(${c.id})">محفوظ</button></td></tr>`).join("")+'</table>';
+ const rows=data||[],counts={all:rows.length,new:0,in_progress:0,resolved:0};
+ rows.forEach(c=>{if(counts[c.status]!==undefined)counts[c.status]++;});
+ const labels={new:"نئی",in_progress:"زیرِ کارروائی",resolved:"حل ہوگئی"};
+ $("moduleBody").innerHTML='<div class="mpw-complaint-toolbar" role="group" aria-label="شکایات فلٹر">'+
+  '<button type="button" data-complaint-filter="all" aria-pressed="true" onclick="filterAdminComplaints(\'all\')">تمام ('+counts.all+')</button>'+
+  '<button type="button" data-complaint-filter="new" aria-pressed="false" onclick="filterAdminComplaints(\'new\')">نئی ('+counts.new+')</button>'+
+  '<button type="button" data-complaint-filter="in_progress" aria-pressed="false" onclick="filterAdminComplaints(\'in_progress\')">زیرِ کارروائی ('+counts.in_progress+')</button>'+
+  '<button type="button" data-complaint-filter="resolved" aria-pressed="false" onclick="filterAdminComplaints(\'resolved\')">حل شدہ ('+counts.resolved+')</button></div>'+
+  '<div id="adminComplaintList" class="mpw-complaint-list">'+rows.map(c=>{
+   const status=labels[c.status]||c.status;
+   return '<article class="mpw-complaint-card" data-complaint-status="'+esc(c.status)+'">'+
+    '<div class="mpw-complaint-head"><div><strong>'+esc(c.customers?.name||("Customer #"+c.customer_id))+'</strong><small>'+esc(c.customers?.customer_code||"")+' · '+esc(customerDateLabel(c.created_at,true))+'</small></div><span class="mpw-complaint-status '+esc(c.status)+'">'+esc(status)+'</span></div>'+
+    '<div class="mpw-complaint-description"><b>'+esc(c.category)+'</b><p>'+esc(c.details)+'</p></div>'+
+    '<div class="mpw-complaint-response"><label for="cs'+c.id+'">شکایت کی حیثیت</label><select id="cs'+c.id+'"><option value="new" '+(c.status==="new"?"selected":"")+'>نئی</option><option value="in_progress" '+(c.status==="in_progress"?"selected":"")+'>زیرِ کارروائی</option><option value="resolved" '+(c.status==="resolved"?"selected":"")+'>حل ہوگئی</option></select>'+
+    '<label for="cn'+c.id+'">گاہک کے لیے جواب / نوٹ</label><textarea id="cn'+c.id+'" rows="3" maxlength="1200" placeholder="گاہک کو واضح جواب لکھیں">'+esc(c.admin_note||"")+'</textarea>'+
+    '<button id="complaintSave_'+c.id+'" type="button" onclick="updateComplaint('+c.id+')">تبدیلی محفوظ کریں اور گاہک کو اطلاع دیں</button></div></article>';
+  }).join("")+'</div>'+
+  (rows.length?'':'<div class="mpw-empty-state">ابھی کوئی شکایت موصول نہیں ہوئی۔</div>');
+ filterAdminComplaints(window.__mpwComplaintFilter||"all");
+}
+function filterAdminComplaints(status="all"){
+ const allowed=["all","new","in_progress","resolved"],selected=allowed.includes(status)?status:"all";
+ window.__mpwComplaintFilter=selected;
+ document.querySelectorAll("#adminComplaintList [data-complaint-status]").forEach(card=>{
+  card.hidden=selected!=="all"&&card.dataset.complaintStatus!==selected;
+ });
+ document.querySelectorAll(".mpw-complaint-toolbar [data-complaint-filter]").forEach(button=>{
+  button.setAttribute("aria-pressed",String(button.dataset.complaintFilter===selected));
+ });
 }
 async function updateComplaint(id){
  const button=$("complaintSave_"+id);if(button?.disabled)return;if(button)button.disabled=true;
@@ -5885,9 +5945,11 @@ async function updateComplaint(id){
  finally{if(button)button.disabled=false;}
 }
 async function submitComplaint(){
- const category=$("complaintCategory").value,details=$("complaintDetails").value.trim();
- if(!details){$("myComplaints").textContent="براہ کرم مسئلے کی تفصیل لکھیں۔";return;}
+ const category=$("complaintCategory")?.value,details=$("complaintDetails")?.value.trim(),status=$("complaintSubmitStatus");
+ if(!details){if(status)status.textContent="براہ کرم مسئلے کی تفصیل لکھیں۔";return;}
+ if(details.length>1200){if(status)status.textContent="تفصیل 1200 حروف سے زیادہ نہیں ہونی چاہیے۔";return;}
  const button=$("complaintSubmitButton");if(button?.disabled)return;if(button)button.disabled=true;
+ if(status)status.textContent="شکایت محفوظ کی جا رہی ہے...";
  try{
   const signature=[myCustomer.id,category,details].join("|");
   const requestId=mpwPendingRequestId("customer-complaint",signature);
@@ -5898,11 +5960,19 @@ async function submitComplaint(){
    if(existing.error||!existing.data)throw existing.error||new Error("شکایت محفوظ ہونے کی تصدیق نہیں ہوئی۔");
   }
   mpwClearPendingRequestId("customer-complaint");
-  $("complaintDetails").value="";await loadCustomerComplaints();
- }catch(e){$("myComplaints").textContent="شکایت محفوظ نہیں ہوئی: "+(e?.message||String(e));}
+  $("complaintDetails").value="";
+  if(status)status.textContent="شکایت موصول ہوگئی۔ آپ اسی حصے میں اس کی پیش رفت اور انتظامیہ کا جواب دیکھ سکتے ہیں۔";
+  await loadCustomerComplaints();
+ }catch(e){if(status)status.textContent="شکایت محفوظ نہیں ہوئی: "+(e?.message||String(e));}
  finally{if(button)button.disabled=false;}
 }
-async function loadCustomerComplaints(){const {data,error}=await db.from("customer_complaints").select("category,details,status,created_at,admin_note").eq("customer_id",myCustomer.id).order("created_at",{ascending:false});if(error){$("myComplaints").textContent="شکایات لوڈ نہیں ہوئیں";return;}const labels={new:"موصول",in_progress:"زیرِ کارروائی",resolved:"حل ہوگئی"};$("myComplaints").innerHTML=(data||[]).map(c=>`<div class="stat"><b>${esc(c.category)}</b> — ${labels[c.status]||c.status}<p>${esc(c.details)}</p><small>${esc(c.admin_note||"")}</small></div>`).join("")||"ابھی کوئی شکایت درج نہیں۔";}
+async function loadCustomerComplaints(){
+ const box=$("myComplaints");if(!box||!myCustomer)return;
+ const {data,error}=await db.from("customer_complaints").select("category,details,status,created_at,admin_note").eq("customer_id",myCustomer.id).order("created_at",{ascending:false});
+ if(error){box.textContent="شکایات لوڈ نہیں ہوئیں";return;}
+ const labels={new:"موصول",in_progress:"زیرِ کارروائی",resolved:"حل ہوگئی"};
+ box.innerHTML=(data||[]).map(c=>'<article class="mpw-customer-complaint"><div class="mpw-customer-complaint-head"><b>'+esc(c.category)+'</b><span class="mpw-complaint-status '+esc(c.status)+'">'+esc(labels[c.status]||c.status)+'</span></div><small>'+esc(customerDateLabel(c.created_at,true))+'</small><p>'+esc(c.details)+'</p>'+(c.admin_note?'<div class="mpw-admin-reply"><b>انتظامیہ کا جواب</b><p>'+esc(c.admin_note)+'</p></div>':'<small class="muted">انتظامیہ کے جواب کا انتظار ہے۔</small>')+'</article>').join("")||'<div class="mpw-empty-state">ابھی کوئی شکایت درج نہیں۔</div>';
+}
 function customerDateLabel(value,withTime=false){
  if(!value)return "—";
  const isDateOnly=/^\d{4}-\d{2}-\d{2}$/.test(String(value));
@@ -6077,7 +6147,7 @@ async function loadCustomerPanel(){
  if(paymentError){$("myPayments").innerHTML='<div class="customer-empty">ادائیگیوں کا ریکارڈ لوڈ نہیں ہوا: '+esc(paymentError.message||"دوبارہ کوشش کریں")+'</div>';}else{renderCustomerPaymentRows(payments,false);}
  $("myDeliveries").innerHTML=deliveryError?'<div class="customer-empty">ڈلیوری کا ریکارڈ لوڈ نہیں ہوا۔</div>':deliveries.map(r=>'<div class="customer-record"><div class="customer-record-head"><b>'+esc(r.delivery_date)+'</b><span class="customer-record-number">'+Number(r.successful_bottles||0).toLocaleString("en-PK")+' Bottles</span></div><div class="customer-info-grid"><div class="customer-info-item"><small>دی گئی بھری بوتلیں</small><b>'+Number(r.bottles_delivered||0)+'</b></div><div class="customer-info-item"><small>گاہک کی اپنی بوتلیں</small><b>'+Number(r.customer_owned_bottles||0)+'</b></div><div class="customer-info-item"><small>کمپنی کی بوتلیں</small><b>'+Number(r.company_bottles_delivered??((Number(r.bottles_delivered)||0)-(Number(r.customer_owned_bottles)||0)))+'</b></div><div class="customer-info-item"><small>واپس موصول خالی بوتلیں</small><b>'+Number(r.empty_bottles_returned||0)+'</b></div><div class="customer-info-item"><small>بل میں شامل بوتلیں</small><b>'+Number(r.successful_bottles||0)+'</b></div></div><p>بوتلوں کی رقم: <b>'+money((Number(r.successful_bottles)||0)*100)+'</b></p></div>').join("")||'<div class="customer-empty">ابھی کوئی ڈلیوری درج نہیں۔</div>';
  await Promise.all([loadCustomerNotifications(),loadCustomerComplaints()]);
- $("complaintForm").innerHTML='<select id="complaintCategory"><option>پانی کے معیار کا مسئلہ</option><option>بوتل کا مسئلہ</option><option>ڈیلیوری میں تاخیر</option><option>بل میں غلطی</option><option>دیگر</option></select><textarea id="complaintDetails" rows="3" placeholder="اپنا مسئلہ تفصیل سے لکھیں"></textarea><button id="complaintSubmitButton" onclick="submitComplaint()">شکایت جمع کریں</button>';
+ $("complaintForm").innerHTML='<div class="mpw-complaint-intro"><b>آپ کا مسئلہ ہماری توجہ میں لائیں</b><p>درست قسم منتخب کریں اور مسئلہ مختصر مگر واضح لکھیں۔ آپ کی شکایت صرف آپ کے اکاؤنٹ اور انتظامیہ کو نظر آئے گی۔</p></div><label for="complaintCategory">مسئلے کی قسم</label><select id="complaintCategory" required><option value="پانی کے معیار کا مسئلہ">پانی کے معیار کا مسئلہ</option><option value="بوتل کا مسئلہ">بوتل یا ڈھکن کا مسئلہ</option><option value="ڈیلیوری میں تاخیر">ڈلیوری میں تاخیر یا کمی</option><option value="بل میں غلطی">بل یا ادائیگی میں فرق</option><option value="عملے کا رویہ">عملے کے رویے سے متعلق</option><option value="دیگر">دیگر مسئلہ</option></select><label for="complaintDetails">مسئلے کی تفصیل</label><textarea id="complaintDetails" rows="4" maxlength="1200" required aria-describedby="complaintHelp" placeholder="کیا مسئلہ پیش آیا؟ کب پیش آیا؟ ضروری تفصیل یہاں لکھیں۔"></textarea><small id="complaintHelp" class="muted">ذاتی پاس ورڈ یا بینک معلومات نہ لکھیں۔ زیادہ سے زیادہ 1200 حروف۔</small><button id="complaintSubmitButton" type="button" onclick="submitComplaint()">شکایت جمع کریں</button><p id="complaintSubmitStatus" role="status" aria-live="polite"></p>';
 }
 </script>
 <script>
