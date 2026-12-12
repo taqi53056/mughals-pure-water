@@ -406,6 +406,113 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
 
   const dailyIntent = resolveDailyRecordIntent(text);
   if (dailyIntent) {
+    if (dailyIntent === "raw_material_stock") {
+      const fetchAllRows = async (
+        table: "raw_material_purchases" | "production" | "customer_19l_deliveries" | "unassigned_19l_deliveries",
+        columns: string,
+        orderColumn: string,
+      ) => {
+        const rows: Record<string, unknown>[] = [];
+        for (let offset = 0; offset < 10000; offset += 1000) {
+          const { data, error } = await userClient.from(table).select(columns)
+            .order(orderColumn, { ascending: true }).range(offset, offset + 999);
+          if (error) return { rows: null as Record<string, unknown>[] | null, error, truncated: false };
+          const page = (data || []) as Record<string, unknown>[];
+          rows.push(...page);
+          if (page.length < 1000) return { rows, error: null, truncated: false };
+        }
+        return { rows, error: null, truncated: true };
+      };
+      const [purchaseResult, productionResult, customerDeliveryResult, unassignedDeliveryResult] = await Promise.all([
+        fetchAllRows("raw_material_purchases", "purchase_date,record_type,material_type,quantity,total_amount", "purchase_date"),
+        fetchAllRows("production", "product_type,quantity,production_date", "production_date"),
+        fetchAllRows("customer_19l_deliveries", "delivery_date,damaged_caps", "delivery_date"),
+        fetchAllRows("unassigned_19l_deliveries", "delivery_date,damaged_caps", "delivery_date"),
+      ]);
+      if (purchaseResult.error || productionResult.error || customerDeliveryResult.error || unassignedDeliveryResult.error) {
+        console.error("Raw material stock lookup failed",
+          purchaseResult.error?.code || productionResult.error?.code ||
+          customerDeliveryResult.error?.code || unassignedDeliveryResult.error?.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      if (purchaseResult.truncated || productionResult.truncated ||
+          customerDeliveryResult.truncated || unassignedDeliveryResult.truncated) {
+        return jsonResponse(200, { status: "needs_clarification",
+          message: "خام مال کے مکمل حساب کے لیے متعلقہ ہسٹری 10,000 اندراجات سے زیادہ ہے؛ نامکمل ڈیٹا سے اسٹاک بتانا درست نہیں ہوگا۔" }, origin);
+      }
+      const asOf = karachiDateParts();
+      const asOfDate = `${asOf.year}-${pad2(asOf.month)}-${pad2(asOf.day)}`;
+      const purchases = (purchaseResult.rows || []).filter(row => String(row.purchase_date) <= asOfDate);
+      const productionRows = (productionResult.rows || []).filter(row => String(row.production_date) <= asOfDate);
+      const customerDeliveries = (customerDeliveryResult.rows || []).filter(row => String(row.delivery_date) <= asOfDate);
+      const unassignedDeliveries = (unassignedDeliveryResult.rows || []).filter(row => String(row.delivery_date) <= asOfDate);
+      const openingDate = (key: string) => purchases
+        .filter(row => row.record_type === "opening_stock" && row.material_type === key)
+        .map(row => String(row.purchase_date)).sort()[0] || null;
+      const relevantPurchases = (key: string) => purchases.filter(row =>
+        row.material_type === key && (!openingDate(key) || row.record_type === "opening_stock" || String(row.purchase_date) >= openingDate(key)));
+      const stickerYield: Record<string, number> = { sticker_500ml: 1900, sticker_1_5l_6l: 1100 };
+      const purchased = (key: string) => relevantPurchases(key).reduce((sum, row) =>
+        sum + Number(row.quantity || 0) * (stickerYield[key] || 1), 0);
+      const made = (product: string, material = product) => productionRows
+        .filter(row => row.product_type === product && (!openingDate(material) || String(row.production_date) >= openingDate(material)))
+        .reduce((sum, row) => sum + Number(row.quantity || 0), 0);
+      const capBase = openingDate("cap_19l");
+      const capsUsed = [...customerDeliveries, ...unassignedDeliveries]
+        .filter(row => !capBase || String(row.delivery_date) >= capBase)
+        .reduce((sum, row) => sum + Number(row.damaged_caps || 0), 0);
+      const used: Record<string, number> = {
+        bottle_500ml: made("500ml") * 24,
+        bottle_1_5l: made("1.5L") * 12,
+        bottle_6l: made("6L"),
+        carton_500ml: made("500ml"),
+        carton_1_5l: made("1.5L"),
+        tape_bundle: (made("500ml", "tape_bundle") + made("1.5L", "tape_bundle")) / 70,
+        sticker: 0,
+        sticker_500ml: made("500ml", "sticker_500ml") * 24,
+        sticker_1_5l_6l: made("1.5L", "sticker_1_5l_6l") * 12 + made("6L", "sticker_1_5l_6l"),
+        cap_500ml: made("500ml", "cap_500ml") * 24,
+        cap_1_5l: made("1.5L", "cap_1_5l") * 12,
+        cap_6l: made("6L", "cap_6l"),
+        cap_19l: capsUsed,
+      };
+      const labels: Record<string, string> = {
+        bottle_500ml: "500ml خالی بوتل", cap_500ml: "500ml ڈھکن",
+        bottle_1_5l: "1.5L خالی بوتل", cap_1_5l: "1.5L ڈھکن",
+        bottle_6l: "6L خالی بوتل", cap_6l: "6L ڈھکن",
+        carton_500ml: "500ml کارٹن", carton_1_5l: "1.5L کارٹن",
+        tape_bundle: "سرخ ٹیپ کا بنڈل", sticker: "پرانا عمومی اسٹیکر",
+        sticker_500ml: "500ml اسٹیکر", sticker_1_5l_6l: "1.5L / 6L مشترکہ اسٹیکر",
+        cap_19l: "19L ڈھکن",
+      };
+      const units: Record<string, string> = {
+        bottle_500ml: "بوتل", bottle_1_5l: "بوتل", bottle_6l: "بوتل",
+        cap_500ml: "عدد", cap_1_5l: "عدد", cap_6l: "عدد", cap_19l: "عدد",
+        carton_500ml: "کارٹن", carton_1_5l: "کارٹن", tape_bundle: "بنڈل",
+        sticker: "اسٹیکر", sticker_500ml: "اسٹیکر", sticker_1_5l_6l: "اسٹیکر",
+      };
+      const keys = ["bottle_500ml","cap_500ml","bottle_1_5l","cap_1_5l","bottle_6l","cap_6l",
+        "carton_500ml","carton_1_5l","tape_bundle","sticker_500ml","sticker_1_5l_6l","cap_19l"];
+      const rows = keys.map(key => {
+        const source = relevantPurchases(key);
+        const quantity = purchased(key);
+        const cost = source.reduce((sum, row) => sum + Number(row.total_amount || 0), 0);
+        const average = quantity > 0 ? cost / quantity : null;
+        const usedQuantity = used[key] || 0;
+        const remaining = quantity - usedQuantity;
+        const estimatedValue = average === null ? null : Math.max(0, remaining) * average;
+        return { key, material: labels[key], purchased: quantity, used: usedQuantity,
+          remaining, unit: units[key], average_unit_cost: average, estimated_value: estimatedValue };
+      });
+      const totalValue = rows.reduce((sum, row) => sum + Number(row.estimated_value || 0), 0);
+      const missingCost = rows.filter(row => row.remaining > 0 && row.average_unit_cost === null).map(row => row.material);
+      const negative = rows.filter(row => row.remaining < 0).map(row => row.material);
+      return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "خام مال کا موجودہ اسٹاک", date: asOfDate, rows, record_count: rows.length,
+        summary: { total_label: "باقی خام مال کی درج شدہ تخمینی مالیت", total: totalValue,
+          missing_costs: missingCost, negative_stock: negative } }, origin);
+    }
+
     if (dailyIntent === "tank_balance") {
       const [shopResult, fillingResult] = await Promise.all([
         userClient.from("shop_water_tank_current_balance")
