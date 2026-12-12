@@ -1,6 +1,6 @@
 
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ur" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -685,7 +685,7 @@ input:focus,select:focus,textarea:focus{border-color:#b18a3d!important;box-shado
  #installAppButton{display:none!important}
  .executive-heading{align-items:flex-end}
  .executive-heading h2{font-size:30px!important}
- .executive-heading>div:first-child:before{content:"MANAGEMENT OVERVIEW";display:block;color:#9a804a;font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.18em;margin-bottom:5px}
+ .executive-heading>div:first-child:before{content:"انتظامی جائزہ";display:block;color:#9a804a;font:800 10px/1.5 system-ui,sans-serif;letter-spacing:.18em;margin-bottom:5px}
  .exec-status-row{padding:11px 14px;border-radius:12px;background:#f4f7f2;border:1px solid #e4ebe2}
  .exec-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .exec-visual-grid{margin:22px 0}
@@ -1405,6 +1405,34 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding-top:0!important;padding-
 #adminPanel[data-view="ai"] #copilotAskButton{background:#183f30!important;color:#fff!important;border:0!important}
 @media(min-width:700px){#adminPanel[data-view="ai"] .copilot-chat{max-width:1000px;margin:0 auto}#adminPanel[data-view="ai"] .mpw-copilot-topbar{padding-inline:22px}}
 </style>
+
+<style id="mpw-complete-urdu-rtl">
+/* مکمل اردو، دائیں سے بائیں ترتیب، اور ہر اسکرین پر متن کی محفوظ جگہ */
+html{direction:rtl;scroll-behavior:smooth}
+body{direction:rtl;text-align:right;font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.8}
+#app,#adminPanel,#customerPanel,#login,.wrap,.card,#moduleBody{direction:rtl;min-width:0}
+h1,h2,h3,h4,p,label,small,summary,th,td,.tile,.stat,.muted{overflow-wrap:anywhere;word-break:normal}
+button{white-space:normal;overflow-wrap:anywhere;line-height:1.55;min-width:0}
+input,select,textarea{direction:rtl;text-align:right;min-width:0;max-width:100%;line-height:1.6}
+input[type="email"],input[type="password"],input[type="tel"],input[type="url"],input[inputmode="numeric"],input[inputmode="decimal"],.ltr,.numeric{direction:ltr;text-align:left;unicode-bidi:plaintext}
+#moduleBody,#moduleTable,#dashboard,#homeTiles,.customer-details-card{max-width:100%;min-width:0}
+#moduleBody table,#moduleTable table,.table-wrap{max-width:100%;display:block;overflow-x:auto;overscroll-behavior-inline:contain}
+#moduleBody th,#moduleBody td,#moduleTable th,#moduleTable td{white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+#adminPanel #homeTiles .tile,#adminPanel #homeTiles .tile small{line-height:1.65;overflow-wrap:anywhere}
+#adminPanel button,#customerPanel button{max-width:100%}
+.copilot-chat,.copilot-chat *{font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+@media(max-width:699px){
+ .wrap{padding:10px}
+ .card{padding:13px}
+ #moduleBody button,#module button{min-width:0;max-width:100%;padding:9px 11px}
+ #adminPanel #homeTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #adminPanel #homeTiles .tile{padding:10px;min-height:76px;font-size:13px}
+}
+@media(min-width:700px){
+ #adminPanel,#customerPanel{max-width:100%;min-width:0}
+}
+</style>
+
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -1428,7 +1456,7 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding-top:0!important;padding-
 </form>
 <form id="signupForm" class="auth-form hidden" onsubmit="event.preventDefault();signupCustomer()">
 <h2>نیا کسٹمر اکاؤنٹ</h2>
-<p class="muted">اپنی درست معلومات درج کریں۔ Customer ID خودکار بنے گی۔</p>
+<p class="muted">اپنی درست معلومات درج کریں۔ کسٹمر شناختی نمبر خودکار بنے گی۔</p>
 <label for="signupName">پورا نام</label><input id="signupName" type="text" autocomplete="name" maxlength="120" placeholder="اپنا مکمل نام درج کریں" required>
 <label for="signupMobile">موبائل نمبر</label><input id="signupMobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="03XXXXXXXXX یا +923XXXXXXXXX" aria-describedby="signupMobileHelp" required><small id="signupMobileHelp" class="muted">پاکستانی موبائل نمبر درج کریں؛ مثال: 03XXXXXXXXX</small>
 <label for="signupAddress">مکمل پتہ</label><input id="signupAddress" type="text" autocomplete="street-address" maxlength="300" placeholder="گھر، گلی اور علاقے کا پتہ" required>
@@ -1585,7 +1613,7 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding-top:0!important;padding-
 <nav id="adminBottomNav" aria-label="ایپ نیویگیشن">
  <button type="button" data-admin-tab="home" aria-current="page" onclick="showAdminHome()"><span class="nav-icon">⌂</span><span>ہوم</span></button>
  <button type="button" data-admin-tab="modules" onclick="showAdminModules()"><span class="nav-icon">▦</span><span>ماڈیولز</span></button>
- <button type="button" data-admin-tab="ai" onclick="openModule('copilot')"><span class="nav-icon">✦</span><span>AI معاون</span></button>
+ <button type="button" data-admin-tab="ai" onclick="openModule('copilot')"><span class="nav-icon">✦</span><span>ذہین معاون</span></button>
  <button type="button" data-admin-tab="settings" onclick="showAdminSettings()"><span class="nav-icon">⚙</span><span>سیٹنگز</span></button>
  <button type="button" data-admin-tab="profile" onclick="showAdminProfile()"><span class="nav-icon">◉</span><span>پروفائل</span></button>
 </nav>
@@ -2343,20 +2371,20 @@ function startNewCopilotChat(){
  closeCopilotDrawer();$("copilotQuestion")?.focus();
 }
 async function businessCopilotModule(){
- setTitle("AI معاون");
+ setTitle("ذہین معاون");
  copilotConversation = [];
  $("moduleBody").innerHTML='<div class="card"><p class="muted">مجاز ایڈمن اکاؤنٹس کے لیے رسائی کی تصدیق جاری ہے۔</p><div id="copilotAccessStatus" class="warning">اجازت کی تصدیق ہو رہی ہے...</div></div>';
  try{
   const {data,error}=await db.rpc("is_assistant_admin");
   if(error||data!==true){
-   $("copilotAccessStatus").textContent="اس اکاؤنٹ کو AI معاون کی اجازت نہیں۔ رسائی روک دی گئی ہے۔";
+   $("copilotAccessStatus").textContent="اس اکاؤنٹ کو ذہین معاون کی اجازت نہیں۔ رسائی روک دی گئی ہے۔";
    return;
   }
   $("moduleBody").innerHTML=`
-   <section class="copilot-chat" aria-label="کاروباری AI معاون">
+   <section class="copilot-chat" aria-label="کاروباری ذہین معاون">
     <header class="mpw-copilot-topbar">
      <button type="button" class="mpw-copilot-menu-toggle" onclick="toggleCopilotDrawer()" aria-label="AI menu" aria-expanded="false">☰</button>
-     <span>AI معاون</span>
+     <span>ذہین معاون</span>
      <button type="button" class="mpw-copilot-new" onclick="startNewCopilotChat()" aria-label="New conversation" title="New conversation">＋</button>
     </header>
     <nav id="copilotDrawer" class="mpw-copilot-drawer" hidden aria-label="AI menu">
@@ -2380,7 +2408,7 @@ async function businessCopilotModule(){
     </div>
    </section>`;
  }catch(error){
-  $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے AI معاون بند رکھا گیا ہے۔</div>';
+  $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے ذہین معاون بند رکھا گیا ہے۔</div>';
  }
 }
 function appendCopilotMessage(role,content,isHtml=false){
@@ -2741,7 +2769,7 @@ async function customersModule(){
  </div>
  <div class="card"><h3>منظوری کے منتظر گاہک</h3><div id="pendingCustomers">فہرست لوڈ ہو رہی ہے...</div></div>
  <div class="card"><h3>آرکائیو شدہ گاہک — صرف غیر شناختی مالی خلاصہ</h3><div id="customerArchiveJobs">آرکائیو کام لوڈ ہو رہے ہیں...</div><div id="customerArchiveHistory">آرکائیو ہسٹری لوڈ ہو رہی ہے...</div></div>
- <input id="customerSearch" placeholder="نام، Customer ID یا موبائل تلاش کریں" oninput="renderCustomers()">
+ <input id="customerSearch" placeholder="نام، کسٹمر شناختی نمبر یا موبائل تلاش کریں" oninput="renderCustomers()">
  <button class="secondary" onclick="loadCustomers()">فہرست تازہ کریں</button>
  <div id="customerFullAccount" class="card hidden" aria-live="polite">
   <h3>گاہک کا مکمل اکاؤنٹ</h3>
@@ -2750,7 +2778,7 @@ async function customersModule(){
  </div>
  <div id="customerEditForm" class="card hidden">
   <h3>گاہک کی معلومات میں ترمیم</h3>
-  <label>Customer ID</label><input id="cCode" readonly>
+  <label>کسٹمر شناختی نمبر</label><input id="cCode" readonly>
   <label>نام</label><input id="cName" maxlength="120" placeholder="گاہک کا نام">
   <label for="cMobile">موبائل نمبر</label><input id="cMobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="03XXXXXXXXX یا +923XXXXXXXXX">
   <label>مکمل پتہ</label><input id="cAddress" maxlength="300" placeholder="پتہ">
@@ -2802,7 +2830,7 @@ async function renderPendingCustomers(){
  const box=$("pendingCustomers");if(!box)return;
  const pending=customerList.filter(c=>c.is_active!==true&&!c.approved_at);
  if(!pending.length){box.textContent="اس وقت کوئی نیا منتظر گاہک نہیں۔";return;}
- box.innerHTML="<div class=\"tablewrap\"><table><tr><th>نام</th><th>Customer ID</th><th>موبائل</th><th>منظوری</th></tr>"+
+ box.innerHTML="<div class=\"tablewrap\"><table><tr><th>نام</th><th>کسٹمر شناختی نمبر</th><th>موبائل</th><th>منظوری</th></tr>"+
  pending.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.customer_code||"ابھی نہیں")}</td><td>${esc(c.mobile||"")}</td><td><button onclick=\"approveCustomer(${Number(c.id)},this)\">منظور کریں</button></td></tr>`).join("")+"</table></div>";
 }
 const customerApprovalInFlight=new Set();
@@ -6262,7 +6290,7 @@ async function loadCustomerPanel(){
  $("customerStats").innerHTML=stat(monthSuccessful,"اس ماہ بل میں شامل بوتلیں",true)+stat(monthReturned,"اس ماہ واپس کی گئی خالی بوتلیں")+stat(companyBottlesWithCustomer,"کمپنی کی بوتلیں جو اس وقت آپ کے پاس ہیں",false,"یہ آپ کے ریکارڈ کے مطابق واپس نہ ہونے والی بوتلیں ہیں۔");
  $("myAccount").innerHTML='<div class="customer-info-grid">'+
  '<div class="customer-info-item"><small>پورا نام</small><b>'+esc(myCustomer.name)+'</b></div>'+
- '<div class="customer-info-item"><small>Customer ID</small><b>'+esc(myCustomer.customer_code||"—")+'</b></div>'+
+ '<div class="customer-info-item"><small>کسٹمر شناختی نمبر</small><b>'+esc(myCustomer.customer_code||"—")+'</b></div>'+
  '<div class="customer-info-item"><small>موبائل نمبر</small><b>'+esc(myCustomer.mobile||"درج نہیں")+'</b></div>'+
  '<div class="customer-info-item"><small>مکمل پتہ</small><b>'+esc(myCustomer.address||"درج نہیں")+'</b></div></div>';
  if(billError){
@@ -6411,7 +6439,7 @@ function showAdminProfile(){
 (function(){
  const dictionary = {
  "روزمرہ اندراجات":"Daily Tasks","اسٹاک":"Stock","مالیاتی ریکارڈ":"Finance","انتظامی کنٹرول":"Management","تمام":"All",
- "ہوم":"Home","ماڈیولز":"Modules","AI معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
+ "ہوم":"Home","ماڈیولز":"Modules","ذہین معاون":"AI Assistant","سیٹنگز":"Settings","پروفائل":"Profile","ایڈمن پروفائل":"Admin Profile",
  "فوری کام":"Quick Actions","ایپ نیویگیشن":"App Navigation","ایڈمن فنکشن تلاش کریں":"Search admin features","فنکشن تلاش کریں...":"Search features...",
  "ممکنہ فنکشنز":"Suggested features","انتظامی ماڈیولز کی اقسام":"Module Categories","لاگ آؤٹ":"Log Out","لاگ اِن":"Log In",
  "19L ڈلیوری":"19L Delivery","ڈلیوری":"Delivery","غیر منسلک سپلائی":"Unassigned Supply","عارضی سپلائی وصولیاں":"Temporary Supply Receipts","بغیر گاہک 19L سپلائی کی وصولی اور ہسٹری":"Receipts and history for supplies without a customer","بغیر گاہک 19L سپلائی":"19L Supply (No Customer)",
@@ -6430,7 +6458,7 @@ function showAdminProfile(){
  "شکایات":"Complaints","کسٹمر شکایات":"Customer Complaints","آڈٹ":"Audit Log","ترتیبات":"Settings","ترتیبات / کنٹرول سینٹر":"Settings & Control Center","ایپ کی ترتیبات":"App Settings","کاروباری قیمتیں، مقررہ اصول اور رسائی کی معلومات ایک جگہ۔ یہاں صرف وہی اختیارات دکھائے گئے ہیں جنہیں محفوظ طریقے سے تبدیل کیا جا سکتا ہے۔":"Business prices, fixed rules and access information in one place. Only safely configurable options are shown here.","مصنوعات اور قیمتیں":"Products & Prices","قیمت تبدیل کرنے کے بعد تصدیق ہوگی اور تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔":"Price changes require confirmation and are recorded in the audit log.","مقررہ کاروباری اصول":"Fixed Business Rules","یہ اصول اس صفحے سے تبدیل نہیں کیے جا سکتے، تاکہ غیر ارادی تبدیلی سے حساب متاثر نہ ہو۔":"These rules cannot be changed here, preventing unintended changes to business calculations.","ایڈمن اکاؤنٹس":"Admin Accounts","ورکرز اور رسائی":"Workers & Access","فعال":"Active","غیر فعال":"Inactive","پروڈکٹس":"Products","فعال ورکرز":"Active Workers","مقررہ رسائی":"Assigned access","نئی انٹری کے لیے":"For new entries","فعال پروڈکٹس":"Active products","ایڈمن رول یا اکاؤنٹ کی اجازت اس اسکرین سے تبدیل نہیں ہوتی۔":"Admin roles and account permissions cannot be changed from this screen.","فعال ورکرز: ":"Active workers: ","مالک کے طور پر نشان زد: ":"Marked as owner: ","حفاظتی اصول: کاروباری ریکارڈ، پرانی انٹریاں اور ایڈمن اجازتیں اس صفحے سے تبدیل نہیں ہوتیں۔ قیمت کی ہر تبدیلی کی تصدیق ضروری ہے۔":"Safety: Business records, historical entries and admin permissions cannot be changed here. Every price change requires confirmation.",
  "کاروباری قواعد، قیمتوں اور نظامی اختیارات کا محفوظ کنٹرول سینٹر۔ ہر قیمت کی تبدیلی آڈٹ لاگ میں محفوظ ہوگی۔":"Manage business rules, prices and system settings. Every price change is saved in the audit log.",
  "موجودہ بل":"Current Bill","میری معلومات":"My Details","بل کی تفصیل اور سابقہ بل":"Bill Details & History","ادائیگیوں کا ریکارڈ":"Payment History",
- "ڈلیوری کا مکمل ریکارڈ":"Delivery History","اطلاعات":"Notifications","شکایت / مسئلہ درج کریں":"Report a Problem","کسٹمر آئی ڈی":"Customer ID",
+ "ڈلیوری کا مکمل ریکارڈ":"Delivery History","اطلاعات":"Notifications","شکایت / مسئلہ درج کریں":"Report a Problem","کسٹمر آئی ڈی":"کسٹمر شناختی نمبر",
  "آپ کا ذاتی MUGHAL'S PURE WATER اکاؤنٹ":"Your MUGHAL'S PURE WATER account","موبائل پر اطلاعات فعال کریں":"Enable Notifications",
  "موبائل پر فوری اطلاع فعال کریں۔":"Turn on instant notifications on your phone.","السلام علیکم":"Hello","صاحب":"",
  "اس ماہ بل میں شامل بوتلیں":"Bottles included in this month's bill",
@@ -6545,7 +6573,7 @@ function showAdminProfile(){
  "مزید وضاحت درکار ہے۔":"More information is needed.","یہ جواب اس وقت دستیاب نہیں۔":"This answer is not available right now.",
  "درخواستوں کی حد پوری ہوگئی؛ ایک منٹ بعد دوبارہ کوشش کریں۔":"Request limit reached. Try again in one minute.",
  "جواب دستیاب نہیں۔ سروس ابھی فعال نہ ہونے یا نیٹ ورک مسئلے کی وجہ سے درخواست مکمل نہیں ہوئی۔":"No answer is available. The service may be unavailable or there may be a network issue.",
- "کاروباری AI معاون":"Business Assistant","تخمینی":"Estimated","درج شدہ ریکارڈ کے مطابق":"Based on recorded entries",
+ "کاروباری ذہین معاون":"Business Assistant","تخمینی":"Estimated","درج شدہ ریکارڈ کے مطابق":"Based on recorded entries",
  "پہلے سے موجود اسٹاک":"Existing Stock","پانی کس کام کے لیے خریدا ہے منتخب کریں، ٹینکر کی تعداد اور قیمت درج کریں۔":"Choose the tank purpose, then enter the number of tankers and their price.",
  "گاہک، تاریخ، دی گئی بھری بوتلیں اور واپس خالی بوتلیں درج کریں۔ باقی حساب خود ہوگا۔":"Enter the customer, date, filled bottles delivered and empty bottles returned. The remaining amounts are calculated automatically.",
  "گاہک اور مہینہ منتخب کریں۔ بل کا حساب ڈلیوری اور ادائیگیوں سے خود بنے گا۔":"Select a customer and month. The bill is calculated from deliveries and payments.",
@@ -6701,8 +6729,8 @@ function showAdminProfile(){
  "شکایت، جواب اور موبائل اطلاع محفوظ ہوگئی۔":"Complaint, reply and mobile notification saved.",
  "اطلاع پڑھی ہوئی محفوظ نہیں ہوئی: ":"Could not mark notification as read: ","پڑھ لیا":"Mark as Read",
  "آڈٹ ریکارڈ تلاش کریں":"Search Audit Records","صارف درج نہیں":"User not recorded","کس نے کیا: ":"Action by: ",
- "کاروباری AI معاون":"Business Assistant","ایڈمن اجازت":"Admin Access","مجاز ایڈمن اکاؤنٹس کے لیے رسائی کی تصدیق جاری ہے۔":"Verifying access for authorised admin accounts.",
- "اجازت کی تصدیق ہو رہی ہے...":"Verifying permissions...","اس اکاؤنٹ کو AI معاون کی اجازت نہیں۔ رسائی روک دی گئی ہے۔":"This account is not authorised to use the assistant. Access denied.",
+ "کاروباری ذہین معاون":"Business Assistant","ایڈمن اجازت":"Admin Access","مجاز ایڈمن اکاؤنٹس کے لیے رسائی کی تصدیق جاری ہے۔":"Verifying access for authorised admin accounts.",
+ "اجازت کی تصدیق ہو رہی ہے...":"Verifying permissions...","اس اکاؤنٹ کو ذہین معاون کی اجازت نہیں۔ رسائی روک دی گئی ہے۔":"This account is not authorised to use the assistant. Access denied.",
  "آپ کی رجسٹریشن موصول ہوگئی ہے۔ منتظم کی منظوری کے بعد آپ لاگ اِن کر سکیں گے۔":"Your registration has been received. You can sign in after admin approval.",
  "کسٹمر اکاؤنٹ ":"Customer account ","ہوگیا؛ سابقہ ریکارڈ محفوظ ہے۔":"updated. Previous records are retained.",
  "ریکارڈ اپڈیٹ ہوا":"Record Updated","نیا ریکارڈ بنایا":"New Record Created","ریکارڈ حذف کیا":"Record Deleted",
@@ -6799,7 +6827,7 @@ function showAdminProfile(){
  "بل میں غلطی":"Billing Error","شکایت جمع کریں":"Submit Complaint","اپنے اکاؤنٹ میں نئی اطلاع موجود ہے۔":"There is a new notification in your account.",
  "خالص پانی • منظم کاروبار • قابلِ اعتماد خدمت":"Pure Water • Organized Business • Trusted Service",
  "موبائل میں ایپ انسٹال کریں":"Install App on Mobile",
- "اپنی درست معلومات درج کریں۔ Customer ID خودکار بنے گی۔":"Enter your correct details. Your Customer ID will be generated automatically.",
+ "اپنی درست معلومات درج کریں۔ کسٹمر شناختی نمبر خودکار بنے گی۔":"Enter your correct details. Your کسٹمر شناختی نمبر will be generated automatically.",
  "اپنا مکمل نام درج کریں":"Enter your full name",
  "پاس ورڈ بھول گئے؟":"Forgot Password?",
  "آج منافع و نقصان کی سرگرمی درج نہیں ہوئی":"No profit and loss activity has been recorded today.",
