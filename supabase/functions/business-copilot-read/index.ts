@@ -522,7 +522,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         const recordCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
         const truncated = groups.some(group => group.rows.length >= 50);
         return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: "customer_history",
-          title: "رجسٹرڈ گاہک کا مکمل کھاتہ — " + customer.name, date: customer.code || "",
+          title: "رجسٹرڈ گاہک کا مکمل کھاتہ — " + customer.name + (customer.code ? " (" + customer.code + ")" : ""),
           groups, record_count: recordCount, truncated }, origin);
       }
 
@@ -550,8 +550,8 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       const recordCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
       const truncated = groups.some(group => group.rows.length >= 50);
       return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: "customer_history",
-        title: "غیر رجسٹرڈ ماہانہ گاہک کا مکمل کھاتہ — " + customer.name,
-        date: customer.active ? "فعال کھاتہ" : "غیر فعال کھاتہ", groups, record_count: recordCount, truncated }, origin);
+        title: "غیر رجسٹرڈ ماہانہ گاہک کا مکمل کھاتہ — " + customer.name + (customer.active ? " (فعال)" : " (غیر فعال)"),
+        groups, record_count: recordCount, truncated }, origin);
     }
 
     if (entityIntent === "customer_balance") {
