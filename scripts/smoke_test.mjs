@@ -1766,6 +1766,7 @@ try {
         const liveBusinessBridge = typeof isCopilotLiveBusinessQuery === "function" &&
           isCopilotLiveBusinessQuery("اس مہینے کا منافع") &&
           isCopilotLiveBusinessQuery("customer Ahmed account balance") &&
+          isCopilotLiveBusinessQuery("500ml botal ki khareedari") &&
           !isCopilotLiveBusinessQuery("how do I use the stock module");
         const voiceButton = document.querySelector("#copilotVoiceButton");
         const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
