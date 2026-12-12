@@ -294,7 +294,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
           .select("customer_id,customer_code,name,bottles_19l,bottle_amount,damaged_caps,cap_amount,previous_balance,payments,advance_used,current_due,advance_balance")
           .ilike("name", pattern).limit(6),
         userClient.from("unregistered_monthly_customers")
-          .select("id,name,is_active").eq("is_active", true).ilike("name", pattern).limit(6),
+          .select("id,name,is_active").ilike("name", pattern).limit(6),
       ]);
       if (registeredResult.error || unregisteredResult.error) {
         console.error("Customer balance lookup failed", registeredResult.error?.code || unregisteredResult.error?.code || "unknown");
