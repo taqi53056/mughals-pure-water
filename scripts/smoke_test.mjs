@@ -978,6 +978,9 @@ const voiceRoutingProbe = await urduProbe.evaluate(() => ({
   romanKamaiQuestion: isCopilotLiveBusinessQuery("meri kamai kitni hui"),
   romanWasooliQuestion: isCopilotLiveBusinessQuery("aaj kitni wasooli hui"),
   romanKharchaQuestion: isCopilotLiveBusinessQuery("is mahine ka kharcha kitna hai"),
+  romanTankQuestion: isCopilotLiveBusinessQuery("tanki mein kitna pani hai"),
+  romanWaterRateQuestion: isCopilotLiveBusinessQuery("pani ka rate kya hai"),
+  romanWorkflowQuestionStaysGeneral: !isCopilotLiveBusinessQuery("tanki ka balance kaise check karun"),
   urduAmountQuestion: isCopilotLiveBusinessQuery("کتنے پیسے باقی ہیں"),
   workflowQuestionStaysGeneral: !isCopilotLiveBusinessQuery("mujhe app ka tareeqa samjhao")
 }));
