@@ -2504,9 +2504,9 @@ async function businessCopilotModule(){
       <div class="copilot-composer">
        <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="اپنا سوال لکھیں" placeholder="پیغام لکھیں..." onkeydown="handleCopilotComposerKeydown(event)"></textarea>
        <select id="copilotVoiceLanguage" class="copilot-voice-language" aria-label="آواز کی زبان" title="آواز کی زبان"><option value="ur-PK">اردو</option><option value="en-US">English</option></select>
-       <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="Voice input" title="Voice input">🎙</button>
-       <button id="copilotLiveVoiceButton" class="copilot-icon-button" type="button" onclick="toggleCopilotLiveVoice()" aria-label="Live voice conversation" title="براہِ راست آواز میں گفتگو شروع کریں">◉</button>
-       <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="Send message" title="Send message">➤</button>
+       <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="Voice input" title="Voice input">${copilotIcon("mic")}</button>
+       <button id="copilotLiveVoiceButton" class="copilot-icon-button" type="button" onclick="toggleCopilotLiveVoice()" aria-label="Live voice conversation" title="براہِ راست آواز میں گفتگو شروع کریں">${copilotIcon("wave")}</button>
+       <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="Send message" title="Send message">${copilotIcon("send")}</button>
       </div>
       <span id="copilotVoiceStatus" class="copilot-voice-status" role="status" aria-live="polite">مائیک دبائیں اور اپنا سوال بولیں۔</span>
      </div>
@@ -2531,15 +2531,16 @@ function appendCopilotMessage(role,content,isHtml=false){
   if(isHtml)body.innerHTML=content;else body.textContent=content;item.append(body);
   if(role!=="user"){
    const actions=document.createElement("div");actions.className="copilot-message-actions";
-   const makeAction=(label,icon,title,handler)=>{const b=document.createElement("button");b.type="button";b.className="copilot-action";b.textContent=icon;b.setAttribute("aria-label",label);b.title=title||label;b.addEventListener("click",handler);actions.append(b);return b;};
+   const copilotIcon=(name)=>{const icons={copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>',check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>',"thumb-up":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-7a3 3 0 0 1 2 3l-1 4h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>',"thumb-down":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 7a3 3 0 0 0 2-3l-1-4h5a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/></svg>',volume:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>',share:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9 6.6 4.4"/></svg>',more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>',mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>',wave:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m4-15v18m4-14v10m4-8v6m3-4v2"/></svg>',send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 16-8-6 16-3-7-7-1Zm7 1 9-9"/></svg>'};return icons[name]||icons.more;};
+   const makeAction=(label,icon,title,handler)=>{const b=document.createElement("button");b.type="button";b.className="copilot-action";b.innerHTML=icon;b.setAttribute("aria-label",label);b.title=title||label;b.addEventListener("click",handler);actions.append(b);return b;};
    const responseText=()=>String(body.innerText||body.textContent||"").trim();
-   const copyButton=makeAction("جواب کاپی کریں","⧉","جواب کاپی کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.textContent="✓";}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.textContent="✓";}catch(e){}helper.remove();}setTimeout(()=>{copyButton.textContent="⧉";},1300);});
-   const likeButton=makeAction("اچھا جواب","👍︎","اچھا جواب",()=>{const active=likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");likeButton.textContent="👍︎";dislikeButton.textContent="👎︎";});
-   const dislikeButton=makeAction("ناپسندیدہ جواب","👎︎","ناپسندیدہ جواب",()=>{const active=dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");likeButton.textContent="👍";dislikeButton.textContent="👎";});
-   makeAction("جواب سنیں","◖))","جواب سنیں",()=>copilotSpeak(responseText()));
-   makeAction("جواب شیئر کریں","↗","جواب شیئر کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{if(navigator.share){await navigator.share({text:value});}else{await navigator.clipboard.writeText(value);}}catch(error){if(error?.name!=="AbortError"){try{await navigator.clipboard.writeText(value);}catch(e){}}}});
+   const copyButton=makeAction("جواب کاپی کریں","⧉","جواب کاپی کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.innerHTML=copilotIcon("check");}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.textContent="✓";}catch(e){}helper.remove();}setTimeout(()=>{copyButton.innerHTML=copilotIcon("copy");},1300);});
+   const likeButton=makeAction("اچھا جواب",copilotIcon("thumb-up"),"اچھا جواب",()=>{likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");});
+   const dislikeButton=makeAction("ناپسندیدہ جواب",copilotIcon("thumb-down"),"ناپسندیدہ جواب",()=>{dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");});
+   makeAction("جواب سنیں",copilotIcon("volume"),"جواب سنیں",()=>copilotSpeak(responseText()));
+   makeAction("جواب شیئر کریں",copilotIcon("share"),"جواب شیئر کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{if(navigator.share){await navigator.share({text:value});}else{await navigator.clipboard.writeText(value);}}catch(error){if(error?.name!=="AbortError"){try{await navigator.clipboard.writeText(value);}catch(e){}}}});
    const moreWrap=document.createElement("div");moreWrap.className="copilot-action-more";
-   const moreButton=document.createElement("button");moreButton.type="button";moreButton.className="copilot-action";moreButton.textContent="⋯";moreButton.title="مزید";moreButton.setAttribute("aria-label","مزید اختیارات");
+   const moreButton=document.createElement("button");moreButton.type="button";moreButton.className="copilot-action";moreButton.innerHTML=copilotIcon("more");moreButton.title="مزید";moreButton.setAttribute("aria-label","مزید اختیارات");
    const menu=document.createElement("div");menu.className="copilot-action-menu";menu.hidden=true;
    const clearButton=document.createElement("button");clearButton.type="button";clearButton.textContent="گفتگو صاف کریں";clearButton.addEventListener("click",()=>{clearCopilotConversation();closeCopilotDrawer();});
    menu.append(clearButton);moreButton.addEventListener("click",()=>{menu.hidden=!menu.hidden;});moreWrap.append(moreButton,menu);actions.append(moreWrap);item.append(actions);
@@ -2568,7 +2569,7 @@ function cancelCopilotVoiceInput(){
   try{recognition.abort();}catch(error){}
  }
  const button=$("copilotVoiceButton");
- if(button){button.textContent="🎙";button.classList.remove("is-listening");}
+ if(button){button.innerHTML=copilotIcon("mic");button.classList.remove("is-listening");}
 }
 function copilotSpeak(text){
  if(!("speechSynthesis" in window)||!text)return;
@@ -2619,7 +2620,7 @@ async function startCopilotVoiceInput(){
  recognition.continuous=false;
  recognition.interimResults=true;
  recognition.maxAlternatives=3;
- recognition.onstart=()=>{if(status)status.textContent="سن رہا ہوں… اب اپنا سوال بولیں۔";if(button){button.textContent="■";button.classList.add("is-listening");}};
+ recognition.onstart=()=>{if(status)status.textContent="سن رہا ہوں… اب اپنا سوال بولیں۔";if(button){button.innerHTML=copilotIcon("wave");button.classList.add("is-listening");}};
  recognition.onresult=(event)=>{
   let transcript="";
   for(let i=0;i<event.results.length;i++){
@@ -2789,7 +2790,7 @@ function cleanupCopilotLiveVoice(){
  }
  copilotLiveStarting=false;
  const button=$("copilotLiveVoiceButton");
- if(button){button.textContent="◉";button.classList.remove("is-listening");button.disabled=false;}
+ if(button){button.innerHTML=copilotIcon("wave");button.classList.remove("is-listening");button.disabled=false;}
 }
 function stopCopilotLiveVoice(){
  copilotLiveStartRequest++;
@@ -3035,7 +3036,7 @@ async function toggleCopilotLiveVoice(){
  copilotLiveSetupReceived=false;
  copilotLiveStarting=true;
  const button=$("copilotLiveVoiceButton");
- if(button){button.textContent="…";button.disabled=false;}
+ if(button){button.innerHTML=copilotIcon("wave");button.disabled=false;}
  setCopilotLiveStatus("Live گفتگو تیار ہو رہی ہے؛ مائیکروفون کی اجازت دیں۔");
  try{
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
@@ -8072,5 +8073,5 @@ const urduDictionary={};
 }
 </style>
 
-</body>
+<style id="mpw-ai-outline-icons">#adminPanel[data-view="ai"] .copilot-action svg,#adminPanel[data-view="ai"] .copilot-composer button svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#adminPanel[data-view="ai"] .copilot-action{color:#555b56!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button{background:#f5f5f3!important;color:#414741!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button svg{width:18px;height:18px}</style></body>
 </html>
