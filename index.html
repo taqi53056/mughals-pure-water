@@ -2879,6 +2879,9 @@ function summarizeCopilotLiveBusinessAnswer(data,renderedText){
  if(data.intent==="daily_records"){
   const title=String(data.title||"کاروباری ریکارڈ");
   const count=Number(data.record_count||0);
+  if(data.record_type==="supplier_history"){
+   return `${data.title||"سپلائر کی خریداری ہسٹری"}۔ ${count} خریداری کے اندراجات ملے۔ الگ سپلائر ادائیگی یا واجب الادا لیجر موجود نہیں، اس لیے واجب الادا بیلنس کی تصدیق نہیں کی جا سکتی۔`;
+  }
   if(data.record_type==="daily_cash_close"){
    if(!count)return `${data.date||"اس تاریخ"} کی روزانہ کیش کلوزنگ درج نہیں۔ اس لیے اصل نقد بیلنس نہیں بتایا جا سکتا؛ پہلے حقیقی افتتاحی بیلنس اور دن کے اختتام پر گنی گئی رقم کے ساتھ کلوزنگ درج کرنا ضروری ہے۔`;
    const row=data.rows?.[0]||{};
