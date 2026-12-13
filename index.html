@@ -2880,7 +2880,7 @@ function summarizeCopilotLiveBusinessAnswer(data,renderedText){
  }
  return String(renderedText||data.message||"جواب تیار ہے۔").slice(0,700);
 }
-async function answerCopilotLiveBusinessQuery(userText,assistantFallback,history,session){
+async function answerCopilotLiveBusinessQuery(userText,history,session){
  const request=++copilotLiveBusinessRequest;
  const addTurn=(answer,marker="")=>{
   copilotConversation.push({role:"user",text:userText},{role:"model",text:marker+answer});
@@ -2962,7 +2962,7 @@ function handleCopilotLiveMessage(message,session){
   const previousHistory=copilotConversation.slice(-8);
   if(userText)appendCopilotMessage("user",userText);
   if(businessQuery){
-   void answerCopilotLiveBusinessQuery(userText,assistantText,previousHistory,session);
+   void answerCopilotLiveBusinessQuery(userText,previousHistory,session);
   }else{
    if(userText)copilotConversation.push({role:"user",text:userText});
    if(assistantText){
