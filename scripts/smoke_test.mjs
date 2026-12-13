@@ -1001,6 +1001,36 @@ const tankSummaryProbe = await urduProbe.evaluate(() => {
     normalized.includes("2468") && normalized.includes("-1168");
 });
 if (!tankSummaryProbe) failures.push("Live Voice tank summary must speak measured, current estimated, ledger, and variance values.");
+const monthlySummaryProbe = await urduProbe.evaluate(() => {
+  const summary = summarizeCopilotLiveBusinessAnswer({
+    intent: "monthly_business_review",
+    period: { start: "2026-12-01", end: "2026-12-13" },
+    data: {
+      profit_and_loss: {
+        net_profit: 11354.42,
+        net_profit_is_estimated: true,
+        counter_water_usage_is_estimated: true,
+        missing_costs: [],
+        notes: "دکان والی ٹنکی کی فزیکل پیمائش اور لیجر سے فرق درج ہے۔"
+      },
+      recorded_collections: 68520,
+      recorded_cash_outflows: 40242,
+      recorded_net_cash_movement: 28278,
+      receivables: 7460,
+      payables: 0,
+      owner_withdrawals: 2580,
+      cash_balance_available: false,
+      month_closed: false
+    }
+  }, "");
+  return summary.includes("تخمینی منافع") && summary.includes("حتمی نہیں") &&
+    summary.includes("یہ منافع یا نقد بیلنس نہیں") && summary.includes("مالکان کی نکاسی") &&
+    summary.includes("منافع سے الگ") && summary.includes("اصل اختتامی نقد بیلنس دستیاب نہیں") &&
+    summary.includes("فزیکل پیمائش") && summary.includes("وجہ کی تصدیق نہیں ہوئی") &&
+    summary.includes("مہینہ ابھی بند نہیں ہوا");
+});
+if (!monthlySummaryProbe) failures.push("Live Voice monthly summary must state estimated profit, water measurement caveats, separate owner withdrawals, and missing cash closing.");
+
 
 if (Object.values(voiceRoutingProbe).some(value => value !== true)) {
   failures.push("Live Voice greeting or Roman Urdu business-question routing failed: " + JSON.stringify(voiceRoutingProbe));
