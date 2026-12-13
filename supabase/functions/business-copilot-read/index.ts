@@ -927,6 +927,30 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         summary: { total, by_recipient: byRecipient, truncated: rows.length === 500 } }, origin);
     }
 
+    // Read-only monthly close history; never invokes the month-close write RPC.
+    if (dailyIntent === "monthly_closing") {
+      const period = resolveRequestedMonth(text);
+      if (!period) {
+        return jsonResponse(200, {
+          status: "needs_clarification",
+          message: "کس مہینے کی بندش کی ہسٹری چاہیے؟ مثال: موجودہ مہینہ، پچھلا مہینہ، یا YYYY-MM۔",
+        }, origin);
+      }
+      const { data, error } = await userClient.from("business_month_closings")
+        .select("month_start,month_end,status,quality_flags,closed_at")
+        .gte("month_start", period.start).lte("month_start", period.end)
+        .order("month_start", { ascending: false }).limit(24);
+      if (error) {
+        console.error("Monthly closing history report failed", error.code || "unknown");
+        return unavailable();
+      }
+      const rows = data || [];
+      return jsonResponse(200, {
+        status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "ماہانہ بندش کی ہسٹری", period, rows, record_count: rows.length,
+      }, origin);
+    }
+
     const reportDate = resolveRequestedDate(text);
     if (!reportDate) {
       return jsonResponse(200, {
@@ -1011,30 +1035,6 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         title: "روزانہ 19L ڈلیوری", date: reportDate, groups,
         record_count: groups.reduce((sum, group) => sum + group.rows.length, 0) }, origin);
     }
-    // Read-only monthly close history; never invokes the month-close write RPC.
-    if (dailyIntent === "monthly_closing") {
-      const period = resolveRequestedMonth(text);
-      if (!period) {
-        return jsonResponse(200, {
-          status: "needs_clarification",
-          message: "کس مہینے کی بندش کی ہسٹری چاہیے؟ مثال: موجودہ مہینہ، پچھلا مہینہ، یا YYYY-MM۔",
-        }, origin);
-      }
-      const { data, error } = await userClient.from("business_month_closings")
-        .select("month_start,month_end,status,quality_flags,closed_at")
-        .gte("month_start", period.start).lte("month_start", period.end)
-        .order("month_start", { ascending: false }).limit(24);
-      if (error) {
-        console.error("Monthly closing history report failed", error.code || "unknown");
-        return unavailable();
-      }
-      const rows = data || [];
-      return jsonResponse(200, {
-        status: "answer", intent: "daily_records", record_type: dailyIntent,
-        title: "ماہانہ بندش کی ہسٹری", period, rows, record_count: rows.length,
-      }, origin);
-    }
-
     if (dailyIntent === "daily_cash_close") {
       const { data, error } = await userClient.from("daily_cash_closings")
         .select("close_date,period_start,opening_balances,inflows,outflows,expected_closing,counted_closing,variance,unallocated_inflows,unallocated_outflows,unallocated_transaction_count,notes,status,review_note")
