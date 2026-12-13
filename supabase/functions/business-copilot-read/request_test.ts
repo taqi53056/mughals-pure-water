@@ -44,6 +44,17 @@ function mockSupabase(options: {
     if (url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")) {
       return jsonResponse(options.rateLimit || "allowed");
     }
+    if (url.includes("/rest/v1/daily_cash_closings?")) {
+      return jsonResponse([{ close_date: "2026-12-12", period_start: "2026-12-01", status: "approved",
+        opening_balances: { cash: 100, bank: 0, jazzcash: 0, easypaisa: 0, other: 0 },
+        inflows: { cash: 50, bank: 0, jazzcash: 0, easypaisa: 0, other: 0 },
+        outflows: { cash: 20, bank: 0, jazzcash: 0, easypaisa: 0, other: 0 },
+        expected_closing: { cash: 130, bank: 0, jazzcash: 0, easypaisa: 0, other: 0 },
+        counted_closing: { cash: 130, bank: 0, jazzcash: 0, easypaisa: 0, other: 0 },
+        variance: { cash: 0, bank: 0, jazzcash: 0, easypaisa: 0, other: 0 },
+        unallocated_inflows: 0, unallocated_outflows: 0, unallocated_transaction_count: 0,
+        notes: null, review_note: null }]);
+    }
     if (url.includes("/rest/v1/business_month_closings?")) {
       return jsonResponse([{ month_start: "2026-11-01", month_end: "2026-11-30",
         status: "closed", quality_flags: [], closed_at: "2026-12-01T10:00:00Z" }]);
@@ -316,6 +327,20 @@ Deno.test("returns a requested monthly report through the protected dashboard wr
   assert(body.period.start === "2026-12-01" && body.period.end === "2026-12-31", "Requested month boundaries are incorrect");
   assert(mock.calls.some(url => url.endsWith("/rest/v1/rpc/assistant_get_management_dashboard")), "Protected dashboard wrapper must be called");
   assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/get_management_dashboard")), "Original dashboard RPC must not be called directly");
+});
+
+Deno.test("returns daily cash closing history through the authenticated read-only table query", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "daily cash closing history" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "answer", "Daily cash close history should succeed");
+  assert(body.record_type === "daily_cash_close_history" && body.record_count === 1, "Daily cash close history response is incomplete");
+  assert(body.rows[0].close_date === "2026-12-12", "Latest daily cash close should be returned");
+  assert(mock.calls.some(url => url.includes("/rest/v1/daily_cash_closings?")), "Daily cash close history table must be queried");
 });
 
 Deno.test("returns monthly closing history through the authenticated read-only table query", async () => {
