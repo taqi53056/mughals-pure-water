@@ -2827,7 +2827,9 @@ function startCopilotLiveMicrophone(session){
 function isCopilotLiveBusinessQuery(value){
  const text=String(value||"").toLowerCase();
  if(/\b(how to|how do i|how can i|explain how|what is the process)\b|کیسے|کس طرح|طریقہ|سمجھائیں/.test(text))return false;
- return /\b(sale|sales|sell|sold|counter|stock|inventory|customer|account|balance|due|outstanding|worker|salary|wage|month|monthly|report|profit|earn|earning|earnings|earned|make|made|revenue|expense|income|purchase|delivery|production|tanker|tank|water level|bottle|bottles|cap|carton|withdrawal|withdrawn|supplier|statement|history|collection|received|receipt|payment|paid|quantity|qty|amount|date|supplier|today|yesterday|store|shop|cash closing|closing cash|raw material)\b|19l|500ml|1\.5l|6l|سیل|فروخت|کاؤنٹر|اسٹاک|گاہک|کسٹمر|کھاتہ|بیلنس|بقایا|واجبات|ورکر|مزدوری|مہینہ|ماہانہ|رپورٹ|منافع|آمدنی|اخراجات|آمدن|خریداری|ڈلیوری|پروڈکشن|ٹینکر|ٹنکی|نکاسی|سپلائر|وصولی|جمع|رسید|ادائیگی|مقدار|رقم|روپے|تاریخ|آج|سپلائر|دکان|اسٹور|خام مال|تیار مال|پیداوار|نقدی|کیش|khareedari|khareed|botal|dhakkan|hisab|khata|baqaya|wasooli|mahina|munafa|kharch|mazdoori|nukasi/.test(text);
+ const amountQuestion=/\b(?:kitna|kitni|kitne)\b.{0,35}\b(?:paisa|paise|amount|cash|bacha|bache|bachay|balance|baqi)\b/.test(text)||
+  /(کتنا|کتنی|کتنے).{0,30}(پیسہ|پیسے|رقم|نقد|باقی|بچت|بچا|بیلنس)/u.test(text);
+ return amountQuestion||/\b(sale|sales|sell|sold|counter|stock|inventory|customer|account|balance|due|outstanding|worker|salary|wage|month|monthly|report|profit|earn|earning|earnings|earned|make|made|revenue|expense|income|purchase|delivery|production|tanker|tank|water level|bottle|bottles|cap|carton|withdrawal|withdrawn|supplier|statement|history|collection|received|receipt|payment|paid|quantity|qty|amount|date|supplier|today|yesterday|store|shop|cash closing|closing cash|raw material|paisa|paise|kamai|kamaya|bachat|bacha|bache|bachay|baqi|baqaya|kharcha|kharchay|kharch|hisab|hisaab|jama|udhar|qarz|qard|tankhwa|tankhwah|wasool|wusool|wusooli|wasooli|nikasi|nukasi|aamdani)\b|19l|500ml|1\.5l|6l|سیل|فروخت|کاؤنٹر|اسٹاک|گاہک|کسٹمر|کھاتہ|بیلنس|بقایا|واجبات|ورکر|مزدوری|مہینہ|ماہانہ|رپورٹ|منافع|آمدنی|اخراجات|آمدن|خریداری|ڈلیوری|پروڈکشن|ٹینکر|ٹنکی|نکاسی|سپلائر|وصولی|جمع|رسید|ادائیگی|مقدار|رقم|روپے|تاریخ|آج|سپلائر|دکان|اسٹور|خام مال|تیار مال|پیداوار|نقدی|کیش|پیسہ|پیسے|کمائی|بچت|باقی|تنخواہ|حساب|ادھار|قرض|وصول|khareedari|khareed|botal|dhakkan|hisab|khata|baqaya|wasooli|mahina|munafa|kharch|mazdoori|nukasi/.test(text);
 }
 function speakCopilotLiveBusinessText(value,session){
  const text=String(value||"").trim().slice(0,900);
@@ -2970,6 +2972,16 @@ function handleCopilotLiveMessage(message,session){
     appendCopilotMessage("assistant",assistantText);
    }else if(copilotLiveTurnHadAudio){
     appendCopilotMessage("assistant","جواب آواز میں دیا گیا۔");
+   }else if(isCopilotGreeting(userText)){
+    const reply="وعلیکم السلام ورحمۃ اللہ وبرکاتہ۔ میں آپ کی مدد کے لیے حاضر ہوں۔";
+    copilotConversation.push({role:"model",text:reply});
+    appendCopilotMessage("assistant",reply);
+    speakCopilotLiveBusinessText(reply,session);
+   }else if(userText){
+    const reply="آپ کی بات موصول ہوئی، لیکن اس بار جواب تیار نہیں ہو سکا۔ براہِ کرم دوبارہ کہیں۔";
+    copilotConversation.push({role:"model",text:reply});
+    appendCopilotMessage("assistant",reply);
+    speakCopilotLiveBusinessText(reply,session);
    }
    if(copilotConversation.length>8)copilotConversation=copilotConversation.slice(-8);
   }
@@ -3188,6 +3200,12 @@ async function confirmCopilotActionDraft(draftId,button){
  }
 }
 
+function isCopilotGreeting(value){
+ const text=String(value||"").normalize("NFKC").toLocaleLowerCase("ur-PK")
+  .replace(/[.!؟?،,؛;۔-]/g," ").replace(/\s+/g," ").trim();
+ return /^(?:السلام علیکم(?: ورحمۃ اللہ وبرکاتہ)?|سلام علیکم(?: ورحمۃ اللہ وبرکاتہ)?|ass?alam(?:u)?\s*(?:o\s*)?alaikum(?:\s+wa\s+rahmatullahi\s+wa\s+barakatuh)?|as-salamu\s+alaykum|salam|hello(?: there)?|hi(?: there)?|hey)$/.test(text);
+}
+
 async function askBusinessCopilot(suggestedQuestion=null){
  const answer=$("copilotAnswer");
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin"||!answer)return;
@@ -3204,7 +3222,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
  appendCopilotMessage("user",question);
  if(input)input.value="";
  const pending=appendCopilotMessage("assistant","…");
- const greeting=/^(السلام علیکم|سلام علیکم|assalam ?o ?alaikum|assalamu ?alaikum|salam|hello|hi|hey)[۔!,.\s]*$/i.test(question);
+ const greeting=isCopilotGreeting(question);
  if(greeting){
   const reply="وعلیکم السلام ورحمۃ اللہ وبرکاتہ۔ میں آپ کی مدد کے لیے حاضر ہوں۔ کاروباری رپورٹ یا ایپ کے کسی مسئلے کے بارے میں پوچھیں۔";
   copilotConversation.push({role:"user",text:question},{role:"model",text:reply});
