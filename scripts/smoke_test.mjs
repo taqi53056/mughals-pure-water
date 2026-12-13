@@ -984,6 +984,24 @@ const voiceRoutingProbe = await urduProbe.evaluate(() => ({
   urduAmountQuestion: isCopilotLiveBusinessQuery("کتنے پیسے باقی ہیں"),
   workflowQuestionStaysGeneral: !isCopilotLiveBusinessQuery("mujhe app ka tareeqa samjhao")
 }));
+const tankSummaryProbe = await urduProbe.evaluate(() => {
+  const summary = summarizeCopilotLiveBusinessAnswer({
+    intent: "daily_records",
+    record_type: "tank_balance",
+    record_count: 2,
+    groups: [
+      { label: "دکان والی ٹنکی", rows: [{ measured_at: "2026-12-10T14:01:20Z", measured_litres: 1940.8, ledger_litres: 1989.8, variance_litres: -49, current_balance_litres: 1359.2 }] },
+      { label: "پروڈکشن والی ٹنکی", rows: [{ measured_at: "2026-12-04T12:51:31Z", measured_litres: 1300, ledger_litres: 2468, variance_litres: -1168, current_balance_litres: 784 }] }
+    ]
+  }, "");
+  const normalized = summary.replace(/,/g, "");
+  return normalized.includes("1940.8") && normalized.includes("1359.2") &&
+    normalized.includes("1989.8") && normalized.includes("-49") &&
+    normalized.includes("1300") && normalized.includes("784") &&
+    normalized.includes("2468") && normalized.includes("-1168");
+});
+if (!tankSummaryProbe) failures.push("Live Voice tank summary must speak measured, current estimated, ledger, and variance values.");
+
 if (Object.values(voiceRoutingProbe).some(value => value !== true)) {
   failures.push("Live Voice greeting or Roman Urdu business-question routing failed: " + JSON.stringify(voiceRoutingProbe));
 }
