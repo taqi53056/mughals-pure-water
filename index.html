@@ -1337,6 +1337,12 @@ body.customer-portal #adminBottomNav{display:none!important}
 #adminPanel[data-view="ai"] .copilot-messages{width:100%;max-width:850px;max-height:none;flex:1;margin:0 auto;overflow-y:auto}
 #adminPanel[data-view="ai"] .copilot-composer-wrap{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));width:100%;max-width:900px;margin:0 auto;padding:8px 10px;background:transparent}
 #adminPanel[data-view="ai"] .copilot-composer{max-width:900px;min-height:56px;border-radius:28px;box-shadow:0 4px 18px #173d2b12}
+#adminPanel[data-view="ai"] #copilotLiveVoiceButton{order:1}
+#adminPanel[data-view="ai"] #copilotVoiceLanguage{order:2}
+#adminPanel[data-view="ai"] #copilotVoiceButton{order:3}
+#adminPanel[data-view="ai"] #copilotAskButton{order:4}
+#adminPanel[data-view="ai"] #copilotQuestion{order:0}
+#adminPanel[data-view="ai"] .copilot-composer{direction:rtl}
 #adminPanel[data-view="ai"] .copilot-composer textarea{min-height:40px;max-height:110px;resize:none}
 #adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px}
 #adminPanel[data-view="ai"] .copilot-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
@@ -2528,8 +2534,8 @@ function appendCopilotMessage(role,content,isHtml=false){
    const makeAction=(label,icon,title,handler)=>{const b=document.createElement("button");b.type="button";b.className="copilot-action";b.textContent=icon;b.setAttribute("aria-label",label);b.title=title||label;b.addEventListener("click",handler);actions.append(b);return b;};
    const responseText=()=>String(body.innerText||body.textContent||"").trim();
    const copyButton=makeAction("جواب کاپی کریں","⧉","جواب کاپی کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.textContent="✓";}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.textContent="✓";}catch(e){}helper.remove();}setTimeout(()=>{copyButton.textContent="⧉";},1300);});
-   const likeButton=makeAction("اچھا جواب","👍","اچھا جواب",()=>{const active=likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");likeButton.textContent="👍";dislikeButton.textContent="👎";});
-   const dislikeButton=makeAction("ناپسندیدہ جواب","👎","ناپسندیدہ جواب",()=>{const active=dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");likeButton.textContent="👍";dislikeButton.textContent="👎";});
+   const likeButton=makeAction("اچھا جواب","👍︎","اچھا جواب",()=>{const active=likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");likeButton.textContent="👍︎";dislikeButton.textContent="👎︎";});
+   const dislikeButton=makeAction("ناپسندیدہ جواب","👎︎","ناپسندیدہ جواب",()=>{const active=dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");likeButton.textContent="👍";dislikeButton.textContent="👎";});
    makeAction("جواب سنیں","◖))","جواب سنیں",()=>copilotSpeak(responseText()));
    makeAction("جواب شیئر کریں","↗","جواب شیئر کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{if(navigator.share){await navigator.share({text:value});}else{await navigator.clipboard.writeText(value);}}catch(error){if(error?.name!=="AbortError"){try{await navigator.clipboard.writeText(value);}catch(e){}}}});
    const moreWrap=document.createElement("div");moreWrap.className="copilot-action-more";
