@@ -15,6 +15,18 @@ const mime = {
 };
 
 const appSource = await readFile(resolve(ROOT, "index.html"), "utf8");
+const liveConnectStart = appSource.indexOf("const session=await ai.live.connect(");
+const liveConnectEnd = appSource.indexOf("callbacks:", liveConnectStart);
+const liveConnectConfig = liveConnectStart >= 0 && liveConnectEnd > liveConnectStart
+  ? appSource.slice(liveConnectStart, liveConnectEnd)
+  : "";
+if (!liveConnectConfig || liveConnectConfig.includes("systemInstruction") ||
+    !liveConnectConfig.includes('responseModalities:["AUDIO"]') ||
+    !liveConnectConfig.includes("inputAudioTranscription") ||
+    !liveConnectConfig.includes("outputAudioTranscription")) {
+  throw new Error("Gemini Live client configuration must use the server-locked system instruction and retain required audio/transcription settings");
+}
+
 if (!appSource.includes('<html lang="ur" dir="rtl">') ||
     !appSource.includes('mpw-complete-urdu-rtl') ||
     !appSource.includes('function translate(value)') ||
@@ -966,6 +978,9 @@ const voiceRoutingProbe = await urduProbe.evaluate(() => ({
   romanKamaiQuestion: isCopilotLiveBusinessQuery("meri kamai kitni hui"),
   romanWasooliQuestion: isCopilotLiveBusinessQuery("aaj kitni wasooli hui"),
   romanKharchaQuestion: isCopilotLiveBusinessQuery("is mahine ka kharcha kitna hai"),
+  romanTankQuestion: isCopilotLiveBusinessQuery("tanki mein kitna pani hai"),
+  romanWaterRateQuestion: isCopilotLiveBusinessQuery("pani ka rate kya hai"),
+  romanWorkflowQuestionStaysGeneral: !isCopilotLiveBusinessQuery("tanki ka balance kaise check karun"),
   urduAmountQuestion: isCopilotLiveBusinessQuery("کتنے پیسے باقی ہیں"),
   workflowQuestionStaysGeneral: !isCopilotLiveBusinessQuery("mujhe app ka tareeqa samjhao")
 }));
