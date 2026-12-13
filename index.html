@@ -2644,11 +2644,11 @@ async function startCopilotVoiceInput(){
  };
  recognition.onend=()=>{
   copilotRecognition=null;
-  if(button){button.textContent="🎙";button.classList.remove("is-listening");}
+  if(button){button.innerHTML=copilotIcon("mic");button.classList.remove("is-listening");}
   if(finalTranscript&&input){input.value=finalTranscript;if(status)status.textContent="آپ کی بات موصول ہوگئی، جواب تیار ہو رہا ہے…";askBusinessCopilot();}
   else if(status&&!status.textContent.includes("اجازت")&&!status.textContent.includes("دستیاب نہیں"))status.textContent="مائیک دبائیں اور دوبارہ بولیں۔";
  };
- try{recognition.start();}catch(error){copilotRecognition=null;if(button){button.textContent="🎙";button.classList.remove("is-listening");}if(status)status.textContent="مائیکروفون شروع نہیں ہوسکا؛ دوبارہ کوشش کریں۔";}
+ try{recognition.start();}catch(error){copilotRecognition=null;if(button){button.innerHTML=copilotIcon("mic");button.classList.remove("is-listening");}if(status)status.textContent="مائیکروفون شروع نہیں ہوسکا؛ دوبارہ کوشش کریں۔";}
 }
 function renderCopilotStock(payload){
  const rows=Array.isArray(payload.data)?payload.data:[];
@@ -2825,7 +2825,7 @@ function startCopilotLiveMicrophone(session){
   copilotLiveSilentGain.connect(context.destination);
   setCopilotLiveStatus("سن رہا ہوں… آپ بات جاری رکھیں۔ جواب آواز میں آئے گا؛ آپ درمیان میں بھی بول سکتے ہیں۔");
   const button=$("copilotLiveVoiceButton");
-  if(button){button.textContent="■";button.classList.add("is-listening");button.disabled=false;}
+  if(button){button.innerHTML=copilotIcon("wave");button.classList.add("is-listening");button.disabled=false;}
  }catch(error){
   console.error("Live microphone initialization failed.",error);
   setCopilotLiveStatus("مائیکروفون شروع نہیں ہو سکا۔ براؤزر کی اجازت چیک کریں۔");
@@ -3080,7 +3080,7 @@ async function toggleCopilotLiveVoice(){
    copilotLiveReady=true;
    startCopilotLiveMicrophone(session);
   }
-  if(button){button.textContent="◉";button.disabled=false;}
+  if(button){button.innerHTML=copilotIcon("wave");button.disabled=false;}
   if(!copilotLiveReady)setCopilotLiveStatus("کنکشن مکمل ہو رہا ہے…");
  }catch(error){
   if(request!==copilotLiveStartRequest)return;
