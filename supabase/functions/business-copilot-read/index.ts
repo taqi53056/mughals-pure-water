@@ -942,7 +942,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         .order("month_start", { ascending: false }).limit(24);
       if (error) {
         console.error("Monthly closing history report failed", error.code || "unknown");
-        return unavailable();
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
       }
       const rows = data || [];
       return jsonResponse(200, {
