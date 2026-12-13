@@ -80,6 +80,7 @@ export type DailyRecordIntent =
   | "deliveries"
   | "monthly_closing"
   | "daily_cash_close"
+  | "daily_cash_close_history"
   | "tank_balance"
   | "owner_withdrawals"
   | "product_returns"
@@ -118,6 +119,8 @@ export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null
       /(19 ?لیٹر ڈلیوری|19 ?ایل ڈلیوری|ڈلیوری کا ریکارڈ|ڈلیوری کی تفصیل|سپلائی کا ریکارڈ)/.test(text)) return "deliveries";
   if (/\b(monthly close|month closing|monthly closing|month close history|monthly closing history|closed months)\b/.test(text) ||
       /(ماہانہ بندش|ماہانہ کلوزنگ|مہینے کی بندش|مہینے کی کلوزنگ|بند شدہ مہینے|ماہانہ بندش کی ہسٹری|ماہانہ کلوزنگ کی ہسٹری)/.test(text)) return "monthly_closing";
+  if (/\b(daily cash close|cash closing|cash close)\b.{0,30}\b(history|records|log|list)\b|\b(history|records|log|list)\b.{0,30}\b(daily cash close|cash closing|cash close)\b/.test(text) ||
+      /(روزانہ کیش کلوزنگ کی ہسٹری|کیش کلوزنگ کی ہسٹری|روزانہ کیش بندش کی ہسٹری|کیش بندش کا ریکارڈ|کیش کلوزنگ کے ریکارڈ)/.test(text)) return "daily_cash_close_history";
   if (/\b(daily cash close|cash closing|cash close record|cash balance|cash left|kitna cash|cash kitna|kitne paise|paisa kitna|paise kitne|kitna paisa bacha|kitne paise bache|paisa baqi|paise baqi)\b/.test(text) ||
       /(کتنے پیسے باقی|پیسے کتنے|کتنا نقد|نقدی کتنی|کیش کتنا|کتنی رقم باقی|کتنا پیسہ بچا|روزانہ کیش کلوزنگ|روزانہ کیش بندش|کیش کلوزنگ کا ریکارڈ|روزانہ نقد بندش)/.test(text)) return "daily_cash_close";
   return null;
