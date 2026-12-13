@@ -2534,7 +2534,7 @@ function appendCopilotMessage(role,content,isHtml=false){
    const actions=document.createElement("div");actions.className="copilot-message-actions";
    const makeAction=(label,icon,title,handler)=>{const b=document.createElement("button");b.type="button";b.className="copilot-action";b.innerHTML=icon;b.setAttribute("aria-label",label);b.title=title||label;b.addEventListener("click",handler);actions.append(b);return b;};
    const responseText=()=>String(body.innerText||body.textContent||"").trim();
-   const copyButton=makeAction("جواب کاپی کریں",copilotIcon("copy"),"جواب کاپی کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.innerHTML=copilotIcon("check");}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.textContent="✓";}catch(e){}helper.remove();}setTimeout(()=>{copyButton.innerHTML=copilotIcon("copy");},1300);});
+   const copyButton=makeAction("جواب کاپی کریں",copilotIcon("copy"),"جواب کاپی کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.innerHTML=copilotIcon("check");}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.innerHTML=copilotIcon("check");}catch(e){}helper.remove();}setTimeout(()=>{copyButton.innerHTML=copilotIcon("copy");},1300);});
    const likeButton=makeAction("اچھا جواب",copilotIcon("thumb-up"),"اچھا جواب",()=>{likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");});
    const dislikeButton=makeAction("ناپسندیدہ جواب",copilotIcon("thumb-down"),"ناپسندیدہ جواب",()=>{dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");});
    makeAction("جواب سنیں",copilotIcon("volume"),"جواب سنیں",()=>copilotSpeak(responseText()));
@@ -8186,5 +8186,27 @@ const urduDictionary={};
  #adminPanel[data-view="ai"] .copilot-composer .copilot-voice-language{flex-basis:58px!important;width:58px!important;min-width:58px!important;height:44px!important;min-height:44px!important;font-size:12px!important}
  #adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{flex-basis:36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
 }
+</style><style id="mpw-chatgpt-reference-order-fix">
+#adminPanel[data-view="ai"] .mpw-copilot-topbar{direction:ltr!important;gap:9px!important}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar .mpw-copilot-new{order:0!important;margin:0!important}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar>span{order:1!important;direction:rtl!important;flex:1 1 auto!important;text-align:center!important}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar .mpw-copilot-menu-toggle{order:2!important}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar .mpw-copilot-back{order:3!important}
+#adminPanel[data-view="ai"] .copilot-message-actions{direction:rtl!important}
+#adminPanel[data-view="ai"] .copilot-message-actions .copilot-action{background:transparent!important;border:0!important;box-shadow:none!important;color:#626660!important}
+#adminPanel[data-view="ai"] .copilot-message-actions .copilot-action:hover,
+#adminPanel[data-view="ai"] .copilot-message-actions .copilot-action.is-selected{background:#eeeeeb!important;color:#292d28!important}
+#adminPanel[data-view="ai"] .copilot-message.from-assistant{margin-inline-start:auto!important;margin-inline-end:0!important}
+#adminPanel[data-view="ai"] .copilot-message.from-user{margin-inline-end:auto!important;margin-inline-start:0!important}
+#adminPanel[data-view="ai"] .copilot-message-body strong,
+#adminPanel[data-view="ai"] .copilot-message-body b{font-weight:600!important}
+#adminPanel[data-view="ai"] .copilot-composer{direction:rtl!important}
+#adminPanel[data-view="ai"] .copilot-composer textarea{direction:rtl!important;text-align:right!important}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{order:4!important}
+#adminPanel[data-view="ai"] .copilot-composer #copilotLiveVoiceButton{order:3!important}
+#adminPanel[data-view="ai"] .copilot-composer #copilotVoiceButton{order:2!important}
+#adminPanel[data-view="ai"] .copilot-composer #copilotVoiceLanguage{order:1!important}
+#adminPanel[data-view="ai"] .copilot-composer #copilotQuestion{order:0!important}
+#adminPanel[data-view="ai"] .copilot-voice-status{display:none!important}
 </style></body>
 </html>
