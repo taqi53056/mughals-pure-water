@@ -2870,11 +2870,13 @@ function summarizeCopilotLiveBusinessAnswer(data,renderedText){
    (data.summary?.missing_costs?.length?" کچھ آئٹمز کی لاگت درج نہیں۔":"");
   if(data.record_type==="owner_withdrawals")return `${title}۔ کل نکاسی ${money(data.summary?.total)}۔ کل اندراجات ${count}۔`;
   if(data.record_type==="tank_balance"){
+   const litres=value=>value===null||value===undefined?"درج نہیں":Number(value).toLocaleString("en-PK",{maximumFractionDigits:2})+" لیٹر";
    const values=(data.groups||[]).map(group=>{
     const row=group.rows?.[0]||{};
-    return `${group.label}: ${row.current_balance_litres===undefined?"پیمائش دستیاب نہیں":Number(row.current_balance_litres).toLocaleString("en-PK")+" لیٹر"}`;
+    const measuredDate=row.measured_at?String(row.measured_at).slice(0,10):"تاریخ درج نہیں";
+    return `${group.label}: آخری فزیکل پیمائش (${measuredDate}) ${litres(row.measured_litres)}؛ درج شدہ آمد و استعمال کے بعد موجودہ تخمینی بیلنس ${litres(row.current_balance_litres)}؛ پیمائش کے وقت لیجر بیلنس ${litres(row.ledger_litres)}، فرق ${litres(row.variance_litres)}۔`;
    });
-   return values.join("۔ ");
+   return values.join(" ");
   }
   if(data.record_type==="customer_history"||data.record_type==="supplier_history")
    return `${title}۔ حالیہ ریکارڈز کی تعداد ${count}۔ مکمل تفصیل چیٹ میں دکھا دی ہے۔`;
@@ -3091,6 +3093,7 @@ function renderCopilotDailyRecords(report){
   transaction_type:"لین دین کی قسم",unit_amount:"فی بوتل رقم",
   bottle_return_confirmed:"بوتل واپسی کی تصدیق",refund_quantity:"واپسی کی مقدار",
   refunded_quantity:"واپس شدہ مقدار",available_for_refund:"واپسی کے لیے دستیاب",
+  measured_at:"آخری فزیکل پیمائش",measured_litres:"فزیکل پیمائش",ledger_litres:"لیجر بیلنس",variance_litres:"فرق",inflow_litres:"پیمائش کے بعد پانی کی آمد",outflow_litres:"پیمائش کے بعد پانی کا استعمال",current_balance_litres:"موجودہ تخمینی بیلنس",measurement_method:"پیمائش کا طریقہ",note:"نوٹ",
   worker_id:"ورکر نمبر",is_active:"کھاتے کی حیثیت"
  };
  const showValue=(key,value)=>{

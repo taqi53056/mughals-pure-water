@@ -156,6 +156,11 @@ Deno.test("asks for a name when a balance lookup is generic", () => {
 Deno.test("recognizes tank balance and owner withdrawal history questions", () => {
   assert(resolveDailyRecordIntent(normalizeText("ٹنکی میں کتنا پانی ہے")) === "tank_balance", "Tank balance intent missing");
   assert(resolveDailyRecordIntent(normalizeText("water tank balance")) === "tank_balance", "English tank balance intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("tanki mein kitna pani hai")) === "tank_balance", "Roman Urdu tank water question missing");
+  assert(resolveDailyRecordIntent(normalizeText("tanki ka balance batao")) === "tank_balance", "Roman Urdu tank balance question missing");
+  assert(resolveDailyRecordIntent(normalizeText("Tank A mein kitna paani hai")) === "tank_balance", "Roman Urdu named tank question missing");
+  assert(resolveDailyRecordIntent(normalizeText("pani ki tanki ka balance")) === "tank_balance", "Roman Urdu water tank balance phrase missing");
+  assert(resolveDailyRecordIntent(normalizeText("tanki mein pani bharna hai")) !== "tank_balance", "Tank filling action must not be mistaken for a balance lookup");
   assert(resolveDailyRecordIntent(normalizeText("مالک کی نکاسی کی ہسٹری")) === "owner_withdrawals", "Owner withdrawal intent missing");
   assert(resolveDailyRecordIntent(normalizeText("who withdrew money")) === "owner_withdrawals", "English withdrawal intent missing");
 });
