@@ -1884,8 +1884,8 @@ try {
         const voiceButton = document.querySelector("#copilotVoiceButton");
         const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
         const welcomeState = Boolean(document.querySelector("#copilotWelcome") &&
-          document.querySelector("#copilotWelcome h2")?.textContent.includes("آج میں آپ کی کس طرح مدد کر سکتا ہوں") &&
-          document.querySelectorAll(".copilot-prompt-grid .copilot-prompt").length === 3);
+          !document.querySelector("#copilotWelcome h2") &&
+          document.querySelectorAll(".copilot-prompt-grid .copilot-prompt").length === 0);
         const cleanAiWorkspace = !document.querySelector(".copilot-chat-header") &&
           !document.querySelector("#copilotSettingsView") &&
           !document.querySelector("#copilotProfileView") &&
