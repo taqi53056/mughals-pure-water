@@ -927,6 +927,26 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         summary: { total, by_recipient: byRecipient, truncated: rows.length === 500 } }, origin);
     }
 
+    // Read-only daily cash closing history; defaults to the latest 30 records.
+    if (dailyIntent === "daily_cash_close_history") {
+      const period = resolveRequestedMonth(text);
+      let query = userClient.from("daily_cash_closings")
+        .select("close_date,period_start,opening_balances,inflows,outflows,expected_closing,counted_closing,variance,unallocated_inflows,unallocated_outflows,unallocated_transaction_count,notes,status,review_note")
+        .gte("close_date", period?.start || "2020-01-01")
+        .lte("close_date", period?.end || "2099-12-31")
+        .order("close_date", { ascending: false }).limit(30);
+      const { data, error } = await query;
+      if (error) {
+        console.error("Daily cash close history report failed", error.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      const rows = data || [];
+      return jsonResponse(200, {
+        status: "answer", intent: "daily_records", record_type: dailyIntent,
+        title: "روزانہ کیش کلوزنگ کی ہسٹری", period, rows, record_count: rows.length,
+      }, origin);
+    }
+
     // Read-only monthly close history; never invokes the month-close write RPC.
     if (dailyIntent === "monthly_closing") {
       const period = resolveRequestedMonth(text);
