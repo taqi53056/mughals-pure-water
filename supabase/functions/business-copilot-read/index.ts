@@ -1009,6 +1009,13 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     }, origin);
   }
 
+  if (mode === "business_only") {
+    return jsonResponse(200, {
+      status: "not_supported",
+      message: "اس سوال کے لیے ابھی کوئی مستند لائیو ریکارڈ یا کارروائی دستیاب نہیں۔ عام گفتگو جاری رکھیں یا متعلقہ ماڈیول کھولیں۔",
+    }, origin);
+  }
+
   const geminiApiKey = environment?.GEMINI_API_KEY ?? Deno.env.get("GEMINI_API_KEY") ?? "";
   if (!geminiApiKey) {
     return jsonResponse(200, clarify(
