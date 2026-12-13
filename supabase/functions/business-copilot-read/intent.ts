@@ -90,6 +90,7 @@ export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null
       /(خام مال کا اسٹاک|خام مال کا باقی اسٹاک|موجودہ خام مال|خام مال کتنے باقی)/.test(text)) return "raw_material_stock";
 
   if (/\b(tank balance|water tank balance|how much water in tank)\b/.test(text) ||
+      /\b(?:tank|tanki|tankay)\b.{0,40}\b(?:balance|level|kitna|kitni|kitne|remaining|left|bacha|baqi)\b|\b(?:water|pani|paani)\b.{0,40}\b(?:tank|tanki|tankay|kitna|kitni|kitne|balance|level|remaining|left|bacha|baqi)\b/i.test(text) ||
       /(ٹنکی کا بیلنس|ٹنکی میں کتنا پانی|دکان والی ٹنکی|پروڈکشن والی ٹنکی|پانی کی ٹنکی کا حساب)/.test(text)) return "tank_balance";
   if (/\b(stock adjustments?|inventory adjustments?|stock corrections?)\b/.test(text) ||
       /(اسٹاک کی ایڈجسٹمنٹ|اسٹاک میں کمی بیشی|اسٹاک کی درستگی|اسٹاک کا فرق|مال کی کمی بیشی|اسٹاک ایڈجسٹمنٹ)/.test(text)) return "stock_adjustments";
