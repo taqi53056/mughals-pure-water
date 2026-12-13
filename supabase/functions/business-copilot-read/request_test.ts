@@ -326,7 +326,6 @@ Deno.test("returns monthly closing history through the authenticated read-only t
     ENV,
   );
   const body = await response.json();
-  console.log("monthly closing test response", response.status, JSON.stringify(body), mock.calls);
   assert(response.status === 200 && body.status === "answer", "Monthly close history should succeed");
   assert(body.record_type === "monthly_closing" && body.record_count === 1, "Monthly close history response is incomplete");
   assert(body.rows[0].month_start === "2026-11-01", "Requested monthly close should be returned");
