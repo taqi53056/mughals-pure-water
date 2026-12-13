@@ -2476,9 +2476,9 @@ async function businessCopilotModule(){
    <section class="copilot-chat" aria-label="کاروباری ذہین معاون">
     <header class="mpw-copilot-topbar">
      <button type="button" class="mpw-copilot-back" onclick="showAdminHome()" aria-label="ایپ کے ہوم پر واپس جائیں" title="ایپ پر واپس جائیں">← ایپ</button>
-     <button type="button" class="mpw-copilot-menu-toggle" onclick="toggleCopilotDrawer()" aria-label="AI menu" aria-expanded="false">☰</button>
+     <button type="button" class="mpw-copilot-menu-toggle" onclick="toggleCopilotDrawer()" aria-label="AI menu" aria-expanded="false">${copilotIcon("menu")}</button>
      <span>ذہین معاون</span>
-     <button type="button" class="mpw-copilot-new" onclick="startNewCopilotChat()" aria-label="New conversation" title="New conversation">＋</button>
+     <button type="button" class="mpw-copilot-new" onclick="startNewCopilotChat()" aria-label="New conversation" title="New conversation">${copilotIcon("plus")}</button>
     </header>
     <nav id="copilotDrawer" class="mpw-copilot-drawer" hidden aria-label="AI menu">
      <button type="button" onclick="startNewCopilotChat()">نئی گفتگو</button>
@@ -2488,7 +2488,7 @@ async function businessCopilotModule(){
     </nav>
     <div id="copilotChatView" class="copilot-page">
      <div class="copilot-chat-content">
-      <section id="copilotWelcome" class="copilot-welcome" aria-label="معاون کا تعارف">
+      <section id="copilotWelcome" class="copilot-welcome" aria-label="معاون کا تعارف" hidden>
        <div class="copilot-welcome-symbol" aria-hidden="true">✦</div>
        <h2>آج میں آپ کی کس طرح مدد کر سکتا ہوں؟</h2>
        <p>ایپ کے طریقۂ کار، کاروباری اصولوں اور دستیاب رپورٹس کے بارے میں اردو، رومن اردو یا انگریزی میں پوچھیں۔</p>
@@ -2508,7 +2508,7 @@ async function businessCopilotModule(){
        <button id="copilotLiveVoiceButton" class="copilot-icon-button" type="button" onclick="toggleCopilotLiveVoice()" aria-label="Live voice conversation" title="براہِ راست آواز میں گفتگو شروع کریں">${copilotIcon("wave")}</button>
        <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="Send message" title="Send message">${copilotIcon("send")}</button>
       </div>
-      <span id="copilotVoiceStatus" class="copilot-voice-status" role="status" aria-live="polite">مائیک دبائیں اور اپنا سوال بولیں۔</span>
+      <span id="copilotVoiceStatus" class="copilot-voice-status" role="status" aria-live="polite"></span>
      </div>
     </div>
    </section>`;
@@ -2523,7 +2523,7 @@ async function businessCopilotModule(){
   $("moduleBody").innerHTML='<div class="warning">اجازت کی تصدیق نہیں ہوسکی۔ سیکیورٹی کے لیے ذہین معاون بند رکھا گیا ہے۔</div>';
  }
 }
-const copilotIcon=(name)=>{const icons={copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>',check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>',"thumb-up":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-7a3 3 0 0 1 2 3l-1 4h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>',"thumb-down":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 7a3 3 0 0 0 2-3l-1-4h5a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/></svg>',volume:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>',share:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9 6.6 4.4"/></svg>',more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>',mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>',wave:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m4-15v18m4-14v10m4-8v6m3-4v2"/></svg>',send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 16-8-6 16-3-7-7-1Zm7 1 9-9"/></svg>'};return icons[name]||icons.more;};
+const copilotIcon=(name)=>{const icons={menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>',check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>',"thumb-up":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-7a3 3 0 0 1 2 3l-1 4h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>',"thumb-down":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 7a3 3 0 0 0 2-3l-1-4h5a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/></svg>',volume:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/></svg>',share:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9 6.6 4.4"/></svg>',more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>',mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>',wave:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m4-15v18m4-14v10m4-8v6m3-4v2"/></svg>',send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 16-8-6 16-3-7-7-1Zm7 1 9-9"/></svg>'};return icons[name]||icons.more;};
 function appendCopilotMessage(role,content,isHtml=false){
   const log=$("copilotAnswer");if(!log)return null;
   $("copilotWelcome")?.classList.add("is-dismissed");
@@ -2534,7 +2534,7 @@ function appendCopilotMessage(role,content,isHtml=false){
    const actions=document.createElement("div");actions.className="copilot-message-actions";
    const makeAction=(label,icon,title,handler)=>{const b=document.createElement("button");b.type="button";b.className="copilot-action";b.innerHTML=icon;b.setAttribute("aria-label",label);b.title=title||label;b.addEventListener("click",handler);actions.append(b);return b;};
    const responseText=()=>String(body.innerText||body.textContent||"").trim();
-   const copyButton=makeAction("جواب کاپی کریں","⧉","جواب کاپی کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.innerHTML=copilotIcon("check");}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.textContent="✓";}catch(e){}helper.remove();}setTimeout(()=>{copyButton.innerHTML=copilotIcon("copy");},1300);});
+   const copyButton=makeAction("جواب کاپی کریں",copilotIcon("copy"),"جواب کاپی کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{await navigator.clipboard.writeText(value);copyButton.innerHTML=copilotIcon("check");}catch(error){const helper=document.createElement("textarea");helper.value=value;helper.style.position="fixed";helper.style.opacity="0";document.body.append(helper);helper.select();try{document.execCommand("copy");copyButton.textContent="✓";}catch(e){}helper.remove();}setTimeout(()=>{copyButton.innerHTML=copilotIcon("copy");},1300);});
    const likeButton=makeAction("اچھا جواب",copilotIcon("thumb-up"),"اچھا جواب",()=>{likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");});
    const dislikeButton=makeAction("ناپسندیدہ جواب",copilotIcon("thumb-down"),"ناپسندیدہ جواب",()=>{dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");});
    makeAction("جواب سنیں",copilotIcon("volume"),"جواب سنیں",()=>copilotSpeak(responseText()));
@@ -8073,5 +8073,118 @@ const urduDictionary={};
 }
 </style>
 
-<style id="mpw-ai-outline-icons">#adminPanel[data-view="ai"] .copilot-action svg,#adminPanel[data-view="ai"] .copilot-composer button svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#adminPanel[data-view="ai"] .copilot-action{color:#555b56!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button{background:#f5f5f3!important;color:#414741!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button svg{width:18px;height:18px}</style></body>
+<style id="mpw-ai-outline-icons">#adminPanel[data-view="ai"] .copilot-action svg,#adminPanel[data-view="ai"] .copilot-composer button svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#adminPanel[data-view="ai"] .copilot-action{color:#555b56!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button{background:#f5f5f3!important;color:#414741!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button svg{width:18px;height:18px}</style>
+<style id="mpw-chatgpt-reference-layout">
+/* Chat layout follows the supplied ChatGPT mobile reference: no decorative extras. */
+#adminPanel[data-view="ai"] #moduleBody{padding:0!important;margin:0!important;background:#f7f7f5!important;min-height:0!important}
+#adminPanel[data-view="ai"] .copilot-chat{
+ position:fixed!important;inset:0!important;z-index:30!important;width:100%!important;max-width:none!important;
+ height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;background:#f8f8f6!important;box-shadow:none!important
+}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar{
+ order:0!important;flex:0 0 62px!important;height:62px!important;min-height:62px!important;
+ display:flex!important;align-items:center!important;gap:10px!important;padding:6px 12px!important;
+ background:#171816!important;color:#fff!important;border-bottom:2px solid #b99a5b!important
+}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar>span{
+ flex:1!important;text-align:center!important;color:#fff!important;font-size:18px!important;font-weight:650!important
+}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar button{
+ display:grid!important;place-items:center!important;flex:0 0 48px!important;width:48px!important;min-width:48px!important;
+ height:48px!important;min-height:48px!important;margin:0!important;padding:0!important;
+ border:1px solid #b99a5b!important;border-radius:15px!important;background:#222320!important;color:#fff!important;
+ box-shadow:none!important;font-size:16px!important
+}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar .mpw-copilot-back{
+ flex:0 0 auto!important;width:auto!important;min-width:92px!important;padding:0 13px!important;
+ border-radius:16px!important;font-size:14px!important;white-space:nowrap!important
+}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar .mpw-copilot-new{margin-inline-start:0!important}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#adminPanel[data-view="ai"] .mpw-copilot-drawer{top:68px!important;background:#20211f!important;border-color:#b99a5b!important}
+#adminPanel[data-view="ai"] .mpw-copilot-drawer button{background:#292a27!important;color:#fff!important}
+#adminPanel[data-view="ai"] .copilot-page{order:1!important;flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+#adminPanel[data-view="ai"] .copilot-chat-content{
+ flex:1 1 auto!important;min-height:0!important;padding:12px 14px 4px!important;
+ overflow-y:auto!important;background:#f8f8f6!important
+}
+#adminPanel[data-view="ai"] #copilotWelcome{display:none!important}
+#adminPanel[data-view="ai"] .copilot-messages{
+ width:100%!important;max-width:780px!important;max-height:none!important;margin:0 auto!important;
+ padding:4px 0 14px!important;display:flex!important;flex-direction:column!important;gap:12px!important
+}
+#adminPanel[data-view="ai"] .copilot-message{
+ max-width:min(90%,720px)!important;margin:0!important;padding:12px 15px!important;
+ border:1px solid #e7e7e3!important;border-radius:22px!important;background:#fff!important;
+ color:#20211f!important;box-shadow:0 1px 3px #00000008!important;line-height:1.85!important
+}
+#adminPanel[data-view="ai"] .copilot-message.from-user{
+ align-self:flex-start!important;background:#eef3ef!important;border-color:#e4e9e4!important
+}
+#adminPanel[data-view="ai"] .copilot-message.from-assistant{align-self:flex-end!important}
+#adminPanel[data-view="ai"] .copilot-message-body{padding:0!important;font-size:16px!important;line-height:1.9!important;color:#222!important}
+#adminPanel[data-view="ai"] .copilot-message-actions{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;
+ min-height:0!important;margin:7px 0 0!important;padding:0!important;border:0!important;background:transparent!important
+}
+#adminPanel[data-view="ai"] .copilot-message-actions .copilot-action{
+ display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;
+ height:34px!important;min-height:34px!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:9px!important;background:transparent!important;color:#555852!important;
+ box-shadow:none!important;font-size:0!important
+}
+#adminPanel[data-view="ai"] .copilot-message-actions .copilot-action svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#adminPanel[data-view="ai"] .copilot-action-more .copilot-action-menu{background:#fff!important;border:1px solid #e5e5e0!important}
+#adminPanel[data-view="ai"] .copilot-action-more .copilot-action-menu button{background:#fff!important;color:#333!important}
+#adminPanel[data-view="ai"] .copilot-composer-wrap{
+ order:2!important;flex:0 0 auto!important;position:relative!important;bottom:auto!important;
+ width:100%!important;margin:0!important;padding:9px 12px calc(10px + env(safe-area-inset-bottom))!important;
+ background:#f8f8f6!important;border-top:0!important
+}
+#adminPanel[data-view="ai"] .copilot-composer{
+ width:100%!important;max-width:900px!important;min-height:76px!important;margin:0 auto!important;
+ display:flex!important;align-items:center!important;gap:7px!important;padding:9px 10px!important;
+ border:1px solid #e5e5e0!important;border-radius:32px!important;background:#fff!important;
+ box-shadow:0 3px 16px #0000000b!important
+}
+#adminPanel[data-view="ai"] .copilot-composer textarea{
+ order:0!important;flex:1 1 auto!important;width:100%!important;min-width:60px!important;min-height:42px!important;
+ max-height:100px!important;margin:0!important;padding:8px 8px!important;border:0!important;border-radius:14px!important;
+ background:transparent!important;color:#20211f!important;font-size:16px!important;line-height:1.7!important;box-shadow:none!important
+}
+#adminPanel[data-view="ai"] .copilot-composer textarea::placeholder{color:#8b8d88!important;opacity:1!important}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-voice-language{
+ order:1!important;flex:0 0 66px!important;width:66px!important;min-width:66px!important;height:46px!important;min-height:46px!important;
+ margin:0!important;padding:4px!important;border:1px solid #e5e5e0!important;border-radius:16px!important;
+ background:#fff!important;color:#343632!important;font-size:13px!important
+}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,
+#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{
+ flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;
+ margin:0!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:50%!important;
+ border:0!important;background:transparent!important;color:#555852!important;box-shadow:none!important
+}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{
+ order:4!important;background:#174c3b!important;color:#fff!important
+}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button{background:transparent!important;color:#555852!important}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button.is-listening{background:#eceeeb!important;color:#174c3b!important}
+#adminPanel[data-view="ai"] .copilot-composer svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#adminPanel[data-view="ai"] .copilot-voice-status{display:none!important}
+#adminPanel[data-view="ai"] .copilot-composer-foot,#adminPanel[data-view="ai"] .copilot-limit-note{display:none!important}
+@media(max-width:520px){
+ #adminPanel[data-view="ai"] .mpw-copilot-topbar{flex-basis:62px!important;height:62px!important;min-height:62px!important;padding:6px 10px!important}
+ #adminPanel[data-view="ai"] .mpw-copilot-topbar button{flex-basis:46px!important;width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important}
+ #adminPanel[data-view="ai"] .mpw-copilot-topbar .mpw-copilot-back{flex:0 0 auto!important;width:auto!important;min-width:88px!important}
+ #adminPanel[data-view="ai"] .copilot-chat-content{padding:10px 9px 4px!important}
+ #adminPanel[data-view="ai"] .copilot-message{max-width:94%!important;padding:11px 13px!important}
+ #adminPanel[data-view="ai"] .copilot-message-body{font-size:15px!important}
+ #adminPanel[data-view="ai"] .copilot-composer-wrap{padding:8px 9px calc(9px + env(safe-area-inset-bottom))!important}
+ #adminPanel[data-view="ai"] .copilot-composer{min-height:72px!important;gap:4px!important;padding:7px 8px!important}
+ #adminPanel[data-view="ai"] .copilot-composer .copilot-voice-language{flex-basis:58px!important;width:58px!important;min-width:58px!important;height:44px!important;min-height:44px!important;font-size:12px!important}
+ #adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{flex-basis:36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
+}
+</style></body>
 </html>
