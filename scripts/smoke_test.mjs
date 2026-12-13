@@ -956,6 +956,23 @@ await urduProbe.route("https://cdn.jsdelivr.net/**", route =>
 );
 await urduProbe.goto("http://localhost:4173/index.html", { waitUntil: "load" });
 await urduProbe.locator("#loginForm").waitFor({ state: "visible" });
+const voiceRoutingProbe = await urduProbe.evaluate(() => ({
+  urduGreeting: isCopilotGreeting("السلام علیکم"),
+  romanGreeting: isCopilotGreeting("Assalamualaikum"),
+  romanSpacedGreeting: isCopilotGreeting("Assalam o Alaikum"),
+  englishGreeting: isCopilotGreeting("Hello!"),
+  ordinarySentenceNotGreeting: !isCopilotGreeting("hello how much wasooli hui"),
+  romanPaisaQuestion: isCopilotLiveBusinessQuery("aaj kitne paise bache"),
+  romanKamaiQuestion: isCopilotLiveBusinessQuery("meri kamai kitni hui"),
+  romanWasooliQuestion: isCopilotLiveBusinessQuery("aaj kitni wasooli hui"),
+  romanKharchaQuestion: isCopilotLiveBusinessQuery("is mahine ka kharcha kitna hai"),
+  urduAmountQuestion: isCopilotLiveBusinessQuery("کتنے پیسے باقی ہیں"),
+  workflowQuestionStaysGeneral: !isCopilotLiveBusinessQuery("mujhe app ka tareeqa samjhao")
+}));
+if (Object.values(voiceRoutingProbe).some(value => value !== true)) {
+  failures.push("Live Voice greeting or Roman Urdu business-question routing failed: " + JSON.stringify(voiceRoutingProbe));
+}
+
 const urduInterfaceProbe = await urduProbe.evaluate(async () => {
   const navText = document.querySelector("#adminBottomNav")?.textContent || "";
   const dynamic = document.createElement("span");
