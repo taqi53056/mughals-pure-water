@@ -70,6 +70,10 @@ Deno.test("recognizes Urdu monthly collections and resolves previous month", () 
   assertRange(resolveRequestedMonth(text, december2026), "2026-11-01", "2026-11-30");
 });
 
+Deno.test("recognizes Roman Urdu earnings questions", () => {
+  assert(isMonthlyReportQuestion(normalizeText("meri kamai kitni hui")), "Roman Urdu earnings question was not recognized");
+});
+
 Deno.test("recognizes Roman Urdu cash movement and receivables", () => {
   const cashText = normalizeText("last month cash flow");
   const dueText = normalizeText("pichlay mahine ka baqaya");
@@ -89,6 +93,7 @@ Deno.test("does not mistake raw material stock for finished goods stock", () => 
   assert(!isStockQuestion(normalizeText("خام مال کا اسٹاک")), "Raw material stock must not map to finished stock");
   assert(!isStockQuestion(normalizeText("raw material stock")), "English raw material stock must not map to finished stock");
   assert(isStockQuestion(normalizeText("finished goods stock")), "Finished goods stock request was not recognized");
+  assert(isStockQuestion(normalizeText("stock kitna hai")), "Generic Roman Urdu stock request should use finished-stock summary");
   assert(isStockQuestion(normalizeText("تیار مال کا اسٹاک")), "Urdu finished stock request was not recognized");
 });
 
@@ -126,6 +131,11 @@ Deno.test("recognizes deterministic daily record report intents", () => {
   assert(resolveDailyRecordIntent(normalizeText("روزانہ آمدن")) === "business_income", "Income intent missing");
   assert(resolveDailyRecordIntent(normalizeText("19L delivery records")) === "deliveries", "Delivery intent missing");
   assert(resolveDailyRecordIntent(normalizeText("daily cash closing")) === "daily_cash_close", "Cash close intent missing");
+  assert(resolveDailyRecordIntent(normalizeText("kitne paise bache")) === "daily_cash_close", "Roman Urdu remaining-cash question missing");
+  assert(resolveDailyRecordIntent(normalizeText("cash kitna hai")) === "daily_cash_close", "Roman Urdu cash-balance question missing");
+  assert(resolveDailyRecordIntent(normalizeText("kitni bottles bani")) === "production", "Roman Urdu bottle production question missing");
+  assert(resolveDailyRecordIntent(normalizeText("500ml kitni bottles bechi")) === "product_sales", "Roman Urdu packaged bottle sales question missing");
+  assert(resolveDailyRecordIntent(normalizeText("1.5L kitne cartons beche")) === "product_sales", "Roman Urdu carton sales question missing");
 });
 
 Deno.test("resolves today and yesterday in Karachi time", () => {

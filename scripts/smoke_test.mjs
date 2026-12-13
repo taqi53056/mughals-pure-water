@@ -1030,6 +1030,22 @@ const monthlySummaryProbe = await urduProbe.evaluate(() => {
     summary.includes("مہینہ ابھی بند نہیں ہوا");
 });
 if (!monthlySummaryProbe) failures.push("Live Voice monthly summary must state estimated profit, water measurement caveats, separate owner withdrawals, and missing cash closing.");
+const cashCloseSummaryProbe = await urduProbe.evaluate(() => {
+  const summary = summarizeCopilotLiveBusinessAnswer({
+    intent: "daily_records",
+    record_type: "daily_cash_close",
+    title: "روزانہ کیش کلوزنگ",
+    date: "2026-12-13",
+    record_count: 0,
+    rows: []
+  }, "");
+  return summary.includes("روزانہ کیش کلوزنگ درج نہیں") &&
+    summary.includes("اصل نقد بیلنس نہیں بتایا جا سکتا") &&
+    summary.includes("افتتاحی بیلنس") &&
+    summary.includes("گنی گئی رقم");
+});
+if (!cashCloseSummaryProbe) failures.push("Live Voice must not invent cash balance when no daily cash close exists.");
+
 
 
 if (Object.values(voiceRoutingProbe).some(value => value !== true)) {

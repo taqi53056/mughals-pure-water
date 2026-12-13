@@ -100,8 +100,10 @@ export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null
       /(مالک کی نکاسی|مالکان کی نکاسی|نکاسی کی ہسٹری|کس نے کتنی رقم نکالی|رقم کس نے نکالی)/.test(text)) return "owner_withdrawals";
 
   if (/\b(product sales?|packaged sales?|bottled product sales?)\b/.test(text) ||
+      (!/\b19\s*l\b/.test(text) && /\b(?:500ml|1\.5l|6l|cartons?|packs?)\b.{0,35}\b(?:sold|sell|sale|bechi|beche|becha|bechay|bikri|bikay)\b|\b(?:sold|sell|sale|bechi|bechay|bikri|bikay)\b.{0,35}\b(?:500ml|1\.5l|6l|cartons?|packs?)\b/i.test(text)) ||
       /(مصنوعات کی سیل|پیک شدہ مصنوعات کی فروخت|پروڈکٹ سیل|بوتلوں کی سیل)/.test(text)) return "product_sales";
   if (/\b(production|manufacturing|made today)\b/.test(text) ||
+      /\b(?:bottles?|botal|botalen|botalain)\b.{0,30}\b(?:bani|banayi|bana|tayyar|tayyar hui)\b|\b(?:bani|banayi|bana|tayyar hui)\b.{0,30}\b(?:bottles?|botal|botalen|botalain)\b/i.test(text) ||
       /(پروڈکشن|پیداوار|تیار کیا)/.test(text)) return "production";
   if (/\b(raw material purchases?|material purchases?)\b/.test(text) ||
       /(خام مال).*(خرید|خریدار|اندراج|ریکارڈ)|(خرید|خریدار|اندراج|ریکارڈ).*(خام مال)/.test(text)) return "raw_material_purchases";
@@ -113,14 +115,15 @@ export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null
       /(دیگر آمدن|روزانہ آمدن|آمدن کا ریکارڈ|آمدن کی تفصیل)/.test(text)) return "business_income";
   if (/\b(19l deliveries|delivery records|daily deliveries)\b/.test(text) ||
       /(19 ?لیٹر ڈلیوری|19 ?ایل ڈلیوری|ڈلیوری کا ریکارڈ|ڈلیوری کی تفصیل|سپلائی کا ریکارڈ)/.test(text)) return "deliveries";
-  if (/\b(daily cash close|cash closing|cash close record)\b/.test(text) ||
-      /(روزانہ کیش کلوزنگ|روزانہ کیش بندش|کیش کلوزنگ کا ریکارڈ|روزانہ نقد بندش)/.test(text)) return "daily_cash_close";
+  if (/\b(daily cash close|cash closing|cash close record|cash balance|cash left|kitna cash|cash kitna|kitne paise|paisa kitna|paise kitne|kitna paisa bacha|kitne paise bache|paisa baqi|paise baqi)\b/.test(text) ||
+      /(کتنے پیسے باقی|پیسے کتنے|کتنا نقد|نقدی کتنی|کیش کتنا|کتنی رقم باقی|کتنا پیسہ بچا|روزانہ کیش کلوزنگ|روزانہ کیش بندش|کیش کلوزنگ کا ریکارڈ|روزانہ نقد بندش)/.test(text)) return "daily_cash_close";
   return null;
 }
 
 export function isStockQuestion(text: string): boolean {
-  return /\b(finished stock|finished goods|finished product stock|ready stock|tayyar stock|tayyar maal|tayyar maal ka stock|maujooda tayyar maal)\b/.test(text) ||
-    /(تیار مال|تیار شدہ مال|موجودہ تیار مال|تیار اسٹاک|تیار مال کا اسٹاک)/.test(text);
+  if (/\b(raw material stock|raw materials stock|current raw stock|raw stock|kacha maal)\b|خام مال/.test(text)) return false;
+  return /\b(finished stock|finished goods|finished product stock|ready stock|tayyar stock|tayyar maal|tayyar maal ka stock|maujooda tayyar maal|stock kitna|kitna stock|stock balance|inventory|stock)\b/.test(text) ||
+    /(تیار مال|تیار شدہ مال|موجودہ تیار مال|تیار اسٹاک|تیار مال کا اسٹاک|اسٹاک کتنا|کتنا اسٹاک)/.test(text);
 }
 
 const URDU_DIGITS: Record<string, string> = { "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9" };
@@ -167,7 +170,7 @@ export function resolveRequestedDate(text: string, now = new Date()): string | n
 }
 
 export function isMonthlyReportQuestion(text: string): boolean {
-  return /\b(profit|p&l|monthly review|monthly report|business review|business summary|report|account|accounts|cash flow|cash movement|cash outflow|collections|receivables|payables|withdrawals|income|expenses|alerts|issues|warnings|data quality|data check|reconciliation|missing costs|last month|previous month|this month|current month|is mahine|iss mahine|is mahiny|iss mahiny|is mahina|current mahina|pichlay mahine|pichle mahine|guzishta mahine|wasooli|wusooli|baqaya|wajibat|nikasi|aamdani|kharcha|kharchay|hisab|hisab kitab|mahine ka hisab|munafa|munafah|masail|ghalti|ghaltiyan|jaanch|khami|khamiyaan)\b/.test(text) ||
+  return /\b(profit|p&l|monthly review|monthly report|business review|business summary|report|account|accounts|cash flow|cash movement|cash outflow|collections|receivables|payables|withdrawals|income|expenses|alerts|issues|warnings|data quality|data check|reconciliation|missing costs|last month|previous month|this month|current month|is mahine|iss mahine|is mahiny|iss mahiny|is mahina|current mahina|pichlay mahine|pichle mahine|guzishta mahine|wasooli|wusooli|baqaya|wajibat|nikasi|kamai|kamayi|kamaya|aamdani|kharcha|kharchay|hisab|hisab kitab|mahine ka hisab|munafa|munafah|masail|ghalti|ghaltiyan|jaanch|khami|khamiyaan)\b/.test(text) ||
     /(منافع|ماہانہ رپورٹ|ماہانہ جائزہ|کاروباری رپورٹ|کاروباری حساب|اس ماہ کی رپورٹ|اس مہینے کی رپورٹ|اس مہینے کا حساب|پچھلے مہینے کی رپورٹ|پچھلے ماہ کی رپورٹ|گزشتہ ماہ کی رپورٹ|گزشتہ مہینے کی رپورٹ|وصولی|وصولیاں|بقایا|واجبات|نکاسی|نقدی|نقدی کی حرکت|کیش فلو|آمدن|اخراجات|حساب کتاب|مالیاتی|مالی رپورٹ|الرٹ|الرٹس|مسائل|غلطیاں|جانچ|تضاد|خرابیاں|کوالٹی|ڈیٹا کی جانچ|ریکارڈ کی جانچ|غائب لاگتیں)/.test(text);
 }
 
