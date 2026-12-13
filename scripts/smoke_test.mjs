@@ -1047,6 +1047,21 @@ const cashCloseSummaryProbe = await urduProbe.evaluate(() => {
     summary.includes("گنی گئی رقم");
 });
 if (!cashCloseSummaryProbe) failures.push("Live Voice must not invent cash balance when no daily cash close exists.");
+const supplierSummaryProbe = await urduProbe.evaluate(() => {
+  const summary = summarizeCopilotLiveBusinessAnswer({
+    intent: "daily_records",
+    record_type: "supplier_history",
+    title: "سپلائر کی خریداری ہسٹری — احمد",
+    record_count: 2,
+    groups: [],
+    note: "یہ خریداریوں کی ہسٹری ہے، سپلائر کا واجب الادا بیلنس نہیں؛ الگ سپلائر ادائیگی/قابلِ ادائیگی لیجر موجود نہیں۔"
+  }, "");
+  return summary.includes("2 خریداری کے اندراجات") &&
+    summary.includes("الگ سپلائر ادائیگی یا واجب الادا لیجر موجود نہیں") &&
+    summary.includes("واجب الادا بیلنس کی تصدیق نہیں کی جا سکتی");
+});
+if (!supplierSummaryProbe) failures.push("Live Voice must clearly disclose that supplier payable balances are not tracked.");
+
 
 
 
