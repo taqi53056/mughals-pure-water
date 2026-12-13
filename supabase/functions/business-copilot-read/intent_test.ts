@@ -216,6 +216,12 @@ Deno.test("recognizes named supplier purchase history without claiming supplier 
 });
 
 
+Deno.test("recognizes monthly closing history in Urdu, Roman Urdu, and English", () => {
+  assert(resolveDailyRecordIntent(normalizeText("ماہانہ بندش کی ہسٹری")) === "monthly_closing", "Urdu monthly close history missing");
+  assert(resolveDailyRecordIntent(normalizeText("pichlay mahine ki monthly closing history")) === "monthly_closing", "Roman Urdu monthly close history missing");
+  assert(resolveDailyRecordIntent(normalizeText("monthly close history")) === "monthly_closing", "English monthly close history missing");
+});
+
 Deno.test("recognizes Urdu and English product return history requests", () => {
   assert(resolveDailyRecordIntent(normalizeText("آج پروڈکٹ ریٹرن کا ریکارڈ دکھاؤ")) === "product_returns", "Urdu product return intent missing");
   assert(resolveDailyRecordIntent(normalizeText("show product returns")) === "product_returns", "English product return intent missing");
