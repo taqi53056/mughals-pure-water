@@ -100,7 +100,7 @@ export function resolveDailyRecordIntent(text: string): DailyRecordIntent | null
       /(مالک کی نکاسی|مالکان کی نکاسی|نکاسی کی ہسٹری|کس نے کتنی رقم نکالی|رقم کس نے نکالی)/.test(text)) return "owner_withdrawals";
 
   if (/\b(product sales?|packaged sales?|bottled product sales?)\b/.test(text) ||
-      (!/\b19\s*l\b/.test(text) && /\b(?:500ml|1\.5l|6l|cartons?|packs?)\b.{0,35}\b(?:sold|sell|sale|bechi|bechay|bikri|bikay)\b|\b(?:sold|sell|sale|bechi|bechay|bikri|bikay)\b.{0,35}\b(?:500ml|1\.5l|6l|cartons?|packs?)\b/i.test(text)) ||
+      (!/\b19\s*l\b/.test(text) && /\b(?:500ml|1\.5l|6l|cartons?|packs?)\b.{0,35}\b(?:sold|sell|sale|bechi|beche|becha|bechay|bikri|bikay)\b|\b(?:sold|sell|sale|bechi|bechay|bikri|bikay)\b.{0,35}\b(?:500ml|1\.5l|6l|cartons?|packs?)\b/i.test(text)) ||
       /(مصنوعات کی سیل|پیک شدہ مصنوعات کی فروخت|پروڈکٹ سیل|بوتلوں کی سیل)/.test(text)) return "product_sales";
   if (/\b(production|manufacturing|made today)\b/.test(text) ||
       /\b(?:bottles?|botal|botalen|botalain)\b.{0,30}\b(?:bani|banayi|bana|tayyar|tayyar hui)\b|\b(?:bani|banayi|bana|tayyar hui)\b.{0,30}\b(?:bottles?|botal|botalen|botalain)\b/i.test(text) ||
