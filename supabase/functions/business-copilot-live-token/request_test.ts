@@ -90,8 +90,17 @@ Deno.test("issues a one-use short-lived token only after admin and rate-limit ch
       if (payload.liveConnectConstraints?.config?.responseModalities?.[0] !== "AUDIO") {
         throw new Error("Audio response modality must be locked");
       }
-      if (!payload.liveConnectConstraints?.config?.systemInstruction?.parts?.[0]?.text) {
+      const lockedInstruction = payload.liveConnectConstraints?.config?.systemInstruction?.parts?.[0]?.text;
+      if (!lockedInstruction) {
         throw new Error("Server-side system instruction must be locked");
+      }
+      if (!lockedInstruction.includes("LIVE REPORT BRIDGE") ||
+          !lockedInstruction.includes("authenticated read-only report service") ||
+          !lockedInstruction.includes("Never answer current sales")) {
+        throw new Error("Server-locked instructions must describe the verified business-report bridge and prohibit guessed live figures");
+      }
+      if (lockedInstruction.includes("direct the administrator there for current records")) {
+        throw new Error("Live Voice must not contradict the in-app verified report bridge");
       }
       if (init?.headers && new Headers(init.headers).get("x-goog-api-key") !== "test-gemini-key") {
         throw new Error("Gemini key must be sent only from the server");
