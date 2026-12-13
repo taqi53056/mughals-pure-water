@@ -2531,6 +2531,7 @@ function appendCopilotMessage(role,content,isHtml=false){
    const likeButton=makeAction("اچھا جواب","👍","اچھا جواب",()=>{const active=likeButton.classList.toggle("is-selected");dislikeButton.classList.remove("is-selected");likeButton.textContent="👍";dislikeButton.textContent="👎";});
    const dislikeButton=makeAction("ناپسندیدہ جواب","👎","ناپسندیدہ جواب",()=>{const active=dislikeButton.classList.toggle("is-selected");likeButton.classList.remove("is-selected");likeButton.textContent="👍";dislikeButton.textContent="👎";});
    makeAction("جواب سنیں","◖))","جواب سنیں",()=>copilotSpeak(responseText()));
+   makeAction("جواب شیئر کریں","↗","جواب شیئر کریں",async()=>{const value=responseText();if(!value||value==="…")return;try{if(navigator.share){await navigator.share({text:value});}else{await navigator.clipboard.writeText(value);}}catch(error){if(error?.name!=="AbortError"){try{await navigator.clipboard.writeText(value);}catch(e){}}}});
    const moreWrap=document.createElement("div");moreWrap.className="copilot-action-more";
    const moreButton=document.createElement("button");moreButton.type="button";moreButton.className="copilot-action";moreButton.textContent="⋯";moreButton.title="مزید";moreButton.setAttribute("aria-label","مزید اختیارات");
    const menu=document.createElement("div");menu.className="copilot-action-menu";menu.hidden=true;
@@ -7982,5 +7983,88 @@ const urduDictionary={};
  }
 })();
 </script>
+
+<style id="mpw-chatgpt-compact-ui">
+/* ChatGPT-inspired compact, monochrome AI chat controls */
+#adminPanel[data-view="ai"] #module{padding:0!important}
+#adminPanel[data-view="ai"] #moduleBody:has(.copilot-chat){background:#f7f7f5!important}
+#adminPanel[data-view="ai"] .copilot-chat{height:calc(100dvh - 72px);min-height:calc(100dvh - 72px);background:#f7f7f5;border:0;border-radius:0}
+#adminPanel[data-view="ai"] .copilot-chat-header,
+#adminPanel[data-view="ai"] .mpw-copilot-topbar{
+ position:sticky;top:0;z-index:40;display:flex!important;align-items:center;gap:10px;
+ min-height:66px;padding:9px 14px;background:#111!important;color:#f7f7f7!important;
+ border-bottom:1px solid #b99a5b;box-shadow:0 4px 16px #0002
+}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar>span{flex:1;text-align:center;font-size:18px;font-weight:650;color:#fff}
+#adminPanel[data-view="ai"] .mpw-copilot-topbar button{
+ width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;
+ display:grid;place-items:center;border-radius:13px;background:#202020!important;
+ color:#f5f5f5!important;border:1px solid #b99a5b!important;box-shadow:none!important;font-size:20px
+}
+#adminPanel[data-view="ai"] .mpw-copilot-back{font-size:13px!important;width:auto!important;min-width:74px!important;padding:0 10px!important}
+#adminPanel[data-view="ai"] .copilot-chat-content{justify-content:flex-start;padding:18px 12px 10px;background:#f7f7f5}
+#adminPanel[data-view="ai"] .copilot-messages{width:100%;max-width:850px;gap:15px;padding:8px 2px 24px;max-height:none;overflow:visible}
+#adminPanel[data-view="ai"] .copilot-message{display:block;max-width:94%;animation:none}
+#adminPanel[data-view="ai"] .copilot-message-avatar{display:none!important}
+#adminPanel[data-view="ai"] .copilot-message-body{width:fit-content;max-width:100%;padding:13px 15px;border:1px solid #e6e6e3;border-radius:19px;background:#fff;color:#202321;font-size:16px;line-height:1.9;box-shadow:0 2px 8px #00000008}
+#adminPanel[data-view="ai"] .copilot-message.from-user .copilot-message-body{margin-inline-start:auto;background:#edf3ef;border-color:#e1e9e2;border-radius:18px}
+#adminPanel[data-view="ai"] .copilot-message.from-assistant .copilot-message-body{margin-inline-end:auto;border-radius:19px}
+#adminPanel[data-view="ai"] .copilot-message-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:7px 0 0;padding:0;background:transparent;border:0;box-shadow:none}
+#adminPanel[data-view="ai"] .copilot-action-more{position:relative}
+#adminPanel[data-view="ai"] .copilot-action{
+ width:37px;min-width:37px;height:37px;min-height:37px;margin:0;padding:0;
+ display:grid;place-items:center;border:0!important;border-radius:10px;
+ background:transparent!important;color:#60645f!important;box-shadow:none!important;
+ font-size:18px;font-weight:500;line-height:1
+}
+#adminPanel[data-view="ai"] .copilot-action:hover,
+#adminPanel[data-view="ai"] .copilot-action.is-selected{background:#e9ece8!important;color:#202520!important}
+#adminPanel[data-view="ai"] .copilot-action-menu{position:absolute;z-index:50;bottom:42px;inset-inline-start:0;min-width:150px;padding:6px;border:1px solid #ddd;border-radius:12px;background:#fff;box-shadow:0 8px 24px #0002}
+#adminPanel[data-view="ai"] .copilot-action-menu[hidden]{display:none!important}
+#adminPanel[data-view="ai"] .copilot-action-menu button{width:100%;min-height:38px;margin:0;padding:7px 10px;text-align:right;background:#fff!important;color:#333!important;border:0!important;box-shadow:none!important}
+#adminPanel[data-view="ai"] .copilot-composer-wrap{
+ position:sticky;bottom:0;z-index:35;width:100%;max-width:900px;margin:auto auto 0;
+ padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#f7f7f5
+}
+#adminPanel[data-view="ai"] .copilot-composer{
+ display:flex;align-items:center;gap:6px;min-height:66px;padding:7px 9px;
+ border:1px solid #dedfdb;border-radius:24px;background:#fff;box-shadow:0 5px 20px #0000000b
+}
+#adminPanel[data-view="ai"] .copilot-composer textarea{
+ flex:1;min-width:50px;min-height:42px;max-height:110px;padding:9px 5px;
+ font-size:16px;line-height:1.6;color:#222!important
+}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-voice-language{
+ flex:0 0 62px;width:62px;min-width:62px;height:42px;min-height:42px;margin:0;
+ padding:3px;border:1px solid #e0e1dc;border-radius:12px;background:#fff;color:#343a35;font-size:12px
+}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,
+#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{
+ flex:0 0 39px;width:39px;min-width:39px;height:39px;min-height:39px;margin:0;padding:0;
+ display:grid;place-items:center;border-radius:12px;background:#f3f3f1!important;
+ color:#3d433e!important;border:1px solid #e3e3df!important;box-shadow:none!important;font-size:17px
+}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{
+ background:#202321!important;color:#fff!important;border-color:#b99a5b!important;border-radius:50%
+}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button.is-listening{
+ background:#e8eee9!important;color:#17563d!important;border-color:#b9c9bd!important
+}
+#adminPanel[data-view="ai"] .copilot-voice-status{font-size:10px;color:#858983}
+#adminPanel[data-view="ai"] .copilot-composer-foot{display:none!important}
+@media(max-width:520px){
+ #adminPanel[data-view="ai"] .copilot-chat{height:calc(100dvh - 64px);min-height:calc(100dvh - 64px)}
+ #adminPanel[data-view="ai"] .mpw-copilot-topbar{min-height:60px;padding:7px 10px}
+ #adminPanel[data-view="ai"] .mpw-copilot-topbar>span{font-size:16px}
+ #adminPanel[data-view="ai"] .copilot-chat-content{padding:12px 9px 6px}
+ #adminPanel[data-view="ai"] .copilot-message-body{font-size:15px;padding:11px 13px}
+ #adminPanel[data-view="ai"] .copilot-composer-wrap{padding:7px 7px calc(7px + env(safe-area-inset-bottom))}
+ #adminPanel[data-view="ai"] .copilot-composer{gap:5px;min-height:60px;padding:6px 7px}
+ #adminPanel[data-view="ai"] .copilot-composer .copilot-voice-language{flex-basis:56px;width:56px;min-width:56px;font-size:11px}
+ #adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,
+ #adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{flex-basis:36px;width:36px;min-width:36px;height:36px;min-height:36px}
+}
+</style>
+
 </body>
 </html>
