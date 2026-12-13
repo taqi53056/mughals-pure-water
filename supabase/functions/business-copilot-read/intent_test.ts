@@ -155,6 +155,15 @@ Deno.test("recognizes customer, worker, and store balance lookups", () => {
   assert(extractEntityLookupName(customer, "customer_balance") === "muhammad taqi mughal", "Customer name extraction failed");
   assert(extractEntityLookupName(worker, "worker_balance") === "ahmed raza", "Worker name extraction failed");
   assert(extractEntityLookupName(store, "store_credit_balance") === "al madina", "Store name extraction failed");
+  const romanWorker = normalizeText("worker Ahmed ko kitna dena hai");
+  const romanCustomer = normalizeText("customer Ali ka khata");
+  const romanStore = normalizeText("dokan ka udhar");
+  assert(resolveEntityBalanceIntent(romanWorker) === "worker_balance", "Roman Urdu worker payable question missing");
+  assert(resolveEntityBalanceIntent(romanCustomer) === "customer_balance", "Roman Urdu customer khata question missing");
+  assert(resolveEntityBalanceIntent(romanStore) === "store_credit_balance", "Roman Urdu shop credit question missing");
+  assert(extractEntityLookupName(romanWorker, "worker_balance") === "ahmed", "Roman Urdu worker name extraction failed");
+  assert(extractEntityLookupName(romanCustomer, "customer_balance") === "ali", "Roman Urdu customer name extraction failed");
+  assert(extractEntityLookupName(romanStore, "store_credit_balance") === "", "Generic shop credit question must not fabricate a name");
 });
 
 Deno.test("asks for a name when a balance lookup is generic", () => {
