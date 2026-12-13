@@ -2863,6 +2863,19 @@ function summarizeCopilotLiveBusinessAnswer(data,renderedText){
   if(data.summary)return `${data.title||"ورکر کا حساب"}۔ کل کمائی ${money(data.summary.total_earned)}، کل ادا شدہ ${money(data.summary.total_paid)}، باقی واجب الادا ${money(data.summary.balance_due)}۔`;
   if(row.current_due!==undefined)return `${data.title||"گاہک کا کھاتہ"}۔ موجودہ بقایا ${row.current_due===null?"درج نہیں":money(row.current_due)}۔ ایڈوانس ${row.advance_balance===null||row.advance_balance===undefined?"درج نہیں":money(row.advance_balance)}۔`;
  }
+ if(data.intent==="monthly_business_review"){
+  const d=data.data||{},pnl=d.profit_and_loss||{},period=data.period||{};
+  const estimated=pnl.net_profit_is_estimated===true||pnl.counter_water_usage_is_estimated===true;
+  const parts=[];
+  parts.push(`ماہانہ رپورٹ ${period.start||"مدت درج نہیں"} تا ${period.end||"مدت درج نہیں"}۔ منافع ${money(pnl.net_profit)}۔ ${estimated?"یہ تخمینی منافع ہے، حتمی نہیں۔":"یہ درج شدہ ریکارڈ کے مطابق منافع ہے۔"}`);
+  parts.push(`درج شدہ وصولیاں ${money(d.recorded_collections)}، ادائیگیاں ${money(d.recorded_cash_outflows)}۔ خالص مالی حرکت ${money(d.recorded_net_cash_movement)} ہے؛ یہ منافع یا نقد بیلنس نہیں۔`);
+  parts.push(`بقایا وصول طلب ${money(d.receivables)}، واجبات ${money(d.payables)}۔ مالکان کی نکاسی ${money(d.owner_withdrawals)} ہے اور منافع سے الگ ہے۔`);
+  if(d.cash_balance_available===false)parts.push("روزانہ کیش کلوزنگ موجود نہ ہونے کی وجہ سے اصل اختتامی نقد بیلنس دستیاب نہیں۔");
+  if(Array.isArray(pnl.missing_costs)&&pnl.missing_costs.length)parts.push("کچھ لاگتیں درج نہیں، اس لیے منافع مزید کم ہو سکتا ہے۔");
+  if(/فزیکل پیمائش|لیجر سے/.test(String(pnl.notes||"")))parts.push("پانی کی فزیکل پیمائش اور لیجر میں فرق درج ہے؛ وجہ کی تصدیق نہیں ہوئی اور اسے نقصان میں شمار نہیں کیا گیا۔");
+  if(d.month_closed===false)parts.push("یہ مہینہ ابھی بند نہیں ہوا۔");
+  return parts.join(" ");
+ }
  if(data.intent==="daily_records"){
   const title=String(data.title||"کاروباری ریکارڈ");
   const count=Number(data.record_count||0);
