@@ -44,6 +44,10 @@ function mockSupabase(options: {
     if (url.endsWith("/rest/v1/rpc/claim_assistant_request_slot")) {
       return jsonResponse(options.rateLimit || "allowed");
     }
+    if (url.includes("/rest/v1/business_month_closings?")) {
+      return jsonResponse([{ month_start: "2026-11-01", month_end: "2026-11-30",
+        status: "closed", quality_flags: [], closed_at: "2026-12-01T10:00:00Z" }]);
+    }
     if (url.includes("/rest/v1/customers?")) {
       return jsonResponse([{ id: 42, customer_code: "C-042", name: "Ahmed Raza", is_active: true }]);
     }
@@ -312,6 +316,20 @@ Deno.test("returns a requested monthly report through the protected dashboard wr
   assert(body.period.start === "2026-12-01" && body.period.end === "2026-12-31", "Requested month boundaries are incorrect");
   assert(mock.calls.some(url => url.endsWith("/rest/v1/rpc/assistant_get_management_dashboard")), "Protected dashboard wrapper must be called");
   assert(!mock.calls.some(url => url.endsWith("/rest/v1/rpc/get_management_dashboard")), "Original dashboard RPC must not be called directly");
+});
+
+Deno.test("returns monthly closing history through the authenticated read-only table query", async () => {
+  const mock = mockSupabase();
+  const response = await handleCopilotRequest(
+    makeRequest({ text: "last month monthly close history" }),
+    mock.fetcher,
+    ENV,
+  );
+  const body = await response.json();
+  assert(response.status === 200 && body.status === "answer", "Monthly close history should succeed");
+  assert(body.record_type === "monthly_closing" && body.record_count === 1, "Monthly close history response is incomplete");
+  assert(body.rows[0].month_start === "2026-11-01", "Requested monthly close should be returned");
+  assert(mock.calls.some(url => url.includes("/rest/v1/business_month_closings?")), "Monthly close history table must be queried");
 });
 
 Deno.test("returns raw material stock from the protected purchase and production ledgers", async () => {
