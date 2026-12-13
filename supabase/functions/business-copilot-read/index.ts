@@ -1011,6 +1011,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         title: "روزانہ 19L ڈلیوری", date: reportDate, groups,
         record_count: groups.reduce((sum, group) => sum + group.rows.length, 0) }, origin);
     }
+    // Read-only monthly close history; never invokes the month-close write RPC.
     if (dailyIntent === "monthly_closing") {
       const period = resolveRequestedMonth(text);
       if (!period) {
