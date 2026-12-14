@@ -1882,7 +1882,8 @@ try {
           isCopilotLiveBusinessQuery("500ml botal ki khareedari") &&
           !isCopilotLiveBusinessQuery("how do I use the stock module");
         const voiceButton = document.querySelector("#copilotVoiceButton");
-        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
+        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && document.querySelector("#copilotComposerPlusButton") && document.querySelector("#copilotLiveVoiceButton") && document.querySelector("#copilotVoiceLanguage")?.hidden && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
+        const referenceHeader = Boolean(document.querySelector(".mpw-copilot-menu-toggle") && document.querySelector(".mpw-copilot-new") && document.querySelector(".mpw-copilot-options") && !document.querySelector(".mpw-copilot-back"));
         const welcomeState = Boolean(document.querySelector("#copilotWelcome") &&
           !document.querySelector("#copilotWelcome h2") &&
           document.querySelectorAll(".copilot-prompt-grid .copilot-prompt").length === 0);
@@ -1922,6 +1923,7 @@ try {
         const welcomeRestoredAfterClear = !document.querySelector("#copilotWelcome")?.classList.contains("is-dismissed");
         return {
           formVisible,
+          referenceHeader,
           cleanAiWorkspace,
           actionPreviewRendered,
           liveBusinessBridge,
@@ -1945,7 +1947,7 @@ try {
         if (app) app.dataset.portal = originalPortal;
       }
     });
-    if (!copilotUi.formVisible || !copilotUi.cleanAiWorkspace || !copilotUi.actionPreviewRendered || !copilotUi.liveBusinessBridge || !copilotUi.welcomeState ||
+    if (!copilotUi.formVisible || !copilotUi.referenceHeader || !copilotUi.cleanAiWorkspace || !copilotUi.actionPreviewRendered || !copilotUi.liveBusinessBridge || !copilotUi.welcomeState ||
         !copilotUi.welcomeHiddenAfterFirstMessage || !copilotUi.welcomeRestoredAfterClear ||
         !copilotUi.generalChatRendered || !copilotUi.generalChatHistorySaved ||
         !copilotUi.stockRendered || !copilotUi.monthlyRendered || !copilotUi.reportWarningsEscaped ||
