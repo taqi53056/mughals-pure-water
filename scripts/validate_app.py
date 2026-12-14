@@ -37,6 +37,8 @@ SIX_LITRE_PRICE_FLEX_MIGRATION = ROOT / "supabase/migrations/20261212100000_allo
 COPILOT_MEMBERSHIP_MIGRATION = ROOT / "supabase/migrations/20261211132707_add_assistant_admin_membership.sql"
 ADMIN_WORKFLOW_INDEX_MIGRATION = ROOT / "supabase/migrations/20261211132833_index_new_admin_workflow_foreign_keys.sql"
 ADMIN_WORKFLOW_SECURITY_MIGRATION = ROOT / "supabase/migrations/20261211133019_move_admin_workflow_definers_to_private.sql"
+STORE_CREDIT_PARTIAL_MIGRATION = ROOT / "supabase/migrations/20261214220000_atomic_store_credit_sale_with_partial_payment.sql"
+STORE_CREDIT_VIEW_SECURITY_MIGRATION = ROOT / "supabase/migrations/20261214220104_secure_store_credit_views_for_admin_only.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -69,7 +71,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -465,6 +467,42 @@ record_store_body = six_litre_price_flex_migration.split("create or replace func
 record_store_body = record_store_body.split("$function$;", 1)[0].split("as $function$", 1)[1]
 if "p_price_reason" in record_store_body or "mpw.special_6l_price_reason" in six_litre_price_flex_migration:
     fail("The store-linked sale RPC must not validate or store a special-price reason.")
+
+
+store_credit_partial_migration = STORE_CREDIT_PARTIAL_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "private.record_product_sale_with_store_credit",
+    "private.record_store_credit_payment",
+    "auth.uid() is null or not public.is_admin()",
+    "p_initial_paid",
+    "revoke all on function public.record_product_sale_with_initial_store_payment",
+    "grant execute on function public.record_product_sale_with_initial_store_payment",
+):
+    if required not in store_credit_partial_migration:
+        fail("Atomic store credit / initial partial payment migration is incomplete: " + required)
+
+store_credit_view_security = STORE_CREDIT_VIEW_SECURITY_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "store_credit_sale_balances set (security_invoker = true)",
+    "business_store_credit_balances set (security_invoker = true)",
+):
+    if required not in store_credit_view_security:
+        fail("Store credit views must honor underlying admin RLS: " + required)
+
+for required in (
+    "async function storeCreditModule()",
+    "async function saveStoreCreditPayment()",
+    "async function toggleStoreCreditApproval(",
+    "record_product_sale_with_initial_store_payment",
+    "record_store_credit_payment",
+    'id="saleCreditStore"',
+    'id="saleInitialPaid"',
+    'id="storeCreditPaymentHistory"',
+    "store_credit_sale_balances",
+    "business_store_credit_balances",
+):
+    if required not in source:
+        fail("Store credit and partial payment UI is incomplete: " + required)
 
 store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
 for required in (
