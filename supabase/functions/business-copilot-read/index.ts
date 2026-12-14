@@ -472,7 +472,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         message: `${label} کا پورا یا واضح نام لکھیں تاکہ اسی کا درست بیلنس تلاش کیا جا سکے۔`,
       }, origin);
     }
-    const pattern = `%${lookupName.replace(/[\\%_]/g, "\\  const dailyIntent = resolveDailyRecordIntent(text);")}%`;
+    const pattern = `%${lookupName.replace(/[\\%_]/g, "\\const pattern = `%${lookupName.replace(/[\\%_]/g, "\\  const dailyIntent = resolveDailyRecordIntent(text);")}%`;")}%`;
 
     if (entityIntent === "supplier_history") {
       const [rawPurchases, tankerPurchases] = await Promise.all([
