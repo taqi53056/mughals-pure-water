@@ -470,7 +470,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         .order("store_name").limit(500);
       if (storeError) return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
       const rows = stores || [];
-      const sum = (key: string) => rows.reduce((total, row) => total + Number(row[key] || 0), 0);
+      const sum = (key: "balance_due" | "credit_limit" | "available_credit" | "overdue_balance") => rows.reduce((total, row) => total + Number(row[key] || 0), 0);
       return jsonResponse(200, {
         status: "answer", intent: "entity_balance", entity_type: entityIntent,
         title: "تمام دکانوں کا ادھار خلاصہ",
