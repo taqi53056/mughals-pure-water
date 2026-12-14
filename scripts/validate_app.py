@@ -527,6 +527,8 @@ for required in (
     "record_store_credit_payment",
     'id="saleCreditStore"',
     'id="saleInitialPaid"',
+    'id="saleCashStoreField"',
+    '$("saleCashStoreField").classList.toggle("hidden",credit)',
     'id="storeCreditPaymentHistory"',
     "store_credit_sale_balances",
     "business_store_credit_balances",
