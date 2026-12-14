@@ -34,6 +34,8 @@ jobs:
           deno-version: v2.x
       - name: Test AI intent recognition
         run: deno test supabase/functions/business-copilot-read/intent_test.ts
+      - name: Type-check AI Edge Function
+        run: deno check supabase/functions/business-copilot-read/index.ts
       - name: Install Playwright
         run: npm install --no-save --no-package-lock playwright@1.56.1
       - name: Install Chromium
