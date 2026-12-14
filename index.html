@@ -2526,6 +2526,9 @@ function handleCopilotComposerKeydown(event){
 let copilotRecognition=null;
 let copilotVoiceRequest=0;
 let copilotVoiceStarting=false;
+let copilotVoiceLanguages=[];
+let copilotVoiceLanguageAttempt=0;
+let copilotVoiceLastError="";
 function cancelCopilotVoiceInput(){
  copilotVoiceRequest++;
  copilotVoiceStarting=false;
@@ -2550,7 +2553,14 @@ function copilotSpeak(text){
   window.speechSynthesis.speak(utterance);
  }catch(error){console.warn("Copilot speech output unavailable.",error);}
 }
-async function startCopilotVoiceInput(){
+async function startCopilotVoiceInput(isFallback=false){
+ if(!isFallback){
+  const preferred=(navigator.languages||[]).find(x=>/^(ur|en)(-|$)/i.test(x))||navigator.language||"ur-PK";
+  const fallback=/^ur/i.test(preferred)?"en-US":"ur-PK";
+  copilotVoiceLanguages=[...new Set([preferred,fallback])];
+  copilotVoiceLanguageAttempt=0;
+ }
+ copilotVoiceLastError="";
  stopCopilotLiveVoice();
  const status=$("copilotVoiceStatus"),input=$("copilotQuestion"),button=$("copilotVoiceButton");
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2585,7 +2595,7 @@ async function startCopilotVoiceInput(){
  const recognition=new SpeechRecognition();
  copilotRecognition=recognition;
  let finalTranscript="";
- recognition.lang=(navigator.languages||[]).find(x=>/^(ur|en)(-|$)/i.test(x))||navigator.language||"ur-PK";
+ recognition.lang=copilotVoiceLanguages[copilotVoiceLanguageAttempt]||"ur-PK";
  recognition.continuous=false;
  recognition.interimResults=true;
  recognition.maxAlternatives=3;
@@ -2601,6 +2611,7 @@ async function startCopilotVoiceInput(){
   if(status)status.textContent=finalTranscript?"بات سمجھ آگئی، بھیج رہا ہوں…":"آپ کی آواز سنی جا رہی ہے…";
  };
  recognition.onerror=(event)=>{
+  copilotVoiceLastError=event.error||"";
   const messages={
    "not-allowed":"مائیکروفون کی اجازت نہیں ملی۔ Site settings میں Microphone کو Allow کریں۔",
    "service-not-allowed":"اس براؤزر کی آواز شناخت سروس دستیاب نہیں۔ Android Chrome استعمال کریں۔",
@@ -2615,7 +2626,12 @@ async function startCopilotVoiceInput(){
   copilotRecognition=null;
   if(button){button.innerHTML=copilotIcon("mic");button.classList.remove("is-listening");}
   if(finalTranscript&&input){input.value=finalTranscript;if(status)status.textContent="آپ کی بات موصول ہوگئی، جواب تیار ہو رہا ہے…";askBusinessCopilot();}
-  else if(status&&!status.textContent.includes("اجازت")&&!status.textContent.includes("دستیاب نہیں"))status.textContent="مائیک دبائیں اور دوبارہ بولیں۔";
+  else if(["no-speech","language-not-supported"].includes(copilotVoiceLastError)&&copilotVoiceLanguageAttempt<copilotVoiceLanguages.length-1){
+   copilotVoiceLanguageAttempt++;
+   if(status)status.textContent="دوسری زبان میں آواز سمجھنے کی کوشش کر رہا ہوں…";
+   setTimeout(()=>startCopilotVoiceInput(true),250);
+  }
+  else if(status&&!status.textContent.includes("اجازت")&&!status.textContent.includes("دستیاب نہیں"))status.textContent="آواز واضح نہیں ملی؛ مائیک دباکر دوبارہ بولیں۔";
  };
  try{recognition.start();}catch(error){copilotRecognition=null;if(button){button.innerHTML=copilotIcon("mic");button.classList.remove("is-listening");}if(status)status.textContent="مائیکروفون شروع نہیں ہوسکا؛ دوبارہ کوشش کریں۔";}
 }
