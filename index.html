@@ -5627,7 +5627,7 @@ async function saveSale(){
  try{
   const saleWorkerId=c.type==="6L"?null:(Number($("saleWorker").value)||null);
   const salePaymentMethod=$("salePaymentMethod").value;
-  const storeId=Number($("saleStore").value)||null;
+  const storeId=salePaymentMethod==="credit"?null:(Number($("saleStore").value)||null);
   const creditStoreId=salePaymentMethod==="credit"?(Number($("saleCreditStore").value)||null):null;
   const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,storeId||"",creditStoreId||""].join("|");
   const requestId=mpwPendingRequestId("product-sale",requestSignature);
