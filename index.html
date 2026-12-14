@@ -3391,7 +3391,8 @@ async function saveStoreCreditPayment(){
  }catch(e){msg("وصولی محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
  finally{const b=$("storeCreditSaveButton");if(b)b.disabled=false;}
 }
-\nasync function storesModule(){
+
+async function storesModule(){
  setTitle("دکانوں کا رجسٹر");
  storeEditingId=null;
  $("moduleBody").innerHTML=`
@@ -3455,7 +3456,8 @@ async function toggleStoreCreditApproval(id,isApproved){
  msg(next?"دکان کو ادھار کی اجازت دے دی گئی۔":"اس دکان کی نئی ادھار فروخت بند ہوگئی؛ پرانے بقایا برقرار ہیں۔",true);
  await loadBusinessStores();
 }
-\nasync function toggleBusinessStore(id,isActive){
+
+async function toggleBusinessStore(id,isActive){
  const next=!isActive;
  if(!confirm(next?"کیا یہ دکان دوبارہ فعال کرنی ہے؟":"کیا یہ دکان نئی سیل کے لیے غیر فعال کرنی ہے؟ پرانی سیل اور ریکارڈ محفوظ رہیں گے۔"))return;
  const {data,error}=await db.from("business_stores").update({is_active:next}).eq("id",id).select("id").maybeSingle();
@@ -5579,7 +5581,8 @@ function saleCreditDuePreview(){
  const total=getSaleCalc().total,paid=Number($("saleInitialPaid")?.value)||0;
  $("saleCreditDuePreview").textContent="کل: "+money(total)+" — آج وصول: "+money(paid)+" — باقی ادھار: "+money(total-paid);
 }
-\nfunction salePricePreview(resetDefault=false){
+
+function salePricePreview(resetDefault=false){
  const type=$("saleType").value,is6=type==="6L";
  $("saleWorker").classList.toggle("hidden",is6);
  $("saleUnitPrice").disabled=false;
