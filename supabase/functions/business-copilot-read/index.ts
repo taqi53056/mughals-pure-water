@@ -689,7 +689,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
 
     if (entityIntent === "store_credit_balance") {
       const { data: stores, error: storeError } = await userClient.from("business_store_credit_balances")
-        .select("store_name,credit_approved,balance_due").ilike("store_name", pattern).limit(6);
+        .select("store_name,credit_approved,balance_due,credit_limit,credit_due_days,available_credit,overdue_balance,oldest_due_date").ilike("store_name", pattern).limit(6);
       if (storeError) {
         console.error("Store credit balance lookup failed", storeError.code || "unknown");
         return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
