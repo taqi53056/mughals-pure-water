@@ -464,6 +464,28 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
 
   const entityIntent = resolveEntityBalanceIntent(text);
   if (entityIntent) {
+    if (entityIntent === "store_credit_overview") {
+      const { data: stores, error: storeError } = await userClient.from("business_store_credit_balances")
+        .select("store_id,store_name,is_active,credit_approved,balance_due,credit_limit,available_credit,overdue_balance,credit_due_days,oldest_due_date")
+        .order("store_name").limit(500);
+      if (storeError) return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      const rows = stores || [];
+      const sum = (key: string) => rows.reduce((total, row) => total + Number(row[key] || 0), 0);
+      return jsonResponse(200, {
+        status: "answer", intent: "entity_balance", entity_type: entityIntent,
+        title: "تمام دکانوں کا ادھار خلاصہ",
+        summary: {
+          store_count: rows.length,
+          approved_credit_stores: rows.filter(row => row.credit_approved && Number(row.credit_limit) > 0).length,
+          total_balance_due: sum("balance_due"),
+          total_credit_limit: sum("credit_limit"),
+          total_available_credit: sum("available_credit"),
+          total_overdue: sum("overdue_balance"),
+          overdue_store_count: rows.filter(row => Number(row.overdue_balance) > 0).length,
+        },
+        rows, record_count: rows.length,
+      }, origin);
+    }
     const lookupName = extractEntityLookupName(text, entityIntent);
     if (!lookupName || lookupName.length < 2) {
       const label = (entityIntent === "customer_balance" || entityIntent === "customer_history") ? "گاہک" : entityIntent === "worker_balance" ? "ورکر" : entityIntent === "supplier_history" ? "سپلائر" : "دکان";
