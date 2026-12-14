@@ -641,6 +641,11 @@ if (!appSource.includes('<option value="credit">ادھار / جزوی ادائی
     !appSource.includes("async function toggleStoreCreditApproval(") ||
     !appSource.includes("record_product_sale_with_initial_store_payment") ||
     !appSource.includes("record_store_credit_payment") ||
+    !appSource.includes('id="storeCreditLimit"') ||
+    !appSource.includes('id="storeCreditDays"') ||
+    !appSource.includes("credit_limit:creditLimit") ||
+    !appSource.includes("credit_due_days:creditDueDays") ||
+    !appSource.includes("days_overdue") ||
     !appSource.includes('r.payment_method==="credit"')) {
   throw new Error("Approved-store credit sales, partial payments, and old sale history must remain available");
 }
