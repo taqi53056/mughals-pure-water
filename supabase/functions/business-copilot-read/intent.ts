@@ -50,9 +50,10 @@ export function isRawMaterialPurchaseCommand(text: string): boolean {
   return hasMaterial && hasPurchase && hasAction && !isHowTo;
 }
 
-export type EntityBalanceIntent = "customer_balance" | "worker_balance" | "store_credit_balance" | "store_credit_history" | "customer_history" | "supplier_history";
+export type EntityBalanceIntent = "customer_balance" | "worker_balance" | "store_credit_balance" | "store_credit_history" | "store_credit_overview" | "customer_history" | "supplier_history";
 
 export function resolveEntityBalanceIntent(text: string): EntityBalanceIntent | null {
+  if (/(all shops|all stores|total shops|total stores|overall shop|overall store|shop credit total|total shop credit|total store credit|sab dukan|tamam dukan|kul dukan|sab shops|tamam shops|تمام دکانوں|سب دکانوں|تمام دکان|سب دکان|دکانوں کا کل|دکانوں کے کل|مجموعی دکان|کل دکانوں کا ادھار|مجموعی ادھار|کل ادھار)/.test(text)) return "store_credit_overview";
   if (/(store|shop|dokan|dukan|دکان|اسٹور).*(history|statement|invoice|invoices|receipt|receipts|payment history|payments|sales|ledger|record|hisab|khata|khate|histry|وصولی|وصولیوں|رسید|رسیدیں|فروخت|سیل|ہسٹری|ریکارڈ|کھاتہ|حساب)|(history|statement|invoice|invoices|receipt|receipts|payment history|payments|sales|ledger|record|hisab|khata|khate|وصولی|وصولیوں|رسید|رسیدیں|فروخت|سیل|ہسٹری|ریکارڈ|کھاتہ|حساب).*(store|shop|dokan|dukan|دکان|اسٹور)/.test(text)) return "store_credit_history";
   if (/(store|shop|dokan|dukan|دکان).*(credit|balance|due|outstanding|udhar|kitna dena|kitni deni|kitna lena|kitni leni|dena hai|lena hai|بقایا|بیلنس)|(credit|udhar|kitna dena|kitni deni|kitna lena|kitni leni|dena hai|lena hai|بقایا|بیلنس).*(store|shop|dokan|dukan|دکان)/.test(text)) return "store_credit_balance";
   if (/(worker|staff|labou?r|wage|salary|mazdoor|mazdoori|اجرت|مزدوری|ورکر|مزدور).*(balance|due|outstanding|ledger|hisab|khata|khate|kitna dena|kitni deni|kitna lena|kitni leni|dena hai|lena hai|baqaya|بقایا|بیلنس|حساب)|(balance|due|outstanding|ledger|hisab|khata|khate|kitna dena|kitni deni|kitna lena|kitni leni|dena hai|lena hai|baqaya|بقایا|بیلنس|حساب).*(worker|staff|labou?r|wage|salary|mazdoor|mazdoori|ورکر|مزدور)/.test(text)) return "worker_balance";
