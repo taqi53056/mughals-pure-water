@@ -529,12 +529,18 @@ for required in (
     'id="saleInitialPaid"',
     'id="saleCashStoreField"',
     '$("saleCashStoreField").classList.toggle("hidden",credit)',
+    'id="copilotQuestion" dir="auto"',
+    'body.dir="auto"',
+    'navigator.language||"ur-PK"',
     'id="storeCreditPaymentHistory"',
     "store_credit_sale_balances",
     "business_store_credit_balances",
 ):
     if required not in source:
         fail("Store credit and partial payment UI is incomplete: " + required)
+
+if "copilotVoiceLanguage" in source or "copilot-voice-language" in source:
+    fail("AI composer must not show a separate language selector.")
 
 store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
 for required in (
