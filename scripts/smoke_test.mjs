@@ -1882,7 +1882,7 @@ try {
           isCopilotLiveBusinessQuery("500ml botal ki khareedari") &&
           !isCopilotLiveBusinessQuery("how do I use the stock module");
         const voiceButton = document.querySelector("#copilotVoiceButton");
-        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && document.querySelector("#copilotComposerPlusButton") && document.querySelector("#copilotLiveVoiceButton") && document.querySelector("#copilotVoiceLanguage")?.hidden && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
+        const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && document.querySelector(".copilot-composer-plus") && document.querySelector("#copilotLiveVoiceButton") && !document.querySelector("#copilotVoiceLanguage") && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
         const referenceHeader = Boolean(document.querySelector(".mpw-copilot-menu-toggle") && document.querySelector(".mpw-copilot-new") && document.querySelector(".mpw-copilot-options") && !document.querySelector(".mpw-copilot-back"));
         const welcomeState = Boolean(document.querySelector("#copilotWelcome") &&
           !document.querySelector("#copilotWelcome h2") &&
