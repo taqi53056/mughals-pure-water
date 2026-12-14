@@ -66,7 +66,7 @@ export function extractEntityLookupName(text: string, intent: EntityBalanceInten
   let value = text;
   const common = "what|is|the|of|for|please|show|tell|me|how|much|current|registered|unregistered|monthly|customer|account|balance|due|outstanding|ledger|history|statement|bill|bills|payment|payments|receipt|receipts|delivery|deliveries|supply|complete|full|supplier|vendor|purchase|purchases|raw|material|materials|tanker|water|worker|staff|labor|labour|wage|salary|store|shop|credit|udhar|batao|btao|bataye|kitna|kitni|dena|deni|lena|leni|dokan|dukan|mazdoor|mazdoori|ko|se|hai|ka|ki|ke|hisab|khata|baqaya|wusooli|wasooli";
   value = value.replace(new RegExp(`\\b(${common})\\b`, "gi"), " ");
-  value = value.replace(/گاہک|کسٹمر|رجسٹرڈ|غیر رجسٹرڈ|ماہانہ|اکاؤنٹ|کھاتہ|بیلنس|بقایا|واجبات|حساب|وصولی|وصولیاں|ادائیگیاں|ہسٹری|تاریخ وار|مکمل|تفصیل|بل|بلوں|رسید|رسیدیں|ڈلیوری|سپلائی|سپلائر|فراہم کنندہ|خریداری|خرید|خام مال|ٹینکر|پانی|ریکارڈ|ورکر|مزدور|مزدوری|اجرت|تنخواہ|دکان|اسٹور|ادھار|کریڈٹ|بتائیں|بتاؤ|بتا|کتنا|کتنی|ہے|کا|کی|کے|مجھے|ذرا|دکھائیں|دکھاؤ|کیا/g, " ");
+  value = value.replace(/گاہک|کسٹمر|رجسٹرڈ|غیر رجسٹرڈ|ماہانہ|اکاؤنٹ|کھاتوں|کھاتہ|بیلنس|بقایا|واجبات|حساب|وصولیوں|وصولی|ادائیگیوں|ادائیگیاں|ہسٹری|تاریخ وار|مکمل|تفصیل|بل|بلوں|رسیدوں|رسیدیں|رسید|ڈلیوری|سپلائی|سپلائر|فراہم کنندہ|خریداری|خرید|خام مال|ٹینکر|پانی|ریکارڈ|ورکر|مزدور|مزدوری|اجرت|تنخواہ|دکانوں|دکان|اسٹور|ادھار|کریڈٹ|بتائیں|بتاؤ|بتا|کتنا|کتنی|ہے|کا|کی|کے|مجھے|ذرا|دکھائیں|دکھاؤ|کیا/g, " ");
   if (intent === "store_credit_balance" || intent === "store_credit_history") value = value.replace(/business|mpw/g, " ");
   return value.replace(/[؟?!،,؛;۔:]/g, " ").replace(/\s+/g, " ").trim();
 }
