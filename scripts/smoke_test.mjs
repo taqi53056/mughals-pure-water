@@ -662,9 +662,10 @@ for (const required of [
     throw new Error("Store credit RLS/index optimization is incomplete: " + required);
   }
 }
-if (appSource.includes("storeCreditSalesAll") || appSource.includes("storeCreditPayments") ||
-    appSource.includes("store_credit_payments") || appSource.includes("ادھار وصولیوں کی ہسٹری")) {
-  throw new Error("Inactive retail credit screens must not remain in the application UI");
+if (!appSource.includes("store_credit_payments") ||
+    !appSource.includes('id="storeCreditPaymentHistory"') ||
+    !appSource.includes("ادھار رسیدوں") && !appSource.includes("بقایا رسیدیں")) {
+  throw new Error("Store credit invoice and payment history screens are incomplete");
 }
 const companyBottleDepositMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261113140000_add_company_bottle_deposit_and_refund_ledger.sql"),
