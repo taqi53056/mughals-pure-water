@@ -5554,8 +5554,8 @@ async function salesModule(){
  <div id="saleStockSummary" class="muted">آج کا دستیاب تیار اسٹاک لوڈ ہو رہا ہے...</div><div id="saleSelectedStock" class="muted"></div><button class="secondary" onclick="refreshSaleStockSummary()">اسٹاک تازہ کریں</button>
  <select id="saleType" onchange="salePricePreview(true);saleStockPreview()">
  <option value="500ml">500ml کارٹن</option><option value="1.5L">1.5L کارٹن</option><option value="6L">6L بوتل</option></select>
- <label for="saleStore">دکان / خریدار (اختیاری)</label>
- <select id="saleStore"><option value="">عام فروخت — دکان منسلک نہیں</option>${(activeStores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")}</select>
+ <div id="saleCashStoreField"><label for="saleStore">دکان / خریدار (اختیاری)</label>
+ <select id="saleStore"><option value="">عام فروخت — دکان منسلک نہیں</option>${(activeStores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")}</select></div>
  <select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
  <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false);saleStockPreview()">
  <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
@@ -5584,7 +5584,7 @@ function getSaleCalc(){
 }
 function salePaymentModeChanged(){
  const credit=$("salePaymentMethod").value==="credit";
- $("saleCreditFields").classList.toggle("hidden",!credit);
+ $("saleCreditFields").classList.toggle("hidden",!credit);\n $("saleCashStoreField").classList.toggle("hidden",credit);
  if(credit&&!saleStoreCache.some(s=>s.credit_approved&&Number(s.credit_limit)>0))msg("پہلے دکانوں کے رجسٹر میں متعلقہ دکان کی ادھار حد مقرر کرکے ادھار منظور کریں۔");
  saleCreditDuePreview();
 }
