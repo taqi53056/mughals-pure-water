@@ -2555,7 +2555,7 @@ function copilotSpeak(text){
 }
 async function startCopilotVoiceInput(isFallback=false){
  if(!isFallback){
-  const preferred=(navigator.languages||[]).find(x=>/^(ur|en)(-|$)/i.test(x))||navigator.language||"ur-PK";
+  const preferred=(navigator.languages||[]).find(x=>/^(ur|en)(-|$)/i.test(x))||(/^(ur|en)(-|$)/i.test(navigator.language||"")?navigator.language:"ur-PK");
   const fallback=/^ur/i.test(preferred)?"en-US":"ur-PK";
   copilotVoiceLanguages=[...new Set([preferred,fallback])];
   copilotVoiceLanguageAttempt=0;
