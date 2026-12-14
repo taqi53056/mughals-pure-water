@@ -702,18 +702,29 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         message: "اس نام کی کوئی دکان نہیں ملی۔ دکان کا رجسٹر چیک کریں۔",
       }, origin);
       const store = stores[0];
-      const { data: invoices, error: invoiceError } = await userClient.from("store_credit_sale_balances")
-        .select("sale_id,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue")
-        .eq("store_id", store.store_id).order("sale_date", { ascending: false }).limit(100);
-      if (invoiceError) return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
-      const saleIds = (invoices || []).map(row => row.sale_id);
-      let payments: Record<string, unknown>[] = [];
-      if (saleIds.length) {
-        const { data, error } = await userClient.from("store_credit_payments")
-          .select("sale_id,payment_date,amount,payment_method,details")
-          .in("sale_id", saleIds).order("payment_date", { ascending: false }).limit(200);
+      const invoices: Record<string, unknown>[] = [];
+      for (let offset = 0; offset < 10000; offset += 1000) {
+        const { data, error } = await userClient.from("store_credit_sale_balances")
+          .select("sale_id,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue")
+          .eq("store_id", store.store_id).order("sale_date", { ascending: false }).range(offset, offset + 999);
         if (error) return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
-        payments = data || [];
+        const page = data || [];
+        invoices.push(...page);
+        if (page.length < 1000) break;
+      }
+      const saleIds = invoices.map(row => row.sale_id);
+      const payments: Record<string, unknown>[] = [];
+      for (let idOffset = 0; idOffset < saleIds.length; idOffset += 100) {
+        const batch = saleIds.slice(idOffset, idOffset + 100);
+        for (let offset = 0; offset < 10000; offset += 1000) {
+          const { data, error } = await userClient.from("store_credit_payments")
+            .select("sale_id,payment_date,amount,payment_method,details")
+            .in("sale_id", batch).order("payment_date", { ascending: false }).range(offset, offset + 999);
+          if (error) return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+          const page = data || [];
+          payments.push(...page);
+          if (page.length < 1000) break;
+        }
       }
       const rows: Record<string, unknown>[] = [
         ...(invoices || []).map(row => ({ entry_type: "sale", date: row.sale_date, invoice_id: row.sale_id,
