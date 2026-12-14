@@ -2416,11 +2416,11 @@ let copilotBusy = false;
 let copilotConversation = [];
 let copilotPendingActionDraft = null;
 let copilotConversationVersion = 0;
+function updateCopilotComposer(){const input=$("copilotQuestion"),send=$("copilotAskButton"),live=$("copilotLiveVoiceButton");if(!input||!send||!live)return;const hasText=Boolean(input.value.trim());send.style.display=hasText?"grid":"none";live.style.display=hasText?"none":"grid";}
 function toggleCopilotDrawer(){
  const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(!drawer)return;
  drawer.hidden=!drawer.hidden;button?.setAttribute("aria-expanded",String(!drawer.hidden));
 }
-function toggleCopilotVoiceLanguage(){const select=$("copilotVoiceLanguage");if(!select)return;select.hidden=!select.hidden;if(!select.hidden)select.focus();}
 function closeCopilotDrawer(){
  const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(drawer)drawer.hidden=true;button?.setAttribute("aria-expanded","false");
 }
@@ -2468,9 +2468,8 @@ async function businessCopilotModule(){
      </div>
      <div class="copilot-composer-wrap">
       <div class="copilot-composer">
-       <button id="copilotComposerPlusButton" class="copilot-icon-button copilot-plus-button" type="button" onclick="toggleCopilotVoiceLanguage()" aria-label="آواز کی زبان منتخب کریں" title="آواز کی زبان منتخب کریں">${copilotIcon("plus")}</button>
-       <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="اپنا پیغام لکھیں" placeholder="پیغام لکھیں..." onkeydown="handleCopilotComposerKeydown(event)"></textarea>
-       <select id="copilotVoiceLanguage" class="copilot-voice-language" aria-label="آواز کی زبان" title="آواز کی زبان" hidden><option value="ur-PK">اردو</option><option value="en-US">English</option></select>
+       <span class="copilot-composer-plus" aria-hidden="true">${copilotIcon("plus")}</span>
+       <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="پیغام لکھیں" placeholder="مجھ سے کچھ پوچھیں..." oninput="updateCopilotComposer()" onkeydown="handleCopilotComposerKeydown(event)"></textarea>
        <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="بول کر لکھیں" title="بول کر لکھیں">${copilotIcon("mic")}</button>
        <button id="copilotLiveVoiceButton" class="copilot-icon-button copilot-live-button" type="button" onclick="toggleCopilotLiveVoice()" aria-label="براہِ راست آواز میں گفتگو" title="براہِ راست آواز میں گفتگو">${copilotIcon("wave")}</button>
        <button id="copilotAskButton" class="copilot-send-button" type="button" onclick="askBusinessCopilot()" aria-label="پیغام بھیجیں" title="پیغام بھیجیں">${copilotIcon("send")}</button>
@@ -2583,7 +2582,7 @@ async function startCopilotVoiceInput(){
  const recognition=new SpeechRecognition();
  copilotRecognition=recognition;
  let finalTranscript="";
- recognition.lang=$("copilotVoiceLanguage")?.value||"ur-PK";
+ recognition.lang=(navigator.languages||[navigator.language||"ur-PK"]).find(x=>/^(ur|en)(-|$)/i.test(x))||"ur-PK";
  recognition.continuous=false;
  recognition.interimResults=true;
  recognition.maxAlternatives=3;
@@ -8002,9 +8001,9 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding:0!important;margin:0!imp
 #adminPanel[data-view="ai"] .copilot-composer{display:flex!important;align-items:center!important;gap:6px!important;width:100%!important;max-width:900px!important;min-height:58px!important;margin:0 auto!important;padding:5px 8px!important;direction:ltr!important;border:1px solid #555!important;border-radius:32px!important;background:#292929!important;box-shadow:none!important}
 #adminPanel[data-view="ai"] .copilot-composer textarea{order:1!important;flex:1 1 auto!important;width:100%!important;min-width:45px!important;min-height:40px!important;max-height:100px!important;margin:0!important;padding:8px 5px!important;direction:rtl!important;text-align:right!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f5f5f5!important;font-size:16px!important;line-height:1.65!important;box-shadow:none!important}
 #adminPanel[data-view="ai"] .copilot-composer textarea::placeholder{color:#aaa!important;opacity:1!important}
-#adminPanel[data-view="ai"] .copilot-composer .copilot-plus-button{order:0!important}
-#adminPanel[data-view="ai"] .copilot-composer .copilot-voice-language{order:2!important;flex:0 0 65px!important;width:65px!important;min-width:65px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:2px 5px!important;border:1px solid #555!important;border-radius:10px!important;background:#333!important;color:#fff!important;font-size:12px!important}
-#adminPanel[data-view="ai"] .copilot-composer .copilot-voice-language[hidden]{display:none!important}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-composer-plus{order:0!important;display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;color:#f2f2f2!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-composer-plus svg{width:26px!important;height:26px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important}
+
+
 #adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#f2f2f2!important;box-shadow:none!important}
 #adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button svg,#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 #adminPanel[data-view="ai"] .copilot-composer #copilotVoiceButton{order:3!important}
