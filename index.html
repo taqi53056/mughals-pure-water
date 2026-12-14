@@ -5582,7 +5582,7 @@ function getSaleCalc(){
 function salePaymentModeChanged(){
  const credit=$("salePaymentMethod").value==="credit";
  $("saleCreditFields").classList.toggle("hidden",!credit);
- if(credit&&!saleStoreCache.some(s=>s.credit_approved))msg("پہلے دکانوں کے رجسٹر میں متعلقہ دکان کو ادھار کی اجازت دیں۔");
+ if(credit&&!saleStoreCache.some(s=>s.credit_approved&&Number(s.credit_limit)>0))msg("پہلے دکانوں کے رجسٹر میں متعلقہ دکان کی ادھار حد مقرر کرکے ادھار منظور کریں۔");
  saleCreditDuePreview();
 }
 function saleCreditDuePreview(){
