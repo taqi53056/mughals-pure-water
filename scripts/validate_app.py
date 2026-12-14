@@ -39,6 +39,7 @@ ADMIN_WORKFLOW_INDEX_MIGRATION = ROOT / "supabase/migrations/20261211132833_inde
 ADMIN_WORKFLOW_SECURITY_MIGRATION = ROOT / "supabase/migrations/20261211133019_move_admin_workflow_definers_to_private.sql"
 STORE_CREDIT_PARTIAL_MIGRATION = ROOT / "supabase/migrations/20261214220000_atomic_store_credit_sale_with_partial_payment.sql"
 STORE_CREDIT_VIEW_SECURITY_MIGRATION = ROOT / "supabase/migrations/20261214220104_secure_store_credit_views_for_admin_only.sql"
+STORE_CREDIT_LIMITS_MIGRATION = ROOT / "supabase/migrations/20261214220424_add_store_credit_limits_and_due_dates.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -71,7 +72,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -481,6 +482,25 @@ for required in (
     if required not in store_credit_partial_migration:
         fail("Atomic store credit / initial partial payment migration is incomplete: " + required)
 
+
+store_credit_limits_migration = STORE_CREDIT_LIMITS_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "credit_limit numeric(14,2) not null default 0",
+    "credit_due_days integer not null default 1",
+    "business_stores_credit_limit_nonnegative",
+    "business_stores_credit_due_days_range",
+    "credit_due_date date",
+    "mpw-store-credit-limit-",
+    "v_current_due",
+    "v_new_due",
+    "business_store_credit_balances",
+    "credit_due_date",
+    "available_credit",
+    "overdue_balance",
+):
+    if required not in store_credit_limits_migration:
+        fail("Store credit limits and due-date controls are incomplete: " + required)
+
 store_credit_view_security = STORE_CREDIT_VIEW_SECURITY_MIGRATION.read_text(encoding="utf-8").lower()
 for required in (
     "store_credit_sale_balances set (security_invoker = true)",
@@ -493,6 +513,11 @@ for required in (
     "async function storeCreditModule()",
     "async function saveStoreCreditPayment()",
     "async function toggleStoreCreditApproval(",
+    'id="storeCreditLimit"',
+    'id="storeCreditDays"',
+    "credit_limit:creditLimit",
+    "credit_due_days:creditDueDays",
+    "days_overdue",
     "record_product_sale_with_initial_store_payment",
     "record_store_credit_payment",
     'id="saleCreditStore"',
