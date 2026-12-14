@@ -2526,8 +2526,8 @@ function handleCopilotComposerKeydown(event){
 let copilotRecognition=null;
 let copilotVoiceRequest=0;
 let copilotVoiceStarting=false;
-let copilotVoiceLanguages=[];
-let copilotVoiceLanguageAttempt=0;
+let copilotSpeechLocales=[];
+let copilotSpeechLocaleIndex=0;
 let copilotVoiceLastError="";
 function cancelCopilotVoiceInput(){
  copilotVoiceRequest++;
@@ -2557,8 +2557,8 @@ async function startCopilotVoiceInput(isFallback=false){
  if(!isFallback){
   const preferred=(navigator.languages||[]).find(x=>/^(ur|en)(-|$)/i.test(x))||(/^(ur|en)(-|$)/i.test(navigator.language||"")?navigator.language:"ur-PK");
   const fallback=/^ur/i.test(preferred)?"en-US":"ur-PK";
-  copilotVoiceLanguages=[...new Set([preferred,fallback])];
-  copilotVoiceLanguageAttempt=0;
+  copilotSpeechLocales=[...new Set([preferred,fallback])];
+  copilotSpeechLocaleIndex=0;
  }
  copilotVoiceLastError="";
  stopCopilotLiveVoice();
@@ -2595,7 +2595,7 @@ async function startCopilotVoiceInput(isFallback=false){
  const recognition=new SpeechRecognition();
  copilotRecognition=recognition;
  let finalTranscript="";
- recognition.lang=copilotVoiceLanguages[copilotVoiceLanguageAttempt]||"ur-PK";
+ recognition.lang=copilotSpeechLocales[copilotSpeechLocaleIndex]||"ur-PK";
  recognition.continuous=false;
  recognition.interimResults=true;
  recognition.maxAlternatives=3;
@@ -2626,8 +2626,8 @@ async function startCopilotVoiceInput(isFallback=false){
   copilotRecognition=null;
   if(button){button.innerHTML=copilotIcon("mic");button.classList.remove("is-listening");}
   if(finalTranscript&&input){input.value=finalTranscript;if(status)status.textContent="آپ کی بات موصول ہوگئی، جواب تیار ہو رہا ہے…";askBusinessCopilot();}
-  else if(["no-speech","language-not-supported"].includes(copilotVoiceLastError)&&copilotVoiceLanguageAttempt<copilotVoiceLanguages.length-1){
-   copilotVoiceLanguageAttempt++;
+  else if(["no-speech","language-not-supported"].includes(copilotVoiceLastError)&&copilotSpeechLocaleIndex<copilotSpeechLocales.length-1){
+   copilotSpeechLocaleIndex++;
    if(status)status.textContent="دوسری زبان میں آواز سمجھنے کی کوشش کر رہا ہوں…";
    const retryRequest=voiceRequest;
    setTimeout(()=>{if(retryRequest===copilotVoiceRequest)startCopilotVoiceInput(true);},250);
