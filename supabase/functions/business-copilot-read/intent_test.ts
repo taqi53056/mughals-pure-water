@@ -169,6 +169,15 @@ Deno.test("recognizes customer, worker, and store balance lookups", () => {
   assert(extractEntityLookupName(romanSupplier, "supplier_history") === "ahmed", "Roman Urdu supplier name extraction failed");
 });
 
+Deno.test("recognizes shop credit statements and payment history", () => {
+  const english = normalizeText("shop Al Madina payment history");
+  const urdu = normalizeText("دکان المدینہ کی ادھار وصولیوں کی ہسٹری");
+  assert(resolveEntityBalanceIntent(english) === "store_credit_history", "English shop payment history intent missing");
+  assert(resolveEntityBalanceIntent(urdu) === "store_credit_history", "Urdu shop payment history intent missing");
+  assert(extractEntityLookupName(english, "store_credit_history") === "al madina", "English shop history name extraction failed");
+  assert(extractEntityLookupName(urdu, "store_credit_history") === "المدینہ", "Urdu shop history name extraction failed");
+});
+
 Deno.test("asks for a name when a balance lookup is generic", () => {
   const text = normalizeText("customer balance batao");
   assert(resolveEntityBalanceIntent(text) === "customer_balance", "Generic customer balance should be recognized");
