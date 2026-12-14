@@ -50,9 +50,10 @@ export function isRawMaterialPurchaseCommand(text: string): boolean {
   return hasMaterial && hasPurchase && hasAction && !isHowTo;
 }
 
-export type EntityBalanceIntent = "customer_balance" | "worker_balance" | "store_credit_balance" | "customer_history" | "supplier_history";
+export type EntityBalanceIntent = "customer_balance" | "worker_balance" | "store_credit_balance" | "store_credit_history" | "customer_history" | "supplier_history";
 
 export function resolveEntityBalanceIntent(text: string): EntityBalanceIntent | null {
+  if (/(store|shop|dokan|dukan|دکان|اسٹور).*(history|statement|invoice|invoices|receipt|receipts|payment history|payments|sales|ledger|record|hisab|khata|khate|histry|وصولی|وصولیوں|رسید|رسیدیں|فروخت|سیل|ہسٹری|ریکارڈ|کھاتہ|حساب)|(history|statement|invoice|invoices|receipt|receipts|payment history|payments|sales|ledger|record|hisab|khata|khate|وصولی|وصولیوں|رسید|رسیدیں|فروخت|سیل|ہسٹری|ریکارڈ|کھاتہ|حساب).*(store|shop|dokan|dukan|دکان|اسٹور)/.test(text)) return "store_credit_history";
   if (/(store|shop|dokan|dukan|دکان).*(credit|balance|due|outstanding|udhar|kitna dena|kitni deni|kitna lena|kitni leni|dena hai|lena hai|بقایا|بیلنس)|(credit|udhar|kitna dena|kitni deni|kitna lena|kitni leni|dena hai|lena hai|بقایا|بیلنس).*(store|shop|dokan|dukan|دکان)/.test(text)) return "store_credit_balance";
   if (/(worker|staff|labou?r|wage|salary|mazdoor|mazdoori|اجرت|مزدوری|ورکر|مزدور).*(balance|due|outstanding|ledger|hisab|khata|khate|kitna dena|kitni deni|kitna lena|kitni leni|dena hai|lena hai|baqaya|بقایا|بیلنس|حساب)|(balance|due|outstanding|ledger|hisab|khata|khate|kitna dena|kitni deni|kitna lena|kitni leni|dena hai|lena hai|baqaya|بقایا|بیلنس|حساب).*(worker|staff|labou?r|wage|salary|mazdoor|mazdoori|ورکر|مزدور)/.test(text)) return "worker_balance";
   if (/(supplier|vendor|سپلائر|فراہم کنندہ).*(history|purchase|purchases|record|balance|due|outstanding|ledger|hisab|khata|khate|kitna dena|kitni deni|dena hai|خریداری|خرید|ریکارڈ|ہسٹری)|(history|purchase history|purchases|balance|due|outstanding|ledger|hisab|khata|khate|kitna dena|kitni deni|dena hai|خریداری|خرید|ریکارڈ|ہسٹری).*(supplier|vendor|سپلائر|فراہم کنندہ)/.test(text)) return "supplier_history";
@@ -66,7 +67,7 @@ export function extractEntityLookupName(text: string, intent: EntityBalanceInten
   const common = "what|is|the|of|for|please|show|tell|me|how|much|current|registered|unregistered|monthly|customer|account|balance|due|outstanding|ledger|history|statement|bill|bills|payment|payments|receipt|receipts|delivery|deliveries|supply|complete|full|supplier|vendor|purchase|purchases|raw|material|materials|tanker|water|worker|staff|labor|labour|wage|salary|store|shop|credit|udhar|batao|btao|bataye|kitna|kitni|dena|deni|lena|leni|dokan|dukan|mazdoor|mazdoori|ko|se|hai|ka|ki|ke|hisab|khata|baqaya|wusooli|wasooli";
   value = value.replace(new RegExp(`\\b(${common})\\b`, "gi"), " ");
   value = value.replace(/گاہک|کسٹمر|رجسٹرڈ|غیر رجسٹرڈ|ماہانہ|اکاؤنٹ|کھاتہ|بیلنس|بقایا|واجبات|حساب|وصولی|وصولیاں|ادائیگیاں|ہسٹری|تاریخ وار|مکمل|تفصیل|بل|بلوں|رسید|رسیدیں|ڈلیوری|سپلائی|سپلائر|فراہم کنندہ|خریداری|خرید|خام مال|ٹینکر|پانی|ریکارڈ|ورکر|مزدور|مزدوری|اجرت|تنخواہ|دکان|اسٹور|ادھار|کریڈٹ|بتائیں|بتاؤ|بتا|کتنا|کتنی|ہے|کا|کی|کے|مجھے|ذرا|دکھائیں|دکھاؤ|کیا/g, " ");
-  if (intent === "store_credit_balance") value = value.replace(/business|mpw/g, " ");
+  if (intent === "store_credit_balance" || intent === "store_credit_history") value = value.replace(/business|mpw/g, " ");
   return value.replace(/[؟?!،,؛;۔:]/g, " ").replace(/\s+/g, " ").trim();
 }
 
