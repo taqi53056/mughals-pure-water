@@ -5523,6 +5523,7 @@ async function linkExistingProductReturn(returnId){
 /* سیل / مال کا اخراج */
 let saleSettings={};
 let saleStoreCache=[];
+let saleCreditSummaryCache=[];
 let saleStockMap={};
 async function refreshSaleStockSummary(){
  const {data,error}=await db.rpc("get_finished_stock_summary");
@@ -5551,6 +5552,8 @@ async function salesModule(){
  const {data:activeStores,error:storeError}=await db.from("business_stores").select("id,store_name,credit_approved,credit_limit,credit_due_days").eq("is_active",true).order("store_name");
  if(storeError){$("moduleBody").textContent="دکانوں کی فہرست لوڈ نہیں ہوئی: "+storeError.message;return;}
  saleStoreCache=activeStores||[];
+ const creditSummaryResult=await db.from("business_store_credit_balances").select("store_id,balance_due,credit_limit,available_credit,overdue_balance,credit_due_days,oldest_due_date");
+ saleCreditSummaryCache=creditSummaryResult.error?[]:(creditSummaryResult.data||[]);
  if(!saleSettings["500ml"]||!saleSettings["1.5L"]||!saleSettings["6L"]){
   $("moduleBody").textContent="ضروری پروڈکٹ قیمتیں موجود یا فعال نہیں؛ سیل روک دی گئی۔";return;
  }
@@ -5566,7 +5569,7 @@ async function salesModule(){
  <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false);saleStockPreview()">
  <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
 
- <label for="salePaymentMethod">ادائیگی کی صورت</label><select id="salePaymentMethod" onchange="salePaymentModeChanged()"><option value="cash">مکمل نقد وصولی</option><option value="bank">مکمل بینک وصولی</option><option value="jazzcash">مکمل JazzCash وصولی</option><option value="easypaisa">مکمل Easypaisa وصولی</option><option value="other">مکمل دیگر وصولی</option><option value="credit">ادھار / جزوی ادائیگی</option></select><div id="saleCreditFields" class="card hidden"><label for="saleCreditStore">ادھار والی منظور شدہ دکان *</label><select id="saleCreditStore"><option value="">دکان منتخب کریں</option>${(activeStores||[]).filter(st=>st.credit_approved&&Number(st.credit_limit)>0).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+' — حد '+money(st.credit_limit)+'</option>').join("")}</select><label for="saleInitialPaid">آج وصول ہونے والی رقم (جزوی ادائیگی؛ صفر بھی ہو سکتی ہے)</label><input id="saleInitialPaid" type="number" min="0" step="0.01" value="0" inputmode="decimal" oninput="saleCreditDuePreview()"><label for="saleInitialMethod">آج وصولی کس ذریعے سے ہوئی؟</label><select id="saleInitialMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select><div class="stat" id="saleCreditDuePreview">بقایا: Rs 0</div><p class="muted">ابتدائی وصولی اور باقی ادھار ایک ہی محفوظ کارروائی میں درج ہوں گے۔ بعد کی وصولیاں دکان کے کھاتے سے درج ہوں گی۔</p></div>
+ <label for="salePaymentMethod">ادائیگی کی صورت</label><select id="salePaymentMethod" onchange="salePaymentModeChanged()"><option value="cash">مکمل نقد وصولی</option><option value="bank">مکمل بینک وصولی</option><option value="jazzcash">مکمل JazzCash وصولی</option><option value="easypaisa">مکمل Easypaisa وصولی</option><option value="other">مکمل دیگر وصولی</option><option value="credit">ادھار / جزوی ادائیگی</option></select><div id="saleCreditFields" class="card hidden"><label for="saleCreditStore">ادھار والی منظور شدہ دکان *</label><select id="saleCreditStore" onchange="saleCreditStoreChanged()"><option value="">دکان منتخب کریں</option>${(activeStores||[]).filter(st=>st.credit_approved&&Number(st.credit_limit)>0).map(st=>{const b=saleCreditSummaryCache.find(x=>Number(x.store_id)===Number(st.id));return '<option value="'+Number(st.id)+'">'+esc(st.store_name)+' — گنجائش '+money(b?.available_credit??st.credit_limit)+'</option>'}).join("")}</select><div id="saleCreditStoreInfo" class="stat">دکان منتخب کریں تاکہ موجودہ بقایا اور ادھار گنجائش نظر آئے۔</div><label for="saleInitialPaid">آج وصول ہونے والی رقم (جزوی ادائیگی؛ صفر بھی ہو سکتی ہے)</label><input id="saleInitialPaid" type="number" min="0" step="0.01" value="0" inputmode="decimal" oninput="saleCreditDuePreview()"><label for="saleInitialMethod">آج وصولی کس ذریعے سے ہوئی؟</label><select id="saleInitialMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select><div class="stat" id="saleCreditDuePreview">بقایا: Rs 0</div><p class="muted">ابتدائی وصولی اور باقی ادھار ایک ہی محفوظ کارروائی میں درج ہوں گے۔ بعد کی وصولیاں دکان کے کھاتے سے درج ہوں گی۔</p></div>
  <div class="stat">فی یونٹ قیمت: <b id="salePrice">—</b></div>
  <div class="stat" id="saleSpecialNote">ہر سیل کی اصل قیمت آپ خود درج کر سکتے ہیں؛ کم از کم Rs.280 فی کارٹن۔</div>
  <div class="total">کل رقم: <span id="saleTotal">Rs. 0</span></div>
@@ -5594,6 +5597,16 @@ function salePaymentModeChanged(){
  $("saleCashStoreField").classList.toggle("hidden",credit);
  if(credit&&!saleStoreCache.some(s=>s.credit_approved&&Number(s.credit_limit)>0))msg("پہلے دکانوں کے رجسٹر میں متعلقہ دکان کی ادھار حد مقرر کرکے ادھار منظور کریں۔");
  saleCreditDuePreview();
+}
+function saleCreditStoreChanged(){
+ const id=Number($("saleCreditStore")?.value||0);
+ const info=$("saleCreditStoreInfo");
+ if(!info)return;
+ const store=saleStoreCache.find(s=>Number(s.id)===id);
+ const balance=saleCreditSummaryCache.find(s=>Number(s.store_id)===id);
+ if(!store||!balance){info.textContent="اس دکان کا موجودہ ادھار خلاصہ دستیاب نہیں؛ محفوظ کرتے وقت نظام ادھار حد کی دوبارہ جانچ کرے گا۔";return;}
+ info.textContent="موجودہ بقایا: "+money(balance.balance_due)+" | باقی ادھار گنجائش: "+money(balance.available_credit)+" | حد: "+money(balance.credit_limit)+" | مدت: "+Number(balance.credit_due_days||1)+" دن | زائدالمیعاد: "+money(balance.overdue_balance)+(balance.oldest_due_date?" | پرانی رسید: "+balance.oldest_due_date:"");
+ if(Number(balance.overdue_balance)>0)info.textContent+=" — توجہ: اس دکان کی کچھ رقم مقررہ تاریخ سے گزر چکی ہے۔";
 }
 function saleCreditDuePreview(){
  const total=getSaleCalc().total,paid=Number($("saleInitialPaid")?.value)||0;
