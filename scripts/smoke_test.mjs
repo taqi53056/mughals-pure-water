@@ -635,21 +635,14 @@ for (const required of [
     throw new Error("Approved-store credit accounting migration is incomplete: " + required);
   }
 }
-for (const forbidden of [
-  'value="credit">ادھار — منظور شدہ دکان',
-  "function storeCreditModule()",
-  "function saveStoreCreditPayment()",
-  "function loadApprovedCreditStores()",
-  "function toggleSaleCreditFields()",
-  "منظور شدہ دکانیں / ادھار وصولی"
-]) {
-  if (appSource.includes(forbidden)) {
-    throw new Error("Retail credit entry UI must remain disabled: " + forbidden);
-  }
-}
-if (!appSource.includes('if(salePaymentMethod==="credit"){msg("اس کاروبار میں دکانوں کو ادھار سیل کی اجازت نہیں ہے۔");return;}') ||
+if (!appSource.includes('<option value="credit">ادھار / جزوی ادائیگی</option>') ||
+    !appSource.includes("async function storeCreditModule()") ||
+    !appSource.includes("async function saveStoreCreditPayment()") ||
+    !appSource.includes("async function toggleStoreCreditApproval(") ||
+    !appSource.includes("record_product_sale_with_initial_store_payment") ||
+    !appSource.includes("record_store_credit_payment") ||
     !appSource.includes('r.payment_method==="credit"')) {
-  throw new Error("Retail credit must be blocked for new sales while old sale history remains readable");
+  throw new Error("Approved-store credit sales, partial payments, and old sale history must remain available");
 }
 const storeCreditIndexMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261113132500_index_store_credit_foreign_keys_and_optimize_rls.sql"),
