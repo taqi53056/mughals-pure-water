@@ -2416,6 +2416,8 @@ let copilotBusy = false;
 let copilotConversation = [];
 let copilotPendingActionDraft = null;
 let copilotConversationVersion = 0;
+function startCopilotAttachment(){const picker=$("copilotAttachment");if(picker)picker.click();}
+async function handleCopilotAttachment(event){const file=event?.target?.files?.[0];const input=$("copilotQuestion"),status=$("copilotVoiceStatus");if(!file||!input)return;try{if(file.size>100000)throw new Error("فائل 100 KB سے بڑی ہے۔");const content=await file.text();const addition="\n\n[منسلک فائل: "+file.name+"]\n"+content;if((input.value+addition).length>2000)throw new Error("فائل کا متن 2000 حروف سے زیادہ ہے؛ مختصر فائل منتخب کریں۔");input.value=(input.value+addition).trim();updateCopilotComposer();input.focus();if(status)status.textContent="فائل کا متن پیغام میں شامل ہوگیا ہے۔";}catch(error){if(status)status.textContent=error instanceof Error?error.message:"فائل نہیں پڑھی جا سکی۔";}finally{event.target.value="";}}
 function updateCopilotComposer(){const input=$("copilotQuestion"),send=$("copilotAskButton"),live=$("copilotLiveVoiceButton");if(!input||!send||!live)return;const hasText=Boolean(input.value.trim());send.style.display=hasText?"grid":"none";live.style.display=hasText?"none":"grid";}
 function toggleCopilotDrawer(){
  const drawer=$("copilotDrawer"),button=document.querySelector(".mpw-copilot-menu-toggle");if(!drawer)return;
@@ -2468,7 +2470,8 @@ async function businessCopilotModule(){
      </div>
      <div class="copilot-composer-wrap">
       <div class="copilot-composer">
-       <span class="copilot-composer-plus" aria-hidden="true">${copilotIcon("plus")}</span>
+       <button type="button" class="copilot-composer-plus" onclick="startCopilotAttachment()" aria-label="متنی فائل شامل کریں" title="متنی فائل شامل کریں">${copilotIcon("plus")}</button>
+       <input id="copilotAttachment" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" hidden onchange="handleCopilotAttachment(event)">
        <textarea id="copilotQuestion" rows="1" maxlength="2000" aria-label="پیغام لکھیں" placeholder="مجھ سے کچھ پوچھیں..." oninput="updateCopilotComposer()" onkeydown="handleCopilotComposerKeydown(event)"></textarea>
        <button id="copilotVoiceButton" class="copilot-icon-button" type="button" onclick="startCopilotVoiceInput()" aria-label="بول کر لکھیں" title="بول کر لکھیں">${copilotIcon("mic")}</button>
        <button id="copilotLiveVoiceButton" class="copilot-icon-button copilot-live-button" type="button" onclick="toggleCopilotLiveVoice()" aria-label="براہِ راست آواز میں گفتگو" title="براہِ راست آواز میں گفتگو">${copilotIcon("wave")}</button>
@@ -8001,7 +8004,7 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding:0!important;margin:0!imp
 #adminPanel[data-view="ai"] .copilot-composer{display:flex!important;align-items:center!important;gap:6px!important;width:100%!important;max-width:900px!important;min-height:58px!important;margin:0 auto!important;padding:5px 8px!important;direction:ltr!important;border:1px solid #555!important;border-radius:32px!important;background:#292929!important;box-shadow:none!important}
 #adminPanel[data-view="ai"] .copilot-composer textarea{order:1!important;flex:1 1 auto!important;width:100%!important;min-width:45px!important;min-height:40px!important;max-height:100px!important;margin:0!important;padding:8px 5px!important;direction:rtl!important;text-align:right!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f5f5f5!important;font-size:16px!important;line-height:1.65!important;box-shadow:none!important}
 #adminPanel[data-view="ai"] .copilot-composer textarea::placeholder{color:#aaa!important;opacity:1!important}
-#adminPanel[data-view="ai"] .copilot-composer .copilot-composer-plus{order:0!important;display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;color:#f2f2f2!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-composer-plus svg{width:26px!important;height:26px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important}
+#adminPanel[data-view="ai"] .copilot-composer .copilot-composer-plus{order:0!important;display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#f2f2f2!important;box-shadow:none!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-composer-plus svg{width:26px!important;height:26px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important}
 
 
 #adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#f2f2f2!important;box-shadow:none!important}
