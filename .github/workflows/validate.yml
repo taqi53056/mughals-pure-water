@@ -28,6 +28,12 @@ jobs:
           node-version: "22"
       - name: Run static release checks
         run: python scripts/validate_app.py
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Test AI intent recognition
+        run: deno test supabase/functions/business-copilot-read/intent_test.ts
       - name: Install Playwright
         run: npm install --no-save --no-package-lock playwright@1.56.1
       - name: Install Chromium
