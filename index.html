@@ -3362,16 +3362,22 @@ async function storeCreditModule(){
 }
 let storeCreditInvoiceCache=[];
 async function loadStoreCreditModule(){
- const [inv,stores,allInvoices,payments]=await Promise.all([
-  db.from("store_credit_sale_balances").select("sale_id,store_id,store_name,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue").gt("balance_due",0).order("sale_date",{ascending:true}).order("sale_id",{ascending:true}),
-  db.from("business_store_credit_balances").select("store_id,store_name,is_active,credit_approved,balance_due,credit_limit,credit_due_days,available_credit,overdue_balance,oldest_due_date").order("store_name"),
-  db.from("store_credit_sale_balances").select("sale_id,store_id,store_name,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue").order("sale_date",{ascending:false}).limit(200),
-  db.from("store_credit_payments").select("sale_id,payment_date,amount,payment_method,details").order("payment_date",{ascending:false}).limit(200)
- ]);
- if(inv.error){$("storeCreditInvoices").textContent="ادھار رسیدیں لوڈ نہیں ہوئیں: "+inv.error.message;return;}
- if(stores.error){$("storeCreditStoreBalances").textContent="دکانوں کا بقایا لوڈ نہیں ہوا: "+stores.error.message;return;}
- if(allInvoices.error||payments.error){$("storeCreditPaymentHistory").textContent="ادائیگیوں کی ہسٹری لوڈ نہیں ہوئی: "+(allInvoices.error?.message||payments.error?.message);return;}
- storeCreditInvoiceCache=inv.data||[];
+ let inv=[],stores=[],allInvoices=[],payments=[];
+ try{
+  [inv,stores,allInvoices,payments]=await Promise.all([
+   mpwFetchAllPages(()=>db.from("store_credit_sale_balances").select("sale_id,store_id,store_name,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue").gt("balance_due",0).order("sale_date",{ascending:true}).order("sale_id",{ascending:true})),
+   mpwFetchAllPages(()=>db.from("business_store_credit_balances").select("store_id,store_name,is_active,credit_approved,balance_due,credit_limit,credit_due_days,available_credit,overdue_balance,oldest_due_date").order("store_name")),
+   mpwFetchAllPages(()=>db.from("store_credit_sale_balances").select("sale_id,store_id,store_name,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue").order("sale_date",{ascending:false})),
+   mpwFetchAllPages(()=>db.from("store_credit_payments").select("sale_id,payment_date,amount,payment_method,details").order("payment_date",{ascending:false}))
+  ]);
+ }catch(error){
+  const message=error?.message||"ریکارڈ لوڈ نہیں ہو سکے۔";
+  $("storeCreditInvoices").textContent="ادھار رسیدیں لوڈ نہیں ہوئیں: "+message;
+  $("storeCreditStoreBalances").textContent="دکانوں کا بقایا لوڈ نہیں ہوا: "+message;
+  $("storeCreditPaymentHistory").textContent="ادائیگیوں کی ہسٹری لوڈ نہیں ہوئی: "+message;
+  return;
+ }
+ storeCreditInvoiceCache=inv||[];
  $("storeCreditStoreBalances").innerHTML=(stores.data||[]).length?'<div class="tablewrap"><table><tr><th>دکان</th><th>ادھار اجازت</th><th>حد</th><th>بقایا</th><th>باقی گنجائش</th><th>اوورڈیو</th><th>سب سے پرانی رسید</th><th>مدت</th></tr>'+(stores.data||[]).map(s=>'<tr><td>'+esc(s.store_name)+'</td><td>'+(s.credit_approved?"منظور":"بند")+'</td><td>'+money(s.credit_limit)+'</td><td>'+money(s.balance_due)+'</td><td>'+money(s.available_credit)+'</td><td>'+money(s.overdue_balance)+'</td><td>'+esc(s.oldest_due_date||"—")+'</td><td>'+Number(s.credit_due_days||1)+' دن</td></tr>').join("")+'</table></div>':'کوئی دکان درج نہیں۔';
  const invoiceById=Object.fromEntries((allInvoices.data||[]).map(r=>[Number(r.sale_id),r]));
  $("storeCreditPaymentHistory").innerHTML=(payments.data||[]).length?'<div class="tablewrap"><table><tr><th>وصولی تاریخ</th><th>دکان</th><th>رسید نمبر</th><th>وصول شدہ رقم</th><th>ذریعہ</th><th>وضاحت</th></tr>'+(payments.data||[]).map(p=>{const sale=invoiceById[Number(p.sale_id)];return '<tr><td>'+esc(p.payment_date)+'</td><td>'+esc(sale?.store_name||"دکان")+'</td><td>#'+Number(p.sale_id)+'</td><td>'+money(p.amount)+'</td><td>'+esc(storeCreditPaymentMethodLabel(p.payment_method))+'</td><td>'+esc(p.details||"—")+'</td></tr>';}).join("")+'</table></div>':'ابھی کوئی ادھار وصولی درج نہیں ہوئی۔';
