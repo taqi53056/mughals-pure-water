@@ -169,6 +169,13 @@ Deno.test("recognizes customer, worker, and store balance lookups", () => {
   assert(extractEntityLookupName(romanSupplier, "supplier_history") === "ahmed", "Roman Urdu supplier name extraction failed");
 });
 
+Deno.test("recognizes overall shop credit and overdue summaries", () => {
+  assert(resolveEntityBalanceIntent(normalizeText("all shops total outstanding credit")) === "store_credit_overview", "English overall shop credit intent missing");
+  assert(resolveEntityBalanceIntent(normalizeText("sab dukanon ka total udhar")) === "store_credit_overview", "Roman Urdu overall shop credit intent missing");
+  assert(resolveEntityBalanceIntent(normalizeText("تمام دکانوں کا کل بقایا")) === "store_credit_overview", "Urdu overall shop credit intent missing");
+  assert(resolveEntityBalanceIntent(normalizeText("shop Al Madina credit balance")) === "store_credit_balance", "Named shop balance must remain a single-shop lookup");
+});
+
 Deno.test("recognizes shop credit statements and payment history", () => {
   const english = normalizeText("shop Al Madina payment history");
   const urdu = normalizeText("دکان المدینہ کی ادھار وصولیوں کی ہسٹری");
