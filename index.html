@@ -2629,7 +2629,8 @@ async function startCopilotVoiceInput(isFallback=false){
   else if(["no-speech","language-not-supported"].includes(copilotVoiceLastError)&&copilotVoiceLanguageAttempt<copilotVoiceLanguages.length-1){
    copilotVoiceLanguageAttempt++;
    if(status)status.textContent="دوسری زبان میں آواز سمجھنے کی کوشش کر رہا ہوں…";
-   setTimeout(()=>startCopilotVoiceInput(true),250);
+   const retryRequest=voiceRequest;
+   setTimeout(()=>{if(retryRequest===copilotVoiceRequest)startCopilotVoiceInput(true);},250);
   }
   else if(status&&!status.textContent.includes("اجازت")&&!status.textContent.includes("دستیاب نہیں"))status.textContent="آواز واضح نہیں ملی؛ مائیک دباکر دوبارہ بولیں۔";
  };
