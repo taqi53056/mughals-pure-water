@@ -687,6 +687,50 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         rows: ledger || [], record_count: (ledger || []).length }, origin);
     }
 
+    if (entityIntent === "store_credit_history") {
+      const { data: stores, error: storeError } = await userClient.from("business_store_credit_balances")
+        .select("store_id,store_name,balance_due,credit_limit,available_credit,overdue_balance,credit_due_days,oldest_due_date")
+        .ilike("store_name", pattern).limit(6);
+      if (storeError) return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      if ((stores || []).length > 1) return jsonResponse(200, {
+        status: "needs_clarification",
+        message: "اس نام سے ایک سے زیادہ دکانیں ملیں: " + stores.map(row => row.store_name).join("، ") + "۔ درست دکان واضح کریں۔",
+      }, origin);
+      if (!stores?.length) return jsonResponse(200, {
+        status: "answer", intent: "entity_balance", entity_type: entityIntent,
+        title: "دکان کا کھاتہ", query: lookupName, rows: [], record_count: 0,
+        message: "اس نام کی کوئی دکان نہیں ملی۔ دکان کا رجسٹر چیک کریں۔",
+      }, origin);
+      const store = stores[0];
+      const { data: invoices, error: invoiceError } = await userClient.from("store_credit_sale_balances")
+        .select("sale_id,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue")
+        .eq("store_id", store.store_id).order("sale_date", { ascending: false }).limit(100);
+      if (invoiceError) return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      const saleIds = (invoices || []).map(row => row.sale_id);
+      let payments: Record<string, unknown>[] = [];
+      if (saleIds.length) {
+        const { data, error } = await userClient.from("store_credit_payments")
+          .select("sale_id,payment_date,amount,payment_method,details")
+          .in("sale_id", saleIds).order("payment_date", { ascending: false }).limit(200);
+        if (error) return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+        payments = data || [];
+      }
+      const rows: Record<string, unknown>[] = [
+        ...(invoices || []).map(row => ({ entry_type: "sale", date: row.sale_date, invoice_id: row.sale_id,
+          product_type: row.product_type, quantity: row.quantity, unit: row.unit, total_amount: row.total_amount,
+          amount_paid: row.amount_paid, balance_due: row.balance_due, credit_due_date: row.credit_due_date,
+          days_overdue: row.days_overdue })),
+        ...payments.map(row => ({ entry_type: "receipt", date: row.payment_date, invoice_id: row.sale_id,
+          amount: row.amount, payment_method: row.payment_method, details: row.details })),
+      ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      return jsonResponse(200, { status: "answer", intent: "entity_balance", entity_type: entityIntent,
+        title: "دکان کا مکمل ادھار کھاتہ", query: store.store_name,
+        summary: { balance_due: store.balance_due, credit_limit: store.credit_limit,
+          available_credit: store.available_credit, overdue_balance: store.overdue_balance,
+          credit_due_days: store.credit_due_days, oldest_due_date: store.oldest_due_date },
+        rows, record_count: rows.length }, origin);
+    }
+
     if (entityIntent === "store_credit_balance") {
       const { data: stores, error: storeError } = await userClient.from("business_store_credit_balances")
         .select("store_name,credit_approved,balance_due,credit_limit,credit_due_days,available_credit,overdue_balance,oldest_due_date").ilike("store_name", pattern).limit(6);
