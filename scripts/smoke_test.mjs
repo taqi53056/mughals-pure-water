@@ -1887,6 +1887,8 @@ try {
           !isCopilotLiveBusinessQuery("how do I use the stock module");
         const voiceButton = document.querySelector("#copilotVoiceButton");
         const formVisible = Boolean(document.querySelector("#copilotQuestion") && document.querySelector("#copilotAskButton") && document.querySelector(".copilot-composer-plus") && document.querySelector("#copilotLiveVoiceButton") && !document.querySelector("#copilotVoiceLanguage") && voiceButton && voiceButton.getAttribute("onclick") === "startCopilotVoiceInput()");
+        const voiceFallbackReady = pageSource.includes("copilotVoiceLanguages=[...new Set([preferred,fallback])]") && pageSource.includes('["no-speech","language-not-supported"]') && pageSource.includes("retryRequest===copilotVoiceRequest");
+        if (!voiceFallbackReady) throw new Error("Automatic Urdu/English voice fallback is missing.");
         const referenceHeader = Boolean(document.querySelector(".mpw-copilot-menu-toggle") && document.querySelector(".mpw-copilot-new") && document.querySelector(".mpw-copilot-options") && !document.querySelector(".mpw-copilot-back"));
         const welcomeState = Boolean(document.querySelector("#copilotWelcome") &&
           !document.querySelector("#copilotWelcome h2") &&
