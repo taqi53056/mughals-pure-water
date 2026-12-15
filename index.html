@@ -1554,6 +1554,29 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
 }
 </style>
 
+
+<style id="mpw-tanker-mobile-cards-20261215">
+#moduleTable .mpw-tank-section{min-width:0;margin:18px 0 8px}
+#moduleTable .mpw-tank-section>h3{margin:0 0 9px}
+#moduleTable .mpw-tank-card-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;min-width:0}
+#moduleTable .mpw-tank-request-card,#moduleTable .mpw-tank-history-card{min-width:0;padding:13px;border:1px solid #e1e8df;border-radius:14px;background:#fff;box-shadow:0 3px 12px #173d2b08;overflow-wrap:anywhere}
+#moduleTable .mpw-tank-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#moduleTable .mpw-tank-card-heading strong{font-size:14px;line-height:1.8}
+#moduleTable .mpw-tank-card-heading>span{font-size:12px;color:#58685e}
+#moduleTable .mpw-tank-status{padding:4px 9px;border-radius:20px;background:#f0f2ef;font-weight:800;white-space:nowrap}
+#moduleTable .mpw-tank-status.is-pending{background:#fff2d7;color:#79520b}
+#moduleTable .mpw-tank-status.is-approved{background:#e9f5eb;color:#17623c}
+#moduleTable .mpw-tank-status.is-rejected{background:#fbeceb;color:#8c302b}
+#moduleTable .mpw-tank-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}
+#moduleTable .mpw-tank-metrics>div{min-width:0;padding:9px;border-radius:10px;background:#f5f7f3}
+#moduleTable .mpw-tank-metrics small{display:block;color:#637268;font-size:11px;line-height:1.6}
+#moduleTable .mpw-tank-metrics b{display:block;color:#17231c;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+#moduleTable .mpw-tank-note,#moduleTable .mpw-tank-reviewed{margin:9px 0 0;font-size:12px;line-height:1.9;color:#4c5b51}
+#moduleTable .mpw-tank-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+#moduleTable .mpw-tank-actions button{flex:1 1 120px;min-height:44px;margin:0}
+#moduleTable .mpw-tank-empty{margin:0;padding:14px;border:1px dashed #cbd7ca;border-radius:12px;color:#66746a;line-height:1.9}
+@media(max-width:699px){#moduleTable .mpw-tank-card-list{grid-template-columns:minmax(0,1fr)}#moduleTable .mpw-tank-request-card,#moduleTable .mpw-tank-history-card{padding:12px}#moduleTable .mpw-tank-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#moduleTable .mpw-tank-actions{display:grid;grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -4905,16 +4928,11 @@ async function loadTankerPurchases(){
  const deliveryLitresByDate=new Map();
  [...deliveries,...unassigned].forEach(r=>deliveryLitresByDate.set(r.delivery_date,(deliveryLitresByDate.get(r.delivery_date)||0)+Number(r.bottles_delivered||0)*19));
  const counterWaterLitres=sum(counterSales,r=>r.counter_water_litres!==null&&r.counter_water_litres!==undefined?r.counter_water_litres:Math.max(Number(r.total_litres||0)-(deliveryLitresByDate.get(r.sale_date)||0),0));
- const shopConsumed=sum(deliveries,r=>Number(r.bottles_delivered)*19)
-  +counterWaterLitres
-  +sum(prod.filter(r=>r.product_type==="6L"),r=>Number(r.quantity)*6)
-  +sum(unassigned,r=>Number(r.bottles_delivered)*19);
- const fillingConsumed=sum(prod.filter(r=>r.product_type==="500ml"),r=>Number(r.quantity)*12)
-  +sum(prod.filter(r=>r.product_type==="1.5L"),r=>Number(r.quantity)*18);
+ const shopConsumed=sum(deliveries,r=>Number(r.bottles_delivered)*19)+counterWaterLitres+sum(prod.filter(r=>r.product_type==="6L"),r=>Number(r.quantity)*6)+sum(unassigned,r=>Number(r.bottles_delivered)*19);
+ const fillingConsumed=sum(prod.filter(r=>r.product_type==="500ml"),r=>Number(r.quantity)*12)+sum(prod.filter(r=>r.product_type==="1.5L"),r=>Number(r.quantity)*18);
  const shopAvailable=tankerLitres("shop_counter")+openingLitres("shop_counter");
  const fillingAvailable=tankerLitres("product_filling")+openingLitres("product_filling");
  const shopBalance=shopAvailable-shopConsumed;
- const fillingBalance=fillingAvailable-fillingConsumed;
  const fmtLitres=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:2})+" لیٹر";
  let physicalTank=null,physicalTankError=null,physicalFill=null,physicalFillError=null;
  try{const measured=await db.from("shop_water_tank_current_balance").select("*").maybeSingle();if(measured.error)throw measured.error;physicalTank=measured.data;}catch(e){physicalTankError=e?.message||String(e);}
@@ -4926,16 +4944,14 @@ async function loadTankerPurchases(){
  const requestStatusLabel={pending:"منظوری باقی",approved:"منظور",rejected:"مسترد"};
  const requestHtml=requestResult.error
   ?'<div class="warning">پیمائش کی درخواستوں کی فہرست لوڈ نہیں ہوئی: '+esc(requestResult.error.message)+'</div>'
-  :'<h3>فزیکل پیمائش — منظوری اور مصالحت</h3><p class="muted">فرق = فزیکل مقدار منفی لیجر بیلنس۔ صرف منظور شدہ پیمائش موجودہ ٹنکی بیلنس کی بنیاد بنتی ہے؛ مسترد یا زیرِ التوا درخواست لیجر کو تبدیل نہیں کرتی۔</p><div class="tablewrap"><table><tr><th>وقت</th><th>ٹنکی</th><th>فزیکل مقدار</th><th>اس وقت لیجر</th><th>فرق</th><th>حالت / وجہ</th><th>عمل</th></tr>'+
-  (requestResult.data||[]).map(r=>'<tr><td>'+esc(new Date(r.measured_at).toLocaleString("ur-PK"))+'</td><td>'+ (r.tank_code==="shop_counter"?"دکان والی":"پروڈکشن والی")+'</td><td>'+fmtLitres(r.measured_litres)+'</td><td>'+fmtLitres(r.ledger_litres)+'</td><td><b>'+fmtLitres(r.variance_litres)+'</b></td><td>'+requestStatusLabel[r.status]+" — "+esc(r.note)+(r.review_note?" — "+esc(r.review_note):"")+(r.reviewed_at?" — جائزہ: "+esc(new Date(r.reviewed_at).toLocaleString("ur-PK")):"")+'</td><td>'+(r.status==="pending"?'<button class="secondary" onclick="approveWaterTankMeasurement('+Number(r.id)+')">منظور کریں</button> <button class="danger" onclick="rejectWaterTankMeasurement('+Number(r.id)+')">مسترد کریں</button>':(r.status==="approved"?"منظور شدہ پیمائش":"—"))+'</td></tr>').join("")+
-  '</table></div>';
- $("moduleTable").innerHTML=
- '<div class="grid">'+
- physicalCard+physicalFillCard+legacyShopCard+
- '</div>'+requestHtml+'<h3>ٹینکر خریداری اور ابتدائی پانی کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>اندراج</th><th>مقدار</th><th>فی ٹینکر / مالیت</th><th>کل رقم</th><th>ادائیگی / تفصیل</th></tr>'+
- (opening||[]).map(r=>'<tr><td>'+esc(r.as_of_date)+'</td><td>'+({"product_filling":"پروڈکشن والی ٹنکی — 500ml / 1.5L","shop_counter":"دکان والی ٹنکی — 19L / 6L"}[r.water_use]||esc(r.water_use))+' — ابتدائی اسٹاک</td><td>'+Number(r.litres)+' لیٹر</td><td>—</td><td>'+money(r.total_value)+'</td><td>—</td></tr>').join("")+
- (rows||[]).map(r=>'<tr><td>'+esc(r.purchase_date)+'</td><td>'+({"product_filling":"پروڈکشن والی ٹنکی — 500ml / 1.5L","shop_counter":"دکان والی ٹنکی — 19L / 6L"}[r.water_use]||esc(r.water_use))+' — خریداری</td><td>'+fmtLitres(Number(r.tanker_count)*1000)+'</td><td>'+money(r.rate_per_tanker)+'</td><td>'+money(r.total_amount)+'</td><td>'+({"cash":"نقد","bank":"بینک","jazzcash":"جاز کیش","easypaisa":"ایزی پیسہ","other":"دیگر"}[r.payment_method]||esc(r.payment_method||"—"))+(r.details?" — "+esc(r.details):"") +'</td></tr>').join("")+
- '</table></div>';
+  :'<section class="mpw-tank-section"><h3>فزیکل پیمائش — منظوری اور مصالحت</h3><p class="muted">فرق = فزیکل مقدار منفی لیجر بیلنس۔ صرف منظور شدہ پیمائش موجودہ ٹنکی بیلنس کی بنیاد بنتی ہے؛ زیرِ التوا یا مسترد درخواست لیجر کو تبدیل نہیں کرتی۔</p><div class="mpw-tank-card-list">'+
+   ((requestResult.data||[]).length?(requestResult.data||[]).map(r=>'<article class="mpw-tank-request-card"><div class="mpw-tank-card-heading"><strong>'+(r.tank_code==="shop_counter"?"دکان والی ٹنکی":"پروڈکشن والی ٹنکی")+'</strong><span class="mpw-tank-status '+(r.status==="pending"?"is-pending":r.status==="approved"?"is-approved":"is-rejected")+'">'+(requestStatusLabel[r.status]||"نامعلوم")+'</span></div><div class="mpw-tank-metrics"><div><small>حقیقی پیمائش</small><b>'+fmtLitres(r.measured_litres)+'</b></div><div><small>اس وقت لیجر</small><b>'+fmtLitres(r.ledger_litres)+'</b></div><div><small>فرق</small><b>'+fmtLitres(r.variance_litres)+'</b></div></div><p class="mpw-tank-note"><b>درج وقت:</b> '+esc(new Date(r.measured_at).toLocaleString("ur-PK"))+(r.note?"<br>"+esc(r.note):"")+(r.review_note?"<br><b>جائزے کا نوٹ:</b> "+esc(r.review_note):"")+'</p>'+(r.status==="pending"?'<div class="mpw-tank-actions"><button class="secondary" type="button" onclick="approveWaterTankMeasurement('+Number(r.id)+')">منظور کریں</button><button class="danger" type="button" onclick="rejectWaterTankMeasurement('+Number(r.id)+')">مسترد کریں</button></div>':(r.status==="approved"?'<p class="mpw-tank-reviewed">منظوری کا وقت: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString("ur-PK"):"—")+'</p>':""))+'</article>').join(""):'<p class="mpw-tank-empty">ابھی کوئی پیمائش کی درخواست موجود نہیں۔</p>')+
+  '</div></section>';
+ const historyCards=[
+  ...(opening||[]).map(r=>'<article class="mpw-tank-history-card"><div class="mpw-tank-card-heading"><strong>ابتدائی اسٹاک — '+({"product_filling":"پروڈکشن والی ٹنکی","shop_counter":"دکان والی ٹنکی"}[r.water_use]||esc(r.water_use))+'</strong><span>'+esc(r.as_of_date)+'</span></div><div class="mpw-tank-metrics"><div><small>مقدار</small><b>'+fmtLitres(r.litres)+'</b></div><div><small>کل مالیت</small><b>'+money(r.total_value)+'</b></div></div></article>'),
+  ...(rows||[]).map(r=>'<article class="mpw-tank-history-card"><div class="mpw-tank-card-heading"><strong>ٹینکر خریداری — '+({"product_filling":"پروڈکشن والی ٹنکی","shop_counter":"دکان والی ٹنکی"}[r.water_use]||esc(r.water_use))+'</strong><span>'+esc(r.purchase_date)+'</span></div><div class="mpw-tank-metrics"><div><small>مقدار</small><b>'+fmtLitres(Number(r.tanker_count)*1000)+'</b></div><div><small>فی 1,000 لیٹر</small><b>'+money(r.rate_per_tanker)+'</b></div><div><small>کل رقم</small><b>'+money(r.total_amount)+'</b></div></div><p class="mpw-tank-note">ادائیگی: '+({"cash":"نقد","bank":"بینک","jazzcash":"جاز کیش","easypaisa":"ایزی پیسہ","other":"دیگر"}[r.payment_method]||esc(r.payment_method||"—"))+(r.details?" — "+esc(r.details):"")+'</p></article>')
+ ];
+ $("moduleTable").innerHTML='<div class="grid">'+physicalCard+physicalFillCard+legacyShopCard+'</div>'+requestHtml+'<section class="mpw-tank-section"><h3>ٹینکر خریداری اور ابتدائی پانی کی ہسٹری</h3><div class="mpw-tank-card-list">'+(historyCards.length?historyCards.join(""):'<p class="mpw-tank-empty">ابھی پانی کی خریداری یا ابتدائی اسٹاک کی ہسٹری موجود نہیں۔</p>')+'</div></section>';
 }
 async function saveWaterTankMeasurement(){
  const input=$("tankMeasuredLitres"),button=$("tankMeasureSaveButton"),tankCode=$("tankMeasureCode")?.value;
