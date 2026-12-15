@@ -1577,6 +1577,23 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
 #moduleTable .mpw-tank-empty{margin:0;padding:14px;border:1px dashed #cbd7ca;border-radius:12px;color:#66746a;line-height:1.9}
 @media(max-width:699px){#moduleTable .mpw-tank-card-list{grid-template-columns:minmax(0,1fr)}#moduleTable .mpw-tank-request-card,#moduleTable .mpw-tank-history-card{padding:12px}#moduleTable .mpw-tank-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#moduleTable .mpw-tank-actions{display:grid;grid-template-columns:1fr 1fr}}
 </style>
+
+<style id="mpw-real-mobile-document-scroll-20261215">
+/* The document is the only vertical scroller on normal admin module screens. */
+@media (max-width: 699px) {
+  html, body { height:auto!important; min-height:100%!important; overflow-x:hidden!important; overflow-y:visible!important; }
+  body.admin-workspace { position:static!important; height:auto!important; min-height:100%!important; overflow-y:visible!important; }
+  body.admin-workspace main.wrap { display:flow-root!important; height:auto!important; min-height:0!important; max-height:none!important; overflow:visible!important; padding-bottom:calc(120px + env(safe-area-inset-bottom))!important; }
+  body.admin-workspace #app, body.admin-workspace #adminPanel { display:flow-root!important; height:auto!important; min-height:0!important; max-height:none!important; overflow:visible!important; }
+  body.admin-workspace #adminPanel[data-view="module"] { display:flex!important; flex-direction:column!important; align-items:stretch!important; gap:12px!important; }
+  body.admin-workspace #adminPanel[data-view="module"] #module { display:block!important; flex:0 0 auto!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; overflow:visible!important; }
+  body.admin-workspace #adminPanel[data-view="module"] #moduleBody { height:auto!important; min-height:0!important; max-height:none!important; overflow:visible!important; }
+  body.admin-workspace #adminPanel[data-view="module"] #moduleTable { display:block!important; height:auto!important; min-height:0!important; max-height:none!important; overflow:visible!important; }
+  body.admin-workspace #adminPanel[data-view="module"] #moduleTable .tablewrap,
+  body.admin-workspace #adminPanel[data-view="module"] #moduleBody .tablewrap,
+  body.admin-workspace #adminPanel[data-view="module"] #moduleBody .table-wrap { max-height:none!important; overflow-x:auto!important; overflow-y:hidden!important; touch-action:pan-x pan-y!important; -webkit-overflow-scrolling:touch; }
+}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
