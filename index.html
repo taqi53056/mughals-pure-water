@@ -3577,44 +3577,37 @@ async function saveStoreCreditPayment(){
 }
 
 async function storesModule(){
- setTitle("دکانوں کا رجسٹر");
+ setTitle("دکانوں کی فہرست");
  storeEditingId=null;
  $("moduleBody").innerHTML=`
- <p class="muted">دکان کا اندراج پروڈکٹ سیل کے اندر بھی ہو سکتا ہے۔ یہاں صرف دکانوں کی فہرست اور رابطے کی معلومات درست کریں۔</p><button class="secondary" type="button" onclick="storeCreditModule()">دکانوں کے کھاتے اور وصولیوں کی ہسٹری</button>
- <div class="card">
-  <h3 id="storeFormTitle">نئی دکان درج کریں</h3>
-  <label for="storeName">دکان کا نام *</label><input id="storeName" maxlength="120" placeholder="دکان / خریدار کا نام">
-  <label for="storeMobile">موبائل نمبر</label><input id="storeMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
-  <label for="storeAddress">پتہ / علاقہ</label><textarea id="storeAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea>
-  <button id="storeSaveButton" onclick="saveBusinessStore()">دکان محفوظ کریں</button>
-  <button class="secondary" onclick="cancelStoreEdit()">منسوخ / نیا اندراج</button>
- </div>
- <div class="card"><h3>دکانوں کی فہرست</h3><div id="storeList">فہرست لوڈ ہو رہی ہے...</div></div>`;
+  <p class="muted">نئی دکان فروخت درج کرتے وقت اسی فارم میں شامل کریں۔ یہاں صرف موجودہ دکانوں کی رابطہ معلومات اور حیثیت درست کریں۔</p>
+  <button class="secondary" type="button" onclick="storeCreditModule()">دکانوں کے کھاتے اور وصولیوں کی ہسٹری</button>
+  <div class="card hidden" id="storeEditCard">
+   <h3 id="storeFormTitle">دکان کی معلومات میں ترمیم</h3>
+   <label for="storeName">دکان کا نام *</label><input id="storeName" maxlength="120">
+   <label for="storeMobile">موبائل نمبر</label><input id="storeMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
+   <label for="storeAddress">پتہ / علاقہ</label><textarea id="storeAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea>
+   <button id="storeSaveButton" onclick="saveBusinessStore()">تبدیلیاں محفوظ کریں</button>
+   <button class="secondary" onclick="cancelStoreEdit()">منسوخ</button>
+  </div>
+  <div class="card"><h3>دکانوں کی فہرست</h3><div id="storeList">فہرست لوڈ ہو رہی ہے...</div></div>`;
  await loadBusinessStores();
 }
 function cancelStoreEdit(){
  storeEditingId=null;
  $("storeName").value="";$("storeMobile").value="";$("storeAddress").value="";
- $("storeFormTitle").textContent="دکان کی معلومات";
- $("storeSaveButton").textContent="دکان محفوظ کریں";
+ $("storeEditCard")?.classList.add("hidden");
 }
 async function saveBusinessStore(){
+ if(!storeEditingId){msg("ترمیم کے لیے فہرست سے دکان منتخب کریں۔");return;}
  const name=$("storeName").value.trim(),mobile=$("storeMobile").value.trim(),address=$("storeAddress").value.trim();
  if(name.length<2||name.length>120){msg("دکان کا نام کم از کم دو اور زیادہ سے زیادہ 120 حروف میں درج کریں۔");$("storeName").focus();return;}
  if(mobile.length>30||address.length>300){msg("موبائل یا پتہ مقررہ حد سے زیادہ ہے۔");return;}
- 
  const button=$("storeSaveButton");if(button?.disabled)return;if(button)button.disabled=true;
  try{
-  if(storeEditingId){
-   const {data,error}=await db.from("business_stores").update({store_name:name,mobile:mobile||null,address:address||null}).eq("id",storeEditingId).select("id").maybeSingle();
-   if(error)throw error;if(!data)throw new Error("دکان کا ریکارڈ تبدیل نہیں ہوا۔");
-   msg("دکان کی معلومات محفوظ ہوگئیں۔",true);
-  }else{
-   const {data,error}=await db.from("business_stores").insert({store_name:name,mobile:mobile||null,address:address||null,created_by:user.id,credit_approved:true,credit_limit:0,credit_due_days:1}).select("id").single();
-   if(error)throw error;if(!data?.id)throw new Error("دکان محفوظ ہونے کی تصدیق نہیں ہوئی۔");
-   msg("نئی دکان محفوظ ہوگئی۔",true);
-  }
-  cancelStoreEdit();await loadBusinessStores();
+  const {data,error}=await db.from("business_stores").update({store_name:name,mobile:mobile||null,address:address||null}).eq("id",storeEditingId).select("id").maybeSingle();
+  if(error)throw error;if(!data)throw new Error("دکان کا ریکارڈ تبدیل نہیں ہوا۔");
+  msg("دکان کی معلومات محفوظ ہوگئیں۔",true);cancelStoreEdit();await loadBusinessStores();
  }catch(e){msg("دکان محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
  finally{if(button)button.disabled=false;}
 }
@@ -3622,7 +3615,7 @@ async function loadBusinessStores(){
  const {data,error}=await db.from("business_stores").select("id,store_name,mobile,address,is_active,created_at").order("store_name");
  if(error){$("storeList").textContent="دکانوں کی فہرست نہیں آئی: "+error.message;return;}
  businessStoreCache=data||[];
- if(!businessStoreCache.length){$("storeList").innerHTML='<div class="customer-empty">ابھی کوئی دکان درج نہیں۔ پہلی دکان اوپر والے فارم سے شامل کریں۔</div>';return;}
+ if(!businessStoreCache.length){$("storeList").innerHTML='<div class="customer-empty">ابھی کوئی دکان درج نہیں۔ نئی دکان فروخت کے اندراج کے دوران شامل کریں۔</div>';return;}
  $("storeList").innerHTML='<div class="tablewrap"><table><tr><th>دکان</th><th>موبائل</th><th>پتہ</th><th>حیثیت</th><th>عمل</th></tr>'+
  businessStoreCache.map(st=>'<tr><td>'+esc(st.store_name)+'</td><td>'+esc(st.mobile||"—")+'</td><td>'+esc(st.address||"—")+'</td><td>'+(st.is_active?"فعال":"غیر فعال")+'</td><td><button class="secondary" onclick="editBusinessStore('+Number(st.id)+')">ترمیم</button> <button class="secondary" onclick="toggleBusinessStore('+Number(st.id)+','+String(!!st.is_active)+')">'+(st.is_active?"غیر فعال کریں":"فعال کریں")+'</button></td></tr>').join("")+
  '</table></div>';
@@ -3630,18 +3623,8 @@ async function loadBusinessStores(){
 function editBusinessStore(id){
  const st=businessStoreCache.find(x=>Number(x.id)===Number(id));if(!st)return;
  storeEditingId=Number(id);$("storeName").value=st.store_name||"";$("storeMobile").value=st.mobile||"";$("storeAddress").value=st.address||"";
- $("storeFormTitle").textContent="دکان کی معلومات میں ترمیم";$("storeSaveButton").textContent="تبدیلیاں محفوظ کریں";
+ $("storeFormTitle").textContent="دکان کی معلومات میں ترمیم";$("storeEditCard")?.classList.remove("hidden");
  $("storeName").focus();
-}
-async function toggleStoreCreditApproval(id,isApproved){
- const store=businessStoreCache.find(s=>Number(s.id)===Number(id));
- const next=!isApproved;
- if(next&&Number(store?.credit_limit||0)<=0){msg("پہلے اس دکان کی ادھار حد صفر سے زیادہ مقرر کریں، پھر ادھار منظور کریں۔");return;}
- if(!confirm(next?"کیا اس دکان کو ادھار کی اجازت دینی ہے؟":"کیا اس دکان کی نئی ادھار فروخت بند کرنی ہے؟ پرانے بقایا محفوظ رہیں گے۔"))return;
- const {data,error}=await db.from("business_stores").update({credit_approved:next}).eq("id",id).select("id").maybeSingle();
- if(error||!data){msg("ادھار اجازت تبدیل نہیں ہوئی: "+(error?.message||"ریکارڈ نہیں ملا"));return;}
- msg(next?"دکان کو ادھار کی اجازت دے دی گئی۔":"اس دکان کی نئی ادھار فروخت بند ہوگئی؛ پرانے بقایا برقرار ہیں۔",true);
- await loadBusinessStores();
 }
 
 async function toggleBusinessStore(id,isActive){
