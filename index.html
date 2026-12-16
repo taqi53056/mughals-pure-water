@@ -3078,7 +3078,7 @@ async function answerCopilotLiveBusinessQuery(userText,history,session){
   if(error||!data)throw error||new Error("Report unavailable");
   if(data.status==="not_supported"){
    const message=String(data.message||"اس سوال کے لیے ابھی مستند لائیو ریکارڈ دستیاب نہیں؛ میں کوئی رقم یا ریکارڈ اندازے سے نہیں بتاؤں گا۔");
-   appendCopilotMessage("assistant",message);addTurn(message);speakCopilotLiveBusinessText(message,session);return;
+   appendCopilotMessage("assistant",message);addTurn(message);return;
   }
   if(data.status==="needs_clarification"){
    const message=String(data.message||"مزید وضاحت درکار ہے۔");
@@ -3091,29 +3091,29 @@ async function answerCopilotLiveBusinessQuery(userText,history,session){
    const html=renderCopilotActionPreview(data.draft);
    appendCopilotMessage("assistant",html,true);
    const message="خام مال کی خریداری کا مسودہ تیار ہے۔ ابھی محفوظ نہیں ہوا۔ تصدیق کے بٹن سے ہی اندراج ہوگا۔";
-   addTurn(message);speakCopilotLiveBusinessText(message,session);return;
+   addTurn(message);return;
   }
   if(data.status==="action_rejected"){
    const message=String(data.message||"مسودہ تیار نہیں ہوا؛ کوئی کاروباری ریکارڈ تبدیل نہیں ہوا۔");
-   appendCopilotMessage("assistant",message);addTurn(message);speakCopilotLiveBusinessText(message,session);return;
+   appendCopilotMessage("assistant",message);addTurn(message);return;
   }
   if(data.status==="navigate"){
    if(data.module)openModule(data.module);
    const message=String(data.message||"متعلقہ ماڈیول کھولا جا رہا ہے۔");
-   appendCopilotMessage("assistant",message);addTurn(message);speakCopilotLiveBusinessText(message,session);return;
+   appendCopilotMessage("assistant",message);addTurn(message);return;
   }
   if(data.status==="answer"){
    const html=renderCopilotLiveBusinessAnswer(data);
    if(html)appendCopilotMessage("assistant",html,true);
    const host=document.createElement("div");host.innerHTML=html;
    const spoken=summarizeCopilotLiveBusinessAnswer(data,(host.innerText||host.textContent||data.message||"ریکارڈ مل گیا۔").trim());
-   addTurn(spoken);speakCopilotLiveBusinessText(spoken,session);return;
+   addTurn(spoken);return;
   }
   throw new Error("Unsupported business response");
  }catch(error){
   if(session!==copilotLiveSession||request!==copilotLiveBusinessRequest)return;
   const message="کاروباری ریکارڈ اس وقت چیک نہیں ہو سکا۔ میں غیر تصدیق شدہ جواب یا رقم نہیں دوں گا۔ براہِ کرم دوبارہ کوشش کریں۔";
-  appendCopilotMessage("assistant",message);addTurn(message);speakCopilotLiveBusinessText(message,session);
+  appendCopilotMessage("assistant",message);addTurn(message);
  }
 }
 function handleCopilotLiveMessage(message,session){
@@ -3138,7 +3138,7 @@ function handleCopilotLiveMessage(message,session){
  const parts=content.modelTurn?.parts||content.model_turn?.parts||[];
  for(const part of parts){
   const inline=part?.inlineData||part?.inline_data;
-  if(inline?.data&&!copilotLiveSuppressAssistantAudio)playCopilotLiveAudio(inline.data);
+  // Assistant audio is intentionally not auto-played; users can tap the answer speaker control.
  }
  if(content.turnComplete===true||content.turn_complete===true){
   const userText=copilotLiveUserTranscript.trim();
