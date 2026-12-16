@@ -4561,19 +4561,33 @@ async function recordCustomerPayment(){
 /* خام مال اور تیار مال */
 async function stockModule(type){
  const raw=type==="raw";
- // Raw materials keep their own entry workflow. Finished goods are strictly read-only here.
  if(raw)return rawMaterialsModule();
  setTitle("تیار مال — موجودہ اسٹاک");
  $("moduleBody").innerHTML=`
- <p class="muted">یہ صفحہ صرف تیار مال دیکھنے کے لیے ہے۔ نئی پیداوار صرف پروڈکشن میں درج کریں؛ محفوظ ہوتے ہی اسٹاک یہاں خود بڑھ جائے گا۔ فروخت درج ہونے پر اسٹاک خود کم ہوگا۔ اس صفحے پر کوئی نئی انٹری یا اسٹاک تبدیلی نہیں کی جا سکتی۔</p>
+ <p class="muted">نئی پیداوار پروڈکشن میں درج کریں۔ فروخت، واپسی اور یہاں درج کی گئی کمی بیشی سے دستیاب اسٹاک خود درست ہوگا۔ کمی کی لاگت منافع و نقصان میں خود شامل ہوگی۔</p>
+ <div class="card">
+  <h3>تیار مال کی کمی بیشی</h3>
+  <input id="adjDate" type="date" value="${today()}" required>
+  <select id="adjType" required>
+   <option value="6L">6 لیٹر بوتل</option>
+   <option value="500ml">500 ملی لیٹر کارٹن</option>
+   <option value="1.5L">ڈیڑھ لیٹر کارٹن</option>
+  </select>
+  <select id="adjDirection" required>
+   <option value="decrease">اسٹاک میں کمی</option>
+   <option value="increase">اسٹاک میں اضافہ</option>
+  </select>
+  <input id="adjQty" type="number" min="1" step="1" value="1" required placeholder="مقدار">
+  <textarea id="adjReason" maxlength="300" required placeholder="وجہ درج کریں"></textarea>
+  <button id="adjustmentSaveButton" onclick="saveFinishedAdjustment()">اندراج محفوظ کریں</button>
+ </div>
  <button class="secondary" onclick="loadStock('finished')">اسٹاک تازہ کریں</button>`;
  await loadStock("finished");
 }
 
 async function saveFinishedAdjustment(){
- msg("تیار مال کا صفحہ صرف دیکھنے کے لیے ہے۔ نئی پیداوار پروڈکشن میں درج کریں۔");return;
  const product=$("adjType").value,qty=Number($("adjQty").value),direction=$("adjDirection").value,reason=$("adjReason").value.trim(),date=$("adjDate").value;
- if(!date||!Number.isInteger(qty)||qty<=0||!reason){msg("تاریخ، درست مقدار اور وجہ لازمی درج کریں۔");return}
+ if(!["500ml","1.5L","6L"].includes(product)||!["increase","decrease"].includes(direction)||!date||!Number.isInteger(qty)||qty<=0||!reason){msg("پروڈکٹ، تاریخ، درست مقدار اور وجہ مکمل درج کریں۔");return}
  if(!confirmLargeEntry("اسٹاک درستگی کی مقدار",qty,100))return;
  const button=$("adjustmentSaveButton");if(button?.disabled)return;if(button)button.disabled=true;
  try{
