@@ -2835,12 +2835,32 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
         const rect = element.getBoundingClientRect();
         return rect.left < -1 || rect.right > innerWidth + 1;
       }).map(element => ({ tag: element.tagName, id: element.id || "", text: (element.innerText || element.getAttribute("aria-label") || "").trim().slice(0, 45) }));
+      const horizontalOverflowSources = [...(root?.querySelectorAll("*") || [])]
+        .map(element => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || "",
+            className: typeof element.className === "string" ? element.className.slice(0, 100) : "",
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+            minWidth: style.minWidth,
+            overflowX: style.overflowX,
+            text: (element.innerText || "").trim().slice(0, 70)
+          };
+        })
+        .filter(item => item.width > 0 && (item.left < -1 || item.right > innerWidth + 1))
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 12);
       return {
         title: document.querySelector("#moduleTitle")?.textContent?.trim() || "",
         bodyLength: (document.querySelector("#moduleBody")?.innerHTML || "").length + (document.querySelector("#moduleTable")?.innerHTML || "").length,
         viewport: innerWidth,
         documentWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
         moduleWidth: Math.round(root?.getBoundingClientRect().width || 0),
+        horizontalOverflowSources,
         smallTargets,
         clippedControls,
         remainingUrdu: [...new Set(remainingUrdu)].slice(0, 12),
