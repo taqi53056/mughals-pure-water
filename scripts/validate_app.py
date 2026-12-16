@@ -602,6 +602,13 @@ for required in (
 if "copilotVoiceLanguage" in source or "copilot-voice-language" in source:
     fail("AI composer must not show a separate language selector.")
 
+if source.count("window.speechSynthesis.speak(") != 1:
+    fail("AI answers must never auto-play; speech output must have one manual playback implementation.")
+if source.count('copilotSpeak(responseText())') != 1:
+    fail("AI answer playback must be available only through its explicit listen action.")
+if "speakCopilotLiveBusinessText(message,session)" in source:
+    fail("Live AI responses must not trigger automatic speech playback.")
+
 for obsolete in ('id="storeCreditLimit"', 'id="storeCreditDays"', 'id="saleCreditStore"', 'ادائیگی کی آخری تاریخ', 'ادھار کی زیادہ سے زیادہ حد', 'ادھار کی مدت (دن)'):
     if obsolete in source:
         fail("Store sales must not require credit caps, due days, or a separate credit-store selector: " + obsolete)
