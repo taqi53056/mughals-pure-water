@@ -43,7 +43,9 @@ STORE_CREDIT_LIMITS_MIGRATION = ROOT / "supabase/migrations/20261214220424_add_s
 STORE_CREDIT_KARACHI_DATE_MIGRATION = ROOT / "supabase/migrations/20261214220500_use_karachi_local_date_for_credit_overdue.sql"
 STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION = ROOT / "supabase/migrations/20261214223000_record_initial_shop_credit_receipt_on_actual_date.sql"
 STORE_CREDIT_SIMPLIFICATION_MIGRATION = ROOT / "supabase/migrations/20261216193000_remove_store_credit_preapproval_limits.sql"
+FINISHED_STOCK_NULL_GUARD_MIGRATION = ROOT / "supabase/migrations/20261217101500_harden_finished_stock_adjustment_null_validation.sql"
 ATOMIC_NEW_STORE_SALE_MIGRATION = ROOT / "supabase/migrations/20261217103000_atomic_new_store_and_product_sale.sql"
+ATOMIC_STOCK_STORE_WRITE_GUARD_MIGRATION = ROOT / "supabase/migrations/20261217110000_harden_atomic_stock_and_store_writes.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -76,7 +78,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION, STORE_CREDIT_SIMPLIFICATION_MIGRATION, ATOMIC_NEW_STORE_SALE_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION, STORE_CREDIT_SIMPLIFICATION_MIGRATION, FINISHED_STOCK_NULL_GUARD_MIGRATION, ATOMIC_NEW_STORE_SALE_MIGRATION, ATOMIC_STOCK_STORE_WRITE_GUARD_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -519,6 +521,30 @@ for required in (
 ):
     if required not in store_credit_view_security:
         fail("Store credit views must honor underlying admin RLS: " + required)
+
+finished_stock_null_guard = FINISHED_STOCK_NULL_GUARD_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "p_product_type is null",
+    "p_adjustment_type is null",
+    "p_quantity is null or p_quantity<=0",
+    "p_adjustment_date is null",
+    "p_request_id is null",
+    "auth.uid() is null or not public.is_admin()",
+):
+    if required not in finished_stock_null_guard:
+        fail("Finished-stock adjustment RPC must reject null/invalid inputs and require an admin: " + required)
+
+atomic_stock_store_guard = ATOMIC_STOCK_STORE_WRITE_GUARD_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "revoke insert, update on table public.finished_stock_adjustments from authenticated",
+    "revoke insert on table public.business_stores from authenticated",
+):
+    if required not in atomic_stock_store_guard:
+        fail("Direct stock-adjustment and shop creation writes must remain closed: " + required)
+if 'db.from("finished_stock_adjustments").insert' in source or 'db.from("finished_stock_adjustments").upsert' in source:
+    fail("Finished-stock adjustments must be recorded only through the admin-checked RPC.")
+if "function salecreditstorechanged(" in source.lower():
+    fail("Obsolete store credit selector logic must remain removed.")
 
 atomic_new_store_sale = ATOMIC_NEW_STORE_SALE_MIGRATION.read_text(encoding="utf-8").lower()
 for required in (
