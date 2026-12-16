@@ -46,7 +46,7 @@ STORE_CREDIT_SIMPLIFICATION_MIGRATION = ROOT / "supabase/migrations/202612161930
 FINISHED_STOCK_NULL_GUARD_MIGRATION = ROOT / "supabase/migrations/20261217101500_harden_finished_stock_adjustment_null_validation.sql"
 ATOMIC_NEW_STORE_SALE_MIGRATION = ROOT / "supabase/migrations/20261217103000_atomic_new_store_and_product_sale.sql"
 ATOMIC_STOCK_STORE_WRITE_GUARD_MIGRATION = ROOT / "supabase/migrations/20261217110000_harden_atomic_stock_and_store_writes.sql"
-DAILY_CASH_CLOSE_VALIDATION_MIGRATION = ROOT / "supabase/migrations/20261217120000_fix_daily_cash_close_amount_validation.sql"
+DAILY_CASH_CLOSE_VALIDATION_MIGRATION = ROOT / "supabase/migrations/20261216212609_fix_daily_cash_close_amount_validation.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
