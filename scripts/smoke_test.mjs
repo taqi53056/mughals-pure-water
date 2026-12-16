@@ -2878,7 +2878,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       try {
         const result = await moduleAuditPage.evaluate(route => window.__mpwResponsiveModuleOpen(route), route);
         if (!result.title || !result.bodyLength) moduleViewportFailures.push({ width, route, issue: "module did not render", title: result.title });
-        if (result.documentWidth > width + 1) moduleViewportFailures.push({ width, route, issue: "horizontal page overflow", documentWidth: result.documentWidth });
+        if (result.documentWidth > width + 1) moduleViewportFailures.push({ width, route, issue: "horizontal page overflow", documentWidth: result.documentWidth, sources: result.horizontalOverflowSources });
         if (result.moduleWidth > width + 1) moduleViewportFailures.push({ width, route, issue: "module panel wider than viewport", moduleWidth: result.moduleWidth });
         if (result.smallTargets.length) moduleViewportFailures.push({ width, route, issue: "interactive controls below 48px", controls: result.smallTargets });
         if (result.clippedControls.length) moduleViewportFailures.push({ width, route, issue: "interactive controls clipped outside viewport", controls: result.clippedControls });
