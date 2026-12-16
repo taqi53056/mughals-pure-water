@@ -2990,18 +2990,7 @@ function isCopilotLiveBusinessQuery(value){
  return amountQuestion||/\b(sale|sales|sell|sold|counter|stock|inventory|customer|account|balance|due|outstanding|worker|salary|wage|month|monthly|report|profit|earn|earning|earnings|earned|make|made|revenue|expense|income|purchase|delivery|production|tanker|tank|water level|bottle|bottles|cap|carton|withdrawal|withdrawn|supplier|statement|history|collection|received|receipt|payment|paid|quantity|qty|amount|date|supplier|today|yesterday|store|shop|cash closing|closing cash|raw material|tanki|tankay|pani|paani|liter|litre|liters|litres|water rate|paisa|paise|kamai|kamaya|bachat|bacha|bache|bachay|baqi|baqaya|kharcha|kharchay|kharch|hisab|hisaab|jama|udhar|qarz|qard|tankhwa|tankhwah|wasool|wusool|wusooli|wasooli|nikasi|nukasi|aamdani)\b|19l|500ml|1\.5l|6l|سیل|فروخت|کاؤنٹر|اسٹاک|گاہک|کسٹمر|کھاتہ|بیلنس|بقایا|واجبات|ورکر|مزدوری|مہینہ|ماہانہ|رپورٹ|منافع|آمدنی|اخراجات|آمدن|خریداری|ڈلیوری|پروڈکشن|ٹینکر|ٹنکی|نکاسی|سپلائر|وصولی|جمع|رسید|ادائیگی|مقدار|رقم|روپے|تاریخ|آج|سپلائر|دکان|اسٹور|خام مال|تیار مال|پیداوار|نقدی|کیش|پیسہ|پیسے|پانی|لیٹر|کمائی|بچت|باقی|تنخواہ|حساب|ادھار|قرض|وصول|khareedari|khareed|botal|dhakkan|hisab|khata|baqaya|wasooli|mahina|munafa|kharch|mazdoor|mazdoori|nukasi/.test(text);
 }
 function speakCopilotLiveBusinessText(value,session){
- const text=String(value||"").trim().slice(0,900);
- if(!text||!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){setCopilotLiveStatus("جواب چیٹ میں دکھا دیا گیا ہے۔");return;}
- window.speechSynthesis.cancel();
- const tracks=copilotLiveStream?.getAudioTracks?.()||[];
- tracks.forEach(track=>track.enabled=false);
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang=/[\u0600-\u06FF]/.test(text)?"ur-PK":"en-US";
- utterance.rate=0.94;
- const restore=()=>{if(session===copilotLiveSession){tracks.forEach(track=>track.enabled=true);setCopilotLiveStatus("مائیکروفون دوبارہ فعال ہے۔");}};
- utterance.onend=restore;utterance.onerror=restore;
- setCopilotLiveStatus("مصدقہ کاروباری جواب سنایا جا رہا ہے…");
- window.speechSynthesis.speak(utterance);
+ if(session===copilotLiveSession)setCopilotLiveStatus("جواب چیٹ میں دکھا دیا گیا ہے۔ سننے کے لیے جواب کے نیچے سننے کا اختیار دبائیں۔");
 }
 function renderCopilotLiveBusinessAnswer(data){
  if(data.intent==="counter_sales")return renderCopilotCounterSales(data);
