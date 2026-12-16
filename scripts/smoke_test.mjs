@@ -284,12 +284,13 @@ if (!appSource.includes('ALLOWED_FINANCE_ENTRY_TYPES=new Set(["capital_in","inve
     !["مزدوری","اجرت","labor","labour","electricity","water","tanker","raw material","loan","interest","machine purchase"].every(term => appSource.includes('"'+term+'"'))) {
   throw new Error("Finance and expense safeguards do not match the approved business rules");
 }
-if (!appSource.includes('<option value="credit">ادھار / جزوی ادائیگی</option>') ||
+if (!appSource.includes('<option value="credit">جزوی وصولی / ادھار</option>') ||
     !appSource.includes('record_product_sale_with_initial_store_payment') ||
     !appSource.includes('async function storeCreditModule()') ||
     !appSource.includes('async function saveStoreCreditPayment()') ||
-    !appSource.includes('toggleStoreCreditApproval(')) {
-  throw new Error("Approved store credit and partial payment workflow is incomplete");
+    !appSource.includes('id="saleCustomerMode"') ||
+    !appSource.includes('id="saleNewStoreName"')) {
+  throw new Error("Simplified shop-linked credit and partial payment workflow is incomplete");
 }
 const adminHome = appSource.slice(adminHomeStart, adminHomeEnd);
 const adminQuickSearchChecks = [
