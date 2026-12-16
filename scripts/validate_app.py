@@ -533,9 +533,6 @@ for required in (
 for required in (
     "async function storeCreditModule()",
     "async function saveStoreCreditPayment()",
-    "balance.overdue_balance",
-    "balance.available_credit",
-    "days_overdue",
     "record_product_sale_with_initial_store_payment",
     "record_store_credit_payment",
     'id="saleCustomerMode"',
@@ -558,6 +555,10 @@ for required in (
 
 if "copilotVoiceLanguage" in source or "copilot-voice-language" in source:
     fail("AI composer must not show a separate language selector.")
+
+for obsolete in ('id="storeCreditLimit"', 'id="storeCreditDays"', 'id="saleCreditStore"', 'ادائیگی کی آخری تاریخ', 'ادھار کی زیادہ سے زیادہ حد', 'ادھار کی مدت (دن)'):
+    if obsolete in source:
+        fail("Store sales must not require credit caps, due days, or a separate credit-store selector: " + obsolete)
 
 store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
 for required in (
