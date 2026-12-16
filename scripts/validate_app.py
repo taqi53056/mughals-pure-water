@@ -43,6 +43,7 @@ STORE_CREDIT_LIMITS_MIGRATION = ROOT / "supabase/migrations/20261214220424_add_s
 STORE_CREDIT_KARACHI_DATE_MIGRATION = ROOT / "supabase/migrations/20261214220500_use_karachi_local_date_for_credit_overdue.sql"
 STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION = ROOT / "supabase/migrations/20261214223000_record_initial_shop_credit_receipt_on_actual_date.sql"
 STORE_CREDIT_SIMPLIFICATION_MIGRATION = ROOT / "supabase/migrations/20261216193000_remove_store_credit_preapproval_limits.sql"
+ATOMIC_NEW_STORE_SALE_MIGRATION = ROOT / "supabase/migrations/20261217103000_atomic_new_store_and_product_sale.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -75,7 +76,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION, STORE_CREDIT_SIMPLIFICATION_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION, STORE_CREDIT_SIMPLIFICATION_MIGRATION, ATOMIC_NEW_STORE_SALE_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -519,6 +520,25 @@ for required in (
     if required not in store_credit_view_security:
         fail("Store credit views must honor underlying admin RLS: " + required)
 
+atomic_new_store_sale = ATOMIC_NEW_STORE_SALE_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "create or replace function public.record_product_sale_with_new_store",
+    "security definer",
+    "auth.uid() is null or not public.is_admin()",
+    "private.record_product_sale_for_store",
+    "private.record_product_sale_with_store_credit",
+    "private.record_store_credit_payment",
+    "pg_advisory_xact_lock",
+    "revoke all on function public.record_product_sale_with_new_store",
+    "grant execute on function public.record_product_sale_with_new_store",
+):
+    if required not in atomic_new_store_sale:
+        fail("Atomic inline new-store sale RPC is incomplete: " + required)
+if 'db.from("business_stores").insert' in source:
+    fail("New shops must only be created atomically with their first sale, not through a separate registration path.")
+if "async function toggleStoreCreditApproval(" in source:
+    fail("Obsolete per-store credit approval workflow must remain removed.")
+
 store_credit_simplification = STORE_CREDIT_SIMPLIFICATION_MIGRATION.read_text(encoding="utf-8").lower()
 for required in (
     "create or replace function public.record_product_sale_with_initial_store_payment",
@@ -541,7 +561,7 @@ for required in (
     'id="saleInitialPaid"',
     "function saleCustomerModeChanged()",
     "function saleStoreSelectionChanged()",
-    "credit_approved:true",
+    "record_product_sale_with_new_store",
     'id="copilotQuestion" dir="auto"',
     'body.dir="auto"',
     "navigator.language",
