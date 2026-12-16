@@ -1609,9 +1609,20 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
     max-height:none!important;
     overflow:visible!important;
   }
-  /* The outer module table wrapper must not capture vertical page gestures. */
+  /* Keep wide data tables inside their own horizontal viewport.
+     The wrapper has natural height, so vertical content expands the page
+     instead of creating a nested vertical scroller. */
   body.admin-workspace #adminPanel[data-view="module"] #moduleTable.tablewrap {
-    overflow:visible!important;
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x pan-y!important;
   }
   /* Only genuine inner data tables scroll horizontally; vertical swipes bubble to the page. */
   body.admin-workspace #adminPanel[data-view="module"] #moduleTable .tablewrap,
