@@ -1676,6 +1676,22 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
     padding-bottom:calc(7px + env(safe-area-inset-bottom))!important;
   }
 }
+
+<style id="mpw-finished-stock-mobile-cards">
+.mpw-finished-stock-cards{display:none}
+@media(max-width:699px){
+ .mpw-finished-stock-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0 20px}
+ .mpw-finished-stock-card{min-width:0;padding:14px;border:1px solid #e5dfd2;border-radius:15px;background:#fff;box-shadow:0 4px 14px rgba(20,20,20,.045)}
+ .mpw-finished-stock-card h4{margin:0 0 10px;color:#252018;font-size:17px}
+ .mpw-finished-stock-available{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:11px;background:#f4f1e8;color:#4e4637}
+ .mpw-finished-stock-available b{font-size:20px;color:#174b39;font-variant-numeric:tabular-nums}
+ .mpw-finished-stock-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+ .mpw-finished-stock-card dl>div{min-width:0;padding:8px 9px;border-radius:9px;background:#f7f8f5}
+ .mpw-finished-stock-card dt{font-size:12px;color:#68736a}
+ .mpw-finished-stock-card dd{margin:2px 0 0;font-weight:750;font-variant-numeric:tabular-nums}
+ .mpw-finished-stock-table{display:none}
+}
+</style>
 </style>
 </head>
 <body>
@@ -4685,8 +4701,9 @@ async function loadStock(type){
  ]);
  if(summaryError||ae||pre){$("moduleTable").textContent="اسٹاک کا مکمل حساب لوڈ نہیں ہوا: "+(summaryError||ae||pre).message;return}
  const summaries=(summary||[]).map(r=>`<tr><td>${esc(r.product_type)}</td><td>${Number(r.manual_stock)||0}</td><td>${Number(r.production_stock)||0}</td><td>${Number(r.sold_quantity)||0}</td><td>${Number(r.adjustment_quantity)||0}</td><td><b>${Number(r.available_quantity)||0}</b></td><td>${r.unit==="bottle"?"بوتل":"کارٹن"}</td></tr>`).join("");
+ const summaryCards=(summary||[]).map(r=>`<article class="mpw-finished-stock-card"><h4>${esc(r.product_type)}</h4><div class="mpw-finished-stock-available"><span>اس وقت باقی</span><b>${Number(r.available_quantity)||0} ${r.unit==="bottle"?"بوتل":"کارٹن"}</b></div><dl><div><dt>ابتدائی اسٹاک</dt><dd>${Number(r.manual_stock)||0}</dd></div><div><dt>پروڈکشن سے تیار</dt><dd>${Number(r.production_stock)||0}</dd></div><div><dt>فروخت</dt><dd>${Number(r.sold_quantity)||0}</dd></div><div><dt>درستگی</dt><dd>${Number(r.adjustment_quantity)||0}</dd></div></dl></article>`).join("");
  const finishedThresholdHtml=await stockThresholdAlertHtml("finished",(summary||[]).map(r=>({item_key:r.product_type,label:r.product_type,quantity:Number(r.available_quantity)||0,unit:r.unit==="bottle"?"بوتل":"کارٹن"})));
- $("moduleTable").innerHTML=finishedThresholdHtml+"<h3>موجودہ تیار مال کا خلاصہ</h3><table><tr><th>پروڈکٹ</th><th>پہلے سے درج ابتدائی اسٹاک</th><th>پروڈکشن سے تیار</th><th>فروخت</th><th>درستگی</th><th>باقی</th><th>یونٹ</th></tr>"+summaries+"</table>"+
+ $("moduleTable").innerHTML=finishedThresholdHtml+"<h3>موجودہ تیار مال کا خلاصہ</h3><div class='mpw-finished-stock-cards'>"+summaryCards+"</div><table class='mpw-finished-stock-table'><tr><th>پروڈکٹ</th><th>پہلے سے درج ابتدائی اسٹاک</th><th>پروڈکشن سے تیار</th><th>فروخت</th><th>درستگی</th><th>باقی</th><th>یونٹ</th></tr>"+summaries+"</table>"+
  "<h3>پہلے سے موجود ابتدائی اسٹاک کا محفوظ ریکارڈ</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+
  (data||[]).map(r=>`<tr><td>${esc(r.entry_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity}</td><td>${esc(r.unit)}</td></tr>`).join("")+"</table>"+
  "<h3>پروڈکشن کی تازہ انٹریاں</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+
