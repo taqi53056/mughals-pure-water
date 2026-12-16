@@ -42,6 +42,7 @@ STORE_CREDIT_VIEW_SECURITY_MIGRATION = ROOT / "supabase/migrations/2026121422010
 STORE_CREDIT_LIMITS_MIGRATION = ROOT / "supabase/migrations/20261214220424_add_store_credit_limits_and_due_dates.sql"
 STORE_CREDIT_KARACHI_DATE_MIGRATION = ROOT / "supabase/migrations/20261214220500_use_karachi_local_date_for_credit_overdue.sql"
 STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION = ROOT / "supabase/migrations/20261214223000_record_initial_shop_credit_receipt_on_actual_date.sql"
+STORE_CREDIT_SIMPLIFICATION_MIGRATION = ROOT / "supabase/migrations/20261216193000_remove_store_credit_preapproval_limits.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -74,7 +75,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION, STORE_CREDIT_SIMPLIFICATION_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -518,25 +519,32 @@ for required in (
     if required not in store_credit_view_security:
         fail("Store credit views must honor underlying admin RLS: " + required)
 
+store_credit_simplification = STORE_CREDIT_SIMPLIFICATION_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "create or replace function public.record_product_sale_with_initial_store_payment",
+    "private.record_product_sale_with_store_credit",
+    "credit_due_date = null",
+    "update public.business_stores",
+    "set credit_approved = true",
+):
+    if required not in store_credit_simplification:
+        fail("Simplified store credit workflow migration is incomplete: " + required)
+
 for required in (
     "async function storeCreditModule()",
     "async function saveStoreCreditPayment()",
-    "async function toggleStoreCreditApproval(",
-    'id="storeCreditLimit"',
-    'id="storeCreditDays"',
-    "credit_limit:creditLimit",
-    "credit_due_days:creditDueDays",
-    'onchange="saleCreditStoreChanged()"',
-    "function saleCreditStoreChanged()",
     "balance.overdue_balance",
     "balance.available_credit",
     "days_overdue",
     "record_product_sale_with_initial_store_payment",
     "record_store_credit_payment",
-    'id="saleCreditStore"',
+    'id="saleCustomerMode"',
+    'id="saleStore"',
+    'id="saleNewStoreName"',
     'id="saleInitialPaid"',
-    'id="saleCashStoreField"',
-    '$("saleCashStoreField").classList.toggle("hidden",credit)',
+    "function saleCustomerModeChanged()",
+    "function saleStoreSelectionChanged()",
+    "credit_approved:true",
     'id="copilotQuestion" dir="auto"',
     'body.dir="auto"',
     "navigator.language",
