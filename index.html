@@ -5759,16 +5759,6 @@ function salePaymentModeChanged(){
  if(credit&&$("saleCustomerMode").value!=="store")msg("ادھار یا جزوی وصولی کے لیے دکان منتخب کریں۔");
  saleCreditDuePreview();
 }
-function saleCreditStoreChanged(){
- const id=Number($("saleCreditStore")?.value||0);
- const info=$("saleCreditStoreInfo");
- if(!info)return;
- const store=saleStoreCache.find(s=>Number(s.id)===id);
- const balance=saleCreditSummaryCache.find(s=>Number(s.store_id)===id);
- if(!store||!balance){info.textContent="اس دکان کا موجودہ ادھار خلاصہ دستیاب نہیں؛ محفوظ کرتے وقت نظام ادھار حد کی دوبارہ جانچ کرے گا۔";return;}
- info.textContent="موجودہ بقایا: "+money(balance.balance_due)+" | باقی ادھار گنجائش: "+money(balance.available_credit)+" | حد: "+money(balance.credit_limit)+" | مدت: "+Number(balance.credit_due_days||1)+" دن | زائدالمیعاد: "+money(balance.overdue_balance)+(balance.oldest_due_date?" | پرانی رسید: "+balance.oldest_due_date:"");
- if(Number(balance.overdue_balance)>0)info.textContent+=" — توجہ: اس دکان کی کچھ رقم مقررہ تاریخ سے گزر چکی ہے۔";
-}
 function saleCreditDuePreview(){
  const total=getSaleCalc().total,paid=Number($("saleInitialPaid")?.value)||0;
  $("saleCreditDuePreview").textContent="کل: "+money(total)+" — آج وصول: "+money(paid)+" — باقی ادھار: "+money(total-paid);
