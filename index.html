@@ -4593,14 +4593,10 @@ async function saveFinishedAdjustment(){
  try{
   const signature=[product,qty,direction,date,reason].join("|");
   const requestId=mpwPendingRequestId("finished-stock-adjustment",signature);
-  const r=await db.from("finished_stock_adjustments").upsert({product_type:product,quantity:qty,adjustment_type:direction,adjustment_date:date,reason,entered_by:user.id,request_id:requestId},{onConflict:"request_id",ignoreDuplicates:true}).select("id,loss_amount").maybeSingle();
+  const r=await db.rpc("record_finished_stock_adjustment",{p_product_type:product,p_quantity:qty,p_adjustment_type:direction,p_adjustment_date:date,p_reason:reason,p_request_id:requestId});
   if(r.error)throw r.error;
-  let savedAdjustment=r.data;
-  if(!savedAdjustment){
-   const existing=await db.from("finished_stock_adjustments").select("id,loss_amount").eq("request_id",requestId).maybeSingle();
-   if(existing.error||!existing.data)throw existing.error||new Error("سابقہ اسٹاک درستگی کی تصدیق نہیں ہوئی۔");
-   savedAdjustment=existing.data;
-  }
+  const savedAdjustment=Array.isArray(r.data)?r.data[0]:r.data;
+  if(!savedAdjustment?.id)throw new Error("اسٹاک درستگی محفوظ ہونے کی تصدیق نہیں ہوئی۔");
   mpwClearPendingRequestId("finished-stock-adjustment");
   msg(direction==="decrease"?"اسٹاک کی کمی اور اس کی لاگت منافع و نقصان میں خودکار طور پر درج ہوگئی: "+money(savedAdjustment.loss_amount):"اسٹاک میں اضافہ محفوظ ہوگیا۔",true);$("adjQty").value="";$("adjReason").value="";await loadStock("finished");await loadTodaySummary();
  }catch(e){msg("اسٹاک درستگی محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
