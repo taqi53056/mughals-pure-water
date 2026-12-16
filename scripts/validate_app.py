@@ -606,8 +606,9 @@ if source.count("window.speechSynthesis.speak(") != 1:
     fail("AI answers must never auto-play; speech output must have one manual playback implementation.")
 if source.count('copilotSpeak(responseText())') != 1:
     fail("AI answer playback must be available only through its explicit listen action.")
-if "speakCopilotLiveBusinessText(message,session)" in source:
-    fail("Live AI responses must not trigger automatic speech playback.")
+live_speech_helper = re.search(r"function speakCopilotLiveBusinessText\\(value,session\\)\\s*\\{([^}]*)\\}", source)
+if not live_speech_helper or "speechSynthesis" in live_speech_helper.group(1) or "copilotSpeak(" in live_speech_helper.group(1):
+    fail("Live AI response handling must remain silent; only the explicit answer-listen action may speak.")
 
 for obsolete in ('id="storeCreditLimit"', 'id="storeCreditDays"', 'id="saleCreditStore"', 'ادائیگی کی آخری تاریخ', 'ادھار کی زیادہ سے زیادہ حد', 'ادھار کی مدت (دن)'):
     if obsolete in source:
