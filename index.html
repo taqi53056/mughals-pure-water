@@ -3591,12 +3591,12 @@ async function storesModule(){
  setTitle("دکانوں کا رجسٹر");
  storeEditingId=null;
  $("moduleBody").innerHTML=`
- <p class="muted">ہر دکان کا الگ کھاتہ رکھیں۔ ادھار کی اجازت صرف منتخب دکان کو دیں؛ ہر ادھار سیل اور بعد کی جزوی وصولی الگ رسید کے ساتھ محفوظ ہوگی۔</p><button class="secondary" type="button" onclick="storeCreditModule()">دکانوں کے ادھار کھاتے اور وصولیاں</button>
+ <p class="muted">دکان کا اندراج پروڈکٹ سیل کے اندر بھی ہو سکتا ہے۔ یہاں صرف دکانوں کی فہرست اور رابطے کی معلومات درست کریں۔</p><button class="secondary" type="button" onclick="storeCreditModule()">دکانوں کے کھاتے اور وصولیوں کی ہسٹری</button>
  <div class="card">
   <h3 id="storeFormTitle">نئی دکان درج کریں</h3>
   <label for="storeName">دکان کا نام *</label><input id="storeName" maxlength="120" placeholder="دکان / خریدار کا نام">
   <label for="storeMobile">موبائل نمبر</label><input id="storeMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
-  <label for="storeAddress">پتہ / علاقہ</label><textarea id="storeAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea><label for="storeCreditLimit">ادھار کی زیادہ سے زیادہ حد (روپے) *</label><input id="storeCreditLimit" type="number" min="0" step="0.01" value="0" inputmode="decimal" placeholder="0 = ادھار بند"><label for="storeCreditDays">ادھار کی مدت (دن) *</label><input id="storeCreditDays" type="number" min="1" max="90" step="1" value="1" inputmode="numeric"><p class="muted">ادھار کی حد صفر ہو تو اس دکان کو ادھار فروخت نہیں ہو سکے گی۔ ہر دکان کی حد اور ادائیگی کی مدت الگ مقرر کریں۔</p>
+  <label for="storeAddress">پتہ / علاقہ</label><textarea id="storeAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea>
   <button id="storeSaveButton" onclick="saveBusinessStore()">دکان محفوظ کریں</button>
   <button class="secondary" onclick="cancelStoreEdit()">منسوخ / نیا اندراج</button>
  </div>
@@ -3605,23 +3605,23 @@ async function storesModule(){
 }
 function cancelStoreEdit(){
  storeEditingId=null;
- $("storeName").value="";$("storeMobile").value="";$("storeAddress").value="";$("storeCreditLimit").value="0";$("storeCreditDays").value="1";
- $("storeFormTitle").textContent="نئی دکان درج کریں";
+ $("storeName").value="";$("storeMobile").value="";$("storeAddress").value="";
+ $("storeFormTitle").textContent="دکان کی معلومات";
  $("storeSaveButton").textContent="دکان محفوظ کریں";
 }
 async function saveBusinessStore(){
- const name=$("storeName").value.trim(),mobile=$("storeMobile").value.trim(),address=$("storeAddress").value.trim(),creditLimit=Number($("storeCreditLimit").value),creditDueDays=Number($("storeCreditDays").value);
+ const name=$("storeName").value.trim(),mobile=$("storeMobile").value.trim(),address=$("storeAddress").value.trim();
  if(name.length<2||name.length>120){msg("دکان کا نام کم از کم دو اور زیادہ سے زیادہ 120 حروف میں درج کریں۔");$("storeName").focus();return;}
  if(mobile.length>30||address.length>300){msg("موبائل یا پتہ مقررہ حد سے زیادہ ہے۔");return;}
- if(!Number.isFinite(creditLimit)||creditLimit<0||!Number.isInteger(creditDueDays)||creditDueDays<1||creditDueDays>90){msg("ادھار حد صفر یا زیادہ اور ادائیگی کی مدت 1 سے 90 دن کے درمیان درج کریں۔");return;}
+ 
  const button=$("storeSaveButton");if(button?.disabled)return;if(button)button.disabled=true;
  try{
   if(storeEditingId){
-   const {data,error}=await db.from("business_stores").update({store_name:name,mobile:mobile||null,address:address||null,credit_limit:creditLimit,credit_due_days:creditDueDays}).eq("id",storeEditingId).select("id").maybeSingle();
+   const {data,error}=await db.from("business_stores").update({store_name:name,mobile:mobile||null,address:address||null}).eq("id",storeEditingId).select("id").maybeSingle();
    if(error)throw error;if(!data)throw new Error("دکان کا ریکارڈ تبدیل نہیں ہوا۔");
    msg("دکان کی معلومات محفوظ ہوگئیں۔",true);
   }else{
-   const {data,error}=await db.from("business_stores").insert({store_name:name,mobile:mobile||null,address:address||null,credit_limit:creditLimit,credit_due_days:creditDueDays,created_by:user.id,credit_approved:false}).select("id").single();
+   const {data,error}=await db.from("business_stores").insert({store_name:name,mobile:mobile||null,address:address||null,created_by:user.id,credit_approved:true,credit_limit:0,credit_due_days:1}).select("id").single();
    if(error)throw error;if(!data?.id)throw new Error("دکان محفوظ ہونے کی تصدیق نہیں ہوئی۔");
    msg("نئی دکان محفوظ ہوگئی۔",true);
   }
@@ -3630,17 +3630,17 @@ async function saveBusinessStore(){
  finally{if(button)button.disabled=false;}
 }
 async function loadBusinessStores(){
- const {data,error}=await db.from("business_stores").select("id,store_name,mobile,address,is_active,credit_approved,credit_limit,credit_due_days,created_at").order("store_name");
+ const {data,error}=await db.from("business_stores").select("id,store_name,mobile,address,is_active,created_at").order("store_name");
  if(error){$("storeList").textContent="دکانوں کی فہرست نہیں آئی: "+error.message;return;}
  businessStoreCache=data||[];
  if(!businessStoreCache.length){$("storeList").innerHTML='<div class="customer-empty">ابھی کوئی دکان درج نہیں۔ پہلی دکان اوپر والے فارم سے شامل کریں۔</div>';return;}
- $("storeList").innerHTML='<div class="tablewrap"><table><tr><th>دکان</th><th>موبائل</th><th>پتہ</th><th>حیثیت</th><th>ادھار حد</th><th>مدت</th><th>ادھار اجازت</th><th>عمل</th></tr>'+
- businessStoreCache.map(st=>'<tr><td>'+esc(st.store_name)+'</td><td>'+esc(st.mobile||"—")+'</td><td>'+esc(st.address||"—")+'</td><td>'+(st.is_active?"فعال":"غیر فعال")+'</td><td>'+money(st.credit_limit||0)+'</td><td>'+Number(st.credit_due_days||1)+' دن</td><td>'+(st.credit_approved?"منظور":"منظور نہیں")+' <button class="secondary" onclick="toggleStoreCreditApproval('+Number(st.id)+','+String(!!st.credit_approved)+')">'+(st.credit_approved?"ادھار بند کریں":"ادھار منظور کریں")+'</button></td><td><button class="secondary" onclick="editBusinessStore('+Number(st.id)+')">ترمیم</button> <button class="secondary" onclick="toggleBusinessStore('+Number(st.id)+','+String(!!st.is_active)+')">'+(st.is_active?"غیر فعال کریں":"فعال کریں")+'</button></td></tr>').join("")+
+ $("storeList").innerHTML='<div class="tablewrap"><table><tr><th>دکان</th><th>موبائل</th><th>پتہ</th><th>حیثیت</th><th>عمل</th></tr>'+
+ businessStoreCache.map(st=>'<tr><td>'+esc(st.store_name)+'</td><td>'+esc(st.mobile||"—")+'</td><td>'+esc(st.address||"—")+'</td><td>'+(st.is_active?"فعال":"غیر فعال")+'</td><td><button class="secondary" onclick="editBusinessStore('+Number(st.id)+')">ترمیم</button> <button class="secondary" onclick="toggleBusinessStore('+Number(st.id)+','+String(!!st.is_active)+')">'+(st.is_active?"غیر فعال کریں":"فعال کریں")+'</button></td></tr>').join("")+
  '</table></div>';
 }
 function editBusinessStore(id){
  const st=businessStoreCache.find(x=>Number(x.id)===Number(id));if(!st)return;
- storeEditingId=Number(id);$("storeName").value=st.store_name||"";$("storeMobile").value=st.mobile||"";$("storeAddress").value=st.address||"";$("storeCreditLimit").value=String(st.credit_limit||0);$("storeCreditDays").value=String(st.credit_due_days||1);
+ storeEditingId=Number(id);$("storeName").value=st.store_name||"";$("storeMobile").value=st.mobile||"";$("storeAddress").value=st.address||"";
  $("storeFormTitle").textContent="دکان کی معلومات میں ترمیم";$("storeSaveButton").textContent="تبدیلیاں محفوظ کریں";
  $("storeName").focus();
 }
@@ -5737,11 +5737,9 @@ async function salesModule(){
   .select("product_type,default_rate,is_active").eq("is_active",true);
  if(settingsError){$("moduleBody").textContent="قیمتوں کی سیٹنگز لوڈ نہیں ہوئیں: "+settingsError.message;return;}
  saleSettings=Object.fromEntries((settings||[]).map(p=>[p.product_type,p]));
- const {data:activeStores,error:storeError}=await db.from("business_stores").select("id,store_name,credit_approved,credit_limit,credit_due_days").eq("is_active",true).order("store_name");
+ const {data:activeStores,error:storeError}=await db.from("business_stores").select("id,store_name").eq("is_active",true).order("store_name");
  if(storeError){$("moduleBody").textContent="دکانوں کی فہرست لوڈ نہیں ہوئی: "+storeError.message;return;}
  saleStoreCache=activeStores||[];
- const creditSummaryResult=await db.from("business_store_credit_balances").select("store_id,balance_due,credit_limit,available_credit,overdue_balance,credit_due_days,oldest_due_date");
- saleCreditSummaryCache=creditSummaryResult.error?[]:(creditSummaryResult.data||[]);
  if(!saleSettings["500ml"]||!saleSettings["1.5L"]||!saleSettings["6L"]){
   $("moduleBody").textContent="ضروری پروڈکٹ قیمتیں موجود یا فعال نہیں؛ سیل روک دی گئی۔";return;
  }
@@ -5751,13 +5749,17 @@ async function salesModule(){
  <div id="saleStockSummary" class="muted">آج کا دستیاب تیار اسٹاک لوڈ ہو رہا ہے...</div><div id="saleSelectedStock" class="muted"></div><button class="secondary" onclick="refreshSaleStockSummary()">اسٹاک تازہ کریں</button>
  <select id="saleType" onchange="salePricePreview(true);saleStockPreview()">
  <option value="500ml">500ml کارٹن</option><option value="1.5L">1.5L کارٹن</option><option value="6L">6L بوتل</option></select>
- <div id="saleCashStoreField"><label for="saleStore">دکان / خریدار (اختیاری)</label>
- <select id="saleStore"><option value="">عام فروخت — دکان منسلک نہیں</option>${(activeStores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")}</select></div>
+ <label for="saleCustomerMode">فروخت کس کو ہوئی؟</label>
+ <select id="saleCustomerMode" onchange="saleCustomerModeChanged()"><option value="counter">عام فروخت — کسی مخصوص دکان کے کھاتے میں نہیں</option><option value="store">دکان پر فروخت — دکان کا کھاتہ</option></select>
+ <div id="saleStoreField" class="hidden"><label for="saleStore">دکان منتخب کریں یا نئی دکان درج کریں</label>
+ <select id="saleStore" onchange="saleStoreSelectionChanged()"><option value="">دکان منتخب کریں</option>${(activeStores||[]).map(st=>'<option value="'+Number(st.id)+'">'+esc(st.store_name)+'</option>').join("")}<option value="__new__">+ نئی دکان اسی جگہ درج کریں</option></select>
+ <div id="saleNewStoreFields" class="card hidden"><label for="saleNewStoreName">دکان کا نام *</label><input id="saleNewStoreName" maxlength="120" placeholder="دکان کا نام"><label for="saleNewStoreMobile">موبائل نمبر</label><input id="saleNewStoreMobile" maxlength="30" inputmode="tel" placeholder="اختیاری"><label for="saleNewStoreAddress">پتہ / علاقہ</label><textarea id="saleNewStoreAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea></div></div>
  <select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
  <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false);saleStockPreview()">
  <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
 
- <label for="salePaymentMethod">ادائیگی کی صورت</label><select id="salePaymentMethod" onchange="salePaymentModeChanged()"><option value="cash">مکمل نقد وصولی</option><option value="bank">مکمل بینک وصولی</option><option value="jazzcash">مکمل JazzCash وصولی</option><option value="easypaisa">مکمل Easypaisa وصولی</option><option value="other">مکمل دیگر وصولی</option><option value="credit">ادھار / جزوی ادائیگی</option></select><div id="saleCreditFields" class="card hidden"><label for="saleCreditStore">ادھار والی منظور شدہ دکان *</label><select id="saleCreditStore" onchange="saleCreditStoreChanged()"><option value="">دکان منتخب کریں</option>${(activeStores||[]).filter(st=>st.credit_approved&&Number(st.credit_limit)>0).map(st=>{const b=saleCreditSummaryCache.find(x=>Number(x.store_id)===Number(st.id));return '<option value="'+Number(st.id)+'">'+esc(st.store_name)+' — گنجائش '+money(b?.available_credit??st.credit_limit)+'</option>'}).join("")}</select><div id="saleCreditStoreInfo" class="stat">دکان منتخب کریں تاکہ موجودہ بقایا اور ادھار گنجائش نظر آئے۔</div><label for="saleInitialPaid">آج وصول ہونے والی رقم (جزوی ادائیگی؛ صفر بھی ہو سکتی ہے)</label><input id="saleInitialPaid" type="number" min="0" step="0.01" value="0" inputmode="decimal" oninput="saleCreditDuePreview()"><label for="saleInitialMethod">آج وصولی کس ذریعے سے ہوئی؟</label><select id="saleInitialMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select><div class="stat" id="saleCreditDuePreview">بقایا: Rs 0</div><p class="muted">ابتدائی وصولی اور باقی ادھار ایک ہی محفوظ کارروائی میں درج ہوں گے۔ بعد کی وصولیاں دکان کے کھاتے سے درج ہوں گی۔</p></div>
+ <label for="salePaymentMethod">رقم کس طرح وصول ہوئی؟</label><select id="salePaymentMethod" onchange="salePaymentModeChanged()"><option value="cash">نقد مکمل وصولی</option><option value="bank">بینک مکمل وصولی</option><option value="jazzcash">JazzCash مکمل وصولی</option><option value="easypaisa">Easypaisa مکمل وصولی</option><option value="other">دیگر مکمل وصولی</option><option value="credit">جزوی وصولی / ادھار</option></select>
+ <div id="saleCreditFields" class="card hidden"><label for="saleInitialPaid">آج کتنی رقم وصول ہوئی؟ (صفر بھی ہو سکتی ہے)</label><input id="saleInitialPaid" type="number" min="0" step="0.01" value="0" inputmode="decimal" oninput="saleCreditDuePreview()"><label for="saleInitialMethod">وصول شدہ رقم کا ذریعہ</label><select id="saleInitialMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select><div class="stat" id="saleCreditDuePreview">بقایا: Rs 0</div><p class="muted">باقی رقم خود اسی دکان کے کھاتے میں جمع ہوگی؛ کوئی پیشگی حد یا دن مقرر کرنے کی ضرورت نہیں۔</p></div>
  <div class="stat">فی یونٹ قیمت: <b id="salePrice">—</b></div>
  <div class="stat" id="saleSpecialNote">ہر سیل کی اصل قیمت آپ خود درج کر سکتے ہیں؛ کم از کم Rs.280 فی کارٹن۔</div>
  <div class="total">کل رقم: <span id="saleTotal">Rs. 0</span></div>
@@ -5779,11 +5781,14 @@ function getSaleCalc(){
  const price=Number($("saleUnitPrice").value)||0;
  return {type,qty,price,total:qty*price,unit:type==="6L"?"bottle":"carton"};
 }
+function saleCustomerModeChanged(){
+ const isStore=$("saleCustomerMode").value==="store";$("saleStoreField").classList.toggle("hidden",!isStore);
+ if(!isStore&&$("salePaymentMethod").value==="credit"){$("salePaymentMethod").value="cash";$("saleCreditFields").classList.add("hidden");}
+}
+function saleStoreSelectionChanged(){$("saleNewStoreFields").classList.toggle("hidden",$("saleStore").value!=="__new__");}
 function salePaymentModeChanged(){
- const credit=$("salePaymentMethod").value==="credit";
- $("saleCreditFields").classList.toggle("hidden",!credit);
- $("saleCashStoreField").classList.toggle("hidden",credit);
- if(credit&&!saleStoreCache.some(s=>s.credit_approved&&Number(s.credit_limit)>0))msg("پہلے دکانوں کے رجسٹر میں متعلقہ دکان کی ادھار حد مقرر کرکے ادھار منظور کریں۔");
+ const credit=$("salePaymentMethod").value==="credit";$("saleCreditFields").classList.toggle("hidden",!credit);
+ if(credit&&$("saleCustomerMode").value!=="store")msg("ادھار یا جزوی وصولی کے لیے دکان منتخب کریں۔");
  saleCreditDuePreview();
 }
 function saleCreditStoreChanged(){
@@ -5833,10 +5838,22 @@ async function saveSale(){
  if(button)button.disabled=true;
  try{
   const saleWorkerId=c.type==="6L"?null:(Number($("saleWorker").value)||null);
-  const salePaymentMethod=$("salePaymentMethod").value;
-  const storeId=salePaymentMethod==="credit"?null:(Number($("saleStore").value)||null);
-  const creditStoreId=salePaymentMethod==="credit"?(Number($("saleCreditStore").value)||null):null;
-  const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,storeId||"",creditStoreId||""].join("|");
+  const salePaymentMethod=$("salePaymentMethod").value,customerMode=$("saleCustomerMode").value;
+  let storeId=null;
+  if(customerMode==="store"){
+   const selectedStore=$("saleStore").value;
+   if(selectedStore==="__new__"){
+    const name=$("saleNewStoreName").value.trim(),mobile=$("saleNewStoreMobile").value.trim(),address=$("saleNewStoreAddress").value.trim();
+    if(name.length<2||name.length>120){msg("نئی دکان کا نام کم از کم دو حروف میں درج کریں۔");return;}
+    if(mobile.length>30||address.length>300){msg("دکان کا موبائل یا پتہ بہت طویل ہے۔");return;}
+    const created=await db.from("business_stores").insert({store_name:name,mobile:mobile||null,address:address||null,created_by:user.id,credit_approved:true,credit_limit:0,credit_due_days:1}).select("id").single();
+    if(created.error)throw created.error;if(!created.data?.id)throw new Error("نئی دکان محفوظ ہونے کی تصدیق نہیں ہوئی۔");
+    storeId=Number(created.data.id);
+   }else storeId=Number(selectedStore)||null;
+   if(!storeId){msg("دکان منتخب کریں یا نئی دکان کی معلومات درج کریں۔");return;}
+  }else if(salePaymentMethod==="credit"){msg("ادھار یا جزوی وصولی کے لیے دکان منتخب کرنا ضروری ہے۔");return;}
+  const creditStoreId=salePaymentMethod==="credit"?storeId:null;
+  const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,customerMode,storeId||""].join("|");
   const requestId=mpwPendingRequestId("product-sale",requestSignature);
   let data,error;
   if(salePaymentMethod==="credit"){
