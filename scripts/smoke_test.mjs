@@ -635,19 +635,20 @@ for (const required of [
     throw new Error("Approved-store credit accounting migration is incomplete: " + required);
   }
 }
-if (!appSource.includes('<option value="credit">ادھار / جزوی ادائیگی</option>') ||
+if (!appSource.includes('<option value="credit">جزوی وصولی / ادھار</option>') ||
     !appSource.includes("async function storeCreditModule()") ||
     !appSource.includes("async function saveStoreCreditPayment()") ||
-    !appSource.includes("async function toggleStoreCreditApproval(") ||
     !appSource.includes("record_product_sale_with_initial_store_payment") ||
     !appSource.includes("record_store_credit_payment") ||
-    !appSource.includes('id="storeCreditLimit"') ||
-    !appSource.includes('id="storeCreditDays"') ||
-    !appSource.includes("credit_limit:creditLimit") ||
-    !appSource.includes("credit_due_days:creditDueDays") ||
-    !appSource.includes("days_overdue") ||
-    !appSource.includes('r.payment_method==="credit"')) {
-  throw new Error("Approved-store credit sales, partial payments, and old sale history must remain available");
+    !appSource.includes('id="saleCustomerMode"') ||
+    !appSource.includes('id="saleNewStoreName"') ||
+    !appSource.includes("function saleCustomerModeChanged()") ||
+    !appSource.includes("function saleStoreSelectionChanged()") ||
+    !appSource.includes('r.payment_method==="credit"') ||
+    appSource.includes('id="storeCreditLimit"') ||
+    appSource.includes('id="storeCreditDays"') ||
+    appSource.includes('id="saleCreditStore"')) {
+  throw new Error("Simplified shop-linked sales and partial payment ledger are incomplete");
 }
 const storeCreditIndexMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261113132500_index_store_credit_foreign_keys_and_optimize_rls.sql"),
