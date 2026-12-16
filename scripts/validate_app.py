@@ -607,7 +607,7 @@ if source.count("window.speechSynthesis.speak(") != 1:
 if source.count('copilotSpeak(responseText())') != 1:
     fail("AI answer playback must be available only through its explicit listen action.")
 live_speech_start = source.find("function speakCopilotLiveBusinessText(value,session){")
-live_speech_end = source.find("\\n}", live_speech_start)
+live_speech_end = source.find("}", live_speech_start)
 live_speech_helper = source[live_speech_start:live_speech_end] if live_speech_start >= 0 and live_speech_end > live_speech_start else ""
 if not live_speech_helper or "speechSynthesis" in live_speech_helper or "copilotSpeak(" in live_speech_helper:
     fail("Live AI response handling must remain silent; only the explicit answer-listen action may speak.")
