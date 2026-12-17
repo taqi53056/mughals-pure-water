@@ -170,9 +170,12 @@ if (appSource.includes('db.from("daily_cash_closings").insert(') ||
 }
 for (const required of [
   "async function storesModule()",
-  "async function saveBusinessStore()",
+  "async function storeCreditModule()",
+  "async function saveStoreCreditPayment()",
   'if(name==="stores")return storesModule()',
-  'id="saleStore"',
+  'id="saleStoreField"',
+  'id="saleNewStoreName"',
+  'record_product_sale_with_new_store',
   'record_product_sale_for_store',
   'id="returnOriginalSale"',
   'record_product_return_for_store',
@@ -180,10 +183,13 @@ for (const required of [
   'update_product_return_disposition',
   'id="returnDisposition_',
   'زیرِ جانچ / الگ رکھا',
-  'link_product_sale_store',
-  'link_product_return_store'
+  'link_product_return_store',
+  'storeCreditPaymentHistory'
 ]) {
-  if (!appSource.includes(required)) throw new Error("Store register workflow is incomplete: " + required);
+  if (!appSource.includes(required)) throw new Error("Inline shop account workflow is incomplete: " + required);
+}
+for (const obsolete of ['id="saleStore"', 'id="returnStore"', 'async function saveBusinessStore()', 'async function loadBusinessStores()', 'async function linkExistingSaleToStore(']) {
+  if (appSource.includes(obsolete)) throw new Error("Separate shop directory or manual linking remains: " + obsolete);
 }
 for (const required of [
   "CREATE OR REPLACE FUNCTION private.log_customer_archive_job_changes()",
