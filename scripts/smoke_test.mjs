@@ -291,7 +291,7 @@ if (!appSource.includes('ALLOWED_FINANCE_ENTRY_TYPES=new Set(["capital_in","inve
   throw new Error("Finance and expense safeguards do not match the approved business rules");
 }
 if (!appSource.includes('<option value="credit">جزوی وصولی / ادھار</option>') ||
-    !appSource.includes('record_product_sale_with_initial_store_payment') ||
+    !appSource.includes('record_product_sale_with_new_store') ||
     !appSource.includes('async function storeCreditModule()') ||
     !appSource.includes('async function saveStoreCreditPayment()') ||
     !appSource.includes('id="saleCustomerMode"') ||
@@ -645,12 +645,12 @@ for (const required of [
 if (!appSource.includes('<option value="credit">جزوی وصولی / ادھار</option>') ||
     !appSource.includes("async function storeCreditModule()") ||
     !appSource.includes("async function saveStoreCreditPayment()") ||
-    !appSource.includes("record_product_sale_with_initial_store_payment") ||
+    !appSource.includes("record_product_sale_with_new_store") ||
     !appSource.includes("record_store_credit_payment") ||
     !appSource.includes('id="saleCustomerMode"') ||
     !appSource.includes('id="saleNewStoreName"') ||
     !appSource.includes("function saleCustomerModeChanged()") ||
-    !appSource.includes("function saleStoreSelectionChanged()") ||
+    !appSource.includes('id="saleStoreField"') ||
     !appSource.includes('r.payment_method==="credit"') ||
     appSource.includes('id="storeCreditLimit"') ||
     appSource.includes('id="storeCreditDays"') ||
