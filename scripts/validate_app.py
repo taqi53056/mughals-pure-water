@@ -50,6 +50,7 @@ DAILY_CASH_CLOSE_VALIDATION_MIGRATION = ROOT / "supabase/migrations/202612162126
 LEGACY_SHOP_DIRECTORY_MIGRATION = ROOT / "supabase/migrations/20261217160537_retire_legacy_zero_balance_shop_directory.sql"
 INLINE_SHOP_ACCOUNT_MIGRATION = ROOT / "supabase/migrations/20261217160807_unify_inline_store_sales_and_credit_ledger.sql"
 NORMALIZE_SHOP_IDENTITY_MIGRATION = ROOT / "supabase/migrations/20261217161322_normalize_inline_shop_identity_matching.sql"
+GENERIC_RETURN_LINK_MIGRATION = ROOT / "supabase/migrations/20261217161545_allow_linking_generic_sale_returns.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
