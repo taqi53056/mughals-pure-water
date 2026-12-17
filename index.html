@@ -5542,7 +5542,7 @@ function refreshReturnSaleOptions(){
  select.innerHTML='<option value="">اصل فروخت سے منسلک نہیں</option>'+eligible.map(r=>'<option value="'+Number(r.id)+'">#'+Number(r.id)+' — '+esc(r.sale_date)+' — '+esc(r.product_type)+' — '+Number(r.quantity)+' '+esc(r.unit)+' — '+money(r.total_amount||Number(r.quantity)*Number(r.unit_price))+'</option>').join("");
  if(eligible.some(r=>String(r.id)===previous))select.value=previous;
 }
-async async function saveProductReturn(){
+async function saveProductReturn(){
  const return_date=$("returnDate").value,product_type=$("returnType").value;
  const quantity=Number($("returnQty").value),reason=$("returnReason").value.trim();
  const originalSaleId=Number($("returnOriginalSale").value)||null;
