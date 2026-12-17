@@ -3522,6 +3522,58 @@ function collectionsModule(){
   <p class="warning">فوری کاؤنٹر فروخت کی رقم دوبارہ یہاں درج نہ کریں؛ وہ متعلقہ سیل کے ساتھ محفوظ ہوتی ہے۔</p>`;
 }
 
+/* دکانوں کا کھاتہ — صرف بقایا اور وصولی */
+async function storeCreditModule(){
+ setTitle("دکانوں کا کھاتہ");
+ $("moduleBody").innerHTML='<p class="muted">دکان کی سیل اسی سیل فارم میں درج کریں۔ جو رقم اسی وقت نہ ملے وہ یہاں خود بقایا بنے گی؛ بعد کی وصولی بھی اسی کھاتے میں درج کریں۔</p><div class="card"><h3>بقایا رسید پر وصولی درج کریں</h3><div id="storeCreditPaymentForm">کھاتے لوڈ ہو رہے ہیں...</div></div><div class="card"><h3>دکان وار بقایا</h3><div id="storeCreditStoreBalances">لوڈ ہو رہا ہے...</div></div><div class="card"><h3>بقایا رسیدیں</h3><div id="storeCreditInvoices">لوڈ ہو رہا ہے...</div></div><div class="card"><h3>وصولیوں کی ہسٹری</h3><div id="storeCreditPaymentHistory">لوڈ ہو رہا ہے...</div></div>';
+ await loadStoreCreditModule();
+}
+let storeCreditInvoiceCache=[];
+async function loadStoreCreditModule(){
+ let inv=[],stores=[],allInvoices=[],payments=[];
+ try{
+  [inv,stores,allInvoices,payments]=await Promise.all([
+   mpwFetchAllPages(()=>db.from("store_credit_sale_balances").select("sale_id,store_id,store_name,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue").gt("balance_due",0).order("sale_date",{ascending:true}).order("sale_id",{ascending:true})),
+   mpwFetchAllPages(()=>db.from("business_store_credit_balances").select("store_id,store_name,is_active,balance_due").gt("balance_due",0).order("store_name")),
+   mpwFetchAllPages(()=>db.from("store_credit_sale_balances").select("sale_id,store_id,store_name,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue").order("sale_date",{ascending:false})),
+   mpwFetchAllPages(()=>db.from("store_credit_payments").select("sale_id,payment_date,amount,payment_method,details").order("payment_date",{ascending:false}))
+  ]);
+ }catch(error){
+  const message=error?.message||"ریکارڈ لوڈ نہیں ہو سکے۔";
+  $("storeCreditInvoices").textContent="ادھار رسیدیں لوڈ نہیں ہوئیں: "+message;
+  $("storeCreditStoreBalances").textContent="دکانوں کا بقایا لوڈ نہیں ہوا: "+message;
+  $("storeCreditPaymentHistory").textContent="ادائیگیوں کی ہسٹری لوڈ نہیں ہوئی: "+message;
+  return;
+ }
+ storeCreditInvoiceCache=inv||[];
+ $("storeCreditStoreBalances").innerHTML=(stores.data||[]).length?'<div class="tablewrap"><table><tr><th>دکان</th><th>کل بقایا</th></tr>'+(stores.data||[]).map(st=>'<tr><td>'+esc(st.store_name)+'</td><td>'+money(st.balance_due)+'</td></tr>').join("")+'</table></div>':'فی الحال کسی دکان کا بقایا نہیں۔';
+ const invoiceById=Object.fromEntries((allInvoices.data||[]).map(row=>[Number(row.sale_id),row]));
+ $("storeCreditPaymentHistory").innerHTML=(payments.data||[]).length?'<div class="tablewrap"><table><tr><th>وصولی تاریخ</th><th>دکان</th><th>رسید نمبر</th><th>وصول شدہ رقم</th><th>ذریعہ</th><th>وضاحت</th></tr>'+(payments.data||[]).map(p=>{const sale=invoiceById[Number(p.sale_id)];return '<tr><td>'+esc(p.payment_date)+'</td><td>'+esc(sale?.store_name||"دکان")+'</td><td>#'+Number(p.sale_id)+'</td><td>'+money(p.amount)+'</td><td>'+esc(storeCreditPaymentMethodLabel(p.payment_method))+'</td><td>'+esc(p.details||"—")+'</td></tr>';}).join("")+'</table></div>':'ابھی کوئی ادھار وصولی درج نہیں ہوئی۔';
+ $("storeCreditInvoices").innerHTML=storeCreditInvoiceCache.length?'<div class="tablewrap"><table><tr><th>تاریخ</th><th>دکان</th><th>پروڈکٹ</th><th>مقدار</th><th>کل رقم</th><th>وصول شدہ</th><th>باقی بقایا</th></tr>'+storeCreditInvoiceCache.map(row=>'<tr><td>'+esc(row.sale_date)+'</td><td>'+esc(row.store_name)+'</td><td>'+esc(row.product_type)+'</td><td>'+row.quantity+' '+esc(row.unit)+'</td><td>'+money(row.total_amount)+'</td><td>'+money(row.amount_paid)+'</td><td>'+money(row.balance_due)+'</td></tr>').join("")+'</table></div>':'تمام ادھار رسیدیں مکمل ادا ہو چکی ہیں؛ کوئی بقایا نہیں۔';
+ $("storeCreditPaymentForm").innerHTML=storeCreditInvoiceCache.length?'<label for="storeCreditSale">دکان اور رسید منتخب کریں *</label><select id="storeCreditSale"><option value="">رسید منتخب کریں</option>'+storeCreditInvoiceCache.map(row=>'<option value="'+Number(row.sale_id)+'">'+esc(row.store_name)+' — '+esc(row.sale_date)+' — '+esc(row.product_type)+' — بقایا '+money(row.balance_due)+'</option>').join("")+'</select><label for="storeCreditPaymentDate">وصولی کی تاریخ *</label><input id="storeCreditPaymentDate" type="date" value="'+today()+'"><label for="storeCreditPaymentAmount">آج وصول شدہ رقم *</label><input id="storeCreditPaymentAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="رقم"><label for="storeCreditPaymentMethod">وصولی کا ذریعہ *</label><select id="storeCreditPaymentMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select><label for="storeCreditPaymentDetails">وضاحت (اختیاری)</label><input id="storeCreditPaymentDetails" maxlength="300" placeholder="مثلاً باقی رقم ادا کی"><button id="storeCreditSaveButton" onclick="saveStoreCreditPayment()">وصولی محفوظ کریں</button>':'فی الحال کوئی بقایا رسید نہیں جس پر وصولی درج ہو۔';
+}
+function storeCreditPaymentMethodLabel(method){
+ return ({cash:"نقد",bank:"بینک",jazzcash:"JazzCash",easypaisa:"Easypaisa",other:"دیگر"})[method]||method||"—";
+}
+async function saveStoreCreditPayment(){
+ const saleId=Number($("storeCreditSale")?.value)||null,amount=Number($("storeCreditPaymentAmount")?.value)||0,date=$("storeCreditPaymentDate")?.value,method=$("storeCreditPaymentMethod")?.value,details=$("storeCreditPaymentDetails")?.value.trim()||"";
+ const row=storeCreditInvoiceCache.find(x=>Number(x.sale_id)===saleId);
+ if(!row||!date||amount<=0){msg("رسید، تاریخ اور مثبت وصولی درج کریں۔");return;}
+ if(amount>Number(row.balance_due)){msg("وصولی اس رسید کے بقایا سے زیادہ ہے۔ موجودہ بقایا: "+money(row.balance_due));return;}
+ if(!confirmLargeEntry("وصولی کی رقم (روپے)",amount,1000))return;
+ const button=$("storeCreditSaveButton");if(button?.disabled)return;button.disabled=true;
+ try{
+  const signature=[saleId,date,amount,method,details].join("|");
+  const requestId=mpwPendingRequestId("store-credit-payment",signature);
+  const {data,error}=await db.rpc("record_store_credit_payment",{p_sale_id:saleId,p_payment_date:date,p_amount:amount,p_payment_method:method,p_request_id:requestId,p_details:details||null});
+  if(error)throw error;if(!data||!data.payment_id)throw new Error("وصولی محفوظ ہونے کی تصدیق نہیں ملی۔");
+  mpwClearPendingRequestId("store-credit-payment");
+  msg("وصولی محفوظ ہوگئی: "+money(amount)+"۔ باقی بقایا: "+money(data.remaining_due||0),true);
+  await loadStoreCreditModule();await loadTodaySummary();
+ }catch(e){msg("وصولی محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
+ finally{const b=$("storeCreditSaveButton");if(b)b.disabled=false;}
+}
+
 /* دکانوں کا کھاتہ — الگ دکان رجسٹریشن نہیں */
 async function storesModule(){ await storeCreditModule(); }
 
