@@ -148,7 +148,7 @@ table{width:100%;border-collapse:collapse;min-width:520px}td,th{padding:11px 10p
  #todaySummary .stat b{font-size:24px}
 }
 #adminPanel #homeTiles .tile[aria-label="ماہانہ غیر رجسٹرڈ کھاتے"]:before{content:"▤"}
-#adminPanel #homeTiles .tile[aria-label="دکانوں کا رجسٹر"]:before{content:"▦"}
+#adminPanel #homeTiles .tile[aria-label="دکانوں کا کھاتہ"]:before{content:"▦"}
 @media(max-width:699px){
  #adminPanel #homeTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  #adminPanel.module-open #homeTiles{display:none}
@@ -5729,14 +5729,6 @@ async function loadSales(){
   return `<tr><td>${esc(r.sale_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>${money(r.unit_price)}</td><td>${money(r.total_amount)}</td><td>${storeCell}</td><td>${priceReason}</td></tr>`;
  }).join("")+"</table></div>";
 }
-async function linkExistingSaleToStore(saleId){
- const storeId=Number($("saleStoreLink_"+saleId)?.value)||null;
- if(!storeId){msg("دکان منتخب کریں۔");return;}
- const {data,error}=await db.rpc("link_product_sale_store",{p_sale_id:saleId,p_store_id:storeId});
- if(error||!data?.linked){msg("پرانی فروخت دکان سے منسلک نہیں ہوئی: "+(error?.message||"تصدیق موصول نہیں ہوئی"));return;}
- msg("پرانی فروخت دکان سے منسلک ہوگئی۔",true);await loadSales();
-}
-
 /* اخراجات اور آمدن */
 let moneyEditingId=null;
 let moneyEditingOriginalCategory=null;
@@ -7261,7 +7253,7 @@ function showAdminProfile(){
  "تیار مال":"Finished Stock","کتنا تیار مال باقی ہے":"View available finished stock",
  "کم اسٹاک وارننگ":"Low Stock Alerts","کم از کم مقدار مقرر کریں":"Set minimum stock levels",
  "خراب مال واپسی":"Product Returns","واپس یا خراب مال":"Returned or damaged products",
- "دکانوں کا رجسٹر":"Store Register","گاہکوں کا ریکارڈ":"Customers","کسٹمر":"Customer","گاہک":"Customer","دکان":"Store","دکانیں":"Stores",
+ "دکانوں کا کھاتہ":"Store Register","گاہکوں کا ریکارڈ":"Customers","کسٹمر":"Customer","گاہک":"Customer","دکان":"Store","دکانیں":"Stores",
  "بلنگ":"Billing","ماہانہ بل":"Monthly Bill","رجسٹرڈ ماہانہ بل":"Registered Monthly Bills","ایپ اکاؤنٹ والے گاہکوں کے بل":"Bills for customers with app accounts","ورکر":"Worker","مزدور":"Worker","ورکرز":"Workers","مزدوری":"Labour",
  "اخراجات":"Expenses","خرچ":"Expense","آمدن":"Income","مالی رپورٹ":"Financial Reports","منافع اور نقصان":"Profit & Loss",
  "منافع و نقصان":"Profit & Loss","مالک کی نکاسی":"Owner Withdrawals","روزانہ کلوزنگ":"Daily Cash Closing","مہینہ بند":"Close Month",
