@@ -504,6 +504,7 @@ for required in (
     "v_current_due",
     "v_new_due",
     "business_store_credit_balances",
+    '.gt("balance_due",0)',
     "credit_due_date",
     "available_credit",
     "overdue_balance",
