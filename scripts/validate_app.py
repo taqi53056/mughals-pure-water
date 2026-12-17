@@ -505,7 +505,6 @@ for required in (
     "v_current_due",
     "v_new_due",
     "business_store_credit_balances",
-    '.gt("balance_due",0)',
     "credit_due_date",
     "available_credit",
     "overdue_balance",
@@ -603,6 +602,7 @@ for required in (
     'id="storeCreditPaymentHistory"',
     "store_credit_sale_balances",
     "business_store_credit_balances",
+    '.gt("balance_due",0)',
 ):
     if required not in source:
         fail("Store credit and partial payment UI is incomplete: " + required)
