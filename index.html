@@ -5594,7 +5594,7 @@ async function salesModule(){
  <select id="saleCustomerMode" onchange="saleCustomerModeChanged()"><option value="counter">عام فروخت — کسی مخصوص دکان کے کھاتے میں نہیں</option><option value="store">دکان پر فروخت — دکان کا کھاتہ</option></select>
  <div id="saleStoreField" class="hidden"><label for="saleNewStoreName">دکان کا نام *</label><input id="saleNewStoreName" maxlength="120" placeholder="دکان کا نام">
  <label for="saleNewStoreMobile">موبائل نمبر</label><input id="saleNewStoreMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
- <label for="saleNewStoreAddress">پتہ / علاقہ</label><textarea id="saleNewStoreAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea></div></div>
+ <label for="saleNewStoreAddress">پتہ / علاقہ</label><textarea id="saleNewStoreAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea></div>
  <select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
  <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false);saleStockPreview()">
  <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
@@ -5676,7 +5676,7 @@ async function saveSale(){
    if(mobile.length>30||address.length>300){msg("دکان کا موبائل یا پتہ بہت طویل ہے۔");return;}
    newStore={name,mobile,address};
   }else if(salePaymentMethod==="credit"){msg("ادھار یا جزوی وصولی کے لیے دکان کا نام درج کریں۔");return;}
-  const initialPaid=salePaymentMethod==="credit"?  const initialPaid=salePaymentMethod==="credit"?(Number($("saleInitialPaid").value)||0):0;
+  const initialPaid=salePaymentMethod==="credit"?(Number($("saleInitialPaid").value)||0):0;
   const initialMethod=salePaymentMethod==="credit"?$("saleInitialMethod").value:"cash";
   if(initialPaid<0||initialPaid>c.total){msg("آج وصول ہونے والی رقم صفر یا کل فروخت سے کم/برابر ہونی چاہیے۔");return}
   const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,customerMode,newStore?.name||"",newStore?.mobile||"",newStore?.address||""].join("|");
