@@ -47,6 +47,8 @@ FINISHED_STOCK_NULL_GUARD_MIGRATION = ROOT / "supabase/migrations/20261217101500
 ATOMIC_NEW_STORE_SALE_MIGRATION = ROOT / "supabase/migrations/20261217103000_atomic_new_store_and_product_sale.sql"
 ATOMIC_STOCK_STORE_WRITE_GUARD_MIGRATION = ROOT / "supabase/migrations/20261217110000_harden_atomic_stock_and_store_writes.sql"
 DAILY_CASH_CLOSE_VALIDATION_MIGRATION = ROOT / "supabase/migrations/20261216212609_fix_daily_cash_close_amount_validation.sql"
+LEGACY_SHOP_DIRECTORY_MIGRATION = ROOT / "supabase/migrations/20261217160537_retire_legacy_zero_balance_shop_directory.sql"
+INLINE_SHOP_ACCOUNT_MIGRATION = ROOT / "supabase/migrations/20261217160807_unify_inline_store_sales_and_credit_ledger.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -79,7 +81,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION, STORE_CREDIT_SIMPLIFICATION_MIGRATION, FINISHED_STOCK_NULL_GUARD_MIGRATION, ATOMIC_NEW_STORE_SALE_MIGRATION, ATOMIC_STOCK_STORE_WRITE_GUARD_MIGRATION, DAILY_CASH_CLOSE_VALIDATION_MIGRATION)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION, STORE_CREDIT_SIMPLIFICATION_MIGRATION, FINISHED_STOCK_NULL_GUARD_MIGRATION, ATOMIC_NEW_STORE_SALE_MIGRATION, ATOMIC_STOCK_STORE_WRITE_GUARD_MIGRATION, DAILY_CASH_CLOSE_VALIDATION_MIGRATION, LEGACY_SHOP_DIRECTORY_MIGRATION, INLINE_SHOP_ACCOUNT_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -584,14 +586,12 @@ for required in (
 for required in (
     "async function storeCreditModule()",
     "async function saveStoreCreditPayment()",
-    "record_product_sale_with_initial_store_payment",
     "record_store_credit_payment",
     'id="saleCustomerMode"',
-    'id="saleStore"',
     'id="saleNewStoreName"',
+    'id="saleStoreField"',
     'id="saleInitialPaid"',
     "function saleCustomerModeChanged()",
-    "function saleStoreSelectionChanged()",
     "record_product_sale_with_new_store",
     'id="copilotQuestion" dir="auto"',
     'body.dir="auto"',
@@ -617,9 +617,28 @@ live_speech_helper = source[live_speech_start:live_speech_end] if live_speech_st
 if not live_speech_helper or "speechSynthesis" in live_speech_helper or "copilotSpeak(" in live_speech_helper:
     fail("Live AI response handling must remain silent; only the explicit answer-listen action may speak.")
 
-for obsolete in ('id="storeCreditLimit"', 'id="storeCreditDays"', 'id="saleCreditStore"', 'ادائیگی کی آخری تاریخ', 'ادھار کی زیادہ سے زیادہ حد', 'ادھار کی مدت (دن)'):
+for obsolete in ('id="storeCreditLimit"', 'id="storeCreditDays"', 'id="saleCreditStore"', 'id="saleStore"', 'id="returnStore"', 'async function saveBusinessStore()', 'async function loadBusinessStores()', 'async function linkExistingSaleToStore(', 'ادائیگی کی آخری تاریخ', 'ادھار کی زیادہ سے زیادہ حد', 'ادھار کی مدت (دن)'):
     if obsolete in source:
         fail("Store sales must not require credit caps, due days, or a separate credit-store selector: " + obsolete)
+
+legacy_shop_directory = LEGACY_SHOP_DIRECTORY_MIGRATION.read_text(encoding="utf-8").lower()
+for required in ("update public.business_stores", "set is_active = false", "balance_due", "payment_method='credit'"):
+    if required not in legacy_shop_directory:
+        fail("Legacy shop directory must be retired without deleting history or open balances: " + required)
+
+inline_shop_account = INLINE_SHOP_ACCOUNT_MIGRATION.read_text(encoding="utf-8").lower()
+for required in (
+    "create or replace function public.record_product_sale_with_new_store",
+    "mpw-shop-identity-",
+    "private.record_product_sale_for_store",
+    "private.record_product_sale_with_store_credit",
+    "private.record_store_credit_payment",
+    "create or replace function private.record_product_return_for_store",
+    "coalesce(v_sale.store_id,v_sale.credit_store_id)",
+    "create or replace function private.link_product_return_store",
+):
+    if required not in inline_shop_account:
+        fail("Inline shop account and sale-linked return workflow is incomplete: " + required)
 
 store_link_migration = STORE_LINK_MIGRATION.read_text(encoding="utf-8")
 for required in (
@@ -649,10 +668,7 @@ for required in (
         fail("Store-linked sale/return migration is incomplete: " + required)
 for required in (
     "async function storesModule()",
-    "async function saveBusinessStore()",
-    "async function loadBusinessStores()",
     'if(name==="stores")return storesModule()',
-    'id="saleStore"',
     'id="saleStockSummary"',
     'get_finished_stock_summary',
     'function saleStockPreview()',
@@ -663,9 +679,8 @@ for required in (
     'update_product_return_disposition',
     'id="returnDisposition_',
     'زیرِ جانچ / الگ رکھا',
-    'link_product_sale_store',
     'link_product_return_store',
-    "دکان / خریدار",
+    "اصل فروخت (اختیاری مگر بہتر)",
     "متبادل بوتلیں تیار اسٹاک سے منہا ہوں گی",
 ):
     if required not in source:
