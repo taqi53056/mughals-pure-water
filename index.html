@@ -3068,8 +3068,13 @@ function isCopilotLiveBusinessQuery(value){
 function speakCopilotLiveBusinessText(value,session){
  if(session===copilotLiveSession)setCopilotLiveStatus("جواب چیٹ میں دکھا دیا گیا ہے۔ سننے کے لیے جواب کے نیچے سننے کا اختیار دبائیں۔");
 }
+function renderCopilotCustomerOrderRequests(data){
+ const c=data.status_counts||{};
+ const metrics='<div class="copilot-report-grid">'+copilotMetric("زیرِ جائزہ",Number(c.pending||0))+copilotMetric("منظور",Number(c.approved||0))+copilotMetric("مسترد",Number(c.rejected||0))+copilotMetric("مکمل",Number(c.fulfilled||0))+'</div>';
+ return metrics+renderCopilotDailyRecords({title:data.title,record_count:data.record_count,rows:data.rows||[],note:data.note,truncated:data.truncated});
+}
 function renderCopilotLiveBusinessAnswer(data){
- if(data.intent==="customer_order_requests")return renderCopilotDailyRecords({title:data.title,record_count:data.record_count,rows:data.rows||[],note:data.note,truncated:data.truncated});
+ if(data.intent==="customer_order_requests")return renderCopilotCustomerOrderRequests(data);
  if(data.intent==="counter_sales")return renderCopilotCounterSales(data);
  if(data.intent==="finished_stock")return renderCopilotStock(data);
  if(data.intent==="monthly_business_review")return renderCopilotMonthly(data);
@@ -3524,7 +3529,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
   else if(data.intent==="finished_stock")pending.innerHTML=renderCopilotStock(data);
   else if(data.intent==="monthly_business_review")pending.innerHTML=renderCopilotMonthly(data);
   else if(data.intent==="daily_records")pending.innerHTML=renderCopilotDailyRecords(data);
-  else if(data.intent==="customer_order_requests")pending.innerHTML=renderCopilotDailyRecords({title:data.title,record_count:data.record_count,rows:data.rows||[],note:data.note,truncated:data.truncated});
+  else if(data.intent==="customer_order_requests")pending.innerHTML=renderCopilotCustomerOrderRequests(data);
   else if(data.intent==="entity_balance")pending.innerHTML=renderCopilotDailyRecords({title:data.title+" — "+String(data.query||""),record_count:data.record_count,rows:data.rows||[]})+
    (data.summary?'<div class="copilot-report-grid">'+copilotMetric("کل کمائی","Rs "+Number(data.summary.total_earned||0).toLocaleString("en-PK"))+copilotMetric("کل ادا شدہ","Rs "+Number(data.summary.total_paid||0).toLocaleString("en-PK"))+copilotMetric("باقی واجب الادا","Rs "+Number(data.summary.balance_due||0).toLocaleString("en-PK"))+'</div>':"");
   else pending.textContent="یہ جواب اس وقت دستیاب نہیں۔";
