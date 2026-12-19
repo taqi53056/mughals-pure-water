@@ -1636,6 +1636,19 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
   }
 }
 </style>
+
+<style id="mpw-vip-profile-20261219">
+.mpw-profile{display:grid;gap:16px;max-width:980px;margin:0 auto}
+.mpw-profile-hero{display:flex;align-items:center;gap:16px;min-width:0;padding:22px;border:1px solid #c7a66a;border-radius:20px;background:linear-gradient(120deg,#101010 0%,#292929 72%,#4b3b20 100%);color:#fff;box-shadow:0 12px 30px #17130c18}
+.mpw-profile-avatar{display:grid;place-items:center;flex:0 0 66px;width:66px;height:66px;border:1px solid #d8bd7b;border-radius:19px;background:linear-gradient(145deg,#f0dfb6,#bd9651);color:#171717;font-size:29px;font-weight:900}
+.mpw-profile-heading{flex:1;min-width:0}.mpw-profile-heading small{color:#e4d2a7;font-size:11px;font-weight:800}.mpw-profile-heading h3{margin:4px 0;color:#fff;font-size:22px;overflow-wrap:anywhere}.mpw-profile-heading span{color:#e4e0d5;font-size:12px}
+.mpw-profile-status{flex:0 0 auto;padding:6px 11px;border:1px solid #d8bd7b88;border-radius:99px;background:#ffffff12;color:#f1dfb7;font-size:12px;font-weight:800}
+.mpw-profile-section{padding:19px;border:1px solid #e8e1d4;border-radius:18px;background:#fff;box-shadow:0 6px 20px #17130c08}.mpw-profile-section>h3{margin:0 0 13px;font-size:16px;color:#25221b}
+.mpw-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mpw-profile-item{display:grid;gap:5px;min-width:0;padding:13px;border:1px solid #eee8dc;border-radius:13px;background:#faf9f5}.mpw-profile-item small{color:#777267;font-size:12px}.mpw-profile-item strong{color:#24221e;font-size:14px;line-height:1.7;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.mpw-profile-security{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid #e8e1d4;border-inline-start:4px solid #c7a66a;border-radius:15px;background:#f8f6f0}.mpw-profile-security-icon{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:11px;background:#1b1b1b;color:#d8bd7b}.mpw-profile-security strong{display:block;color:#29251d;font-size:13px}.mpw-profile-security p{margin:4px 0 0;color:#716b60;font-size:12px;line-height:1.8}
+.mpw-profile-actions{display:flex;gap:9px;flex-wrap:wrap}.mpw-profile-actions button{flex:1 1 180px;min-height:48px;margin:0}
+@media(max-width:520px){.mpw-profile-hero{gap:11px;padding:15px;border-radius:16px}.mpw-profile-avatar{flex-basis:52px;width:52px;height:52px;border-radius:15px;font-size:23px}.mpw-profile-heading h3{font-size:18px}.mpw-profile-status{padding:5px 8px;font-size:10px}.mpw-profile-section{padding:14px}.mpw-profile-grid{grid-template-columns:1fr;gap:8px}.mpw-profile-item{padding:11px}.mpw-profile-actions{display:grid;grid-template-columns:1fr}.mpw-profile-actions button{width:100%}}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
@@ -7272,7 +7285,7 @@ function showAdminSettings(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
  openModule("settings");
 }
-function showAdminProfile(){
+async function showAdminProfile(){
  if(!user||myCustomer||$("app")?.dataset.portal!=="admin")return;
  currentModule="profile";
  setAdminView("profile");
@@ -7281,7 +7294,28 @@ function showAdminProfile(){
  $("homeTiles")?.classList.add("hidden");
  $("module")?.classList.remove("hidden");
  setTitle("ایڈمن پروفائل");
- $("moduleBody").innerHTML='<div class="card"><h3>اکاؤنٹ کی معلومات</h3><div class="stat"><small class="muted">لاگ اِن ای میل</small><strong>'+esc(user?.email||"دستیاب نہیں")+'</strong></div><div class="stat"><small class="muted">رسائی</small><strong>تصدیق شدہ ایڈمن</strong></div><p class="muted">ایڈمن ماڈیولز تک رسائی ڈیٹابیس کی اجازت سے کنٹرول ہوتی ہے۔</p><button type="button" class="secondary" onclick="logout()">لاگ آؤٹ</button></div>';
+ const body=$("moduleBody");
+ if(!body)return;
+ body.innerHTML='<section class="mpw-profile"><div class="mpw-profile-hero"><div class="mpw-profile-avatar" aria-hidden="true">م</div><div class="mpw-profile-heading"><small>محفوظ منتظم اکاؤنٹ</small><h3>پروفائل لوڈ ہو رہا ہے...</h3><span>تصدیق شدہ انتظامی رسائی</span></div><span class="mpw-profile-status">فعال</span></div><div class="mpw-profile-section"><h3>اکاؤنٹ کی معلومات</h3><div class="mpw-profile-grid"><div class="mpw-profile-item"><small>پورا نام</small><strong id="mpwProfileName">لوڈ ہو رہا ہے...</strong></div><div class="mpw-profile-item"><small>لاگ اِن ای میل</small><strong id="mpwProfileEmail">'+esc(user.email||"دستیاب نہیں")+'</strong></div><div class="mpw-profile-item"><small>اکاؤنٹ کی حیثیت</small><strong>فعال اور تصدیق شدہ</strong></div><div class="mpw-profile-item"><small>رسائی کی سطح</small><strong>ایڈمن</strong></div></div></div><div class="mpw-profile-security"><span class="mpw-profile-security-icon" aria-hidden="true">◆</span><div><strong>محفوظ انتظامی رسائی</strong><p>ایڈمن کی اجازت ڈیٹابیس سے تصدیق ہوتی ہے۔ پروفائل اسکرین کسی اضافی اجازت یا مالی ریکارڈ تک رسائی نہیں دیتی۔</p></div></div><div class="mpw-profile-actions"><button type="button" class="secondary" onclick="showAdminSettings()">سیٹنگز کھولیں</button><button type="button" onclick="logout()">محفوظ لاگ آؤٹ</button></div></section>';
+ try{
+  const {data,error}=await db.from("profiles").select("full_name,role").eq("id",user.id).maybeSingle();
+  if(currentModule!=="profile"||!$("mpwProfileName"))return;
+  if(error)throw error;
+  const name=String(data?.full_name||"منتظم").trim()||"منتظم";
+  $("mpwProfileName").textContent=name;
+  const heading=body.querySelector(".mpw-profile-heading h3");
+  if(heading)heading.textContent=name;
+  const avatar=body.querySelector(".mpw-profile-avatar");
+  if(avatar)avatar.textContent=Array.from(name)[0]||"م";
+  const role=body.querySelector(".mpw-profile-grid .mpw-profile-item:last-child strong");
+  if(role)role.textContent=data?.role==="admin"?"تصدیق شدہ ایڈمن":"محدود رسائی";
+ }catch(error){
+  const name=$("mpwProfileName");
+  if(name)name.textContent="نام دستیاب نہیں";
+  const status=body.querySelector(".mpw-profile-security p");
+  if(status)status.textContent="پروفائل کی تفصیل لوڈ نہیں ہوسکی۔ ایڈمن رسائی کی تصدیق برقرار ہے؛ دوبارہ کوشش کریں۔";
+  console.warn("Admin profile details unavailable",error);
+ }
 }
 
 </script>
