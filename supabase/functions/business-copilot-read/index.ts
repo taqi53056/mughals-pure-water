@@ -473,7 +473,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
 
 
   if (isCustomerOrderRequestsQuestion(text)) {
-    const statusFilter = /\\b(pending|awaiting|open)\\b|زیر جائزہ|زیر التوا|منتظر/.test(text) ? "pending"
+    const statusFilter = /\\b(pending|awaiting|open)\\b|زیرِ? جائزہ|زیرِ? التوا|منتظر/.test(text) ? "pending"
       : /\\b(approved|accepted)\\b|منظور/.test(text) ? "approved"
       : /\\b(rejected|declined)\\b|مسترد/.test(text) ? "rejected"
       : /\\b(fulfilled|delivered|complete|completed)\\b|مکمل ڈلیوری|ڈلیوری مکمل/.test(text) ? "fulfilled"
