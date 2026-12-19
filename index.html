@@ -1649,6 +1649,67 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
 .mpw-profile-actions{display:flex;gap:9px;flex-wrap:wrap}.mpw-profile-actions button{flex:1 1 180px;min-height:48px;margin:0}
 @media(max-width:520px){.mpw-profile-hero{gap:11px;padding:15px;border-radius:16px}.mpw-profile-avatar{flex-basis:52px;width:52px;height:52px;border-radius:15px;font-size:23px}.mpw-profile-heading h3{font-size:18px}.mpw-profile-status{padding:5px 8px;font-size:10px}.mpw-profile-section{padding:14px}.mpw-profile-grid{grid-template-columns:1fr;gap:8px}.mpw-profile-item{padding:11px}.mpw-profile-actions{display:grid;grid-template-columns:1fr}.mpw-profile-actions button{width:100%}}
 </style>
+
+<style id="mpw-vip-black-gold-20261219">
+/* VIP admin visual system: restrained black, warm gold and ivory; no green dashboard tiles. */
+#adminPanel[data-view="home"] #dashboard,
+#adminPanel[data-view="modules"] #homeTiles,
+#adminPanel[data-view="module"] #module,
+#adminPanel[data-view="profile"] #module,
+#adminPanel[data-view="settings"] #module{
+ --mpw-ink:#171717;--mpw-gold:#b99a5e;--mpw-gold-soft:#eee4cf;--mpw-paper:#fffdfa;--mpw-line:#e8dfcd;
+}
+#adminPanel[data-view="home"] #dashboard{background:#fffdfa;border:1px solid var(--mpw-line);box-shadow:0 12px 32px #17130c0a}
+#adminPanel[data-view="home"] .mpw-home-welcome h2{color:#171717}
+#adminPanel[data-view="home"] .mpw-home-eyebrow{color:#9b7a3d}
+#adminPanel[data-view="home"] .mpw-home-attention{background:#faf7f0;border-color:#e5dac2}
+#adminPanel[data-view="home"] .mpw-attention-count{color:#171717}
+#adminPanel[data-view="home"] .mpw-attention-summary>div{background:#fffdfa;border-color:#e8dfcd;color:#6d6557}
+#adminPanel[data-view="home"] .mpw-attention-action{background:#171717!important;color:#e8d5a8!important;border:1px solid #b99a5e!important}
+#adminPanel[data-view="home"] .mpw-home-actions button{background:#fffdfa!important;color:#24211b!important;border-color:#e1d5bd!important;box-shadow:0 4px 14px #17130c08!important}
+#adminPanel[data-view="home"] .mpw-home-actions button span{background:#f2ead9;color:#8d6c32}
+#adminPanel[data-view="home"] .mpw-monthly-disclosure>summary{background:#f7f3ea;color:#252117;border-color:#e2d6bd}
+#adminPanel[data-view="home"] .mpw-dash-kpi,
+#adminPanel[data-view="home"] .mpw-daily-visual,
+#adminPanel[data-view="home"] .mpw-detail-disclosure{background:#fffdfa;border-color:#e8dfcd;box-shadow:0 5px 16px #17130c08}
+#adminPanel[data-view="home"] .mpw-dash-kpi>span,
+#adminPanel[data-view="home"] .mpw-dash-kpi small,
+#adminPanel[data-view="home"] .mpw-daily-visual-head span{color:#716957}
+#adminPanel[data-view="home"] .mpw-dash-kpi strong,
+#adminPanel[data-view="home"] .mpw-daily-visual-head h4,
+#adminPanel[data-view="home"] .mpw-daily-bar b{color:#211e18}
+#adminPanel[data-view="home"] .mpw-dash-kpi.delivery,
+#adminPanel[data-view="home"] .mpw-dash-kpi.sales,
+#adminPanel[data-view="home"] .mpw-dash-kpi.receipts,
+#adminPanel[data-view="home"] .mpw-dash-kpi.expenses,
+#adminPanel[data-view="home"] .mpw-dash-kpi.profit{border-top:3px solid #b99a5e}
+#adminPanel[data-view="home"] .mpw-daily-bar>i{background:#eee8dc}
+#adminPanel[data-view="home"] .mpw-daily-bar>i>span,
+#adminPanel[data-view="home"] .mpw-daily-bar.expenses>i>span,
+#adminPanel[data-view="home"] .mpw-daily-bar.income>i>span{background:linear-gradient(90deg,#92723d,#d4bd88)}
+#adminPanel[data-view="home"] #todaySummary .stat b{color:#8a6a32}
+#adminPanel[data-view="home"] .exec-kpi:nth-child(n){border-top:3px solid #b99a5e;background:#fffdfa}
+#adminPanel[data-view="home"] .exec-kpi strong,
+#adminPanel[data-view="home"] .exec-kpi b{color:#211e18}
+#adminPanel[data-view="modules"] #homeTiles .admin-module-filter,
+#adminPanel[data-view="modules"] #homeTiles .admin-command-search{background:#f7f4ed}
+#adminPanel[data-view="modules"] #homeTiles .admin-module-filter button[aria-pressed="true"],
+#adminPanel[data-view="modules"] #homeTiles .admin-module-filter button.active{background:#171717!important;color:#e8d5a8!important;border-color:#b99a5e!important}
+#adminPanel[data-view="modules"] #homeTiles .tile{background:#fffdfa!important;color:#211e18!important;border:1px solid #e4dac7!important;box-shadow:0 4px 14px #17130c08!important}
+#adminPanel[data-view="modules"] #homeTiles .tile:before{background:#f1e8d7!important;color:#8c6c35!important}
+#adminPanel[data-view="modules"] #homeTiles .tile small{color:#746d60!important}
+#adminBottomNav{background:rgba(22,22,22,.97)!important;border-top:1px solid #b99a5e66!important;box-shadow:0 -8px 26px #0002!important}
+#adminBottomNav button{color:#c9c2b4!important}
+#adminBottomNav button[aria-current="page"]{background:#342c1d!important;color:#f0d9a5!important}
+#adminBottomNav button[aria-current="page"] .nav-icon{color:#e2c17c!important}
+@media(min-width:1100px){
+ #adminPanel[data-view="modules"] #homeTiles{background:linear-gradient(180deg,#171717,#24211b)!important;border:1px solid #b99a5e!important}
+ #adminPanel[data-view="modules"] #homeTiles:before{color:#e6d2a3;border-bottom-color:#b99a5e55}
+ #adminPanel[data-view="modules"] #homeTiles .tile{background:#ffffff0b!important;color:#f4eee1!important;border-color:#ffffff1c!important}
+ #adminPanel[data-view="modules"] #homeTiles .tile:before{background:#3a3020!important;color:#e5c783!important}
+ #adminPanel[data-view="modules"] #homeTiles .tile small{color:#d0c6b3!important}
+}
+</style>
 </head>
 <body>
 <header class="brand-header"><div class="wrap brand-wrap" style="padding:0">
