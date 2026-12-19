@@ -511,7 +511,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       console.error("Customer order request lookup failed", requestError.code || "unknown");
       return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
     }
-    const requests = requestsResult.data || [];
+    const requests = (requestsResult.data || []) as unknown as Array<Record<string, unknown>>;
     const customerIds = [...new Set(requests.map((row) => Number(row.customer_id)).filter((id) => Number.isSafeInteger(id) && id > 0))];
     let customers: Array<Record<string, unknown>> = [];
     if (customerIds.length) {
