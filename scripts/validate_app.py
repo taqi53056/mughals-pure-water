@@ -137,6 +137,8 @@ for required in (
     "isCustomerOrderRequestsQuestion",
     'from("customer_order_requests")',
     "status_counts",
+    "requested_delivery_date_filter",
+    "resolveRequestedDate(text)",
     "delivery_address",
     "customer_order_requests",
 ):

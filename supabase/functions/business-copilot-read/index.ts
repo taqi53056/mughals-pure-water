@@ -479,6 +479,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       : /\\b(rejected|declined)\\b|مسترد/.test(text) ? "rejected"
       : /\\b(fulfilled|delivered|complete|completed)\\b|مکمل ڈلیوری|ڈلیوری مکمل/.test(text) ? "fulfilled"
       : null;
+    const requestedDate = resolveRequestedDate(text);
     const includeAddress = /\\b(address|location)\\b|پتہ|ایڈریس/.test(text);
     const includeMobile = /\\b(mobile|phone|contact)\\b|موبائل|فون نمبر|رابطہ نمبر/.test(text);
     const requestColumns = includeAddress
@@ -488,12 +489,18 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       .select(requestColumns)
       .order("created_at", { ascending: false }).limit(100);
     if (statusFilter) requestQuery = requestQuery.eq("status", statusFilter);
+    if (requestedDate) requestQuery = requestQuery.eq("requested_delivery_date", requestedDate);
+    const countForStatus = (status: string) => {
+      let query = userClient.from("customer_order_requests").select("id", { count: "exact", head: true }).eq("status", status);
+      if (requestedDate) query = query.eq("requested_delivery_date", requestedDate);
+      return query;
+    };
     const [requestsResult, pendingCount, approvedCount, rejectedCount, fulfilledCount] = await Promise.all([
       requestQuery,
-      userClient.from("customer_order_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
-      userClient.from("customer_order_requests").select("id", { count: "exact", head: true }).eq("status", "approved"),
-      userClient.from("customer_order_requests").select("id", { count: "exact", head: true }).eq("status", "rejected"),
-      userClient.from("customer_order_requests").select("id", { count: "exact", head: true }).eq("status", "fulfilled"),
+      countForStatus("pending"),
+      countForStatus("approved"),
+      countForStatus("rejected"),
+      countForStatus("fulfilled"),
     ]);
     const requestError = requestsResult.error || pendingCount.error || approvedCount.error || rejectedCount.error || fulfilledCount.error;
     if (requestError) {
@@ -542,7 +549,8 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     return jsonResponse(200, {
       status: "answer",
       intent: "customer_order_requests",
-      title: statusFilter ? "کسٹمر ڈلیوری درخواستیں — " + statusFilter : "کسٹمر ڈلیوری درخواستوں کا خلاصہ",
+      title: "کسٹمر ڈلیوری درخواستیں" + (statusFilter ? " — " + statusFilter : "") + (requestedDate ? " — مطلوبہ تاریخ " + requestedDate : ""),
+      requested_delivery_date_filter: requestedDate,
       status_counts: statusCounts,
       rows,
       record_count: rows.length,
