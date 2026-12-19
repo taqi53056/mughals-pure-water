@@ -233,5 +233,6 @@ export function isCustomerOrderRequestsQuestion(value: string): boolean {
   const text = normalizeText(value);
   const hasCustomer = /(customer|customers|گاہک|کسٹمر)/.test(text);
   const hasRequest = /(requests?|request queue|order requests?|delivery requests?|pending orders?|darkhwast|darkhwastein|آرڈر کی درخواست|آرڈر درخواست|ڈلیوری کی درخواست|ڈلیوری درخواست|کسٹمر کی درخواست|گاہک کی درخواست|درخواستیں|درخواستوں)/.test(text);
-  return hasCustomer && hasRequest;
+  const hasExplicitOrderRequest = /\b(order|delivery)\b.{0,25}\brequests?\b|آرڈر.{0,25}درخواست|ڈلیوری.{0,25}درخواست|19l.{0,20}درخواست/.test(text);
+  return (hasCustomer && hasRequest) || hasExplicitOrderRequest;
 }
