@@ -3,7 +3,8 @@ import { resolveNavigation } from "./navigation.ts";
 import {
   isCounterSaleQuestion,
   isRawMaterialPurchaseCommand,
-  resolveEntityBalanceIntent,\n  isCustomerOrderRequestsQuestion,
+  resolveEntityBalanceIntent,
+  isCustomerOrderRequestsQuestion,
   extractEntityLookupName,
   resolveDailyRecordIntent,
   isMonthlyReportQuestion,
