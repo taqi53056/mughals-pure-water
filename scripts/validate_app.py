@@ -55,7 +55,7 @@ COPILOT_SOURCE = ROOT / "supabase/functions/business-copilot-read/index.ts"
 COPILOT_INTENT_SOURCE = ROOT / "supabase/functions/business-copilot-read/intent.ts"
 COPILOT_LIVE_SOURCE = ROOT / "supabase/functions/business-copilot-live-token/index.ts"
 CUSTOMER_ORDER_JS = ROOT / "customer-orders.js"
-CUSTOMER_ORDER_BASE_MIGRATION = ROOT / "supabase/migrations/20261219090000_create_customer_order_requests_mvp.sql"
+CUSTOMER_ORDER_BASE_MIGRATION = ROOT / "supabase/migrations/20261219074648_create_customer_order_requests_mvp.sql"
 CUSTOMER_ORDER_HARDENING_MIGRATION = ROOT / "supabase/migrations/20261219075437_harden_customer_order_request_transitions_and_columns.sql"
 CUSTOMER_ORDER_COPILOT_MIGRATION = ROOT / "supabase/migrations/20261219075817_allow_copilot_read_customer_order_requests.sql"
 
