@@ -40,8 +40,8 @@ export function normalizeText(value: string): string {
 
 export function resolveGreetingReply(value: string): string | null {
   const text = normalizeText(value);
-  if (/^(السلام علیکم|اسلام علیکم|سلام علیکم|سلام|assalamu alaikum|assalamualaikum|salam alaikum|salaam alaikum|salam|aoa)$/.test(text)) {
-    return /^(assalamu alaikum|assalamualaikum|salam alaikum|salaam alaikum|salam|aoa)$/.test(text)
+  if (/^(السلام علیکم|اسلام علیکم|سلام علیکم|سلام|assalamu alaikum|assalam o alaikum|assalamualaikum|salam alaikum|salaam alaikum|salam|aoa)$/.test(text)) {
+    return /^(assalamu alaikum|assalam o alaikum|assalamualaikum|salam alaikum|salaam alaikum|salam|aoa)$/.test(text)
       ? "Wa Alaikum Assalam! Batayein, main kis kaam mein madad karoon?"
       : "وعلیکم السلام! فرمائیے، میں کس کام میں مدد کروں؟";
   }
