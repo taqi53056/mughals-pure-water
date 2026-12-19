@@ -13,7 +13,7 @@ async function submitCustomerOrderRequest(){
  const button=$("customerOrderSubmit"),status=$("customerOrderSubmitStatus");
  if(!button||button.disabled||!myCustomer)return;
  const date=$("customerOrderDate")?.value||"",qty=Number($("customerOrderQty")?.value),empties=Number($("customerOrderEmpties")?.value),address=$("customerOrderAddress")?.value.trim()||"",note=$("customerOrderNote")?.value.trim()||"";
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||date<today()){if(status)status.textContent="مطلوبہ تاریخ آج یا اس کے بعد منتخب کریں۔";return;}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<today()){if(status)status.textContent="مطلوبہ تاریخ آج یا اس کے بعد منتخب کریں۔";return;}
  if(!Number.isInteger(qty)||qty<1||qty>100){if(status)status.textContent="بوتلوں کی تعداد 1 سے 100 کے درمیان درست عدد ہونی چاہیے۔";return;}
  if(!Number.isInteger(empties)||empties<0||empties>500){if(status)status.textContent="خالی بوتلوں کی تعداد 0 سے 500 کے درمیان ہونی چاہیے۔";return;}
  if(address.length<5||address.length>500||note.length>500){if(status)status.textContent="پتہ کم از کم 5 اور زیادہ سے زیادہ 500 حروف میں درج کریں۔";return;}
