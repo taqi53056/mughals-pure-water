@@ -163,6 +163,7 @@ for required in (
 for required in (
     "revoke insert on table public.customer_order_requests from authenticated",
     "grant insert (",
+    "id",
     "customer_id",
     "bottles_requested",
     "requested_delivery_date",
