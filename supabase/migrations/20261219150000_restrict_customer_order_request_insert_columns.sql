@@ -5,6 +5,7 @@ begin;
 revoke insert on table public.customer_order_requests from authenticated;
 
 grant insert (
+  id,
   customer_id,
   product_code,
   bottles_requested,
