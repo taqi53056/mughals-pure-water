@@ -2109,6 +2109,7 @@ async function startCustomerNotificationRealtime(){
    const row=payload?.new||payload?.old;
    if(Number(row?.customer_id)!==customerId)return;
    void loadCustomerNotifications();
+   if(row.notification_type==="order")void loadCustomerOrderRequests();
   })
   .subscribe((status,error)=>{
    if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Customer notification realtime unavailable",error||status);
