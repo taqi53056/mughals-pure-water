@@ -52,6 +52,11 @@ INLINE_SHOP_ACCOUNT_MIGRATION = ROOT / "supabase/migrations/20261217160807_unify
 NORMALIZE_SHOP_IDENTITY_MIGRATION = ROOT / "supabase/migrations/20261217161322_normalize_inline_shop_identity_matching.sql"
 GENERIC_RETURN_LINK_MIGRATION = ROOT / "supabase/migrations/20261217161545_allow_linking_generic_sale_returns.sql"
 COPILOT_SOURCE = ROOT / "supabase/functions/business-copilot-read/index.ts"
+COPILOT_INTENT_SOURCE = ROOT / "supabase/functions/business-copilot-read/intent.ts"
+CUSTOMER_ORDER_JS = ROOT / "customer-orders.js"
+CUSTOMER_ORDER_BASE_MIGRATION = ROOT / "supabase/migrations/20261219090000_create_customer_order_requests_mvp.sql"
+CUSTOMER_ORDER_HARDENING_MIGRATION = ROOT / "supabase/migrations/20261219075437_harden_customer_order_request_transitions_and_columns.sql"
+CUSTOMER_ORDER_COPILOT_MIGRATION = ROOT / "supabase/migrations/20261219075817_allow_copilot_read_customer_order_requests.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
@@ -84,7 +89,7 @@ class AppParser(HTMLParser):
 def fail(message):
     raise SystemExit("FAIL: " + message)
 
-if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION, STORE_CREDIT_SIMPLIFICATION_MIGRATION, FINISHED_STOCK_NULL_GUARD_MIGRATION, ATOMIC_NEW_STORE_SALE_MIGRATION, ATOMIC_STOCK_STORE_WRITE_GUARD_MIGRATION, DAILY_CASH_CLOSE_VALIDATION_MIGRATION, LEGACY_SHOP_DIRECTORY_MIGRATION, INLINE_SHOP_ACCOUNT_MIGRATION, NORMALIZE_SHOP_IDENTITY_MIGRATION, GENERIC_RETURN_LINK_MIGRATION, COPILOT_SOURCE)):
+if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATION, MONTHLY_ACCOUNT_MIGRATION, MONTHLY_BILL_MIGRATION, MONTHLY_HISTORY_MIGRATION, MONTHLY_CREATOR_INDEX_MIGRATION, MONTHLY_BILL_AUDIT_MIGRATION, MONTHLY_LINK_SECURITY_MIGRATION, MONTHLY_RECEIPT_HISTORY_MIGRATION, MONTHLY_TOTAL_RECEIPT_MIGRATION, MONTHLY_RECEIPT_RECALC_MIGRATION, IDEMPOTENCY_MIGRATION, SHOP_TANK_RECONCILIATION_MIGRATION, MONTHLY_REPORT_FIX_MIGRATION, SHARED_STICKER_YIELD_MIGRATION, REGISTERED_RECEIVABLE_REPORT_MIGRATION, CUSTOMER_NOTIFICATION_REALTIME_MIGRATION, STORE_LINK_MIGRATION, SIX_LITRE_PRICE_FLEX_MIGRATION, COPILOT_MEMBERSHIP_MIGRATION, ADMIN_WORKFLOW_INDEX_MIGRATION, ADMIN_WORKFLOW_SECURITY_MIGRATION, STORE_CREDIT_PARTIAL_MIGRATION, STORE_CREDIT_VIEW_SECURITY_MIGRATION, STORE_CREDIT_LIMITS_MIGRATION, STORE_CREDIT_KARACHI_DATE_MIGRATION, STORE_CREDIT_ACTUAL_RECEIPT_MIGRATION, STORE_CREDIT_SIMPLIFICATION_MIGRATION, FINISHED_STOCK_NULL_GUARD_MIGRATION, ATOMIC_NEW_STORE_SALE_MIGRATION, ATOMIC_STOCK_STORE_WRITE_GUARD_MIGRATION, DAILY_CASH_CLOSE_VALIDATION_MIGRATION, LEGACY_SHOP_DIRECTORY_MIGRATION, INLINE_SHOP_ACCOUNT_MIGRATION, NORMALIZE_SHOP_IDENTITY_MIGRATION, GENERIC_RETURN_LINK_MIGRATION, COPILOT_SOURCE, COPILOT_INTENT_SOURCE, CUSTOMER_ORDER_JS, CUSTOMER_ORDER_BASE_MIGRATION, CUSTOMER_ORDER_HARDENING_MIGRATION, CUSTOMER_ORDER_COPILOT_MIGRATION)):
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
@@ -99,6 +104,59 @@ for required in (
 ):
     if required not in source:
         fail("VIP black-and-gold theme is incomplete: " + required)
+
+copilot_source = COPILOT_SOURCE.read_text(encoding="utf-8")
+copilot_intent_source = COPILOT_INTENT_SOURCE.read_text(encoding="utf-8")
+customer_order_base_sql = CUSTOMER_ORDER_BASE_MIGRATION.read_text(encoding="utf-8")
+customer_order_hardening_sql = CUSTOMER_ORDER_HARDENING_MIGRATION.read_text(encoding="utf-8")
+customer_order_copilot_sql = CUSTOMER_ORDER_COPILOT_MIGRATION.read_text(encoding="utf-8")
+for required in (
+    'id="customerOrderRequestForm"',
+    'id="customerOrderRequests"',
+    'id="customerOrderAdminQueue"',
+    'src="./customer-orders.js"',
+    "await loadCustomerOrderRequests();",
+    "await loadCustomerOrderAdminQueue();",
+):
+    if required not in source:
+        fail("Customer order request UI integration is incomplete: " + required)
+for required in (
+    'from("customer_order_requests")',
+    'mpwPendingRequestId("customer-19l-order"',
+    'mpwClearPendingRequestId("customer-19l-order")',
+    "customer_19l_deliveries",
+    "delivery.successful_bottles",
+    'from("customer_notifications")',
+    "notifyCustomerPush(",
+):
+    if required not in order_js_source:
+        fail("Customer order request workflow is incomplete or not retry-safe: " + required)
+if any(fragment in order_js_source for fragment in ('.from("product_sales")', '.from("stock")', '.from("customer_monthly_bills")')):
+    fail("Customer order requests must not directly write sales, stock, or bills.")
+for required in (
+    "isCustomerOrderRequestsQuestion",
+    'from("customer_order_requests")',
+    "status_counts",
+    "delivery_address",
+    "customer_order_requests",
+):
+    if required not in copilot_source and required not in copilot_intent_source:
+        fail("Business Copilot customer order request read support is incomplete: " + required)
+for required in (
+    "revoke update on table public.customer_order_requests from authenticated",
+    "grant update (status, admin_note, fulfilled_delivery_id)",
+    "customer_order_requests_unique_fulfilled_delivery",
+    "Invalid customer order request transition from pending",
+    "Fulfilment delivery must belong to the requesting customer",
+    "Fulfilment delivery date or quantity does not satisfy the request",
+):
+    if required.lower() not in customer_order_hardening_sql.lower():
+        fail("Customer order request database hardening is incomplete: " + required)
+if 'public.is_assistant_admin()' not in customer_order_copilot_sql or 'Copilot admins read customer order requests' not in customer_order_copilot_sql:
+    fail("Copilot must use the dedicated assistant-admin RLS policy for customer order requests.")
+if 'Copilot admins read customer order requests' not in customer_order_base_sql or 'customer_order_requests_unique_fulfilled_delivery' not in customer_order_base_sql:
+    fail("Canonical customer order migration must preserve the final read policy and hardening.")
+
 copilot_source = COPILOT_SOURCE.read_text(encoding="utf-8")
 if "its minimum price is Rs55 per bottle" in copilot_source:
     fail("Business Copilot must not restore the removed Rs55 minimum for 6L sales.")
@@ -131,7 +189,9 @@ if len(parser.ids) != len(set(parser.ids)):
     duplicates = sorted({x for x in parser.ids if parser.ids.count(x) > 1})
     fail("duplicate HTML IDs: " + ", ".join(duplicates))
 
+order_js_source = CUSTOMER_ORDER_JS.read_text(encoding="utf-8")
 function_names = re.findall(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(", source)
+function_names.extend(re.findall(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(", order_js_source))
 function_counts = {name: function_names.count(name) for name in set(function_names)}
 duplicate_functions = sorted(name for name, count in function_counts.items() if count > 1)
 if duplicate_functions:

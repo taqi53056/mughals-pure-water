@@ -58,12 +58,22 @@ async function updateCustomerOrderRequest(id,nextStatus,button){
  if(!confirm("کیا آپ یہ کارروائی کرنا چاہتے ہیں؟ "+(nextStatus==="approved"?"درخواست منظور":nextStatus==="rejected"?"درخواست مسترد":"اصل ڈلیوری سے مکمل")+"۔"))return;
  if(button)button.disabled=true;
  try{
+  const {data:request,error:requestError}=await db.from("customer_order_requests").select("id,customer_id,requested_delivery_date,bottles_requested").eq("id",id).eq("status",expectedStatus).maybeSingle();
+  if(requestError)throw requestError;if(!request)throw new Error("درخواست کی موجودہ حالت تبدیل ہو چکی ہے؛ فہرست تازہ کریں۔");
   if(nextStatus==="fulfilled"){
-   const {data:request,error:requestError}=await db.from("customer_order_requests").select("id,customer_id,requested_delivery_date,bottles_requested").eq("id",id).eq("status","approved").maybeSingle();if(requestError)throw requestError;if(!request)throw new Error("یہ درخواست اب منظور شدہ حالت میں موجود نہیں۔");
    const {data:delivery,error:deliveryError}=await db.from("customer_19l_deliveries").select("id,customer_id,delivery_date,successful_bottles").eq("id",deliveryId).eq("customer_id",request.customer_id).maybeSingle();if(deliveryError)throw deliveryError;if(!delivery)throw new Error("منتخب ڈلیوری اسی گاہک کی موجودہ محفوظ ڈلیوری نہیں ہے۔");if(String(delivery.delivery_date)<String(request.requested_delivery_date)||Number(delivery.successful_bottles||0)<Number(request.bottles_requested))throw new Error("اس ڈلیوری کی تاریخ یا کامیاب بوتلوں کی تعداد درخواست پوری نہیں کرتی۔");
   }
   const {data,error}=await db.from("customer_order_requests").update(update).eq("id",id).eq("status",expectedStatus).select("id,status,fulfilled_delivery_id").maybeSingle();if(error)throw error;if(!data)throw new Error("ریکارڈ تبدیل نہیں ہوا؛ ممکن ہے درخواست کی حالت پہلے ہی بدل چکی ہو۔ فہرست تازہ کریں۔");
-  msg("کسٹمر آرڈر درخواست کی حالت محفوظ ہوگئی۔ اصل فروخت، بل اور اسٹاک میں کوئی نیا اندراج نہیں کیا گیا۔",true);await loadCustomerOrderAdminQueue();
+  const title="آپ کی ڈلیوری درخواست کی تازہ کاری";
+  const message=nextStatus==="approved"?"آپ کی "+request.bottles_requested+" عدد 19L بوتلوں کی درخواست منظور ہوگئی ہے۔ مطلوبہ تاریخ: "+request.requested_delivery_date+"۔":nextStatus==="rejected"?"آپ کی 19L ڈلیوری درخواست منظور نہیں ہو سکی۔"+(note?" وجہ / نوٹ: "+note:""): "آپ کی 19L ڈلیوری درخواست کے مطابق اصل ڈلیوری مکمل درج ہوگئی ہے۔";
+  const notice=await db.from("customer_notifications").insert({customer_id:request.customer_id,title,message,notification_type:"order",reference_key:"customer-order-"+id});
+  let noticeText="";
+  if(notice.error){console.warn("Order request notification could not be saved",notice.error);noticeText=" تاہم کسٹمر کی اطلاع محفوظ نہیں ہو سکی۔";}
+  else{
+   const push=await notifyCustomerPush(request.customer_id,title,message);
+   if(push?.error||Number(push?.sent||0)<1)noticeText=" ایپ کے اندر اطلاع محفوظ ہے؛ موبائل Push فعال نہ ہونے کی وجہ سے فوری Push نہیں پہنچی۔";
+  }
+  msg("کسٹمر آرڈر درخواست کی حالت محفوظ ہوگئی۔ اصل فروخت، بل اور اسٹاک میں کوئی نیا اندراج نہیں کیا گیا۔"+noticeText,true);await loadCustomerOrderAdminQueue();
  }catch(e){msg("درخواست اپ ڈیٹ نہیں ہوئی: "+(e?.message||String(e)));}
  finally{if(button)button.disabled=false;}
 }
