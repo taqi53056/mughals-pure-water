@@ -69,6 +69,14 @@ create policy "Admins update order requests"
   using ((select public.is_admin()))
   with check ((select public.is_admin()));
 
+drop policy if exists "Copilot admins read customer order requests" on public.customer_order_requests;
+create policy "Copilot admins read customer order requests"
+  on public.customer_order_requests
+  for select
+  to authenticated
+  using ((select public.is_assistant_admin()));
+
+
 revoke all on public.customer_order_requests from anon, public;
 grant select, insert, update on public.customer_order_requests to authenticated;
 
