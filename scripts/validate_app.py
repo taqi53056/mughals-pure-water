@@ -88,6 +88,17 @@ if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATI
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
+vip_style = '<style id="mpw-vip-black-gold-20261219">'
+if vip_style not in source:
+    fail("VIP black-and-gold admin theme is missing.")
+for required in (
+    "#adminBottomNav{background:rgba(22,22,22,.97)!important",
+    "#adminPanel[data-view=\"modules\"] #homeTiles .tile{",
+    "#adminPanel[data-view=\"home\"] .mpw-dash-kpi strong",
+    "border-top:3px solid #b99a5e",
+):
+    if required not in source:
+        fail("VIP black-and-gold theme is incomplete: " + required)
 copilot_source = COPILOT_SOURCE.read_text(encoding="utf-8")
 if "its minimum price is Rs55 per bottle" in copilot_source:
     fail("Business Copilot must not restore the removed Rs55 minimum for 6L sales.")
