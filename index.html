@@ -6636,7 +6636,7 @@ async function runReport(){
 /* مالک کی ذاتی نکاسی — کاروباری خرچ سے الگ */
 const OWNER_WITHDRAWAL_RECIPIENTS=Object.freeze(["M. Muzamil Mughal","M. Taqi Mughal","M. Usama Mughal","M. Rafi Mughal"]);
 function canonicalOwnerWithdrawalRecipient(value){
- const name=String(value||"").trim().replace(/\\s+/g," ");
+ const name=String(value||"").trim().replace(/\s+/g," ");
  if(name==="M.Taqi Mughal")return "M. Taqi Mughal";
  if(name==="M.Usama Mughal")return "M. Usama Mughal";
  return name;

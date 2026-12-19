@@ -138,6 +138,7 @@ for required in (
     "function canonicalOwnerWithdrawalRecipient(value)",
     'if(name==="M.Taqi Mughal")return "M. Taqi Mughal"',
     'if(name==="M.Usama Mughal")return "M. Usama Mughal"',
+    'replace(/\\s+/g," ")',
     "canonicalOwnerWithdrawalRecipient(r.counterparty)",
 ):
     if required not in source:
