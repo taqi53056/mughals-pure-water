@@ -73,7 +73,7 @@ async function updateCustomerOrderRequest(id,nextStatus,button){
    const push=await notifyCustomerPush(request.customer_id,title,message);
    if(push?.error||Number(push?.sent||0)<1)noticeText=" ایپ کے اندر اطلاع محفوظ ہے؛ موبائل Push فعال نہ ہونے کی وجہ سے فوری Push نہیں پہنچی۔";
   }
-  msg("کسٹمر آرڈر درخواست کی حالت محفوظ ہوگئی۔ اصل فروخت، بل اور اسٹاک میں کوئی نیا اندراج نہیں کیا گیا۔"+noticeText,!notice.error,true);await loadCustomerOrderAdminQueue();
+  msg("کسٹمر آرڈر درخواست کی حالت محفوظ ہوگئی۔ اصل فروخت، بل اور اسٹاک میں کوئی نیا اندراج نہیں کیا گیا۔"+noticeText,true);await loadCustomerOrderAdminQueue();
  }catch(e){msg("درخواست اپ ڈیٹ نہیں ہوئی: "+(e?.message||String(e)));}
  finally{if(button)button.disabled=false;}
 }
