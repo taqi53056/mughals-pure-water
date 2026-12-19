@@ -232,6 +232,6 @@ export function resolveRequestedMonth(text: string, now = new Date()) {
 export function isCustomerOrderRequestsQuestion(value: string): boolean {
   const text = normalizeText(value);
   const hasCustomer = /(customer|customers|گاہک|کسٹمر)/.test(text);
-  const hasRequest = /(order requests?|delivery requests?|customer requests?|request queue|pending orders?|آرڈر کی درخواست|آرڈر درخواست|ڈلیوری کی درخواست|ڈلیوری درخواست|کسٹمر کی درخواست|گاہک کی درخواست|درخواستیں|درخواستوں)/.test(text);
+  const hasRequest = /(requests?|request queue|order requests?|delivery requests?|pending orders?|darkhwast|darkhwastein|آرڈر کی درخواست|آرڈر درخواست|ڈلیوری کی درخواست|ڈلیوری درخواست|کسٹمر کی درخواست|گاہک کی درخواست|درخواستیں|درخواستوں)/.test(text);
   return hasCustomer && hasRequest;
 }
