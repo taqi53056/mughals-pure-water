@@ -1869,7 +1869,7 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
  <button id="customerLogoutButton" type="button" onclick="logout()">لاگ آؤٹ</button>
  <button id="enablePushButton" type="button" class="secondary" onclick="enableCustomerPush()">موبائل پر اطلاعات فعال کریں</button><p id="pushStatus" class="customer-bottle-note">موبائل پر فوری اطلاع فعال کریں۔</p>
 </div>
-<div id="customerStats" class="customer-stats"></div>
+<div class="card customer-order-card"><h2 class="customer-section-title">نئی 19L ڈلیوری کی درخواست</h2><p class="muted">یہ صرف درخواست ہے؛ منظوری اور حقیقی ڈلیوری درج ہونے سے پہلے کوئی فروخت، بل یا اسٹاک تبدیل نہیں ہوگا۔</p><div id="customerOrderRequestForm" class="customer-order-form">درخواست فارم لوڈ ہو رہا ہے...</div><div id="customerOrderRequests" class="customer-order-list"></div></div>\n<div id="customerStats" class="customer-stats"></div>
 <div class="card"><h2 class="customer-section-title">موجودہ بل</h2><div id="myBill"></div></div>
 <div class="card customer-details-card">
  <details><summary>میری معلومات</summary><div id="myAccount"></div></details>
@@ -3673,7 +3673,7 @@ async function customersModule(){
    <button id="newMonthlyCreateButton" onclick="createMonthlyCustomerFromCustomerModule()">ماہانہ کھاتہ بنائیں</button>
   </div>
  </div>
- <div class="card"><h3>منظوری کے منتظر گاہک</h3><div id="pendingCustomers">فہرست لوڈ ہو رہی ہے...</div></div>
+ <div class="card"><h3>منظوری کے منتظر گاہک</h3><div id="pendingCustomers">فہرست لوڈ ہو رہی ہے...</div></div>\n <div class="card"><h3>کسٹمر آرڈر درخواستیں</h3><p class="muted">منظوری یا مسترد کرنے سے فروخت، اسٹاک یا بل میں کوئی اندراج نہیں ہوگا۔ مکمل صرف اسی وقت کریں جب اصل ڈلیوری پہلے سے محفوظ ہو۔</p><button type="button" class="secondary" onclick="loadCustomerOrderAdminQueue()">درخواستیں تازہ کریں</button><div id="customerOrderAdminQueue">درخواستیں لوڈ ہو رہی ہیں...</div></div>
  <div class="card"><h3>آرکائیو شدہ گاہک — صرف غیر شناختی مالی خلاصہ</h3><div id="customerArchiveJobs">آرکائیو کام لوڈ ہو رہے ہیں...</div><div id="customerArchiveHistory">آرکائیو ہسٹری لوڈ ہو رہی ہے...</div></div>
  <input id="customerSearch" placeholder="نام، کسٹمر شناختی نمبر یا موبائل تلاش کریں" oninput="renderCustomers()">
  <button class="secondary" onclick="loadCustomers()">فہرست تازہ کریں</button>
@@ -3729,7 +3729,7 @@ async function createMonthlyCustomerFromCustomerModule(){
 async function loadCustomers(){
  const {data,error}=await db.from("customers").select("id,name,customer_code,mobile,address,is_active,auth_user_id,approved_at").order("name");
  if(error){msg("گاہک لوڈ نہیں ہوئے: "+error.message);return}
- customerList=data||[];renderCustomers();renderPendingCustomers();
+ customerList=data||[];renderCustomers();renderPendingCustomers();await loadCustomerOrderAdminQueue();
 }
 
 async function renderPendingCustomers(){
@@ -7239,6 +7239,7 @@ async function loadCustomerPanel(){
  $("myDeliveries").innerHTML=deliveryError?'<div class="customer-empty">ڈلیوری کا ریکارڈ لوڈ نہیں ہوا۔</div>':deliveries.map(r=>'<div class="customer-record"><div class="customer-record-head"><b>'+esc(r.delivery_date)+'</b><span class="customer-record-number">'+Number(r.successful_bottles||0).toLocaleString("en-PK")+' Bottles</span></div><div class="customer-info-grid"><div class="customer-info-item"><small>دی گئی بھری بوتلیں</small><b>'+Number(r.bottles_delivered||0)+'</b></div><div class="customer-info-item"><small>گاہک کی اپنی بوتلیں</small><b>'+Number(r.customer_owned_bottles||0)+'</b></div><div class="customer-info-item"><small>کمپنی کی بوتلیں</small><b>'+Number(r.company_bottles_delivered??((Number(r.bottles_delivered)||0)-(Number(r.customer_owned_bottles)||0)))+'</b></div><div class="customer-info-item"><small>واپس موصول خالی بوتلیں</small><b>'+Number(r.empty_bottles_returned||0)+'</b></div><div class="customer-info-item"><small>بل میں شامل بوتلیں</small><b>'+Number(r.successful_bottles||0)+'</b></div></div><p>بوتلوں کی رقم: <b>'+money((Number(r.successful_bottles)||0)*100)+'</b></p></div>').join("")||'<div class="customer-empty">ابھی کوئی ڈلیوری درج نہیں۔</div>';
  await Promise.all([loadCustomerNotifications(),loadCustomerComplaints()]);
  $("complaintForm").innerHTML='<div class="mpw-complaint-intro"><b>آپ کا مسئلہ ہماری توجہ میں لائیں</b><p>درست قسم منتخب کریں اور مسئلہ مختصر مگر واضح لکھیں۔ آپ کی شکایت صرف آپ کے اکاؤنٹ اور انتظامیہ کو نظر آئے گی۔</p></div><label for="complaintCategory">مسئلے کی قسم</label><select id="complaintCategory" required><option value="پانی کے معیار کا مسئلہ">پانی کے معیار کا مسئلہ</option><option value="بوتل کا مسئلہ">بوتل یا ڈھکن کا مسئلہ</option><option value="ڈیلیوری میں تاخیر">ڈلیوری میں تاخیر یا کمی</option><option value="بل میں غلطی">بل یا ادائیگی میں فرق</option><option value="عملے کا رویہ">عملے کے رویے سے متعلق</option><option value="دیگر">دیگر مسئلہ</option></select><label for="complaintDetails">مسئلے کی تفصیل</label><textarea id="complaintDetails" rows="4" maxlength="1200" required aria-describedby="complaintHelp" placeholder="کیا مسئلہ پیش آیا؟ کب پیش آیا؟ ضروری تفصیل یہاں لکھیں۔"></textarea><small id="complaintHelp" class="muted">ذاتی پاس ورڈ یا بینک معلومات نہ لکھیں۔ زیادہ سے زیادہ 1200 حروف۔</small><button id="complaintSubmitButton" type="button" onclick="submitComplaint()">شکایت جمع کریں</button><p id="complaintSubmitStatus" role="status" aria-live="polite"></p>';
+ await loadCustomerOrderRequests();
 }
 </script>
 <script>
@@ -8285,5 +8286,6 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding:0!important;margin:0!imp
 #adminPanel[data-view="ai"] .copilot-voice-status{min-height:0!important;margin:0!important;padding:0!important;color:#aaa!important;font-size:11px!important}
 #adminPanel[data-view="ai"] .copilot-composer-foot,#adminPanel[data-view="ai"] .copilot-limit-note{display:none!important}
 @media(max-width:520px){#adminPanel[data-view="ai"] .mpw-copilot-topbar{flex-basis:56px!important;height:56px!important;min-height:56px!important;padding:0 10px!important}#adminPanel[data-view="ai"] .mpw-copilot-topbar button{flex-basis:38px!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}#adminPanel[data-view="ai"] .mpw-copilot-header-actions{gap:4px!important}#adminPanel[data-view="ai"] .copilot-chat-content{padding:12px 12px 3px!important}#adminPanel[data-view="ai"] .copilot-message-body{font-size:15px!important;line-height:1.85!important}#adminPanel[data-view="ai"] .copilot-composer-wrap{padding:7px 8px calc(8px + env(safe-area-inset-bottom))!important}#adminPanel[data-view="ai"] .copilot-composer{min-height:54px!important;gap:3px!important;padding:4px 6px!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{flex-basis:32px!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important}}
-</style></body>
+</style><script src="./customer-orders.js"></script>
+</body>
 </html>
