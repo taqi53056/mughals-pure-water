@@ -163,7 +163,7 @@ for required in (
 if "revoke insert on table public.customer_order_requests from authenticated" not in customer_order_insert_privileges_sql.lower():
     fail("Customer order request table-wide INSERT must be revoked.")
 insert_grant_match = re.search(
-    r"grant insert\\s*\\((.*?)\\)\\s*on table public\\.customer_order_requests",
+    r"grant insert\s*\((.*?)\)\s*on table public\.customer_order_requests",
     customer_order_insert_privileges_sql,
     re.I | re.S,
 )
