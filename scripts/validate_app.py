@@ -156,6 +156,8 @@ for required in (
 ):
     if required.lower() not in customer_order_hardening_sql.lower():
         fail("Customer order request database hardening is incomplete: " + required)
+if "hasExplicitOrderRequest" not in copilot_intent_source:
+    fail("Copilot intent detection must recognize explicit delivery requests even without the word customer.")
 if "renderCopilotCustomerOrderRequests" not in source or "customerOrderRequestQuestion" not in source:
     fail("Text and voice Copilot must recognize and render customer order request reports.")
 if "Customer 19L order requests are intent-only" not in copilot_source or "Customer 19L order requests are intent-only" not in copilot_live_source:
