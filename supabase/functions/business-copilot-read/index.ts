@@ -480,8 +480,11 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       : null;
     const includeAddress = /\\b(address|location)\\b|پتہ|ایڈریس/.test(text);
     const includeMobile = /\\b(mobile|phone|contact)\\b|موبائل|فون نمبر|رابطہ نمبر/.test(text);
+    const requestColumns = includeAddress
+      ? "id,customer_id,bottles_requested,empty_bottles_expected,requested_delivery_date,delivery_address,customer_note,status,admin_note,fulfilled_delivery_id,created_at"
+      : "id,customer_id,bottles_requested,empty_bottles_expected,requested_delivery_date,customer_note,status,admin_note,fulfilled_delivery_id,created_at";
     let requestQuery = userClient.from("customer_order_requests")
-      .select("id,customer_id,bottles_requested,empty_bottles_expected,requested_delivery_date,delivery_address,customer_note,status,admin_note,fulfilled_delivery_id,created_at")
+      .select(requestColumns)
       .order("created_at", { ascending: false }).limit(100);
     if (statusFilter) requestQuery = requestQuery.eq("status", statusFilter);
     const [requestsResult, pendingCount, approvedCount, rejectedCount, fulfilledCount] = await Promise.all([
