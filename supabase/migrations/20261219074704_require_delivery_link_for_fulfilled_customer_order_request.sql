@@ -1,0 +1,4 @@
+-- This migration version is part of the production migration history.
+-- Its fulfilled-delivery integrity rule is included in the canonical
+-- 20261219074648_create_customer_order_requests_mvp.sql migration and is
+-- reasserted by 20261219075437_harden_customer_order_request_transitions_and_columns.sql.
