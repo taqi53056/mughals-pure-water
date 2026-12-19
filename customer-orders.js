@@ -18,9 +18,17 @@ async function submitCustomerOrderRequest(){
  if(!Number.isInteger(empties)||empties<0||empties>500){if(status)status.textContent="خالی بوتلوں کی تعداد 0 سے 500 کے درمیان ہونی چاہیے۔";return;}
  if(address.length<5||address.length>500||note.length>500){if(status)status.textContent="پتہ کم از کم 5 اور زیادہ سے زیادہ 500 حروف میں درج کریں۔";return;}
  button.disabled=true;if(status)status.textContent="درخواست محفوظ کی جا رہی ہے...";
+ const signature=[myCustomer.id,date,qty,empties,address,note].join("|");
+ const requestId=mpwPendingRequestId("customer-19l-order",signature);
  try{
-  const {data,error}=await db.from("customer_order_requests").insert({customer_id:myCustomer.id,product_code:"19L",bottles_requested:qty,empty_bottles_expected:empties,requested_delivery_date:date,delivery_address:address,customer_note:note||null,status:"pending"}).select("id").single();
-  if(error)throw error;if(!data?.id)throw new Error("درخواست محفوظ ہونے کی تصدیق نہیں ہوئی۔");
+  const {data,error}=await db.from("customer_order_requests").insert({id:requestId,customer_id:myCustomer.id,product_code:"19L",bottles_requested:qty,empty_bottles_expected:empties,requested_delivery_date:date,delivery_address:address,customer_note:note||null,status:"pending"}).select("id").single();
+  if(error){
+   if(error.code==="23505"){
+    const retry=await db.from("customer_order_requests").select("id").eq("id",requestId).eq("customer_id",myCustomer.id).maybeSingle();
+    if(retry.error||!retry.data)throw error;
+   }else throw error;
+  }else if(!data?.id)throw new Error("درخواست محفوظ ہونے کی تصدیق نہیں ہوئی۔");
+  mpwClearPendingRequestId("customer-19l-order");
   $("customerOrderNote").value="";if(status)status.textContent="درخواست محفوظ ہوگئی۔ انتظامیہ کے جائزے کے بعد اس کی حالت یہاں دکھائی جائے گی۔";await loadCustomerOrderRequests();
  }catch(e){if(status)status.textContent="درخواست محفوظ نہیں ہوئی: "+(e?.message||String(e));}
  finally{button.disabled=false;}
