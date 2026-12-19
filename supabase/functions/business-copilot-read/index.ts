@@ -486,7 +486,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       ? "id,customer_id,bottles_requested,empty_bottles_expected,requested_delivery_date,delivery_address,customer_note,status,admin_note,fulfilled_delivery_id,created_at"
       : "id,customer_id,bottles_requested,empty_bottles_expected,requested_delivery_date,customer_note,status,admin_note,fulfilled_delivery_id,created_at";
     let requestQuery = userClient.from("customer_order_requests")
-      .select(requestColumns)
+      .select(requestColumns, { count: "exact" })
       .order("created_at", { ascending: false }).limit(100);
     if (statusFilter) requestQuery = requestQuery.eq("status", statusFilter);
     if (requestedDate) requestQuery = requestQuery.eq("requested_delivery_date", requestedDate);
@@ -553,8 +553,8 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       requested_delivery_date_filter: requestedDate,
       status_counts: statusCounts,
       rows,
-      record_count: rows.length,
-      truncated: requests.length >= 100,
+      record_count: requestsResult.count ?? rows.length,
+      truncated: (requestsResult.count ?? rows.length) > 50,
       note: "یہ صرف گاہک کی درخواستیں ہیں؛ منظور شدہ درخواست بھی حقیقی ڈلیوری درج ہونے تک فروخت، بل یا اسٹاک نہیں بدلتی۔ قیمت درخواست میں طے نہیں ہوتی۔",
     }, origin);
   }
