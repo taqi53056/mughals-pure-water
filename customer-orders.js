@@ -49,19 +49,30 @@ async function loadCustomerOrderAdminQueue(){
  if(error){box.innerHTML='<div class="customer-empty">درخواستیں لوڈ نہیں ہوئیں: '+esc(error.message)+'</div>';return;}
  const rows=data||[];if(!rows.length){box.innerHTML='<div class="customer-empty">ابھی کوئی کسٹمر آرڈر درخواست موجود نہیں۔</div>';return;}
  const ids=[...new Set(rows.map(r=>Number(r.customer_id)).filter(Number.isSafeInteger))],used=new Set(rows.map(r=>Number(r.fulfilled_delivery_id)).filter(Boolean));let deliveries=[];
- if(ids.length){const result=await db.from("customer_19l_deliveries").select("id,customer_id,delivery_date,successful_bottles").in("customer_id",ids).order("delivery_date",{ascending:false}).limit(500);if(!result.error)deliveries=result.data||[];}
+ if(ids.length){const result=await db.from("customer_19l_deliveries").select("id,customer_id,delivery_date,successful_bottles").in("customer_id",ids).order("delivery_date",{ascending:false}).limit(500);if(result.error){box.innerHTML='<div class="customer-empty">محفوظ ڈلیوری ریکارڈ لوڈ نہیں ہوئے؛ درخواستوں کو مکمل ظاہر کرنے سے پہلے دوبارہ کوشش کریں: '+esc(result.error.message)+'</div>';return;}deliveries=result.data||[];}
  box.innerHTML='<div class="customer-order-list">'+rows.map(r=>{
   const customer=customerList.find(c=>Number(c.id)===Number(r.customer_id)),linked=deliveries.filter(d=>Number(d.customer_id)===Number(r.customer_id)&&String(d.delivery_date)>=String(r.requested_delivery_date)&&Number(d.successful_bottles||0)>=Number(r.bottles_requested)&&!used.has(Number(d.id))),status=customerOrderStatusLabels[r.status]||r.status;let actions="";
   if(r.status==="pending")actions='<div class="customer-order-admin-actions"><textarea id="orderAdminNote-'+esc(r.id)+'" rows="2" maxlength="500" placeholder="اختیاری جواب / وجہ"></textarea><button type="button" data-order-id="'+esc(r.id)+'" data-next-status="approved" onclick="updateCustomerOrderRequest(this.dataset.orderId,this.dataset.nextStatus,this)">منظور کریں</button><button type="button" class="secondary" data-order-id="'+esc(r.id)+'" data-next-status="rejected" onclick="updateCustomerOrderRequest(this.dataset.orderId,this.dataset.nextStatus,this)">مسترد کریں</button></div>';
-  else if(r.status==="approved")actions='<div class="customer-order-admin-actions"><textarea id="orderAdminNote-'+esc(r.id)+'" rows="2" maxlength="500" placeholder="اختیاری نوٹ"></textarea><select id="orderDelivery-'+esc(r.id)+'"><option value="">اصل محفوظ ڈلیوری منتخب کریں</option>'+linked.map(d=>'<option value="'+Number(d.id)+'">'+esc(d.delivery_date)+' — '+Number(d.successful_bottles||0)+' کامیاب بوتلیں (ریکارڈ #'+Number(d.id)+')</option>').join("")+'</select><button type="button" class="wide" data-order-id="'+esc(r.id)+'" data-next-status="fulfilled" '+(linked.length?'':'disabled')+' onclick="updateCustomerOrderRequest(this.dataset.orderId,this.dataset.nextStatus,this)">مکمل ڈلیوری سے منسلک کریں</button><small class="muted wide">صرف پہلے سے محفوظ اسی گاہک کی ڈلیوری منتخب کریں۔ یہاں نئی فروخت یا ڈلیوری نہیں بنتی۔</small></div>';
+  else if(r.status==="approved")actions='<div class="customer-order-admin-actions"><textarea id="orderAdminNote-'+esc(r.id)+'" rows="2" maxlength="500" placeholder="اختیاری نوٹ"></textarea><select id="orderDelivery-'+esc(r.id)+'" onchange="refreshCustomerOrderDeliveryOptions(this)"><option value="">اصل محفوظ ڈلیوری منتخب کریں</option>'+linked.map(d=>'<option value="'+Number(d.id)+'">'+esc(d.delivery_date)+' — '+Number(d.successful_bottles||0)+' کامیاب بوتلیں (ریکارڈ #'+Number(d.id)+')</option>').join("")+'</select><button type="button" class="wide" data-order-id="'+esc(r.id)+'" data-next-status="fulfilled" '+(linked.length?'':'disabled')+' onclick="updateCustomerOrderRequest(this.dataset.orderId,this.dataset.nextStatus,this)">مکمل ڈلیوری سے منسلک کریں</button><small class="muted wide">صرف پہلے سے محفوظ اسی گاہک کی ڈلیوری منتخب کریں۔ یہاں نئی فروخت یا ڈلیوری نہیں بنتی۔</small></div>';
   return '<article class="customer-order-item"><div class="customer-order-item-head"><b>'+esc(customer?.name||("کسٹمر #"+r.customer_id))+' — '+esc(customer?.customer_code||"")+'</b><span class="customer-order-status '+esc(r.status)+'">'+esc(status)+'</span></div><p>درخواست: '+esc(r.requested_delivery_date)+' — '+Number(r.bottles_requested)+' عدد 19L بوتلیں؛ خالی بوتلیں (تخمینہ): '+Number(r.empty_bottles_expected)+'</p><p>موبائل: '+esc(customer?.mobile||"درج نہیں")+'<br>پتہ: '+esc(r.delivery_address)+'</p>'+(r.customer_note?'<p>گاہک کی ہدایت: '+esc(r.customer_note)+'</p>':'')+(r.admin_note?'<p>پچھلا انتظامی نوٹ: '+esc(r.admin_note)+'</p>':'')+actions+'</article>';
  }).join("")+'</div>';
+}
+function refreshCustomerOrderDeliveryOptions(changedSelect){
+ const selects=Array.from(document.querySelectorAll('select[id^="orderDelivery-"]'));
+ const selectedValues=selects.map(select=>select.value).filter(Boolean);
+ selects.forEach(select=>{
+  const ownValue=select.value;
+  Array.from(select.options).forEach(option=>{
+   if(!option.value)return;
+   option.disabled=selectedValues.includes(option.value)&&option.value!==ownValue;
+  });
+ });
 }
 async function updateCustomerOrderRequest(id,nextStatus,button){
  if(!user||myCustomer||!["approved","rejected","fulfilled"].includes(nextStatus)||button?.disabled)return;
  const note=($("orderAdminNote-"+id)?.value||"").trim();if(note.length>500){msg("انتظامی نوٹ 500 حروف سے زیادہ نہیں ہو سکتا۔");return;}
  const update={status:nextStatus,admin_note:note||null};let expectedStatus="pending",deliveryId=null;
- if(nextStatus==="fulfilled"){expectedStatus="approved";deliveryId=Number($("orderDelivery-"+id)?.value);if(!Number.isSafeInteger(deliveryId)||deliveryId<=0){msg("اصل محفوظ ڈلیوری منتخب کریں۔");return;}update.fulfilled_delivery_id=deliveryId;}
+ if(nextStatus==="fulfilled"){expectedStatus="approved";deliveryId=Number($("orderDelivery-"+id)?.value);if(!Number.isSafeInteger(deliveryId)||deliveryId<=0){msg("اصل محفوظ ڈلیوری منتخب کریں۔");return;}const duplicateSelection=Array.from(document.querySelectorAll('select[id^="orderDelivery-"]')).filter(select=>select.value===String(deliveryId)).length>1;if(duplicateSelection){msg("ایک ہی ڈلیوری پہلے دوسری درخواست کے لیے منتخب ہے؛ ہر درخواست کے لیے الگ محفوظ ڈلیوری منتخب کریں۔");return;}update.fulfilled_delivery_id=deliveryId;}
  if(!confirm("کیا آپ یہ کارروائی کرنا چاہتے ہیں؟ "+(nextStatus==="approved"?"درخواست منظور":nextStatus==="rejected"?"درخواست مسترد":"اصل ڈلیوری سے مکمل")+"۔"))return;
  if(button)button.disabled=true;
  try{

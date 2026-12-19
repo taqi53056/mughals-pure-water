@@ -140,6 +140,10 @@ for required in (
     "notifyCustomerPush(",
     "cancelCustomerOrderRequest(",
     "درخواست منسوخ کریں",
+    "refreshCustomerOrderDeliveryOptions(",
+    'onchange="refreshCustomerOrderDeliveryOptions(this)"',
+    "duplicateSelection",
+    "محفوظ ڈلیوری ریکارڈ لوڈ نہیں ہوئے",
 ):
     if required not in order_js_source:
         fail("Customer order request workflow is incomplete or not retry-safe: " + required)
