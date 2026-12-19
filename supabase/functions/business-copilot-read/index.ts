@@ -500,9 +500,9 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
     const customerIds = [...new Set(requests.map((row) => Number(row.customer_id)).filter((id) => Number.isSafeInteger(id) && id > 0))];
     let customers: Array<Record<string, unknown>> = [];
     if (customerIds.length) {
-      let customerQuery = userClient.from("customers").select("id,customer_code,name,mobile");
-      if (!includeMobile) customerQuery = userClient.from("customers").select("id,customer_code,name");
-      const customerResult = await customerQuery.in("id", customerIds);
+      const customerResult = includeMobile
+        ? await userClient.from("customers").select("id,customer_code,name,mobile").in("id", customerIds)
+        : await userClient.from("customers").select("id,customer_code,name").in("id", customerIds);
       if (customerResult.error) {
         console.error("Customer order request names lookup failed", customerResult.error.code || "unknown");
         return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
