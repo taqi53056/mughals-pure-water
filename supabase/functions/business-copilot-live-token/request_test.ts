@@ -96,7 +96,9 @@ Deno.test("issues a one-use short-lived token only after admin and rate-limit ch
       }
       if (!lockedInstruction.includes("LIVE REPORT BRIDGE") ||
           !lockedInstruction.includes("authenticated read-only report service") ||
-          !lockedInstruction.includes("Never answer current sales")) {
+          !lockedInstruction.includes("Never answer current sales") ||
+          !lockedInstruction.includes("there is no Rs55 minimum") ||
+          lockedInstruction.includes("minimum price is Rs55 per bottle")) {
         throw new Error("Server-locked instructions must describe the verified business-report bridge and prohibit guessed live figures");
       }
       if (lockedInstruction.includes("direct the administrator there for current records")) {
