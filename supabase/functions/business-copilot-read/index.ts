@@ -3,7 +3,7 @@ import { resolveNavigation } from "./navigation.ts";
 import {
   isCounterSaleQuestion,
   isRawMaterialPurchaseCommand,
-  resolveEntityBalanceIntent,
+  resolveEntityBalanceIntent,\n  isCustomerOrderRequestsQuestion,
   extractEntityLookupName,
   resolveDailyRecordIntent,
   isMonthlyReportQuestion,
@@ -468,6 +468,82 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         easypaisa: sum("easypaisa_received_amount"),
         other: sum("other_received_amount"),
       },
+    }, origin);
+  }
+
+
+  if (isCustomerOrderRequestsQuestion(text)) {
+    const statusFilter = /\\b(pending|awaiting|open)\\b|زیر جائزہ|زیر التوا|منتظر/.test(text) ? "pending"
+      : /\\b(approved|accepted)\\b|منظور/.test(text) ? "approved"
+      : /\\b(rejected|declined)\\b|مسترد/.test(text) ? "rejected"
+      : /\\b(fulfilled|delivered|complete|completed)\\b|مکمل ڈلیوری|ڈلیوری مکمل/.test(text) ? "fulfilled"
+      : null;
+    const includeAddress = /\\b(address|location)\\b|پتہ|ایڈریس/.test(text);
+    const includeMobile = /\\b(mobile|phone|contact)\\b|موبائل|فون نمبر|رابطہ نمبر/.test(text);
+    let requestQuery = userClient.from("customer_order_requests")
+      .select("id,customer_id,bottles_requested,empty_bottles_expected,requested_delivery_date,delivery_address,customer_note,status,admin_note,fulfilled_delivery_id,created_at")
+      .order("created_at", { ascending: false }).limit(100);
+    if (statusFilter) requestQuery = requestQuery.eq("status", statusFilter);
+    const [requestsResult, pendingCount, approvedCount, rejectedCount, fulfilledCount] = await Promise.all([
+      requestQuery,
+      userClient.from("customer_order_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      userClient.from("customer_order_requests").select("id", { count: "exact", head: true }).eq("status", "approved"),
+      userClient.from("customer_order_requests").select("id", { count: "exact", head: true }).eq("status", "rejected"),
+      userClient.from("customer_order_requests").select("id", { count: "exact", head: true }).eq("status", "fulfilled"),
+    ]);
+    const requestError = requestsResult.error || pendingCount.error || approvedCount.error || rejectedCount.error || fulfilledCount.error;
+    if (requestError) {
+      console.error("Customer order request lookup failed", requestError.code || "unknown");
+      return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+    }
+    const requests = requestsResult.data || [];
+    const customerIds = [...new Set(requests.map((row) => Number(row.customer_id)).filter((id) => Number.isSafeInteger(id) && id > 0))];
+    let customers: Array<Record<string, unknown>> = [];
+    if (customerIds.length) {
+      let customerQuery = userClient.from("customers").select("id,customer_code,name,mobile");
+      if (!includeMobile) customerQuery = userClient.from("customers").select("id,customer_code,name");
+      const customerResult = await customerQuery.in("id", customerIds);
+      if (customerResult.error) {
+        console.error("Customer order request names lookup failed", customerResult.error.code || "unknown");
+        return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
+      }
+      customers = (customerResult.data || []) as Array<Record<string, unknown>>;
+    }
+    const customerById = new Map(customers.map((customer) => [Number(customer.id), customer]));
+    const rows = requests.map((row) => {
+      const customer = customerById.get(Number(row.customer_id));
+      const item: Record<string, unknown> = {
+        customer_name: customer?.name || "نام دستیاب نہیں",
+        customer_code: customer?.customer_code || null,
+        requested_delivery_date: row.requested_delivery_date,
+        bottles_requested: row.bottles_requested,
+        empty_bottles_expected: row.empty_bottles_expected,
+        status: row.status,
+        status_label: ({ pending: "زیرِ جائزہ", approved: "منظور", rejected: "مسترد", cancelled: "منسوخ", fulfilled: "ڈلیوری مکمل" } as Record<string, string>)[String(row.status)] || row.status,
+        customer_note: row.customer_note,
+        admin_note: row.admin_note,
+        created_at: row.created_at,
+        has_linked_delivery: Boolean(row.fulfilled_delivery_id),
+      };
+      if (includeAddress) item.delivery_address = row.delivery_address;
+      if (includeMobile) item.customer_mobile = customer?.mobile || null;
+      return item;
+    });
+    const statusCounts = {
+      pending: pendingCount.count || 0,
+      approved: approvedCount.count || 0,
+      rejected: rejectedCount.count || 0,
+      fulfilled: fulfilledCount.count || 0,
+    };
+    return jsonResponse(200, {
+      status: "answer",
+      intent: "customer_order_requests",
+      title: statusFilter ? "کسٹمر ڈلیوری درخواستیں — " + statusFilter : "کسٹمر ڈلیوری درخواستوں کا خلاصہ",
+      status_counts: statusCounts,
+      rows,
+      record_count: rows.length,
+      truncated: requests.length >= 100,
+      note: "یہ صرف گاہک کی درخواستیں ہیں؛ منظور شدہ درخواست بھی حقیقی ڈلیوری درج ہونے تک فروخت، بل یا اسٹاک نہیں بدلتی۔ قیمت درخواست میں طے نہیں ہوتی۔",
     }, origin);
   }
 
