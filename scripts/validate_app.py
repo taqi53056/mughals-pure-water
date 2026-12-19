@@ -51,7 +51,12 @@ LEGACY_SHOP_DIRECTORY_MIGRATION = ROOT / "supabase/migrations/20261217160537_ret
 INLINE_SHOP_ACCOUNT_MIGRATION = ROOT / "supabase/migrations/20261217160807_unify_inline_store_sales_and_credit_ledger.sql"
 NORMALIZE_SHOP_IDENTITY_MIGRATION = ROOT / "supabase/migrations/20261217161322_normalize_inline_shop_identity_matching.sql"
 GENERIC_RETURN_LINK_MIGRATION = ROOT / "supabase/migrations/20261217161545_allow_linking_generic_sale_returns.sql"
-COPILOT_SOURCE = ROOT / "supabase/functions/business-copilot-read/index.ts"\nCOPILOT_INTENT_SOURCE = ROOT / "supabase/functions/business-copilot-read/intent.ts"\nCUSTOMER_ORDER_JS = ROOT / "customer-orders.js"\nCUSTOMER_ORDER_BASE_MIGRATION = ROOT / "supabase/migrations/20261219090000_create_customer_order_requests_mvp.sql"\nCUSTOMER_ORDER_HARDENING_MIGRATION = ROOT / "supabase/migrations/20261219075437_harden_customer_order_request_transitions_and_columns.sql"\nCUSTOMER_ORDER_COPILOT_MIGRATION = ROOT / "supabase/migrations/20261219075817_allow_copilot_read_customer_order_requests.sql"
+COPILOT_SOURCE = ROOT / "supabase/functions/business-copilot-read/index.ts"
+COPILOT_INTENT_SOURCE = ROOT / "supabase/functions/business-copilot-read/intent.ts"
+CUSTOMER_ORDER_JS = ROOT / "customer-orders.js"
+CUSTOMER_ORDER_BASE_MIGRATION = ROOT / "supabase/migrations/20261219090000_create_customer_order_requests_mvp.sql"
+CUSTOMER_ORDER_HARDENING_MIGRATION = ROOT / "supabase/migrations/20261219075437_harden_customer_order_request_transitions_and_columns.sql"
+CUSTOMER_ORDER_COPILOT_MIGRATION = ROOT / "supabase/migrations/20261219075817_allow_copilot_read_customer_order_requests.sql"
 
 class AppParser(HTMLParser):
     def __init__(self):
