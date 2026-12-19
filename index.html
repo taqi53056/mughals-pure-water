@@ -3062,12 +3062,14 @@ function isCopilotLiveBusinessQuery(value){
  if(/\b(how to|how do i|how can i|explain how|what is the process|kaise|kis tarah|tareeqa|samjhao|bataye)\b|کیسے|کس طرح|طریقہ|سمجھائیں/.test(text))return false;
  const amountQuestion=/\b(?:kitna|kitni|kitne)\b.{0,35}\b(?:paisa|paise|amount|cash|bacha|bache|bachay|balance|baqi)\b/.test(text)||
   /(کتنا|کتنی|کتنے).{0,30}(پیسہ|پیسے|رقم|نقد|باقی|بچت|بچا|بیلنس)/u.test(text);
- return amountQuestion||/\b(sale|sales|sell|sold|counter|stock|inventory|customer|account|balance|due|outstanding|worker|salary|wage|month|monthly|report|profit|earn|earning|earnings|earned|make|made|revenue|expense|income|purchase|delivery|production|tanker|tank|water level|bottle|bottles|cap|carton|withdrawal|withdrawn|supplier|statement|history|collection|received|receipt|payment|paid|quantity|qty|amount|date|supplier|today|yesterday|store|shop|cash closing|closing cash|raw material|tanki|tankay|pani|paani|liter|litre|liters|litres|water rate|paisa|paise|kamai|kamaya|bachat|bacha|bache|bachay|baqi|baqaya|kharcha|kharchay|kharch|hisab|hisaab|jama|udhar|qarz|qard|tankhwa|tankhwah|wasool|wusool|wusooli|wasooli|nikasi|nukasi|aamdani)\b|19l|500ml|1\.5l|6l|سیل|فروخت|کاؤنٹر|اسٹاک|گاہک|کسٹمر|کھاتہ|بیلنس|بقایا|واجبات|ورکر|مزدوری|مہینہ|ماہانہ|رپورٹ|منافع|آمدنی|اخراجات|آمدن|خریداری|ڈلیوری|پروڈکشن|ٹینکر|ٹنکی|نکاسی|سپلائر|وصولی|جمع|رسید|ادائیگی|مقدار|رقم|روپے|تاریخ|آج|سپلائر|دکان|اسٹور|خام مال|تیار مال|پیداوار|نقدی|کیش|پیسہ|پیسے|پانی|لیٹر|کمائی|بچت|باقی|تنخواہ|حساب|ادھار|قرض|وصول|khareedari|khareed|botal|dhakkan|hisab|khata|baqaya|wasooli|mahina|munafa|kharch|mazdoor|mazdoori|nukasi/.test(text);
+ const customerOrderRequestQuestion=/\b(customer|customers)\b.{0,35}\b(order|orders|request|requests)\b|\b(order|orders|request|requests)\b.{0,35}\b(customer|customers)\b|\bpending requests?\b|کسٹمر.{0,30}(آرڈر|درخواست)|(آرڈر|درخواست).{0,30}(کسٹمر|گاہک)|گاہک.{0,30}(آرڈر|درخواست)|(آرڈر|درخواست).{0,30}گاہک/u.test(text);
+ return amountQuestion||customerOrderRequestQuestion||/\b(sale|sales|sell|sold|counter|stock|inventory|customer|account|balance|due|outstanding|worker|salary|wage|month|monthly|report|profit|earn|earning|earnings|earned|make|made|revenue|expense|income|purchase|delivery|production|tanker|tank|water level|bottle|bottles|cap|carton|withdrawal|withdrawn|supplier|statement|history|collection|received|receipt|payment|paid|quantity|qty|amount|date|supplier|today|yesterday|store|shop|cash closing|closing cash|raw material|tanki|tankay|pani|paani|liter|litre|liters|litres|water rate|paisa|paise|kamai|kamaya|bachat|bacha|bache|bachay|baqi|baqaya|kharcha|kharchay|kharch|hisab|hisaab|jama|udhar|qarz|qard|tankhwa|tankhwah|wasool|wusool|wusooli|wasooli|nikasi|nukasi|aamdani)\b|19l|500ml|1\.5l|6l|سیل|فروخت|کاؤنٹر|اسٹاک|گاہک|کسٹمر|کھاتہ|بیلنس|بقایا|واجبات|ورکر|مزدوری|مہینہ|ماہانہ|رپورٹ|منافع|آمدنی|اخراجات|آمدن|خریداری|ڈلیوری|پروڈکشن|ٹینکر|ٹنکی|نکاسی|سپلائر|وصولی|جمع|رسید|ادائیگی|مقدار|رقم|روپے|تاریخ|آج|سپلائر|دکان|اسٹور|خام مال|تیار مال|پیداوار|نقدی|کیش|پیسہ|پیسے|پانی|لیٹر|کمائی|بچت|باقی|تنخواہ|حساب|ادھار|قرض|وصول|khareedari|khareed|botal|dhakkan|hisab|khata|baqaya|wasooli|mahina|munafa|kharch|mazdoor|mazdoori|nukasi/.test(text);
 }
 function speakCopilotLiveBusinessText(value,session){
  if(session===copilotLiveSession)setCopilotLiveStatus("جواب چیٹ میں دکھا دیا گیا ہے۔ سننے کے لیے جواب کے نیچے سننے کا اختیار دبائیں۔");
 }
 function renderCopilotLiveBusinessAnswer(data){
+ if(data.intent==="customer_order_requests")return renderCopilotDailyRecords({title:data.title,record_count:data.record_count,rows:data.rows||[],note:data.note,truncated:data.truncated});
  if(data.intent==="counter_sales")return renderCopilotCounterSales(data);
  if(data.intent==="finished_stock")return renderCopilotStock(data);
  if(data.intent==="monthly_business_review")return renderCopilotMonthly(data);
@@ -3079,6 +3081,7 @@ function renderCopilotLiveBusinessAnswer(data){
  return data.message?esc(data.message):"";
 }
 function summarizeCopilotLiveBusinessAnswer(data,renderedText){
+ if(data.intent==="customer_order_requests"){const c=data.status_counts||{};const date=data.requested_delivery_date_filter?" مطلوبہ ڈلیوری کی تاریخ "+data.requested_delivery_date_filter+" کے لیے":"";return "کسٹمر ڈلیوری درخواستوں کا خلاصہ۔"+date+" زیرِ جائزہ "+Number(c.pending||0)+"، منظور "+Number(c.approved||0)+"، مسترد "+Number(c.rejected||0)+"، مکمل "+Number(c.fulfilled||0)+"۔ دکھائے گئے ریکارڈ "+Number(data.record_count||0)+"۔"}
  const money=value=>"Rs "+Number(value||0).toLocaleString("en-PK",{maximumFractionDigits:2});
  if(data.intent==="entity_balance"){
   const row=data.rows?.[0]||{};
@@ -3339,6 +3342,7 @@ function renderCopilotDailyRecords(report){
   bottle_return_confirmed:"بوتل واپسی کی تصدیق",refund_quantity:"واپسی کی مقدار",
   refunded_quantity:"واپس شدہ مقدار",available_for_refund:"واپسی کے لیے دستیاب",
   measured_at:"آخری فزیکل پیمائش",measured_litres:"فزیکل پیمائش",ledger_litres:"لیجر بیلنس",variance_litres:"فرق",inflow_litres:"پیمائش کے بعد پانی کی آمد",outflow_litres:"پیمائش کے بعد پانی کا استعمال",current_balance_litres:"موجودہ تخمینی بیلنس",measurement_method:"پیمائش کا طریقہ",note:"نوٹ",
+  customer_name:"گاہک کا نام",requested_delivery_date:"مطلوبہ ڈلیوری کی تاریخ",bottles_requested:"درخواست کردہ 19L بوتلیں",empty_bottles_expected:"متوقع خالی بوتلیں",status_label:"درخواست کی حالت",customer_note:"گاہک کی ہدایت",admin_note:"انتظامیہ کا جواب",delivery_address:"ڈلیوری کا پتہ",customer_mobile:"گاہک کا موبائل",has_linked_delivery:"اصل ڈلیوری منسلک",
   worker_id:"ورکر نمبر",is_active:"کھاتے کی حیثیت"
  };
  const showValue=(key,value)=>{
@@ -3520,6 +3524,7 @@ async function askBusinessCopilot(suggestedQuestion=null){
   else if(data.intent==="finished_stock")pending.innerHTML=renderCopilotStock(data);
   else if(data.intent==="monthly_business_review")pending.innerHTML=renderCopilotMonthly(data);
   else if(data.intent==="daily_records")pending.innerHTML=renderCopilotDailyRecords(data);
+  else if(data.intent==="customer_order_requests")pending.innerHTML=renderCopilotDailyRecords({title:data.title,record_count:data.record_count,rows:data.rows||[],note:data.note,truncated:data.truncated});
   else if(data.intent==="entity_balance")pending.innerHTML=renderCopilotDailyRecords({title:data.title+" — "+String(data.query||""),record_count:data.record_count,rows:data.rows||[]})+
    (data.summary?'<div class="copilot-report-grid">'+copilotMetric("کل کمائی","Rs "+Number(data.summary.total_earned||0).toLocaleString("en-PK"))+copilotMetric("کل ادا شدہ","Rs "+Number(data.summary.total_paid||0).toLocaleString("en-PK"))+copilotMetric("باقی واجب الادا","Rs "+Number(data.summary.balance_due||0).toLocaleString("en-PK"))+'</div>':"");
   else pending.textContent="یہ جواب اس وقت دستیاب نہیں۔";
