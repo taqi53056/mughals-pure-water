@@ -1869,7 +1869,8 @@ button.secondary,#app button.secondary:not(:disabled),#moduleBody button.seconda
  <button id="customerLogoutButton" type="button" onclick="logout()">لاگ آؤٹ</button>
  <button id="enablePushButton" type="button" class="secondary" onclick="enableCustomerPush()">موبائل پر اطلاعات فعال کریں</button><p id="pushStatus" class="customer-bottle-note">موبائل پر فوری اطلاع فعال کریں۔</p>
 </div>
-<div class="card customer-order-card"><h2 class="customer-section-title">نئی 19L ڈلیوری کی درخواست</h2><p class="muted">یہ صرف درخواست ہے؛ منظوری اور حقیقی ڈلیوری درج ہونے سے پہلے کوئی فروخت، بل یا اسٹاک تبدیل نہیں ہوگا۔</p><div id="customerOrderRequestForm" class="customer-order-form">درخواست فارم لوڈ ہو رہا ہے...</div><div id="customerOrderRequests" class="customer-order-list"></div></div>\n<div id="customerStats" class="customer-stats"></div>
+<div class="card customer-order-card"><h2 class="customer-section-title">نئی 19L ڈلیوری کی درخواست</h2><p class="muted">یہ صرف درخواست ہے؛ منظوری اور حقیقی ڈلیوری درج ہونے سے پہلے کوئی فروخت، بل یا اسٹاک تبدیل نہیں ہوگا۔</p><div id="customerOrderRequestForm" class="customer-order-form">درخواست فارم لوڈ ہو رہا ہے...</div><div id="customerOrderRequests" class="customer-order-list"></div></div>
+<div id="customerStats" class="customer-stats"></div>
 <div class="card"><h2 class="customer-section-title">موجودہ بل</h2><div id="myBill"></div></div>
 <div class="card customer-details-card">
  <details><summary>میری معلومات</summary><div id="myAccount"></div></details>
@@ -3673,7 +3674,8 @@ async function customersModule(){
    <button id="newMonthlyCreateButton" onclick="createMonthlyCustomerFromCustomerModule()">ماہانہ کھاتہ بنائیں</button>
   </div>
  </div>
- <div class="card"><h3>منظوری کے منتظر گاہک</h3><div id="pendingCustomers">فہرست لوڈ ہو رہی ہے...</div></div>\n <div class="card"><h3>کسٹمر آرڈر درخواستیں</h3><p class="muted">منظوری یا مسترد کرنے سے فروخت، اسٹاک یا بل میں کوئی اندراج نہیں ہوگا۔ مکمل صرف اسی وقت کریں جب اصل ڈلیوری پہلے سے محفوظ ہو۔</p><button type="button" class="secondary" onclick="loadCustomerOrderAdminQueue()">درخواستیں تازہ کریں</button><div id="customerOrderAdminQueue">درخواستیں لوڈ ہو رہی ہیں...</div></div>
+ <div class="card"><h3>منظوری کے منتظر گاہک</h3><div id="pendingCustomers">فہرست لوڈ ہو رہی ہے...</div></div>
+ <div class="card"><h3>کسٹمر آرڈر درخواستیں</h3><p class="muted">منظوری یا مسترد کرنے سے فروخت، اسٹاک یا بل میں کوئی اندراج نہیں ہوگا۔ مکمل صرف اسی وقت کریں جب اصل ڈلیوری پہلے سے محفوظ ہو۔</p><button type="button" class="secondary" onclick="loadCustomerOrderAdminQueue()">درخواستیں تازہ کریں</button><div id="customerOrderAdminQueue">درخواستیں لوڈ ہو رہی ہیں...</div></div>
  <div class="card"><h3>آرکائیو شدہ گاہک — صرف غیر شناختی مالی خلاصہ</h3><div id="customerArchiveJobs">آرکائیو کام لوڈ ہو رہے ہیں...</div><div id="customerArchiveHistory">آرکائیو ہسٹری لوڈ ہو رہی ہے...</div></div>
  <input id="customerSearch" placeholder="نام، کسٹمر شناختی نمبر یا موبائل تلاش کریں" oninput="renderCustomers()">
  <button class="secondary" onclick="loadCustomers()">فہرست تازہ کریں</button>
