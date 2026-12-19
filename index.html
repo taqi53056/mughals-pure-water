@@ -2040,6 +2040,7 @@ function setPortalMode(mode){
 }
 
 let adminCustomerRealtimeChannel=null;
+let adminCustomerOrderRealtimeChannel=null;
 let customerNotificationRealtimeChannel=null;
 function setBillSavedState(saved){currentBillSaved=!!saved;const a=document.getElementById("billWhatsAppButton"),b=document.getElementById("billSMSButton");if(a)a.disabled=!currentBillSaved;if(b)b.disabled=!currentBillSaved;}
 function markBillDirty(){setBillSavedState(false);}
@@ -2077,7 +2078,11 @@ async function refreshAdminSignupNotice(newCustomer=null){
  renderAdminSignupNotice(data||[],count,newCustomer);
 }
 async function startAdminCustomerRealtime(){
- if(!db||!user)return;
+ if(!db||!user||myCustomer)return;
+ if(adminCustomerOrderRealtimeChannel){
+  try{await db.removeChannel(adminCustomerOrderRealtimeChannel);}catch(e){console.warn("Old customer-order realtime channel cleanup failed",e);}
+  adminCustomerOrderRealtimeChannel=null;
+ }
  if(adminCustomerRealtimeChannel){
   try{await db.removeChannel(adminCustomerRealtimeChannel);}catch(e){console.warn("Old signup realtime channel cleanup failed",e);}
   adminCustomerRealtimeChannel=null;
@@ -2092,11 +2097,25 @@ async function startAdminCustomerRealtime(){
    if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Admin signup realtime unavailable",error||status);
    if(status==="SUBSCRIBED")void refreshAdminSignupNotice();
   });
+ adminCustomerOrderRealtimeChannel=db.channel("mpw-admin-customer-orders-"+user.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"customer_order_requests"},()=>{
+   if(currentModule==="customers")void loadCustomerOrderAdminQueue();
+  })
+  .subscribe((status,error)=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Admin customer-order realtime unavailable",error||status);
+   if(status==="SUBSCRIBED"&&currentModule==="customers")void loadCustomerOrderAdminQueue();
+  });
 }
 async function stopAdminCustomerRealtime(){
- if(!db||!adminCustomerRealtimeChannel)return;
- try{await db.removeChannel(adminCustomerRealtimeChannel);}catch(e){console.warn("Admin realtime cleanup failed",e);}
- adminCustomerRealtimeChannel=null;
+ if(!db)return;
+ if(adminCustomerRealtimeChannel){
+  try{await db.removeChannel(adminCustomerRealtimeChannel);}catch(e){console.warn("Admin realtime cleanup failed",e);}
+  adminCustomerRealtimeChannel=null;
+ }
+ if(adminCustomerOrderRealtimeChannel){
+  try{await db.removeChannel(adminCustomerOrderRealtimeChannel);}catch(e){console.warn("Admin customer-order realtime cleanup failed",e);}
+  adminCustomerOrderRealtimeChannel=null;
+ }
 }
 
 async function startCustomerNotificationRealtime(){
