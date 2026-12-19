@@ -105,6 +105,7 @@ for required in (
     if required not in source:
         fail("VIP black-and-gold theme is incomplete: " + required)
 
+copilot_source = COPILOT_SOURCE.read_text(encoding="utf-8")
 copilot_intent_source = COPILOT_INTENT_SOURCE.read_text(encoding="utf-8")
 customer_order_base_sql = CUSTOMER_ORDER_BASE_MIGRATION.read_text(encoding="utf-8")
 customer_order_hardening_sql = CUSTOMER_ORDER_HARDENING_MIGRATION.read_text(encoding="utf-8")
