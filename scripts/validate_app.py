@@ -129,6 +129,7 @@ for required in (
     'mpwClearPendingRequestId("customer-19l-order")',
     "const sameRequest=",
     "پچھلی کوشش کی درخواست پہلے ہی محفوظ ہو چکی ہے",
+    r"!/^\d{4}-\d{2}-\d{2}$/.test(date)",
     "customer_19l_deliveries",
     "delivery.successful_bottles",
     'from("customer_notifications")',
