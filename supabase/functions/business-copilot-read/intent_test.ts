@@ -1,4 +1,5 @@
 import {
+  resolveGreetingReply,
   isCounterSaleQuestion,
   isMonthlyReportQuestion,
   isStockQuestion,
@@ -253,4 +254,14 @@ Deno.test("recognizes Urdu and English product return history requests", () => {
 Deno.test("recognizes Urdu and English finished stock adjustment history requests", () => {
   assert(resolveDailyRecordIntent(normalizeText("آج اسٹاک کی ایڈجسٹمنٹ دکھاؤ")) === "stock_adjustments", "Urdu stock adjustment intent missing");
   assert(resolveDailyRecordIntent(normalizeText("show stock adjustments")) === "stock_adjustments", "English stock adjustment intent missing");
+});
+
+Deno.test("returns deterministic replies to standalone greetings only", () => {
+  assert(resolveGreetingReply("السلام علیکم") === "وعلیکم السلام! فرمائیے، میں کس کام میں مدد کروں؟", "Urdu salam greeting failed");
+  assert(resolveGreetingReply("سلام")?.startsWith("وعلیکم السلام") === true, "Short Urdu salam greeting failed");
+  assert(resolveGreetingReply("Assalam o Alaikum")?.startsWith("Wa Alaikum Assalam") === true, "Roman Urdu salam greeting failed");
+  assert(resolveGreetingReply("AOA")?.startsWith("Wa Alaikum Assalam") === true, "AOA greeting failed");
+  assert(resolveGreetingReply("Hello") === "Hello! How can I help?", "English greeting failed");
+  assert(resolveGreetingReply("salam aaj ki counter sale batao") === null, "Greeting plus business question must continue to report routing");
+  assert(resolveGreetingReply("hi, show stock") === null, "Greeting plus stock question must continue to report routing");
 });
