@@ -7,7 +7,7 @@ async function loadCustomerOrderRequests(){
  const {data,error}=await db.from("customer_order_requests").select("id,bottles_requested,empty_bottles_expected,requested_delivery_date,delivery_address,customer_note,status,admin_note,created_at").eq("customer_id",myCustomer.id).order("created_at",{ascending:false}).limit(30);
  if(error){list.innerHTML='<div class="customer-empty">درخواستوں کی ہسٹری لوڈ نہیں ہوسکی: '+esc(error.message)+'</div>';return;}
  const labels={pending:"زیرِ جائزہ",approved:"منظور",rejected:"مسترد",cancelled:"منسوخ",fulfilled:"ڈلیوری مکمل"};
- list.innerHTML='<h3>میری درخواستیں</h3>'+(data||[]).map(r=>'<article class="customer-record"><div class="customer-record-head"><b>'+esc(r.requested_delivery_date)+'</b><span class="customer-order-status '+esc(r.status)+'">'+(labels[r.status]||esc(r.status))+'</span></div><p>19L بوتلیں: <b>'+Number(r.bottles_requested)+'</b> — خالی بوتلیں: <b>'+Number(r.empty_bottles_expected)+'</b></p><p>پتہ: '+esc(r.delivery_address)+'</p>'+(r.customer_note?'<p>ہدایت: '+esc(r.customer_note)+'</p>':'')+(r.admin_note?'<p>انتظامیہ کا جواب: '+esc(r.admin_note)+'</p>':'')+'</article>').join("")||'<div class="customer-empty">ابھی کوئی درخواست نہیں بھیجی گئی۔</div>';
+ list.innerHTML='<h3>میری درخواستیں</h3>'+(data||[]).map(r=>'<article class="customer-record"><div class="customer-record-head"><b>'+esc(r.requested_delivery_date)+'</b><span class="customer-order-status '+esc(r.status)+'">'+(labels[r.status]||esc(r.status))+'</span></div><p>19L بوتلیں: <b>'+Number(r.bottles_requested)+'</b> — خالی بوتلیں: <b>'+Number(r.empty_bottles_expected)+'</b></p><p>پتہ: '+esc(r.delivery_address)+'</p>'+(r.customer_note?'<p>ہدایت: '+esc(r.customer_note)+'</p>':'')+(r.admin_note?'<p>انتظامیہ کا جواب: '+esc(r.admin_note)+'</p>':'')+(['pending','approved'].includes(r.status)?'<button type="button" class="secondary" onclick="cancelCustomerOrderRequest(\''+esc(r.id)+'\',this)">درخواست منسوخ کریں</button>':'')+'</article>').join("")||'<div class="customer-empty">ابھی کوئی درخواست نہیں بھیجی گئی۔</div>';
 }
 async function submitCustomerOrderRequest(){
  const button=$("customerOrderSubmit"),status=$("customerOrderSubmitStatus");
@@ -83,4 +83,19 @@ async function updateCustomerOrderRequest(id,nextStatus,button){
   msg("کسٹمر آرڈر درخواست کی حالت محفوظ ہوگئی۔ اصل فروخت، بل اور اسٹاک میں کوئی نیا اندراج نہیں کیا گیا۔"+noticeText,true);await loadCustomerOrderAdminQueue();
  }catch(e){msg("درخواست اپ ڈیٹ نہیں ہوئی: "+(e?.message||String(e)));}
  finally{if(button)button.disabled=false;}
+}
+
+async function cancelCustomerOrderRequest(id,button){
+ if(!myCustomer||$("app")?.dataset.portal!=="customer"||button?.disabled)return;
+ if(!confirm("کیا آپ یہ ڈلیوری درخواست منسوخ کرنا چاہتے ہیں؟"))return;
+ if(button)button.disabled=true;
+ try{
+  const {data,error}=await db.from("customer_order_requests").update({status:"cancelled"}).eq("id",id).eq("customer_id",myCustomer.id).in("status",["pending","approved"]).select("id,status").maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("درخواست کی حالت تبدیل ہو چکی ہے؛ فہرست تازہ کریں۔");
+  await loadCustomerOrderRequests();
+ }catch(e){
+  const status=$("customerOrderSubmitStatus");
+  if(status)status.textContent="درخواست منسوخ نہیں ہوئی: "+(e?.message||String(e));
+ }finally{if(button)button.disabled=false;}
 }
