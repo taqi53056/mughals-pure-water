@@ -127,6 +127,8 @@ for required in (
     'from("customer_order_requests")',
     'mpwPendingRequestId("customer-19l-order"',
     'mpwClearPendingRequestId("customer-19l-order")',
+    "const sameRequest=",
+    "پچھلی کوشش کی درخواست پہلے ہی محفوظ ہو چکی ہے",
     "customer_19l_deliveries",
     "delivery.successful_bottles",
     'from("customer_notifications")',
