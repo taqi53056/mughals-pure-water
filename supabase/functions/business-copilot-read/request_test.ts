@@ -174,14 +174,14 @@ Deno.test("routes general conversation to Gemini only when a server key is confi
     if (url.includes("generativelanguage.googleapis.com")) {
       captured.request = new Request(url, init);
       return jsonResponse({
-        candidates: [{ content: { parts: [{ text: "وعلیکم السلام، میں حاضر ہوں۔" }] } }],
+        candidates: [{ content: { parts: [{ text: "میں ایپ کے استعمال میں آپ کی مدد کر سکتا ہوں۔" }] } }],
       });
     }
     return mock.fetcher(input, init);
   };
   const response = await handleCopilotRequest(
     makeRequest({
-      text: "السلام علیکم",
+      text: "آپ اس ایپ میں کیا مدد کر سکتے ہیں؟",
       history: [{ role: "user", text: "آپ کون ہیں؟" }, { role: "model", text: "میں AI معاون ہوں۔" }],
     }),
     fetcher,
@@ -189,7 +189,7 @@ Deno.test("routes general conversation to Gemini only when a server key is confi
   );
   const body = await response.json();
   assert(response.status === 200 && body.intent === "general_chat", "General conversation must return a chat answer");
-  assert(body.message === "وعلیکم السلام، میں حاضر ہوں۔", "Provider text must be returned");
+  assert(body.message === "میں ایپ کے استعمال میں آپ کی مدد کر سکتا ہوں۔", "Provider text must be returned");
   assert(captured.request?.headers.get("x-goog-api-key") === "server-only-test-key", "API key must be sent only server-side");
   const requestBody = await captured.request!.json();
   assert(requestBody.contents.length === 3, "Prior turns and current question must reach the model in order");
