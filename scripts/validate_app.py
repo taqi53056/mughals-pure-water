@@ -94,6 +94,7 @@ if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATI
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
+order_js_source = CUSTOMER_ORDER_JS.read_text(encoding="utf-8")
 vip_style = '<style id="mpw-vip-black-gold-20261219">'
 if vip_style not in source:
     fail("VIP black-and-gold admin theme is missing.")
@@ -201,7 +202,6 @@ if len(parser.ids) != len(set(parser.ids)):
     duplicates = sorted({x for x in parser.ids if parser.ids.count(x) > 1})
     fail("duplicate HTML IDs: " + ", ".join(duplicates))
 
-order_js_source = CUSTOMER_ORDER_JS.read_text(encoding="utf-8")
 function_names = re.findall(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(", source)
 function_names.extend(re.findall(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(", order_js_source))
 function_counts = {name: function_names.count(name) for name in set(function_names)}
