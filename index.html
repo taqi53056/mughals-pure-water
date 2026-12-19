@@ -3072,7 +3072,7 @@ function speakCopilotLiveBusinessText(value,session){
 function renderCopilotCustomerOrderRequests(data){
  const c=data.status_counts||{};
  const metrics='<div class="copilot-report-grid">'+copilotMetric("زیرِ جائزہ",Number(c.pending||0))+copilotMetric("منظور",Number(c.approved||0))+copilotMetric("مسترد",Number(c.rejected||0))+copilotMetric("مکمل",Number(c.fulfilled||0))+'</div>';
- return metrics+renderCopilotDailyRecords({title:data.title,record_count:data.record_count,rows:data.rows||[],note:data.note,truncated:data.truncated});
+ return metrics+renderCopilotDailyRecords({title:data.title,record_count:data.record_count,rows:(data.rows||[]).slice(0,50),note:data.note,truncated:data.truncated});
 }
 function renderCopilotLiveBusinessAnswer(data){
  if(data.intent==="customer_order_requests")return renderCopilotCustomerOrderRequests(data);
@@ -3087,7 +3087,7 @@ function renderCopilotLiveBusinessAnswer(data){
  return data.message?esc(data.message):"";
 }
 function summarizeCopilotLiveBusinessAnswer(data,renderedText){
- if(data.intent==="customer_order_requests"){const c=data.status_counts||{};const date=data.requested_delivery_date_filter?" مطلوبہ ڈلیوری کی تاریخ "+data.requested_delivery_date_filter+" کے لیے":"";return "کسٹمر ڈلیوری درخواستوں کا خلاصہ۔"+date+" زیرِ جائزہ "+Number(c.pending||0)+"، منظور "+Number(c.approved||0)+"، مسترد "+Number(c.rejected||0)+"، مکمل "+Number(c.fulfilled||0)+"۔ دکھائے گئے ریکارڈ "+Number(data.record_count||0)+"۔"}
+ if(data.intent==="customer_order_requests"){const c=data.status_counts||{};const date=data.requested_delivery_date_filter?" مطلوبہ ڈلیوری کی تاریخ "+data.requested_delivery_date_filter+" کے لیے":"";return "کسٹمر ڈلیوری درخواستوں کا خلاصہ۔"+date+" زیرِ جائزہ "+Number(c.pending||0)+"، منظور "+Number(c.approved||0)+"، مسترد "+Number(c.rejected||0)+"، مکمل "+Number(c.fulfilled||0)+"۔ کل درخواستیں "+Number(data.record_count||0)+"۔"}
  const money=value=>"Rs "+Number(value||0).toLocaleString("en-PK",{maximumFractionDigits:2});
  if(data.intent==="entity_balance"){
   const row=data.rows?.[0]||{};
