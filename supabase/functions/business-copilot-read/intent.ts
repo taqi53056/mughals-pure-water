@@ -38,6 +38,24 @@ export function normalizeText(value: string): string {
     .trim();
 }
 
+export function resolveGreetingReply(value: string): string | null {
+  const text = normalizeText(value);
+  if (/^(السلام علیکم|اسلام علیکم|سلام علیکم|سلام|assalamu alaikum|assalamualaikum|salam alaikum|salaam alaikum|salam|aoa)$/.test(text)) {
+    return /^(assalamu alaikum|assalamualaikum|salam alaikum|salaam alaikum|salam|aoa)$/.test(text)
+      ? "Wa Alaikum Assalam! Batayein, main kis kaam mein madad karoon?"
+      : "وعلیکم السلام! فرمائیے، میں کس کام میں مدد کروں؟";
+  }
+  if (/^(وعلیکم السلام|وعلیکم السلام ورحمۃ اللہ|wa alaikum assalam|walaikum assalam)$/.test(text)) {
+    return /^(wa alaikum assalam|walaikum assalam)$/.test(text)
+      ? "Ji, batayein. Main aap ki kya madad kar sakta hoon?"
+      : "جی، فرمائیے۔ میں کیا مدد کر سکتا ہوں؟";
+  }
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening)$/.test(text)) {
+    return "Hello! How can I help?";
+  }
+  return null;
+}
+
 export function isRawMaterialPurchaseCommand(text: string): boolean {
   const hasMaterial = /\b(raw material|bottle|cap|carton|tape|sticker|botal|dhakkan|kacha maal)\b/.test(text) ||
     /(خام مال|بوتل|ڈھکن|کارٹن|ٹیپ|اسٹیکر)/.test(text);
