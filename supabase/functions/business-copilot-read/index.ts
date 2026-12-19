@@ -486,7 +486,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       ? "id,customer_id,bottles_requested,empty_bottles_expected,requested_delivery_date,delivery_address,customer_note,status,admin_note,fulfilled_delivery_id,created_at"
       : "id,customer_id,bottles_requested,empty_bottles_expected,requested_delivery_date,customer_note,status,admin_note,fulfilled_delivery_id,created_at";
     let requestQuery = userClient.from("customer_order_requests")
-      .select(requestColumns, { count: "exact" })
+      .select(requestColumns)
       .order("created_at", { ascending: false }).limit(100);
     if (statusFilter) requestQuery = requestQuery.eq("status", statusFilter);
     if (requestedDate) requestQuery = requestQuery.eq("requested_delivery_date", requestedDate);
@@ -495,14 +495,18 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       if (requestedDate) query = query.eq("requested_delivery_date", requestedDate);
       return query;
     };
-    const [requestsResult, pendingCount, approvedCount, rejectedCount, fulfilledCount] = await Promise.all([
+    let totalCountQuery = userClient.from("customer_order_requests").select("id", { count: "exact", head: true });
+    if (statusFilter) totalCountQuery = totalCountQuery.eq("status", statusFilter);
+    if (requestedDate) totalCountQuery = totalCountQuery.eq("requested_delivery_date", requestedDate);
+    const [requestsResult, totalCount, pendingCount, approvedCount, rejectedCount, fulfilledCount] = await Promise.all([
       requestQuery,
+      totalCountQuery,
       countForStatus("pending"),
       countForStatus("approved"),
       countForStatus("rejected"),
       countForStatus("fulfilled"),
     ]);
-    const requestError = requestsResult.error || pendingCount.error || approvedCount.error || rejectedCount.error || fulfilledCount.error;
+    const requestError = requestsResult.error || totalCount.error || pendingCount.error || approvedCount.error || rejectedCount.error || fulfilledCount.error;
     if (requestError) {
       console.error("Customer order request lookup failed", requestError.code || "unknown");
       return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
@@ -553,7 +557,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       requested_delivery_date_filter: requestedDate,
       status_counts: statusCounts,
       rows,
-      record_count: requestsResult.count ?? rows.length,
+      record_count: totalCount.count ?? rows.length,
       truncated: (requestsResult.count ?? rows.length) > 50,
       note: "یہ صرف گاہک کی درخواستیں ہیں؛ منظور شدہ درخواست بھی حقیقی ڈلیوری درج ہونے تک فروخت، بل یا اسٹاک نہیں بدلتی۔ قیمت درخواست میں طے نہیں ہوتی۔",
     }, origin);
