@@ -160,17 +160,27 @@ for required in (
 ):
     if required not in copilot_source and required not in copilot_intent_source:
         fail("Business Copilot customer order request read support is incomplete: " + required)
-for required in (
-    "revoke insert on table public.customer_order_requests from authenticated",
-    "grant insert (",
-    "id",
-    "customer_id",
-    "bottles_requested",
-    "requested_delivery_date",
-    "customer_note",
-):
-    if required.lower() not in customer_order_insert_privileges_sql.lower():
-        fail("Customer order request INSERT privileges are not restricted: " + required)
+if "revoke insert on table public.customer_order_requests from authenticated" not in customer_order_insert_privileges_sql.lower():
+    fail("Customer order request table-wide INSERT must be revoked.")
+insert_grant_match = re.search(
+    r"grant insert\\s*\\((.*?)\\)\\s*on table public\\.customer_order_requests",
+    customer_order_insert_privileges_sql,
+    re.I | re.S,
+)
+if not insert_grant_match:
+    fail("Customer order request column-level INSERT grant is missing.")
+insert_columns = set(re.findall(r"[a-z_]+", insert_grant_match.group(1).lower()))
+required_insert_columns = {
+    "id", "customer_id", "product_code", "bottles_requested",
+    "empty_bottles_expected", "requested_delivery_date", "delivery_address",
+    "customer_note", "status",
+}
+forbidden_insert_columns = {
+    "admin_note", "reviewed_by", "reviewed_at", "fulfilled_delivery_id",
+    "created_at", "updated_at",
+}
+if not required_insert_columns.issubset(insert_columns) or forbidden_insert_columns.intersection(insert_columns):
+    fail("Customer order request INSERT grant exposes invalid or missing columns.")
 
 for required in (
     'Customers cancel own order requests',
