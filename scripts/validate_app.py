@@ -140,6 +140,8 @@ for required in (
     'from("customer_order_requests")',
     "status_counts",
     "requested_delivery_date_filter",
+    "requestsResult.count",
+    "truncated: (requestsResult.count ?? rows.length) > 50",
     "resolveRequestedDate(text)",
     "delivery_address",
     "customer_order_requests",
