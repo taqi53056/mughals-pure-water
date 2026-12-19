@@ -10,6 +10,7 @@ import {
   isStockQuestion,
   karachiDateParts,
   normalizeText,
+  resolveGreetingReply,
   pad2,
   resolveRequestedDate,
   resolveRequestedMonth,
@@ -213,6 +214,14 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
   }
 
   const text = normalizeText(input.text);
+  const greetingReply = resolveGreetingReply(input.text);
+  if (greetingReply) {
+    return jsonResponse(200, {
+      status: "answer",
+      intent: "greeting",
+      message: greetingReply,
+    }, origin);
+  }
   const pendingPurchaseContinuation = history.length > 0 &&
     history[history.length - 1].role === "model" &&
     history[history.length - 1].text.startsWith("[[RAW_MATERIAL_PURCHASE_PENDING]]");
