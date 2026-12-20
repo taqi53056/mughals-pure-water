@@ -191,6 +191,17 @@ for required in (
 ):
     if required not in copilot_source and required not in copilot_intent_source:
         fail("Business Copilot customer order request read support is incomplete: " + required)
+
+for required in (
+    "const canonicalRecipient = (value: unknown) =>",
+    r'replace(/\s+/g, " ")',
+    'if (name === "M.Taqi Mughal") return "M. Taqi Mughal"',
+    'if (name === "M.Usama Mughal") return "M. Usama Mughal"',
+    "counterparty: canonicalRecipient(row.counterparty)",
+    "const name = canonicalRecipient(row.counterparty)",
+):
+    if required not in copilot_source:
+        fail("Owner withdrawal history recipient normalization is incomplete: " + required)
 if "revoke insert on table public.customer_order_requests from authenticated" not in customer_order_insert_privileges_sql.lower():
     fail("Customer order request table-wide INSERT must be revoked.")
 insert_grant_match = re.search(

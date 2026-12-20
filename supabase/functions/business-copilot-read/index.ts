@@ -1097,14 +1097,21 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
         return jsonResponse(503, { error: "Report temporarily unavailable" }, origin);
       }
       const rows = data || [];
+      const canonicalRecipient = (value: unknown) => {
+        const name = String(value || "نام درج نہیں").trim().replace(/\s+/g, " ");
+        if (name === "M.Taqi Mughal") return "M. Taqi Mughal";
+        if (name === "M.Usama Mughal") return "M. Usama Mughal";
+        return name;
+      };
+      const displayRows = rows.map(row => ({ ...row, counterparty: canonicalRecipient(row.counterparty) }));
       const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
       const byRecipient = Object.entries(rows.reduce((totals, row) => {
-        const name = String(row.counterparty || "نام درج نہیں");
+        const name = canonicalRecipient(row.counterparty);
         totals[name] = (totals[name] || 0) + Number(row.amount || 0);
         return totals;
       }, {} as Record<string, number>)).map(([name, amount]) => ({ name, amount }));
       return jsonResponse(200, { status: "answer", intent: "daily_records", record_type: dailyIntent,
-        title: "مالک کی نکاسی کی ہسٹری", date: `${start} تا ${end}`, rows, record_count: rows.length,
+        title: "مالک کی نکاسی کی ہسٹری", date: `${start} تا ${end}`, rows: displayRows, record_count: rows.length,
         summary: { total, by_recipient: byRecipient, truncated: rows.length === 500 } }, origin);
     }
 
