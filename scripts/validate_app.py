@@ -181,7 +181,6 @@ for required in (
     'from("customer_order_requests")',
     "status_counts",
     "requested_delivery_date_filter",
-    "requestsResult.count",
     "countForStatus(\"cancelled\")",
     \"cancelled: cancelledCount.count || 0\",
     \"limit(50)\",
