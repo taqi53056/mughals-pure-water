@@ -193,7 +193,7 @@ for required in (
         fail("Business Copilot customer order request read support is incomplete: " + required)
 
 for required in (
-    "function canonicalRecipient(value: unknown)",
+    "const canonicalRecipient = (value: unknown) =>",
     r'replace(/\s+/g, " ")',
     'if (name === "M.Taqi Mughal") return "M. Taqi Mughal"',
     'if (name === "M.Usama Mughal") return "M. Usama Mughal"',
