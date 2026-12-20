@@ -186,6 +186,7 @@ for required in (
     "limit(50)",
     "truncated: Number(totalCount.count ?? rows.length) > rows.length",
     "function canonicalRecipient(value: unknown)",
+    'replace(/\s+/g, " ")',
     'if (name === "M.Taqi Mughal") return "M. Taqi Mughal"',
     'if (name === "M.Usama Mughal") return "M. Usama Mughal"',
     "counterparty: canonicalRecipient(row.counterparty)",
