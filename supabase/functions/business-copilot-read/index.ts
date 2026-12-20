@@ -1098,7 +1098,7 @@ export async function handleCopilotRequest(req: Request, fetcher: typeof fetch =
       }
       const rows = data || [];
       const canonicalRecipient = (value: unknown) => {
-        const name = String(value || "نام درج نہیں").trim().replace(/\\s+/g, " ");
+        const name = String(value || "نام درج نہیں").trim().replace(/\s+/g, " ");
         if (name === "M.Taqi Mughal") return "M. Taqi Mughal";
         if (name === "M.Usama Mughal") return "M. Usama Mughal";
         return name;
