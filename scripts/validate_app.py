@@ -972,7 +972,7 @@ if "reported_total_amount:" in legacy_allocation_fn or "total_amount:" in legacy
 if "original gross receipt is not edited" not in source or "server revalidates linked one-time collections and stock rules" not in source:
     fail("Legacy allocation guidance must explain gross preservation and server-side revalidation.")
 
-if 'kpi("کاروباری نتیجہ",r.has_pnl_activity?(net<0?"نقصان: ":"منافع: ")+fmt(Math.abs(net))+" روپے":"—",status)+' not in source:
+if 'kpi("کاروباری نتیجہ",r.has_pnl_activity?(net<0?"نقصان: ":net>0?"منافع: ":"نہ منافع نہ نقصان: ")+fmt(Math.abs(net))+" روپے":"—",status)+' not in source:
     fail("P&L summary must explicitly distinguish profit from loss; an absolute amount alone is ambiguous.")
 if '<label for="rStart">مدت شروع</label>' not in source or '<label for="rEnd">مدت اختتام</label>' not in source:
     fail("Management report date range must have visible Urdu labels.")
