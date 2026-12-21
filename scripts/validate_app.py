@@ -972,6 +972,9 @@ if "reported_total_amount:" in legacy_allocation_fn or "total_amount:" in legacy
 if "original gross receipt is not edited" not in source or "server revalidates linked one-time collections and stock rules" not in source:
     fail("Legacy allocation guidance must explain gross preservation and server-side revalidation.")
 
+if 'kpi("کاروباری نتیجہ",r.has_pnl_activity?(net<0?"نقصان: ":"منافع: ")+fmt(Math.abs(net))+" روپے":"—",status)+' not in source:
+    fail("P&L summary must explicitly distinguish profit from loss; an absolute amount alone is ambiguous.")
+
 print("PASS: app shell files, unique IDs, local assets, onclick handlers, manifest JSON, inline JavaScript, Service Worker syntax, legacy branding, and 19L delivery UX guards.")
 
 if "const customerProfileSaveInFlight=new Set();" not in source or "customerProfileSaveInFlight.delete(customerId)" not in source:
