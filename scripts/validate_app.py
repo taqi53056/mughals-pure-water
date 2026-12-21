@@ -100,6 +100,36 @@ if not all(path.exists() for path in (HTML, MANIFEST, SW, LOGO, DELIVERY_MIGRATI
     fail("required app shell file is missing")
 
 source = HTML.read_text(encoding="utf-8")
+
+# Stock must be readable immediately on phones; long forms and histories stay collapsed.
+stock_start = source.index("async function stockModule(type){")
+stock_end = source.index("async function saveFinishedAdjustment", stock_start)
+stock_ui = source[stock_start:stock_end]
+raw_start = source.index("async function rawMaterialsModule(){")
+raw_end = source.index("function updateRawStickerPurchaseUI", raw_start)
+raw_ui = source[raw_start:raw_end]
+for required in (
+    'id="finishedStockOverview"',
+    'class="mpw-stock-cards"',
+    'class="mpw-stock-action"',
+    'class="mpw-stock-history"',
+    "ابتدائی اسٹاک",
+    "پروڈکشن",
+    "فروخت",
+    "درستگی",
+):
+    if required not in source:
+        fail("Mobile finished-stock overview is incomplete: " + required)
+if not (stock_ui.index('id="finishedStockOverview"') < stock_ui.index('class="mpw-stock-action"')):
+    fail("Finished stock balances must appear before adjustment entry forms.")
+for required in ('id="rawStockBalance"', 'id="rawStockValuation"', 'class="mpw-stock-action"', 'class="mpw-stock-history"'):
+    if required not in raw_ui:
+        fail("Mobile raw-stock overview is incomplete: " + required)
+if not (raw_ui.index('id="rawStockBalance"') < raw_ui.index('id="rawPurchaseSaveButton"')):
+    fail("Raw material balances must appear before purchase entry forms.")
+for required in (".mpw-stock-cards", ".mpw-stock-available", "@media(max-width:699px)", ".mpw-raw-stock-grid"):
+    if required not in source:
+        fail("Responsive mobile stock styling is missing: " + required)
 order_js_source = CUSTOMER_ORDER_JS.read_text(encoding="utf-8")
 vip_style = '<style id="mpw-vip-black-gold-20261219">'
 if vip_style not in source:
