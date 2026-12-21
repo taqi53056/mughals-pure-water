@@ -4583,28 +4583,20 @@ async function stockModule(type){
  const raw=type==="raw";
  if(raw)return rawMaterialsModule();
  setTitle("تیار مال — موجودہ اسٹاک");
- $("moduleBody").innerHTML=`
- <p class="muted">نئی پیداوار پروڈکشن میں درج کریں۔ فروخت، واپسی اور یہاں درج کی گئی کمی بیشی سے دستیاب اسٹاک خود درست ہوگا۔ کمی کی لاگت منافع و نقصان میں خود شامل ہوگی۔</p>
- <div class="card">
-  <h3>تیار مال کی کمی بیشی</h3>
-  <input id="adjDate" type="date" value="${today()}" required>
-  <select id="adjType" required>
-   <option value="6L">6 لیٹر بوتل</option>
-   <option value="500ml">500 ملی لیٹر کارٹن</option>
-   <option value="1.5L">ڈیڑھ لیٹر کارٹن</option>
-  </select>
-  <select id="adjDirection" required>
-   <option value="decrease">اسٹاک میں کمی</option>
-   <option value="increase">اسٹاک میں اضافہ</option>
-  </select>
-  <input id="adjQty" type="number" min="1" step="1" value="1" required placeholder="مقدار">
-  <textarea id="adjReason" maxlength="300" required placeholder="وجہ درج کریں"></textarea>
-  <button id="adjustmentSaveButton" onclick="saveFinishedAdjustment()">اندراج محفوظ کریں</button>
- </div>
- <button class="secondary" onclick="loadStock('finished')">اسٹاک تازہ کریں</button>`;
+ $("moduleBody").innerHTML=
+ '<div class="mpw-stock-heading"><p class="muted">ہر پروڈکٹ کا اصل باقی اسٹاک پہلے دیکھیں۔ پروڈکشن، فروخت اور درستگی کا حساب خود شامل ہے۔</p><button class="secondary" type="button" onclick="loadStock(\'finished\')">↻ تازہ کریں</button></div>'+
+ '<section id="finishedStockOverview" aria-live="polite"><div class="muted">اسٹاک کا حساب لوڈ ہو رہا ہے...</div></section>'+
+ '<details class="mpw-stock-action"><summary>تیار مال میں کمی بیشی درج کریں</summary><div class="card">'+
+ '<p class="muted">خراب یا ضائع مال کی درستگی یہاں درج کریں۔ نئی پیداوار پروڈکشن میں درج کریں۔</p>'+
+ '<label class="mpw-field-label" for="adjDate">تاریخ</label><input id="adjDate" type="date" value="'+today()+'" required>'+
+ '<label class="mpw-field-label" for="adjType">پروڈکٹ</label><select id="adjType" required><option value="6L">6 لیٹر بوتل</option><option value="500ml">500 ملی لیٹر کارٹن</option><option value="1.5L">ڈیڑھ لیٹر کارٹن</option></select>'+
+ '<label class="mpw-field-label" for="adjDirection">درستگی کی قسم</label><select id="adjDirection" required><option value="decrease">اسٹاک میں کمی</option><option value="increase">اسٹاک میں اضافہ</option></select>'+
+ '<label class="mpw-field-label" for="adjQty">مقدار</label><input id="adjQty" type="number" min="1" step="1" value="1" inputmode="numeric" required placeholder="مقدار">'+
+ '<label class="mpw-field-label" for="adjReason">وجہ</label><textarea id="adjReason" maxlength="300" required placeholder="مثلاً بوتل لیک ہوگئی"></textarea>'+
+ '<button id="adjustmentSaveButton" onclick="saveFinishedAdjustment()">اندراج محفوظ کریں</button></div></details>'+
+ '<details class="mpw-stock-history"><summary>اسٹاک کی تفصیلی ہسٹری اور ابتدائی ریکارڈ</summary><div id="moduleTable">ریکارڈ لوڈ ہو رہے ہیں...</div></details>';
  await loadStock("finished");
 }
-
 async function saveFinishedAdjustment(){
  const product=$("adjType").value,qty=Number($("adjQty").value),direction=$("adjDirection").value,reason=$("adjReason").value.trim(),date=$("adjDate").value;
  if(!["500ml","1.5L","6L"].includes(product)||!["increase","decrease"].includes(direction)||!date||!Number.isInteger(qty)||qty<=0||!reason){msg("پروڈکٹ، تاریخ، درست مقدار اور وجہ مکمل درج کریں۔");return}
@@ -4661,27 +4653,27 @@ async function saveStock(type){
 async function loadStock(type){
  const raw=type==="raw",table=raw?"raw_material_stock":"finished_goods";
  const {data,error}=await db.from(table).select("*").order("entry_date",{ascending:false}).limit(1000);
- if(error){$("moduleTable").textContent=error.message;return}
- if(raw){
-  $("moduleTable").innerHTML="<table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+
-   (data||[]).map(r=>`<tr><td>${esc(r.entry_date)}</td><td>${esc(r.product_type)}</td><td>${r.cartons}</td><td>کارٹن</td></tr>`).join("")+"</table>";
-  return;
- }
+ if(error){const target=$(raw?"moduleTable":"finishedStockOverview");if(target)target.textContent="اسٹاک لوڈ نہیں ہوا: "+error.message;return;}
+ if(raw){$("moduleTable").innerHTML="<table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+(data||[]).map(r=>"<tr><td>"+esc(r.entry_date)+"</td><td>"+esc(r.product_type)+"</td><td>"+r.cartons+"</td><td>کارٹن</td></tr>").join("")+"</table>";return;}
  const [{data:summary,error:summaryError},{data:adjustments,error:ae},{data:production,error:pre}]=await Promise.all([
   db.rpc("get_finished_stock_summary"),
   db.from("finished_stock_adjustments").select("product_type,quantity,adjustment_type,adjustment_date,reason,loss_amount").order("adjustment_date",{ascending:false}).limit(1000),
   db.from("production").select("production_date,product_type,quantity").order("production_date",{ascending:false}).limit(500)
  ]);
- if(summaryError||ae||pre){$("moduleTable").textContent="اسٹاک کا مکمل حساب لوڈ نہیں ہوا: "+(summaryError||ae||pre).message;return}
- const summaries=(summary||[]).map(r=>`<tr><td>${esc(r.product_type)}</td><td>${Number(r.manual_stock)||0}</td><td>${Number(r.production_stock)||0}</td><td>${Number(r.sold_quantity)||0}</td><td>${Number(r.adjustment_quantity)||0}</td><td><b>${Number(r.available_quantity)||0}</b></td><td>${r.unit==="bottle"?"بوتل":"کارٹن"}</td></tr>`).join("");
- const finishedThresholdHtml=await stockThresholdAlertHtml("finished",(summary||[]).map(r=>({item_key:r.product_type,label:r.product_type,quantity:Number(r.available_quantity)||0,unit:r.unit==="bottle"?"بوتل":"کارٹن"})));
- $("moduleTable").innerHTML=finishedThresholdHtml+"<h3>موجودہ تیار مال کا خلاصہ</h3><table><tr><th>پروڈکٹ</th><th>پہلے سے درج ابتدائی اسٹاک</th><th>پروڈکشن سے تیار</th><th>فروخت</th><th>درستگی</th><th>باقی</th><th>یونٹ</th></tr>"+summaries+"</table>"+
- "<h3>پہلے سے موجود ابتدائی اسٹاک کا محفوظ ریکارڈ</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+
- (data||[]).map(r=>`<tr><td>${esc(r.entry_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity}</td><td>${esc(r.unit)}</td></tr>`).join("")+"</table>"+
- "<h3>پروڈکشن کی تازہ انٹریاں</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+
- (production||[]).map(r=>`<tr><td>${esc(r.production_date)}</td><td>${esc(r.product_type)}</td><td>${r.quantity}</td><td>${r.product_type==="6L"?"بوتل":"کارٹن"}</td></tr>`).join("")+"</table>"+
- "<h3>اسٹاک درستگی کی ہسٹری</h3><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>قسم</th><th>مقدار</th><th>وجہ</th><th>نقصان کی لاگت</th></tr>"+
- (adjustments||[]).map(r=>`<tr><td>${esc(r.adjustment_date)}</td><td>${esc(r.product_type)}</td><td>${r.adjustment_type==="increase"?"اضافہ":"کمی"}</td><td>${r.quantity}</td><td>${esc(r.reason)}</td><td>${money(r.loss_amount||0)}</td></tr>`).join("")+"</table>";
+ if(summaryError||ae||pre){$("finishedStockOverview").textContent="اسٹاک کا مکمل حساب لوڈ نہیں ہوا: "+(summaryError||ae||pre).message;return;}
+ const labels={"500ml":"500 ملی لیٹر","1.5L":"ڈیڑھ لیٹر","6L":"6 لیٹر"};
+ const fmt=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
+ const summaries=(summary||[]).map(r=>{
+  const unit=r.unit==="bottle"?"بوتل":"کارٹن";
+  return '<article class="mpw-stock-card"><div class="mpw-stock-card-head"><h3>'+esc(labels[r.product_type]||r.product_type)+'</h3><span>'+unit+'</span></div><div class="mpw-stock-available"><strong>'+fmt(r.available_quantity)+'</strong><span>موجودہ باقی اسٹاک</span></div><div class="mpw-stock-breakdown"><div><span>ابتدائی اسٹاک</span><b>'+fmt(r.manual_stock)+'</b></div><div><span>پروڈکشن</span><b>'+fmt(r.production_stock)+'</b></div><div><span>فروخت</span><b>'+fmt(r.sold_quantity)+'</b></div><div><span>درستگی</span><b>'+fmt(r.adjustment_quantity)+'</b></div></div></article>';
+ }).join("");
+ const threshold=await stockThresholdAlertHtml("finished",(summary||[]).map(r=>({item_key:r.product_type,label:labels[r.product_type]||r.product_type,quantity:Number(r.available_quantity)||0,unit:r.unit==="bottle"?"بوتل":"کارٹن"})));
+ $("finishedStockOverview").innerHTML='<div class="mpw-stock-cards">'+(summaries||'<div class="muted">ابھی کوئی تیار مال کا ریکارڈ موجود نہیں۔</div>')+'</div>'+threshold;
+ const table=(title,head,rows)=>'<section class="mpw-stock-detail"><h3>'+title+'</h3><div class="tablewrap"><table>'+head+rows+'</table></div></section>';
+ const initial=(data||[]).map(r=>'<tr><td>'+esc(r.entry_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.unit==="bottle"?"بوتل":"کارٹن")+'</td></tr>').join("");
+ const made=(production||[]).map(r=>'<tr><td>'+esc(r.production_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.product_type==="6L"?"بوتل":"کارٹن")+'</td></tr>').join("");
+ const adjusted=(adjustments||[]).map(r=>'<tr><td>'+esc(r.adjustment_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+(r.adjustment_type==="increase"?"اضافہ":"کمی")+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.reason)+'</td><td>'+money(r.loss_amount||0)+'</td></tr>').join("");
+ $("moduleTable").innerHTML=table("ابتدائی اسٹاک",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',initial||'<tr><td colspan="4">کوئی ابتدائی اسٹاک درج نہیں۔</td></tr>')+table("پروڈکشن کی تازہ انٹریاں",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',made||'<tr><td colspan="4">ابھی پروڈکشن ریکارڈ موجود نہیں۔</td></tr>')+table("اسٹاک درستگی کی ہسٹری",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>قسم</th><th>مقدار</th><th>وجہ</th><th>نقصان کی لاگت</th></tr>',adjusted||'<tr><td colspan="6">ابھی کوئی درستگی درج نہیں۔</td></tr>');
 }
 
 
@@ -4750,23 +4742,21 @@ async function saveStockReorderLevel(stockType,itemKey){
  }catch(e){msg("حد محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
 }
 async function rawMaterialsModule(){
- setTitle("خام مال کی خریداری");
+ setTitle("خام مال کا اسٹاک");
  $("moduleBody").innerHTML=
- '<p class="muted">تاریخ، اندراج کی قسم، خام مال اور مقدار درج کریں۔ اسٹیکر وزن کلوگرام میں درج ہوگا: 500ml کے 1,900 اور مشترکہ 1.5L/6L کے 1,100 اسٹیکر فی کلو (30 گرام میں 33 اسٹیکر)۔ فی کلو قیمت درج کرنے پر کل رقم خود حساب ہوگی۔ ایک رسید میں کئی اشیاء ہوں تو ہر آئٹم الگ درج کریں۔ پہلے سے موجود ابتدائی اسٹاک میں مزید مقدار درج کرنے پر نئی مقدار اور مالیت اسی ریکارڈ میں جمع ہوگی؛ ڈپلیکیٹ ریکارڈ نہیں بنے گا۔ بوتل کے ساتھ متعلقہ ڈھکن بھی خود جمع ہوں گے۔</p>'+
- '<div class="card"><h3>نئی خریداری</h3>'+
- '<input id="rawPurchaseDate" type="date" value="'+today()+'" required>'+
- '<select id="rawPurchaseKind" required onchange="toggleRawPurchaseKind()"><option value="" selected disabled>پہلے اندراج کی قسم منتخب کریں *</option><option value="purchase">نئی خریداری (واقعی خریدا ہوا مال)</option><option value="free_claim">سپلائر سے مفت کلیم / تبدیلی</option><option value="opening_stock">پہلے سے موجود ابتدائی اسٹاک</option></select>'+
- '<select id="rawPurchaseType" required onchange="updateRawStickerPurchaseUI()"><option value="" selected disabled>خام مال منتخب کریں *</option>'+
+ '<p class="muted">بوتلوں، ڈھکنوں، کارٹن، ٹیپ اور اسٹیکر کا باقی اسٹاک پہلے دیکھیں۔ خریداری اور پروڈکشن کے استعمال سے مقدار خود حساب ہوتی ہے۔</p>'+
+ '<div class="card"><h3>خام مال کا موجودہ باقی اسٹاک</h3><div id="rawStockBalance">حساب لوڈ ہو رہا ہے...</div></div>'+
+ '<div class="card"><h3>باقی خام مال کی تخمینی مالیت</h3><div id="rawStockValuation">لاگت کا حساب لوڈ ہو رہا ہے...</div></div>'+
+ '<details class="mpw-stock-action"><summary>نئی خریداری یا ابتدائی اسٹاک درج کریں</summary><div class="card"><p class="muted">اسٹیکر وزن کلوگرام میں درج ہوگا: 500ml کے 1,900 اور مشترکہ 1.5L/6L کے 1,100 اسٹیکر فی کلو۔ بوتل کے ساتھ متعلقہ ڈھکن خود شامل ہوگا؛ ڈھکن کی الگ قیمت نہیں لگے گی۔</p>'+
+ '<label class="mpw-field-label" for="rawPurchaseDate">تاریخ</label><input id="rawPurchaseDate" type="date" value="'+today()+'" required>'+
+ '<label class="mpw-field-label" for="rawPurchaseKind">اندراج کی قسم</label><select id="rawPurchaseKind" required onchange="toggleRawPurchaseKind()"><option value="" selected disabled>اندراج کی قسم منتخب کریں *</option><option value="purchase">نئی خریداری</option><option value="free_claim">سپلائر سے مفت کلیم / تبدیلی</option><option value="opening_stock">پہلے سے موجود ابتدائی اسٹاک</option></select>'+
+ '<label class="mpw-field-label" for="rawPurchaseType">خام مال</label><select id="rawPurchaseType" required onchange="updateRawStickerPurchaseUI()"><option value="" selected disabled>خام مال منتخب کریں *</option>'+
  Object.keys(rawMaterialLabels).filter(k=>!["cap_500ml","cap_1_5l","cap_6l","sticker"].includes(k)).map(k=>'<option value="'+k+'">'+rawMaterialLabels[k]+'</option>').join("")+
- '</select>'+
- '<input id="rawPurchaseQty" type="number" min="0.001" step="0.001" required placeholder="مقدار: بوتل / کارٹن / بنڈل / کلوگرام *" oninput="updateRawStickerPurchaseUI()">'+
- '<input id="rawPurchaseAmount" type="number" min="0.01" step="0.01" required placeholder="کل ادا شدہ رقم / ابتدائی مالیت (روپے) *" oninput="updateRawStickerPurchaseUI()">'+
- '<div id="rawStickerCostPreview" class="muted hidden"></div>'+
- '<div id="rawPaymentWrap"><label>ادائیگی کا طریقہ</label><select id="rawPurchaseMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select></div>'+
- ''+
- '<textarea id="rawPurchaseDetails" maxlength="300" placeholder="بل نمبر / تفصیل (اختیاری)"></textarea>'+
- '<button id="rawPurchaseSaveButton" onclick="saveRawMaterialPurchase()">خریداری محفوظ کریں</button></div>'+
- '<div class="card"><h3>خام مال کا باقی اسٹاک اور لاگت</h3><p class="muted">جہاں پیداوار سے استعمال کی مقدار معلوم ہے وہاں خودکار کمی ہوگی۔ ٹیپ کا ایک بنڈل 70 کارٹن کے حساب سے استعمال ہوگا۔ یہ مالیت اسٹاک کی قدر ہے، اسی دن کا خرچ نہیں۔ ابتدائی اسٹاک کی مالیت تخمینی ہو سکتی ہے؛ مفت کلیم صفر اضافی خریداری لاگت پر شمار ہوگا۔</p><div id="rawStockBalance">حساب لوڈ ہو رہا ہے...</div><div id="rawStockValuation">لاگت کا حساب لوڈ ہو رہا ہے...</div></div>';
+ '</select><label class="mpw-field-label" for="rawPurchaseQty">مقدار</label><input id="rawPurchaseQty" type="number" min="0.001" step="0.001" required placeholder="بوتل / کارٹن / بنڈل / کلوگرام" oninput="updateRawStickerPurchaseUI()">'+
+ '<label class="mpw-field-label" for="rawPurchaseAmount">رقم / فی کلو قیمت</label><input id="rawPurchaseAmount" type="number" min="0.01" step="0.01" required placeholder="کل ادا شدہ رقم / ابتدائی مالیت (روپے)" oninput="updateRawStickerPurchaseUI()">'+
+ '<div id="rawStickerCostPreview" class="muted hidden"></div><div id="rawPaymentWrap"><label>ادائیگی کا طریقہ</label><select id="rawPurchaseMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select></div>'+
+ '<textarea id="rawPurchaseDetails" maxlength="300" placeholder="بل نمبر / تفصیل (اختیاری)"></textarea><button id="rawPurchaseSaveButton" onclick="saveRawMaterialPurchase()">خریداری محفوظ کریں</button></div></details>'+
+ '<details class="mpw-stock-history"><summary>خریداری، ابتدائی اسٹاک اور مفت کلیم کی ہسٹری</summary><div id="moduleTable">ریکارڈ لوڈ ہو رہے ہیں...</div></details>';
  await loadRawMaterialPurchases();
 }
 function updateRawStickerPurchaseUI(){
@@ -4891,7 +4881,7 @@ async function loadRawMaterialPurchases(){
   '</table></div>'+
   (shortages.length?'<div class="warning">خام مال کے اسٹاک میں کمی/منفی بیلنس: '+shortages.map(r=>esc(r.label)+" ("+r.remaining.toLocaleString("en-US",{maximumFractionDigits:2})+")").join("، ")+'۔ انٹری اور پیداوار دوبارہ چیک کریں۔</div>':"");
 
- $("rawStockBalance").innerHTML=rawThresholdHtml+'<div class="grid">'+balanceKeys.map(k=>{
+ $("rawStockBalance").innerHTML=rawThresholdHtml+'<div class="grid mpw-raw-stock-grid">'+balanceKeys.map(k=>{
   const remaining=purchased(k)-used[k];
   const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k==="sticker"||k.startsWith("sticker_")?"اسٹیکر":k.startsWith("cap_")?"عدد":"بوتل";
   return '<div class="stat">'+rawMaterialLabels[k]+'<br><b>'+remaining.toLocaleString("en-US",{maximumFractionDigits:2})+' '+unit+'</b><small>'+(k==="tape_bundle"?"ایک بنڈل = 70 کارٹن":"")+'</small></div>';
@@ -8325,6 +8315,56 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding:0!important;margin:0!imp
 #adminPanel[data-view="ai"] .copilot-composer-foot,#adminPanel[data-view="ai"] .copilot-limit-note{display:none!important}
 @media(max-width:520px){#adminPanel[data-view="ai"] .mpw-copilot-topbar{flex-basis:56px!important;height:56px!important;min-height:56px!important;padding:0 10px!important}#adminPanel[data-view="ai"] .mpw-copilot-topbar button{flex-basis:38px!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}#adminPanel[data-view="ai"] .mpw-copilot-header-actions{gap:4px!important}#adminPanel[data-view="ai"] .copilot-chat-content{padding:12px 12px 3px!important}#adminPanel[data-view="ai"] .copilot-message-body{font-size:15px!important;line-height:1.85!important}#adminPanel[data-view="ai"] .copilot-composer-wrap{padding:7px 8px calc(8px + env(safe-area-inset-bottom))!important}#adminPanel[data-view="ai"] .copilot-composer{min-height:54px!important;gap:3px!important;padding:4px 6px!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{flex-basis:32px!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important}}
 .customer-order-form{display:grid;gap:8px}.customer-order-form label{font-size:13px;font-weight:750;color:#405548}.customer-order-form input,.customer-order-form textarea{margin:0}.customer-order-list{display:grid;gap:9px;margin-top:12px}.customer-order-item{border:1px solid #e4e9e2;border-radius:13px;padding:12px;background:#fff}.customer-order-item-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.customer-order-status{font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:#f1f3ef;color:#45574c}.customer-order-status.pending{background:#fff1dc;color:#85520b}.customer-order-status.approved{background:#e8f0ff;color:#28518c}.customer-order-status.rejected,.customer-order-status.cancelled{background:#fbe9e7;color:#923b32}.customer-order-status.fulfilled{background:#e7f5eb;color:#21613a}.customer-order-admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}.customer-order-admin-actions button{width:100%!important;margin:0!important}.customer-order-admin-actions select,.customer-order-admin-actions textarea{grid-column:1/-1;margin:0!important}.customer-order-admin-actions .wide{grid-column:1/-1}@media(max-width:520px){.customer-order-admin-actions{grid-template-columns:1fr}}
+
+/* Mobile-first stock overview: balances before entry forms and histories. */
+.mpw-stock-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.mpw-stock-heading>p{flex:1;min-width:190px;margin:0!important}
+.mpw-stock-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.mpw-stock-card{min-width:0;padding:16px;border:1px solid #e6e9df;border-top:3px solid var(--gold);border-radius:16px;background:#fff;box-shadow:0 5px 18px #15251b0a}
+.mpw-stock-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mpw-stock-card-head h3{margin:0!important;padding:0!important;border:0!important;font-size:16px!important}
+.mpw-stock-card-head span{font-size:12px;color:#65736b;background:#f2f4ef;padding:4px 8px;border-radius:20px;white-space:nowrap}
+.mpw-stock-available{display:flex;flex-direction:column;gap:2px;margin:12px 0;padding:12px;border-radius:12px;background:#f5f7f2}
+.mpw-stock-available strong{font-size:32px;line-height:1.2;color:#183d30;font-variant-numeric:tabular-nums}
+.mpw-stock-available span{font-size:12px;color:#66736b}
+.mpw-stock-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mpw-stock-breakdown>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px;border:1px solid #edf0e9;border-radius:10px}
+.mpw-stock-breakdown span{font-size:11px;color:#6c776f}
+.mpw-stock-breakdown b{font-size:15px;font-variant-numeric:tabular-nums}
+.mpw-stock-action,.mpw-stock-history{margin:14px 0;border:1px solid #e6e9df;border-radius:14px;background:#fff;overflow:hidden}
+.mpw-stock-action>summary,.mpw-stock-history>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:750;color:#243e32;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mpw-stock-action>summary::-webkit-details-marker,.mpw-stock-history>summary::-webkit-details-marker{display:none}
+.mpw-stock-action>summary:after,.mpw-stock-history>summary:after{content:"＋";color:#927b48;font-size:20px}
+.mpw-stock-action[open]>summary:after,.mpw-stock-history[open]>summary:after{content:"−"}
+.mpw-stock-action[open]>summary,.mpw-stock-history[open]>summary{border-bottom:1px solid #e8ece5;background:#fafbf8}
+.mpw-stock-action .card{border:0;box-shadow:none;margin:0!important}
+.mpw-stock-detail{margin:14px 0}
+.mpw-stock-detail h3{margin:12px 0!important}
+.mpw-raw-stock-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mpw-raw-stock-grid .stat{min-width:0;padding:12px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.mpw-raw-stock-grid .stat b{font-size:20px;font-variant-numeric:tabular-nums}
+@media(max-width:699px){
+ #adminPanel #module{padding:13px 11px calc(92px + env(safe-area-inset-bottom))!important;overflow:visible}
+ #moduleTitle{font-size:20px;margin:5px 0 12px}
+ #moduleBody{width:100%;min-width:0}
+ .mpw-stock-cards{grid-template-columns:1fr;gap:10px}
+ .mpw-stock-card{padding:13px;border-radius:14px}
+ .mpw-stock-available{flex-direction:row;align-items:center;justify-content:space-between;margin:9px 0;padding:10px 12px}
+ .mpw-stock-available strong{font-size:29px}
+ .mpw-stock-breakdown{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .mpw-stock-breakdown>div{padding:7px 5px;text-align:center}
+ .mpw-stock-breakdown span{font-size:10px;line-height:1.4}
+ .mpw-stock-breakdown b{font-size:13px}
+ .mpw-stock-heading{align-items:stretch}
+ .mpw-stock-heading>button{min-height:42px}
+ .mpw-stock-action>summary,.mpw-stock-history>summary{padding:13px;font-size:14px}
+ #moduleBody .tablewrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ #moduleBody .tablewrap table{min-width:600px;font-size:12px}
+ #moduleBody .tablewrap th,#moduleBody .tablewrap td{padding:8px 7px;white-space:normal}
+ #moduleBody .mpw-stock-history #moduleTable{min-width:0}
+ .mpw-raw-stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:700px) and (max-width:1099px){.mpw-stock-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><script src="./customer-orders.js"></script>
 </body>
 </html>
