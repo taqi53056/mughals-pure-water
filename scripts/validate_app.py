@@ -974,6 +974,8 @@ if "original gross receipt is not edited" not in source or "server revalidates l
 
 if 'kpi("کاروباری نتیجہ",r.has_pnl_activity?(net<0?"نقصان: ":"منافع: ")+fmt(Math.abs(net))+" روپے":"—",status)+' not in source:
     fail("P&L summary must explicitly distinguish profit from loss; an absolute amount alone is ambiguous.")
+if '<label for="rStart">مدت شروع</label>' not in source or '<label for="rEnd">مدت اختتام</label>' not in source:
+    fail("Management report date range must have visible Urdu labels.")
 
 print("PASS: app shell files, unique IDs, local assets, onclick handlers, manifest JSON, inline JavaScript, Service Worker syntax, legacy branding, and 19L delivery UX guards.")
 
