@@ -4669,11 +4669,11 @@ async function loadStock(type){
  }).join("");
  const threshold=await stockThresholdAlertHtml("finished",(summary||[]).map(r=>({item_key:r.product_type,label:labels[r.product_type]||r.product_type,quantity:Number(r.available_quantity)||0,unit:r.unit==="bottle"?"بوتل":"کارٹن"})));
  $("finishedStockOverview").innerHTML='<div class="mpw-stock-cards">'+(summaries||'<div class="muted">ابھی کوئی تیار مال کا ریکارڈ موجود نہیں۔</div>')+'</div>'+threshold;
- const table=(title,head,rows)=>'<section class="mpw-stock-detail"><h3>'+title+'</h3><div class="tablewrap"><table>'+head+rows+'</table></div></section>';
+ const makeTable=(title,head,rows)=>'<section class="mpw-stock-detail"><h3>'+title+'</h3><div class="tablewrap"><table>'+head+rows+'</table></div></section>';
  const initial=(data||[]).map(r=>'<tr><td>'+esc(r.entry_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.unit==="bottle"?"بوتل":"کارٹن")+'</td></tr>').join("");
  const made=(production||[]).map(r=>'<tr><td>'+esc(r.production_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.product_type==="6L"?"بوتل":"کارٹن")+'</td></tr>').join("");
  const adjusted=(adjustments||[]).map(r=>'<tr><td>'+esc(r.adjustment_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+(r.adjustment_type==="increase"?"اضافہ":"کمی")+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.reason)+'</td><td>'+money(r.loss_amount||0)+'</td></tr>').join("");
- $("moduleTable").innerHTML=table("ابتدائی اسٹاک",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',initial||'<tr><td colspan="4">کوئی ابتدائی اسٹاک درج نہیں۔</td></tr>')+table("پروڈکشن کی تازہ انٹریاں",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',made||'<tr><td colspan="4">ابھی پروڈکشن ریکارڈ موجود نہیں۔</td></tr>')+table("اسٹاک درستگی کی ہسٹری",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>قسم</th><th>مقدار</th><th>وجہ</th><th>نقصان کی لاگت</th></tr>',adjusted||'<tr><td colspan="6">ابھی کوئی درستگی درج نہیں۔</td></tr>');
+ $("moduleTable").innerHTML=makeTable("ابتدائی اسٹاک",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',initial||'<tr><td colspan="4">کوئی ابتدائی اسٹاک درج نہیں۔</td></tr>')+makeTable("پروڈکشن کی تازہ انٹریاں",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',made||'<tr><td colspan="4">ابھی پروڈکشن ریکارڈ موجود نہیں۔</td></tr>')+makeTable("اسٹاک درستگی کی ہسٹری",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>قسم</th><th>مقدار</th><th>وجہ</th><th>نقصان کی لاگت</th></tr>',adjusted||'<tr><td colspan="6">ابھی کوئی درستگی درج نہیں۔</td></tr>');
 }
 
 
