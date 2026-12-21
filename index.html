@@ -5131,11 +5131,7 @@ async function counterWaterModule(){
   '<div class="card"><label for="counterDate">تاریخ</label><input id="counterDate" type="date" value="'+today()+'">'+
   '<label for="counterAmount">آج کی مجموعی 19L کاؤنٹر وصولی (دکان کی فروخت + ایک وقتی وصول شدہ سپلائی، روپے)</label><input id="counterAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثلاً 1300">'+
   '<div class="card"><h3>ادائیگی کی مکمل تقسیم</h3><p class="muted">ہر چینل کی اصل وصول شدہ رقم درج کریں۔ جو ذریعہ استعمال نہیں ہوا، اس میں 0 لکھیں۔ پانچوں رقوم کا مجموعہ اوپر درج مجموعی وصولی کے برابر ہونا لازمی ہے۔</p>'+
-  '<div class="grid"><input id="counterCashReceived" type="number" min="0" step="0.01" placeholder="نقد وصولی (روپے)">'+
-  '<input id="counterBankReceived" type="number" min="0" step="0.01" placeholder="بینک وصولی (روپے)">'+
-  '<input id="counterJazzcashReceived" type="number" min="0" step="0.01" placeholder="JazzCash وصولی (روپے)">'+
-  '<input id="counterEasypaisaReceived" type="number" min="0" step="0.01" placeholder="Easypaisa وصولی (روپے)">'+
-  '<input id="counterOtherReceived" type="number" min="0" step="0.01" placeholder="دیگر وصولی (روپے)"></div>'+
+  '<div class="grid"><div><label for="counterCashReceived">نقد وصولی (روپے)</label><input id="counterCashReceived" type="number" min="0" step="0.01" placeholder="مثلاً 800"></div><div><label for="counterBankReceived">بینک وصولی (روپے)</label><input id="counterBankReceived" type="number" min="0" step="0.01" placeholder="مثلاً 0"></div><div><label for="counterJazzcashReceived">JazzCash وصولی (روپے)</label><input id="counterJazzcashReceived" type="number" min="0" step="0.01" placeholder="مثلاً 0"></div><div><label for="counterEasypaisaReceived">Easypaisa وصولی (روپے)</label><input id="counterEasypaisaReceived" type="number" min="0" step="0.01" placeholder="مثلاً 0"></div><div><label for="counterOtherReceived">دیگر وصولی (روپے)</label><input id="counterOtherReceived" type="number" min="0" step="0.01" placeholder="مثلاً 0"></div></div>'+
   '<div id="counterPaymentPreview" class="stat">ادائیگی کی تقسیم درج کریں؛ پرانے غیر تقسیم شدہ ریکارڈ خودکار طور پر تقسیم نہیں ہوں گے۔</div></div>'+
   '<div id="counterWaterPreview" class="stat">رقم درج کرنے پر صرف ایک وقتی سپلائی کی وصولی منہا کرکے کاؤنٹر بوتلیں اور پانی خود تخمینہ ہوگا۔</div>'+
   '<button id="counterSaveButton" onclick="saveCounterWaterSale()">روزانہ وصولی محفوظ کریں</button></div>';
@@ -5885,12 +5881,12 @@ async function moneyModule(type){
  moneyEditingId=null;moneyEditingOriginalCategory=null;setTitle(exp?"اخراجات":"آمدن");
  $("moduleBody").innerHTML=`
  <p class="muted">${exp?"صرف روزمرہ کاروباری اخراجات درج کریں۔ ورکر کی کمائی ورکر لیجر سے خود شمار ہوتی ہے؛ وہی مزدوری یہاں دوبارہ درج نہ کریں۔ خام مال، ٹینکر، پروڈکشن اور مشینری کی خریداری اپنے مخصوص بٹن سے درج کریں۔ پیٹرول/مرمت اگر 19L ڈیلیوری موٹر سائیکل کا ہو تو سیکشن 19L منتخب کریں؛ اگر مشترکہ ہو تو عمومی خرچ، اور اگر تیار مال کی ترسیل کا ہو تو تیار مال منتخب کریں۔":"یہاں صرف دوسری غیر فروخت آمدن درج کریں۔ غیر منسلک 19L سپلائی کی وصولی مخصوص سپلائی ماڈیول سے خودکار طور پر درج ہوتی ہے؛ اسے یہاں دوبارہ درج نہ کریں۔ 19L ڈلیوری یا پروڈکٹ سیل کی اصل آمدن یہاں دوبارہ درج نہ کریں۔"}</p>
- <input id="mDate" type="date" value="${today()}">
- ${exp?'<input id="mCategory" list="expenseCategoryOptions" maxlength="100" placeholder="خرچ کی مد منتخب یا نئی مد لکھیں"><datalist id="expenseCategoryOptions"><option value="گھر کا سامان"><option value="پیٹرول / ٹرانسپورٹ"><option value="چائے / کھانا"><option value="کرایہ"><option value="فون / انٹرنیٹ"><option value="مرمت / دیکھ بھال"><option value="دیگر عمومی خرچ"></datalist>':'<select id="mCategory"><option value="">آمدن کی مد منتخب کریں</option><option value="دیگر غیر فروخت آمدن">دیگر غیر فروخت آمدن (پروڈکٹ سیل / ڈلیوری کے علاوہ)</option></select>'}
- ${exp?'<select id="mSegment"><option value="general">مشترکہ عمومی خرچ</option><option value="19L">19L گھریلو ڈیلیوری</option><option value="finished_goods">500ml / 1.5L / 6L ترسیل</option></select>':''}
+ <label for="mDate">تاریخ</label><input id="mDate" type="date" value="${today()}">
+ ${exp?'<label for="mCategory">خرچ کی مد</label><input id="mCategory" list="expenseCategoryOptions" maxlength="100" placeholder="خرچ کی مد منتخب یا نئی مد لکھیں"><datalist id="expenseCategoryOptions"><option value="گھر کا سامان"><option value="پیٹرول / ٹرانسپورٹ"><option value="چائے / کھانا"><option value="کرایہ"><option value="فون / انٹرنیٹ"><option value="مرمت / دیکھ بھال"><option value="دیگر عمومی خرچ"></datalist>':'<label for="mCategory">آمدن کی مد</label><select id="mCategory"><option value="">آمدن کی مد منتخب کریں</option><option value="دیگر غیر فروخت آمدن">دیگر غیر فروخت آمدن (پروڈکٹ سیل / ڈلیوری کے علاوہ)</option></select>'}
+ ${exp?'<label for="mSegment">یہ خرچ کس شعبے کا ہے؟</label><select id="mSegment"><option value="general">مشترکہ عمومی خرچ</option><option value="19L">19L گھریلو ڈیلیوری</option><option value="finished_goods">500ml / 1.5L / 6L ترسیل</option></select>':''}
  <label for="mMethod">رقم وصول / ادا کرنے کا طریقہ</label><select id="mMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select>
- <input id="mAmount" type="number" min="1" placeholder="رقم">
- <textarea id="mDetails" placeholder="تفصیل (اختیاری)"></textarea>
+ <label for="mAmount">رقم (روپے)</label><input id="mAmount" type="number" min="1" placeholder="مثلاً 500">
+ <label for="mDetails">تفصیل (اختیاری)</label><textarea id="mDetails" placeholder="خرچ / آمدن کی مختصر وجہ"></textarea>
  <button id="moneySaveButton" onclick="saveMoney('${type}')">محفوظ کریں</button>
  <button class="secondary" onclick="cancelMoneyEdit('${type}')">ترمیم منسوخ / نیا ریکارڈ</button>
  <button class="secondary" onclick="loadMoney('${type}')">ریکارڈ تازہ کریں</button>`;
