@@ -5734,18 +5734,18 @@ async function salesModule(){
  }
  const default500=Number(saleSettings["500ml"].default_rate);
  $("moduleBody").innerHTML=`
- <input id="saleDate" type="date" value="${today()}">
+ <label for="saleDate">فروخت کی تاریخ</label><input id="saleDate" type="date" value="${today()}">
  <div id="saleStockSummary" class="muted">آج کا دستیاب تیار اسٹاک لوڈ ہو رہا ہے...</div><div id="saleSelectedStock" class="muted"></div><button class="secondary" onclick="refreshSaleStockSummary()">اسٹاک تازہ کریں</button>
- <select id="saleType" onchange="salePricePreview(true);saleStockPreview()">
+ <label for="saleType">کون سی چیز فروخت ہوئی؟</label><select id="saleType" onchange="salePricePreview(true);saleStockPreview()">
  <option value="500ml">500ml کارٹن</option><option value="1.5L">1.5L کارٹن</option><option value="6L">6L بوتل</option></select>
  <label for="saleCustomerMode">فروخت کس کو ہوئی؟</label>
  <select id="saleCustomerMode" onchange="saleCustomerModeChanged()"><option value="counter">عام فروخت — کسی مخصوص دکان کے کھاتے میں نہیں</option><option value="store">دکان پر فروخت — دکان کا کھاتہ</option></select>
  <div id="saleStoreField" class="hidden"><label for="saleNewStoreName">دکان کا نام *</label><input id="saleNewStoreName" maxlength="120" placeholder="دکان کا نام">
  <label for="saleNewStoreMobile">موبائل نمبر</label><input id="saleNewStoreMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
  <label for="saleNewStoreAddress">پتہ / علاقہ</label><textarea id="saleNewStoreAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea><small class="muted">پہلے سے درج دکان ہو تو وہی نام اور موبائل/پتہ درج کریں؛ اسی کھاتے میں نئی سیل جمع ہو جائے گی۔</small></div>
- <select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
- <input id="saleQty" type="number" min="1" step="1" placeholder="مقدار" oninput="salePricePreview(false);saleStockPreview()">
- <input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اپنی اصل فی کارٹن / بوتل قیمت درج کریں" oninput="salePricePreview(false)">
+ <label for="saleWorker" id="saleWorkerLabel">سیل کس نے کی؟</label><select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
+ <label for="saleQty">فروخت کی مقدار (کارٹن / بوتلیں)</label><input id="saleQty" type="number" min="1" step="1" placeholder="مثلاً 5" oninput="salePricePreview(false);saleStockPreview()">
+ <label for="saleUnitPrice">فی کارٹن / بوتل قیمت (روپے)</label><input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اصل قیمت درج کریں" oninput="salePricePreview(false)">
 
  <label for="salePaymentMethod">رقم کس طرح وصول ہوئی؟</label><select id="salePaymentMethod" onchange="salePaymentModeChanged()"><option value="cash">نقد مکمل وصولی</option><option value="bank">بینک مکمل وصولی</option><option value="jazzcash">JazzCash مکمل وصولی</option><option value="easypaisa">Easypaisa مکمل وصولی</option><option value="other">دیگر مکمل وصولی</option><option value="credit">جزوی وصولی / ادھار</option></select>
  <div id="saleCreditFields" class="card hidden"><label for="saleInitialPaid">آج کتنی رقم وصول ہوئی؟ (صفر بھی ہو سکتی ہے)</label><input id="saleInitialPaid" type="number" min="0" step="0.01" value="0" inputmode="decimal" oninput="saleCreditDuePreview()"><label for="saleInitialMethod">وصول شدہ رقم کا ذریعہ</label><select id="saleInitialMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select><div class="stat" id="saleCreditDuePreview">بقایا: Rs 0</div><p class="muted">باقی رقم خود اسی دکان کے کھاتے میں جمع ہوگی؛ کوئی پیشگی حد یا دن مقرر کرنے کی ضرورت نہیں۔</p></div>
@@ -5786,7 +5786,7 @@ function saleCreditDuePreview(){
 
 function salePricePreview(resetDefault=false){
  const type=$("saleType").value,is6=type==="6L";
- $("saleWorker").classList.toggle("hidden",is6);
+ $("saleWorker").classList.toggle("hidden",is6);$("saleWorkerLabel")?.classList.toggle("hidden",is6);
  $("saleUnitPrice").disabled=false;
  $("saleUnitPrice").min=is6?"1":"280";
  if(resetDefault)$("saleUnitPrice").value="";
