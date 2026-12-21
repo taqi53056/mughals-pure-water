@@ -6583,7 +6583,7 @@ async function runReport(){
   const previous=Number(data.previous_period?.segments?.net_profit)||0;
   box.innerHTML=
    "<div class='exec-kpi-grid'>"+
-    kpi("کاروباری نتیجہ",r.has_pnl_activity?(net<0?"نقصان: ":"منافع: ")+fmt(Math.abs(net))+" روپے":"—",status)+
+    kpi("کاروباری نتیجہ",r.has_pnl_activity?(net<0?"نقصان: ":net>0?"منافع: ":"نہ منافع نہ نقصان: ")+fmt(Math.abs(net))+" روپے":"—",status)+
     kpi("کل فروخت",fmt(revenue)+" روپے","19L اور تیار مصنوعات")+
     kpi("دیگر آمدن",fmt((Number(shared.other_income)||0))+" روپے")+
     kpi("19L شعبہ",fmt(water.profit_before_shared)+" روپے")+
