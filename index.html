@@ -4401,8 +4401,8 @@ async function billingModule(){
  try{list=await getBillableCustomers()}catch(e){msg("گاہک لوڈ نہیں ہوئے: "+e.message);return}
  $("moduleBody").innerHTML=`
  <p class="muted">19L کامیاب بوتل Rs.100، خراب ڈھکن Rs.10۔ فعال اور پہلے سے منظور شدہ غیر فعال گاہکوں کے سابقہ بل/ادائیگیاں بھی یہاں دیکھی اور درست کی جا سکتی ہیں۔ غیر فعال اکاؤنٹ کو خودکار ایپ اطلاع نہیں بھیجی جائے گی۔</p>
- <select id="bCustomer" onchange="markBillDirty();loadSelectedBill()">${customerOptions(list)}</select>
- <input id="bMonth" type="month" value="${today().slice(0,7)}" max="${today().slice(0,7)}" onchange="markBillDirty();loadSelectedBill()">
+ <label for="bCustomer">گاہک منتخب کریں</label><select id="bCustomer" onchange="markBillDirty();loadSelectedBill()">${customerOptions(list)}</select>
+ <label for="bMonth">بل کا مہینہ</label><input id="bMonth" type="month" value="${today().slice(0,7)}" max="${today().slice(0,7)}" onchange="markBillDirty();loadSelectedBill()">
  <div class="grid"><div class="stat">کامیاب بوتلیں: <b id="bBottles">0</b></div><div class="stat">خراب ڈھکن: <b id="bCaps">0</b></div>
  <div class="stat">بوتل رقم: <b id="bBottleAmt">Rs. 0</b></div><div class="stat">ڈھکن رقم: <b id="bCapAmt">Rs. 0</b></div>
  <div class="stat">پچھلا بقایا: <b id="bPrev">Rs. 0</b></div><div class="stat">پچھلا ایڈوانس استعمال: <b id="bAdvance">Rs. 0</b></div>
@@ -4411,9 +4411,9 @@ async function billingModule(){
  <p class="muted">بل محفوظ اور اطلاع درج ہونے کے بعد ہی پیغام تیار ہوگا؛ Send آپ کریں گے۔</p>
  <button id="saveBillButton" onclick="saveBill()">بل دوبارہ حساب کرکے محفوظ کریں</button>
  <div class="card"><h3>نئی ادائیگی درج کریں</h3>
- <input id="paymentDate" type="date" value="${today()}">
- <input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="رقم (روپے)">
- <select id="paymentType"><option value="bill_payment">بل کی ادائیگی</option><option value="advance">ایڈوانس</option><option value="refund">واپسی / ریفنڈ</option></select>
+ <label for="paymentDate">وصولی کی تاریخ</label><input id="paymentDate" type="date" value="${today()}">
+ <label for="paymentAmount">وصول شدہ رقم (روپے)</label><input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="مثلاً 1000">
+ <label for="paymentType">ادائیگی کی قسم</label><select id="paymentType"><option value="bill_payment">بل کی ادائیگی</option><option value="advance">ایڈوانس</option><option value="refund">واپسی / ریفنڈ</option></select>
  <label for="paymentMethod">ادائیگی کا طریقہ</label><select id="paymentMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select>
  <button id="paymentSaveButton" onclick="recordCustomerPayment()">ادائیگی محفوظ کریں</button></div>
  <h3>اس مہینے کی تاریخ وار ڈلیوری ہسٹری</h3><div id="billDeliveryHistory" class="tablewrap">گاہک منتخب کریں۔</div>
@@ -4754,8 +4754,8 @@ async function rawMaterialsModule(){
  Object.keys(rawMaterialLabels).filter(k=>!["cap_500ml","cap_1_5l","cap_6l","sticker"].includes(k)).map(k=>'<option value="'+k+'">'+rawMaterialLabels[k]+'</option>').join("")+
  '</select><label class="mpw-field-label" for="rawPurchaseQty">مقدار</label><input id="rawPurchaseQty" type="number" min="0.001" step="0.001" required placeholder="بوتل / کارٹن / بنڈل / کلوگرام" oninput="updateRawStickerPurchaseUI()">'+
  '<label class="mpw-field-label" for="rawPurchaseAmount">رقم / فی کلو قیمت</label><input id="rawPurchaseAmount" type="number" min="0.01" step="0.01" required placeholder="کل ادا شدہ رقم / ابتدائی مالیت (روپے)" oninput="updateRawStickerPurchaseUI()">'+
- '<div id="rawStickerCostPreview" class="muted hidden"></div><div id="rawPaymentWrap"><label>ادائیگی کا طریقہ</label><select id="rawPurchaseMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select></div>'+
- '<textarea id="rawPurchaseDetails" maxlength="300" placeholder="بل نمبر / تفصیل (اختیاری)"></textarea><button id="rawPurchaseSaveButton" onclick="saveRawMaterialPurchase()">خریداری محفوظ کریں</button></div></details>'+
+ '<div id="rawStickerCostPreview" class="muted hidden"></div><div id="rawPaymentWrap"><label for="rawPurchaseMethod">ادائیگی کا طریقہ</label><select id="rawPurchaseMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">جاز کیش</option><option value="easypaisa">ایزی پیسہ</option><option value="other">دیگر</option></select></div>'+
+ '<label for="rawPurchaseDetails">بل نمبر / تفصیل (اختیاری)</label><textarea id="rawPurchaseDetails" maxlength="300" placeholder="مثلاً سپلائر بل نمبر"></textarea><button id="rawPurchaseSaveButton" onclick="saveRawMaterialPurchase()">خریداری محفوظ کریں</button></div></details>'+
  '<details class="mpw-stock-history"><summary>خریداری، ابتدائی اسٹاک اور مفت کلیم کی ہسٹری</summary><div id="moduleTable">ریکارڈ لوڈ ہو رہے ہیں...</div></details>';
  await loadRawMaterialPurchases();
 }
