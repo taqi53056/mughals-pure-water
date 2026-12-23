@@ -585,6 +585,8 @@ if (appSource.includes("1,100 per kg for shared 1.5L/6L stickers") || appSource.
 for (const required of [
   "پروڈکشن میں خام مال کا تاریخ وار استعمال",
   "19L خراب ڈھکن کا تاریخ وار استعمال",
+  'const valuationKeys=[...balanceKeys,"cap_19l"];',
+  'k.startsWith("cap_")?"عدد":"بوتل"',
   "const counted=(key,row,amount)=>!rawOpeningDate(key)||row.production_date>=rawOpeningDate(key)?amount:0",
   ".mpw-stock-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}"
 ]) {
