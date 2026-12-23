@@ -550,19 +550,16 @@ for (const required of [
   }
 }
 const stickerKilogramMigration = await readFile(
-  resolve(ROOT, "supabase/migrations/20261113114026_support_sticker_purchases_by_kilogram_and_fixed_yield.sql"),
+  resolve(ROOT, "supabase/migrations/20261223110000_align_shared_sticker_yield_23_per_gram.sql"),
   "utf8"
 );
 for (const required of [
-  "sticker_500ml",
-  "sticker_1_5l_6l",
-  "THEN 1900::numeric",
-  "THEN 1200::numeric",
-  "v_sticker_shared",
-  "save_raw_material_purchase_atomic",
+  "23000::numeric",
+  "quantity*23000",
   "mpw_guard_production_packaging_stock",
   "mpw_guard_raw_material_opening_stock",
-  "record_production_with_workers"
+  "record_production_with_workers",
+  "build_business_monthly_report_legacy"
 ]) {
   if (!stickerKilogramMigration.includes(required)) {
     throw new Error("Kilogram sticker stock/cost migration is incomplete: " + required);
@@ -571,7 +568,7 @@ for (const required of [
 for (const required of [
   'sticker_500ml:"kg"',
   'sticker_1_5l_6l:"kg"',
-  "rawMaterialYieldPerKg=Object.freeze({sticker_500ml:1900,sticker_1_5l_6l:1100})",
+  "rawMaterialYieldPerKg=Object.freeze({sticker_500ml:1900,sticker_1_5l_6l:23000})",
   "Number(x.quantity||0)*(rawMaterialYieldPerKg[key]||1)",
   "kg*rawMaterialYieldPerKg[type]",
   "فی کلو قیمت"
