@@ -550,7 +550,7 @@ for (const required of [
   }
 }
 const stickerKilogramMigration = await readFile(
-  resolve(ROOT, "supabase/migrations/20261223110000_align_shared_sticker_yield_23_per_gram.sql"),
+  resolve(ROOT, "supabase/migrations/20261223042006_align_shared_sticker_yield_23_per_gram.sql"),
   "utf8"
 );
 for (const required of [
