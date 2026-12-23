@@ -291,7 +291,7 @@ if (!appSource.includes('ALLOWED_FINANCE_ENTRY_TYPES=new Set(["capital_in","inve
   throw new Error("Finance and expense safeguards do not match the approved business rules");
 }
 if (!appSource.includes('id="saleInitialPaid"') ||
-    !appSource.includes('id="saleStoreNames"') ||
+    appSource.includes('id="saleStoreNames"') ||
     !appSource.includes('record_product_sale_with_new_store') ||
     !appSource.includes('async function storeCreditModule()') ||
     !appSource.includes('async function saveStoreCreditPayment()') ||
@@ -644,7 +644,7 @@ for (const required of [
   }
 }
 if (!appSource.includes('id="saleInitialPaid"') ||
-    !appSource.includes('id="saleStoreNames"') ||
+    appSource.includes('id="saleStoreNames"') ||
     !appSource.includes("async function storeCreditModule()") ||
     !appSource.includes("async function saveStoreCreditPayment()") ||
     !appSource.includes("record_product_sale_with_new_store") ||
