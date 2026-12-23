@@ -611,6 +611,8 @@ for required in ("23000::numeric", "quantity*23000", "mpw_guard_production_packa
         fail("Shared 1.5L/6L sticker yield migration is incomplete: " + required)
 if "sticker_1_5l_6l:23000" not in source:
     fail("Raw-material UI sticker yield must match the database stock guards.")
+if "مشترکہ 1.5L/6L کے 23,000 اسٹیکر فی کلو" not in source or "مشترکہ 1.5L/6L کے 1,100 اسٹیکر فی کلو" in source or "30 گرام میں 33 اسٹیکر" in source:
+    fail("Raw-material sticker yield instructions must match the confirmed database yield.")
 registered_receivable_migration = REGISTERED_RECEIVABLE_REPORT_MIGRATION.read_text(encoding="utf-8")
 for required in ("registered_customer_receivable", "registered_customer_cash_collected", "total_19l_receivable", "total_19l_cash_collected"):
     if required not in registered_receivable_migration:
