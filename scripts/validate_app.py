@@ -830,7 +830,7 @@ for required in (
     "async function saveStoreCreditPayment()",
     "record_store_credit_payment",
     'id="saleCustomerMode"',
-    'id="saleNewStoreName"',
+    'id="saleStoreName"',
     'id="saleStoreField"',
     'id="saleInitialPaid"',
     "function saleCustomerModeChanged()",
