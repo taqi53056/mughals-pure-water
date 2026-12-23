@@ -5722,7 +5722,7 @@ function saleStockPreview(){
 }
 let saleStoresCache=[];
 function normalizeSaleStoreName(value){
- return String(value||"").normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase();
+ return String(value||"").normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase();
 }
 async function salesModule(){
  setTitle("سیل / مال کا اخراج");
