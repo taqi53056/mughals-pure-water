@@ -3641,7 +3641,7 @@ async function loadStoreCreditModule(){
  try{
   [inv,stores,allInvoices,payments]=await Promise.all([
    mpwFetchAllPages(()=>db.from("store_credit_sale_balances").select("sale_id,store_id,store_name,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue").gt("balance_due",0).order("sale_date",{ascending:true}).order("sale_id",{ascending:true})),
-   mpwFetchAllPages(()=>db.from("business_store_credit_balances").select("store_id,store_name,is_active,balance_due").gt("balance_due",0).order("store_name")),
+   mpwFetchAllPages(()=>db.from("business_store_credit_balances").select("store_id,store_name,is_active,balance_due").order("store_name")),
    mpwFetchAllPages(()=>db.from("store_credit_sale_balances").select("sale_id,store_id,store_name,sale_date,product_type,quantity,unit,total_amount,amount_paid,balance_due,credit_due_date,days_overdue").order("sale_date",{ascending:false})),
    mpwFetchAllPages(()=>db.from("store_credit_payments").select("sale_id,payment_date,amount,payment_method,details").order("payment_date",{ascending:false}))
   ]);
@@ -3653,11 +3653,45 @@ async function loadStoreCreditModule(){
   return;
  }
  storeCreditInvoiceCache=inv||[];
- $("storeCreditStoreBalances").innerHTML=(stores||[]).length?'<div class="tablewrap"><table><tr><th>دکان</th><th>کل بقایا</th></tr>'+(stores||[]).map(st=>'<tr><td>'+esc(st.store_name)+'</td><td>'+money(st.balance_due)+'</td></tr>').join("")+'</table></div>':'فی الحال کسی دکان کا بقایا نہیں۔';
+ const invoicesByStore={};
+ (allInvoices||[]).forEach(row=>{
+  const id=Number(row.store_id);
+  if(!invoicesByStore[id])invoicesByStore[id]=[];
+  invoicesByStore[id].push(row);
+ });
+ const openStores=(stores||[]).filter(st=>Number(st.balance_due)>0);
+ const closedStores=(stores||[]).filter(st=>Number(st.balance_due)<=0&&(invoicesByStore[Number(st.store_id)]||[]).length>0);
+ const closedStoreIds=new Set(closedStores.map(st=>Number(st.store_id)));
+ const closedInvoices=(allInvoices||[]).filter(row=>Number(row.balance_due)<=0&&closedStoreIds.has(Number(row.store_id)));
+ const openTotal=openStores.reduce((sum,st)=>sum+Number(st.balance_due||0),0);
+ $("storeCreditStoreBalances").innerHTML=openStores.length?
+  '<div class="mpw-credit-summary"><strong>'+money(openTotal)+'</strong><span>'+openStores.length+' دکانوں کا کل بقایا</span></div><div class="tablewrap"><table><tr><th>دکان</th><th>کل بقایا</th></tr>'+openStores.map(st=>'<tr><td>'+esc(st.store_name)+'</td><td>'+money(st.balance_due)+'</td></tr>').join("")+'</table></div>':
+  '<div class="mpw-credit-empty">اس وقت کسی دکان کا بقایا نہیں۔ تمام دکانوں کے کھاتے صاف ہیں۔</div>';
+ const archivedRows=closedStores.map(st=>{
+  const rows=invoicesByStore[Number(st.store_id)]||[];
+  const total=rows.reduce((sum,r)=>sum+Number(r.total_amount||0),0);
+  const paid=rows.reduce((sum,r)=>sum+Number(r.amount_paid||0),0);
+  const lastSale=rows.reduce((latest,r)=>r.sale_date>latest?r.sale_date:latest,"");
+  return '<tr><td>'+esc(st.store_name)+'</td><td>'+rows.length+'</td><td>'+money(total)+'</td><td>'+money(paid)+'</td><td>'+esc(lastSale||"—")+'</td></tr>';
+ }).join("");
+ const archivedInvoiceRows=closedInvoices.map(row=>'<tr><td>'+esc(row.sale_date)+'</td><td>'+esc(row.store_name)+'</td><td>#'+Number(row.sale_id)+'</td><td>'+esc(row.product_type)+'</td><td>'+row.quantity+' '+esc(row.unit)+'</td><td>'+money(row.total_amount)+'</td><td>'+money(row.amount_paid)+'</td></tr>').join("");
+ $("storeCreditInvoices").innerHTML=storeCreditInvoiceCache.length?
+  '<div class="tablewrap"><table><tr><th>تاریخ</th><th>دکان</th><th>پروڈکٹ</th><th>مقدار</th><th>کل رقم</th><th>وصول شدہ</th><th>باقی بقایا</th></tr>'+storeCreditInvoiceCache.map(row=>'<tr><td>'+esc(row.sale_date)+'</td><td>'+esc(row.store_name)+'</td><td>'+esc(row.product_type)+'</td><td>'+row.quantity+' '+esc(row.unit)+'</td><td>'+money(row.total_amount)+'</td><td>'+money(row.amount_paid)+'</td><td>'+money(row.balance_due)+'</td></tr>').join("")+'</table></div>':
+  '<div class="mpw-credit-empty">اس وقت کوئی بقایا رسید نہیں۔</div>';
+ $("storeCreditPaymentForm").innerHTML=storeCreditInvoiceCache.length?
+  '<label for="storeCreditSale">دکان اور رسید منتخب کریں *</label><select id="storeCreditSale"><option value="">رسید منتخب کریں</option>'+storeCreditInvoiceCache.map(row=>'<option value="'+Number(row.sale_id)+'">'+esc(row.store_name)+' — '+esc(row.sale_date)+' — '+esc(row.product_type)+' — بقایا '+money(row.balance_due)+'</option>').join("")+'</select><label for="storeCreditPaymentDate">وصولی کی تاریخ *</label><input id="storeCreditPaymentDate" type="date" value="'+today()+'"><label for="storeCreditPaymentAmount">آج وصول شدہ رقم *</label><input id="storeCreditPaymentAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="رقم"><label for="storeCreditPaymentMethod">وصولی کا ذریعہ *</label><select id="storeCreditPaymentMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select><label for="storeCreditPaymentDetails">وضاحت (اختیاری)</label><input id="storeCreditPaymentDetails" maxlength="300" placeholder="مثلاً باقی رقم ادا کی"><button id="storeCreditSaveButton" onclick="saveStoreCreditPayment()">وصولی محفوظ کریں</button>':
+  '<div class="mpw-credit-empty">فی الحال کوئی بقایا رسید نہیں جس پر وصولی درج ہو۔</div>';
+ $("storeCreditStoreBalances").insertAdjacentHTML("beforeend",
+  '<details class="mpw-store-archive"><summary>صاف شدہ دکانوں کے کھاتے <span>'+closedStores.length+'</span></summary>'+
+  '<p class="muted">یہ کھاتے مکمل ادا ہو چکے ہیں۔ تمام پرانی رسیدیں اور وصولیاں محفوظ ہیں؛ نئی ادھار سیل ہونے پر بقایا دوبارہ فعال فہرست میں نظر آئے گا۔</p>'+
+  (closedStores.length?'<div class="tablewrap"><table><tr><th>دکان</th><th>رسیدیں</th><th>کل فروخت</th><th>وصول شدہ</th><th>آخری سیل</th></tr>'+archivedRows+'</table></div>':'<div class="mpw-credit-empty">ابھی کوئی صاف شدہ دکان کا کھاتہ موجود نہیں۔')+
+  '<details class="mpw-store-archive-invoices"><summary>آرکائیو کی مکمل ادا شدہ رسیدیں <span>'+closedInvoices.length+'</span></summary>'+
+  (closedInvoices.length?'<div class="tablewrap"><table><tr><th>تاریخ</th><th>دکان</th><th>رسید</th><th>پروڈکٹ</th><th>مقدار</th><th>کل</th><th>وصول</th></tr>'+archivedInvoiceRows+'</table></div>':'<div class="mpw-credit-empty">کوئی مکمل ادا شدہ رسید نہیں۔')+
+  '</details></details>');
  const invoiceById=Object.fromEntries((allInvoices||[]).map(row=>[Number(row.sale_id),row]));
- $("storeCreditPaymentHistory").innerHTML=(payments||[]).length?'<div class="tablewrap"><table><tr><th>وصولی تاریخ</th><th>دکان</th><th>رسید نمبر</th><th>وصول شدہ رقم</th><th>ذریعہ</th><th>وضاحت</th></tr>'+(payments||[]).map(p=>{const sale=invoiceById[Number(p.sale_id)];return '<tr><td>'+esc(p.payment_date)+'</td><td>'+esc(sale?.store_name||"دکان")+'</td><td>#'+Number(p.sale_id)+'</td><td>'+money(p.amount)+'</td><td>'+esc(storeCreditPaymentMethodLabel(p.payment_method))+'</td><td>'+esc(p.details||"—")+'</td></tr>';}).join("")+'</table></div>':'ابھی کوئی ادھار وصولی درج نہیں ہوئی۔';
- $("storeCreditInvoices").innerHTML=storeCreditInvoiceCache.length?'<div class="tablewrap"><table><tr><th>تاریخ</th><th>دکان</th><th>پروڈکٹ</th><th>مقدار</th><th>کل رقم</th><th>وصول شدہ</th><th>باقی بقایا</th></tr>'+storeCreditInvoiceCache.map(row=>'<tr><td>'+esc(row.sale_date)+'</td><td>'+esc(row.store_name)+'</td><td>'+esc(row.product_type)+'</td><td>'+row.quantity+' '+esc(row.unit)+'</td><td>'+money(row.total_amount)+'</td><td>'+money(row.amount_paid)+'</td><td>'+money(row.balance_due)+'</td></tr>').join("")+'</table></div>':'تمام ادھار رسیدیں مکمل ادا ہو چکی ہیں؛ کوئی بقایا نہیں۔';
- $("storeCreditPaymentForm").innerHTML=storeCreditInvoiceCache.length?'<label for="storeCreditSale">دکان اور رسید منتخب کریں *</label><select id="storeCreditSale"><option value="">رسید منتخب کریں</option>'+storeCreditInvoiceCache.map(row=>'<option value="'+Number(row.sale_id)+'">'+esc(row.store_name)+' — '+esc(row.sale_date)+' — '+esc(row.product_type)+' — بقایا '+money(row.balance_due)+'</option>').join("")+'</select><label for="storeCreditPaymentDate">وصولی کی تاریخ *</label><input id="storeCreditPaymentDate" type="date" value="'+today()+'"><label for="storeCreditPaymentAmount">آج وصول شدہ رقم *</label><input id="storeCreditPaymentAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="رقم"><label for="storeCreditPaymentMethod">وصولی کا ذریعہ *</label><select id="storeCreditPaymentMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select><label for="storeCreditPaymentDetails">وضاحت (اختیاری)</label><input id="storeCreditPaymentDetails" maxlength="300" placeholder="مثلاً باقی رقم ادا کی"><button id="storeCreditSaveButton" onclick="saveStoreCreditPayment()">وصولی محفوظ کریں</button>':'فی الحال کوئی بقایا رسید نہیں جس پر وصولی درج ہو۔';
+ $("storeCreditPaymentHistory").innerHTML=(payments||[]).length?
+  '<div class="tablewrap"><table><tr><th>وصولی تاریخ</th><th>دکان</th><th>رسید نمبر</th><th>وصول شدہ رقم</th><th>ذریعہ</th><th>وضاحت</th></tr>'+(payments||[]).map(p=>{const sale=invoiceById[Number(p.sale_id)];return '<tr><td>'+esc(p.payment_date)+'</td><td>'+esc(sale?.store_name||"دکان")+'</td><td>#'+Number(p.sale_id)+'</td><td>'+money(p.amount)+'</td><td>'+esc(storeCreditPaymentMethodLabel(p.payment_method))+'</td><td>'+esc(p.details||"—")+'</td></tr>';}).join("")+'</table></div>':
+  '<div class="mpw-credit-empty">ابھی کوئی ادھار وصولی درج نہیں ہوئی۔</div>';
 }
 function storeCreditPaymentMethodLabel(method){
  return ({cash:"نقد",bank:"بینک",jazzcash:"JazzCash",easypaisa:"Easypaisa",other:"دیگر"})[method]||method||"—";
@@ -8298,6 +8332,27 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding:0!important;margin:0!imp
 #adminPanel[data-view="ai"] .copilot-composer-foot,#adminPanel[data-view="ai"] .copilot-limit-note{display:none!important}
 @media(max-width:520px){#adminPanel[data-view="ai"] .mpw-copilot-topbar{flex-basis:56px!important;height:56px!important;min-height:56px!important;padding:0 10px!important}#adminPanel[data-view="ai"] .mpw-copilot-topbar button{flex-basis:38px!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}#adminPanel[data-view="ai"] .mpw-copilot-header-actions{gap:4px!important}#adminPanel[data-view="ai"] .copilot-chat-content{padding:12px 12px 3px!important}#adminPanel[data-view="ai"] .copilot-message-body{font-size:15px!important;line-height:1.85!important}#adminPanel[data-view="ai"] .copilot-composer-wrap{padding:7px 8px calc(8px + env(safe-area-inset-bottom))!important}#adminPanel[data-view="ai"] .copilot-composer{min-height:54px!important;gap:3px!important;padding:4px 6px!important}#adminPanel[data-view="ai"] .copilot-composer .copilot-icon-button,#adminPanel[data-view="ai"] .copilot-composer .copilot-send-button{flex-basis:32px!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important}}
 .customer-order-form{display:grid;gap:8px}.customer-order-form label{font-size:13px;font-weight:750;color:#405548}.customer-order-form input,.customer-order-form textarea{margin:0}.customer-order-list{display:grid;gap:9px;margin-top:12px}.customer-order-item{border:1px solid #e4e9e2;border-radius:13px;padding:12px;background:#fff}.customer-order-item-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.customer-order-status{font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;background:#f1f3ef;color:#45574c}.customer-order-status.pending{background:#fff1dc;color:#85520b}.customer-order-status.approved{background:#e8f0ff;color:#28518c}.customer-order-status.rejected,.customer-order-status.cancelled{background:#fbe9e7;color:#923b32}.customer-order-status.fulfilled{background:#e7f5eb;color:#21613a}.customer-order-admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}.customer-order-admin-actions button{width:100%!important;margin:0!important}.customer-order-admin-actions select,.customer-order-admin-actions textarea{grid-column:1/-1;margin:0!important}.customer-order-admin-actions .wide{grid-column:1/-1}@media(max-width:520px){.customer-order-admin-actions{grid-template-columns:1fr}}
+
+
+/* Compact shop-credit view: open balances stay visible; cleared ledgers stay archived. */
+.mpw-credit-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 15px;margin:0 0 12px;border:1px solid #e7e4d9;border-radius:13px;background:#fbfaf6}
+.mpw-credit-summary strong{font-size:25px;color:#273e32;font-variant-numeric:tabular-nums}
+.mpw-credit-summary span,.mpw-credit-empty{font-size:13px;color:#68746c}
+.mpw-credit-empty{padding:13px;border:1px dashed #d9dfd6;border-radius:12px;background:#fafbf8;line-height:1.7}
+.mpw-store-archive{margin-top:14px;border:1px solid #e5e8df;border-radius:13px;background:#fbfcf9;overflow:hidden}
+.mpw-store-archive>summary,.mpw-store-archive-invoices>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;font-weight:750;color:#34483c}
+.mpw-store-archive>summary::-webkit-details-marker,.mpw-store-archive-invoices>summary::-webkit-details-marker{display:none}
+.mpw-store-archive>summary span,.mpw-store-archive-invoices>summary span{min-width:27px;padding:3px 8px;border-radius:20px;background:#eeeae0;color:#74613c;text-align:center;font-size:12px}
+.mpw-store-archive>p{padding:0 14px;margin:4px 0 10px!important}
+.mpw-store-archive>.tablewrap{margin:0 10px 12px}
+.mpw-store-archive-invoices{margin:8px 10px 12px;border-top:1px solid #e8ebe4}
+.mpw-store-archive-invoices>.tablewrap{margin:0 0 10px}
+@media(max-width:699px){
+ .mpw-credit-summary{align-items:flex-start;flex-direction:column;gap:3px;padding:11px 12px}
+ .mpw-credit-summary strong{font-size:23px}
+ .mpw-store-archive>summary,.mpw-store-archive-invoices>summary{padding:12px;font-size:13px}
+ .mpw-store-archive .tablewrap,.mpw-store-archive-invoices .tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
 
 /* Mobile-first stock overview: balances before entry forms and histories. */
 .mpw-stock-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
