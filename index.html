@@ -4735,7 +4735,8 @@ const rawMaterialUnits={
  carton_500ml:"carton",carton_1_5l:"carton",tape_bundle:"bundle",
  sticker:"piece",sticker_500ml:"kg",sticker_1_5l_6l:"kg"
 };
-const rawMaterialYieldPerKg=Object.freeze({sticker_500ml:1900,sticker_1_5l_6l:1100});
+// صارف کی تصدیق: مشترکہ 1.5L / 6L اسٹیکر تقریباً 23 عدد فی گرام (23,000 فی کلو)۔
+const rawMaterialYieldPerKg=Object.freeze({sticker_500ml:1900,sticker_1_5l_6l:23000});
 const lowStockRawItems=[
  ["bottle_500ml","500ml خالی بوتل","بوتل"],["cap_500ml","500ml ڈھکن","عدد"],
  ["bottle_1_5l","1.5L خالی بوتل","بوتل"],["cap_1_5l","1.5L ڈھکن","عدد"],
@@ -4804,7 +4805,7 @@ function updateRawStickerPurchaseUI(){
  if(preview){
   const kg=Number(qty?.value)||0,rate=Number(amount?.value)||0,kind=$("rawPurchaseKind")?.value||"purchase";
   preview.classList.toggle("hidden",!isSticker||kind==="free_claim"||kg<=0||rate<=0);
-  preview.textContent=isSticker&&kind!=="free_claim"&&kg>0&&rate>0?"کل لاگت: "+money(kg*rate)+" — حاصل شدہ اسٹیکر: "+(kg*rawMaterialYieldPerKg[type]).toLocaleString("en-US",{maximumFractionDigits:2}):"";
+  preview.textContent=isSticker&&kind!=="free_claim"&&kg>0&&rate>0?"کل لاگت: "+money(kg*rate)+" — حاصل شدہ اسٹیکر: "+(kg*rawMaterialYieldPerKg[type]).toLocaleString("en-US",{maximumFractionDigits:2})+" ("+(rawMaterialYieldPerKg[type]/1000).toLocaleString("en-US",{maximumFractionDigits:2})+" فی گرام)":"";
  }
 }
 async function saveRawMaterialPurchase(){
