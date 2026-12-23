@@ -583,6 +583,14 @@ if (appSource.includes("1,100 per kg for shared 1.5L/6L stickers") || appSource.
   throw new Error("Obsolete shared sticker yield guidance remains in the app.");
 }
 for (const required of [
+  'db.from("product_returns").select("product_type,return_date,quantity,replacement_quantity,reason,defective_status")',
+  'const replacementFactor={"500ml":24,"1.5L":12,"6L":1}',
+  "متبادل بوتلوں کی ہسٹری",
+  "اسٹاک درستگی"
+]) {
+  if (!appSource.includes(required)) throw new Error("Finished stock replacement/adjustment breakdown is missing: " + required);
+}
+for (const required of [
   "پروڈکشن میں خام مال کا تاریخ وار استعمال",
   "19L خراب ڈھکن کا تاریخ وار استعمال",
   'const valuationKeys=[...balanceKeys,"cap_19l"];',
