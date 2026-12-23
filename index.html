@@ -4918,9 +4918,7 @@ async function loadRawMaterialPurchases(){
   '</table></div>'+
   (shortages.length?'<div class="warning">خام مال کے اسٹاک میں کمی/منفی بیلنس: '+shortages.map(r=>esc(r.label)+" ("+r.remaining.toLocaleString("en-US",{maximumFractionDigits:2})+")").join("، ")+'۔ انٹری اور پیداوار دوبارہ چیک کریں۔</div>':"");
 
- $("rawStockBalance").innerHTML=rawThresholdHtml+'<div class="grid mpw-raw-stock-grid">'+balanceKeys.map(k=>{
-  const remaining=purchased(k)-used[k];
-  const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k==="sticker"||k.startsWith("sticker_")?"اسٹیکر":k.startsWith("cap_")?"عدد":"بوتل";
+   const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k==="sticker"||k.startsWith("sticker_")?"اسٹیکر":k.startsWith("cap_")?"عدد":"بوتل";
   return '<div class="stat">'+rawMaterialLabels[k]+'<br><b>'+remaining.toLocaleString("en-US",{maximumFractionDigits:2})+' '+unit+'</b><small>'+(k==="tape_bundle"?"ایک بنڈل = 70 کارٹن":"")+'</small></div>';
  }).join("")+'<div class="stat">19L ڈھکن<br><b>باقی: '+(purchased("cap_19l")-capsUsed)+' عدد</b><small>خریدے: '+purchased("cap_19l")+' — استعمال: '+capsUsed+' (صرف کسٹمر اور بغیر کسٹمر سپلائی کے خراب ڈھکن)</small></div></div>';
  const rawShortageHtml=shortages.length?'<div class="warning"><b>خام مال کی کمی — اندراج چیک کریں:</b> '+shortages.map(r=>esc(r.label)+" ("+r.remaining.toLocaleString("en-US",{maximumFractionDigits:2})+")").join("، ")+'</div>':"";
@@ -4931,12 +4929,13 @@ async function loadRawMaterialPurchases(){
  }).join("")+'<div class="stat">19L ڈھکن<br><b>باقی: '+(purchased("cap_19l")-capsUsed)+' عدد</b><small>خریدے: '+purchased("cap_19l")+' — استعمال: '+capsUsed+' (صرف کسٹمر اور بغیر کسٹمر سپلائی کے خراب ڈھکن)</small></div></div>';
  const fmtUsage=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:3});
  const counted=(key,row,amount)=>!rawOpeningDate(key)||row.production_date>=rawOpeningDate(key)?amount:0;
- const usageRows=prod.filter(r=>Number(r.quantity)>0).map(r=>{
+ const usageRows=prod.filter(r=>Number(r.quantity)>0).sort((a,b)=>String(b.production_date).localeCompare(String(a.production_date))).map(r=>{
   const q=Number(r.quantity),p=r.product_type;
   let bottles=0,caps=0,cartons=0,stickers=0,tape=0;
   if(p==="500ml"){bottles=counted("bottle_500ml",r,q*24);caps=counted("cap_500ml",r,q*24);cartons=counted("carton_500ml",r,q);stickers=counted("sticker_500ml",r,q*24);tape=counted("tape_bundle",r,q/70);}
   else if(p==="1.5L"){bottles=counted("bottle_1_5l",r,q*12);caps=counted("cap_1_5l",r,q*12);cartons=counted("carton_1_5l",r,q);stickers=counted("sticker_1_5l_6l",r,q*12);tape=counted("tape_bundle",r,q/70);}
   else if(p==="6L"){bottles=counted("bottle_6l",r,q);caps=counted("cap_6l",r,q);stickers=counted("sticker_1_5l_6l",r,q);}
+  if(!(bottles+caps+cartons+stickers+tape>0))return "";
   const productLabel=p==="500ml"?"500ml کارٹن":p==="1.5L"?"1.5L کارٹن":"6L بوتل";
   return '<tr><td>'+esc(r.production_date)+'</td><td>'+productLabel+'</td><td>'+fmtUsage(q)+'</td><td>'+fmtUsage(bottles)+'</td><td>'+fmtUsage(caps)+'</td><td>'+fmtUsage(cartons)+'</td><td>'+fmtUsage(stickers)+'</td><td>'+fmtUsage(tape)+'</td></tr>';
  }).join("");
