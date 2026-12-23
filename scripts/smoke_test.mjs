@@ -579,6 +579,9 @@ for (const required of [
     throw new Error("Kilogram sticker purchase UI or yield calculation is missing: " + required);
   }
 }
+if (appSource.includes("1,100 per kg for shared 1.5L/6L stickers") || appSource.includes("مشترکہ 1.5L/6L کے 1,100 اسٹیکر فی کلو") || appSource.includes("30 گرام میں 33 اسٹیکر")) {
+  throw new Error("Obsolete shared sticker yield guidance remains in the app.");
+}
 const stickerUnitConstraintMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261113114333_allow_kg_units_for_sticker_purchases.sql"),
   "utf8"
