@@ -977,6 +977,10 @@ if 'kpi("کاروباری نتیجہ",r.has_pnl_activity?(net<0?"نقصان: ":n
 if '<label for="rStart">مدت شروع</label>' not in source or '<label for="rEnd">مدت اختتام</label>' not in source:
     fail("Management report date range must have visible Urdu labels.")
 
+for field,label in [("finDate","تاریخ"),("finType","اندراج کی قسم"),("finAmount","رقم (روپے)"),("finCategory","مختصر تفصیل / وجہ"),("finItem","سامان کا نام (اختیاری)"),("finQty","مقدار (اختیاری)"),("finUnit","یونٹ"),("finParty","کس سے / کس کو (اختیاری)"),("finMethod","ادائیگی کا طریقہ"),("finDetails","اضافی تفصیل (اختیاری)")]:
+    if f'<label for="{field}">{label}</label>' not in source:
+        fail(f"Financial report entry field {field} must have a visible Urdu label.")
+
 print("PASS: app shell files, unique IDs, local assets, onclick handlers, manifest JSON, inline JavaScript, Service Worker syntax, legacy branding, and 19L delivery UX guards.")
 
 if "const customerProfileSaveInFlight=new Set();" not in source or "customerProfileSaveInFlight.delete(customerId)" not in source:
