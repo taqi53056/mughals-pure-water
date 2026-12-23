@@ -5741,7 +5741,7 @@ async function salesModule(){
  <label for="saleCustomerMode">فروخت کس کو ہوئی؟</label>
  <select id="saleCustomerMode" onchange="saleCustomerModeChanged()"><option value="counter">عام فروخت — دکان کا کھاتہ نہیں</option><option value="store">دکان کا نام لکھیں — کھاتہ خود بنے گا</option></select>
  <div id="saleStoreField" class="hidden">
-  <label for="saleStoreName">دکان کا نام *</label><input id="saleStoreName" list="saleStoreNames" maxlength="120" placeholder="دکان کا نام لکھیں یا منتخب کریں" autocomplete="off" oninput="saleStoreNameChanged()"><datalist id="saleStoreNames"></datalist>
+  <label for="saleStoreName">دکان کا نام *</label><input id="saleStoreName" list="saleStoreNames" maxlength="120" placeholder="دکان کا نام خود لکھیں" autocomplete="off" oninput="saleStoreNameChanged()">
   <label for="saleNewStoreMobile">موبائل نمبر (نئی دکان کے لیے اختیاری)</label><input id="saleNewStoreMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
   <label for="saleNewStoreAddress">پتہ / علاقہ (اختیاری)</label><textarea id="saleNewStoreAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea>
   <div id="saleStoreCreditStatus" class="stat">دکان کا نام لکھیں؛ پرانی دکان ہو تو اسی کھاتے میں اندراج ہوگا، نئی ہو تو نیا کھاتہ بن جائے گا۔</div>
@@ -5759,7 +5759,6 @@ async function salesModule(){
  <p class="muted">500ml: 24 بوتلیں فی کارٹن؛ 1.5L: 12 بوتلیں فی کارٹن۔ دونوں کی کم از کم قیمت Rs.280 فی کارٹن ہے۔ 6L کی فی بوتل اصل قیمت ایڈمن ہر فروخت کے وقت خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔</p>
  <button onclick="saveSale()">سیل محفوظ کریں</button>
  <button class="secondary" onclick="loadSales()">سیل ریکارڈ تازہ کریں</button>`;
- $("saleStoreNames").innerHTML=saleStoresCache.map(s=>'<option value="'+esc(s.store_name)+'"></option>').join("");
  salePricePreview(true);
  await refreshSaleStockSummary();await loadSales();
  const {data:workers,error:workerError}=await db.from("workers").select("id,full_name,is_owner,work_categories").eq("is_active",true).order("full_name");
