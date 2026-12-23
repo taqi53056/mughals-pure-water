@@ -4923,9 +4923,29 @@ async function loadRawMaterialPurchases(){
   const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k==="sticker"||k.startsWith("sticker_")?"اسٹیکر":k.startsWith("cap_")?"عدد":"بوتل";
   return '<div class="stat">'+rawMaterialLabels[k]+'<br><b>'+remaining.toLocaleString("en-US",{maximumFractionDigits:2})+' '+unit+'</b><small>'+(k==="tape_bundle"?"ایک بنڈل = 70 کارٹن":"")+'</small></div>';
  }).join("")+'<div class="stat">19L ڈھکن<br><b>باقی: '+(purchased("cap_19l")-capsUsed)+' عدد</b><small>خریدے: '+purchased("cap_19l")+' — استعمال: '+capsUsed+' (صرف کسٹمر اور بغیر کسٹمر سپلائی کے خراب ڈھکن)</small></div></div>';
+ const rawShortageHtml=shortages.length?'<div class="warning"><b>خام مال کی کمی — اندراج چیک کریں:</b> '+shortages.map(r=>esc(r.label)+" ("+r.remaining.toLocaleString("en-US",{maximumFractionDigits:2})+")").join("، ")+'</div>':"";
+ $("rawStockBalance").innerHTML=rawThresholdHtml+rawShortageHtml+'<div class="grid mpw-raw-stock-grid">'+balanceKeys.map(k=>{
+  const remaining=purchased(k)-used[k];
+  const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k==="sticker"||k.startsWith("sticker_")?"اسٹیکر":k.startsWith("cap_")?"عدد":"بوتل";
+  return '<div class="stat">'+rawMaterialLabels[k]+'<br><b>'+remaining.toLocaleString("en-US",{maximumFractionDigits:2})+' '+unit+'</b><small>'+(k==="tape_bundle"?"ایک بنڈل = 70 کارٹن":"")+'</small></div>';
+ }).join("")+'<div class="stat">19L ڈھکن<br><b>باقی: '+(purchased("cap_19l")-capsUsed)+' عدد</b><small>خریدے: '+purchased("cap_19l")+' — استعمال: '+capsUsed+' (صرف کسٹمر اور بغیر کسٹمر سپلائی کے خراب ڈھکن)</small></div></div>';
+ const fmtUsage=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:3});
+ const counted=(key,row,amount)=>!rawOpeningDate(key)||row.production_date>=rawOpeningDate(key)?amount:0;
+ const usageRows=prod.filter(r=>Number(r.quantity)>0).map(r=>{
+  const q=Number(r.quantity),p=r.product_type;
+  let bottles=0,caps=0,cartons=0,stickers=0,tape=0;
+  if(p==="500ml"){bottles=counted("bottle_500ml",r,q*24);caps=counted("cap_500ml",r,q*24);cartons=counted("carton_500ml",r,q);stickers=counted("sticker_500ml",r,q*24);tape=counted("tape_bundle",r,q/70);}
+  else if(p==="1.5L"){bottles=counted("bottle_1_5l",r,q*12);caps=counted("cap_1_5l",r,q*12);cartons=counted("carton_1_5l",r,q);stickers=counted("sticker_1_5l_6l",r,q*12);tape=counted("tape_bundle",r,q/70);}
+  else if(p==="6L"){bottles=counted("bottle_6l",r,q);caps=counted("cap_6l",r,q);stickers=counted("sticker_1_5l_6l",r,q);}
+  const productLabel=p==="500ml"?"500ml کارٹن":p==="1.5L"?"1.5L کارٹن":"6L بوتل";
+  return '<tr><td>'+esc(r.production_date)+'</td><td>'+productLabel+'</td><td>'+fmtUsage(q)+'</td><td>'+fmtUsage(bottles)+'</td><td>'+fmtUsage(caps)+'</td><td>'+fmtUsage(cartons)+'</td><td>'+fmtUsage(stickers)+'</td><td>'+fmtUsage(tape)+'</td></tr>';
+ }).join("");
+ const damagedCapsByDate=new Map();
+ [...capDeliveries,...unassignedDeliveries].forEach(r=>{const date=r.delivery_date,qty=Number(r.damaged_caps||0);if(date&&qty>0&&(!capBase||date>=capBase))damagedCapsByDate.set(date,(damagedCapsByDate.get(date)||0)+qty);});
+ const damagedCapRows=[...damagedCapsByDate.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,qty])=>'<tr><td>'+esc(date)+'</td><td>'+fmtUsage(qty)+'</td></tr>').join("");
  $("moduleTable").innerHTML='<h3>خریداری، ابتدائی اسٹاک اور مفت کلیم کی ہسٹری</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>اندراج</th><th>خام مال</th><th>مقدار</th><th>کل مالیت</th><th>فی یونٹ / فی کلو ریٹ</th><th>سپلائر</th></tr>'+
  rows.filter(r=>Number(r.quantity)>0||Number(r.total_amount)>0).map(r=>'<tr><td>'+esc(r.purchase_date)+'</td><td>'+esc(r.record_type==="opening_stock"?"ابتدائی اسٹاک":r.record_type==="free_claim"?"مفت کلیم":"خریداری")+'</td><td>'+esc(rawMaterialLabels[r.material_type]||r.material_type)+'</td><td>'+Number(r.quantity)+' '+esc(r.unit)+'</td><td>'+money(r.total_amount)+'</td><td>'+money(Number(r.total_amount)/Number(r.quantity))+'</td><td>'+esc(r.supplier||"—")+'</td></tr>').join("")+
- '</table></div>';
+ '</table></div><section class="mpw-stock-detail"><h3>پروڈکشن میں خام مال کا تاریخ وار استعمال</h3><p class="muted">یہ مقدار درج شدہ پروڈکشن اور مقررہ پیکنگ کے حساب سے خود نکالی گئی ہے؛ ابتدائی اسٹاک کی تاریخ سے پہلے کا استعمال متعلقہ خام مال میں دوبارہ شمار نہیں ہوتا۔</p><div class="tablewrap"><table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>تیار مقدار</th><th>خالی بوتلیں</th><th>ڈھکن</th><th>کارٹن</th><th>اسٹیکر</th><th>ٹیپ بنڈل</th></tr>'+(usageRows||'<tr><td colspan="8">ابھی پروڈکشن کا استعمال موجود نہیں۔</td></tr>')+'</table></div></section><section class="mpw-stock-detail"><h3>19L خراب ڈھکن کا تاریخ وار استعمال</h3><div class="tablewrap"><table><tr><th>تاریخ</th><th>خراب ڈھکن استعمال</th></tr>'+(damagedCapRows||'<tr><td colspan="2">ابھی خراب ڈھکن کا کوئی استعمال درج نہیں۔</td></tr>')+'</table></div></section>';
 }
 async function tankerPurchaseModule(){
  setTitle("پانی کی خریداری اور ابتدائی اسٹاک");
@@ -8390,10 +8410,10 @@ body:has(#adminPanel[data-view="ai"]) main.wrap{padding:0!important;margin:0!imp
  .mpw-stock-card{padding:13px;border-radius:14px}
  .mpw-stock-available{flex-direction:row;align-items:center;justify-content:space-between;margin:9px 0;padding:10px 12px}
  .mpw-stock-available strong{font-size:29px}
- .mpw-stock-breakdown{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
- .mpw-stock-breakdown>div{padding:7px 5px;text-align:center}
- .mpw-stock-breakdown span{font-size:10px;line-height:1.4}
- .mpw-stock-breakdown b{font-size:13px}
+ .mpw-stock-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .mpw-stock-breakdown>div{padding:8px;text-align:right}
+ .mpw-stock-breakdown span{font-size:12px;line-height:1.5}
+ .mpw-stock-breakdown b{font-size:15px}
  .mpw-stock-heading{align-items:stretch}
  .mpw-stock-heading>button{min-height:42px}
  .mpw-stock-action>summary,.mpw-stock-history>summary{padding:13px;font-size:14px}
