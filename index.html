@@ -3684,9 +3684,9 @@ async function loadStoreCreditModule(){
  $("storeCreditStoreBalances").insertAdjacentHTML("beforeend",
   '<details class="mpw-store-archive"><summary>صاف شدہ دکانوں کے کھاتے <span>'+closedStores.length+'</span></summary>'+
   '<p class="muted">یہ کھاتے مکمل ادا ہو چکے ہیں۔ تمام پرانی رسیدیں اور وصولیاں محفوظ ہیں؛ نئی ادھار سیل ہونے پر بقایا دوبارہ فعال فہرست میں نظر آئے گا۔</p>'+
-  (closedStores.length?'<div class="tablewrap"><table><tr><th>دکان</th><th>رسیدیں</th><th>کل فروخت</th><th>وصول شدہ</th><th>آخری سیل</th></tr>'+archivedRows+'</table></div>':'<div class="mpw-credit-empty">ابھی کوئی صاف شدہ دکان کا کھاتہ موجود نہیں۔')+
+  (closedStores.length?'<div class="tablewrap"><table><tr><th>دکان</th><th>رسیدیں</th><th>کل فروخت</th><th>وصول شدہ</th><th>آخری سیل</th></tr>'+archivedRows+'</table></div>':'<div class="mpw-credit-empty">ابھی کوئی صاف شدہ دکان کا کھاتہ موجود نہیں۔</div>')+
   '<details class="mpw-store-archive-invoices"><summary>آرکائیو کی مکمل ادا شدہ رسیدیں <span>'+closedInvoices.length+'</span></summary>'+
-  (closedInvoices.length?'<div class="tablewrap"><table><tr><th>تاریخ</th><th>دکان</th><th>رسید</th><th>پروڈکٹ</th><th>مقدار</th><th>کل</th><th>وصول</th></tr>'+archivedInvoiceRows+'</table></div>':'<div class="mpw-credit-empty">کوئی مکمل ادا شدہ رسید نہیں۔')+
+  (closedInvoices.length?'<div class="tablewrap"><table><tr><th>تاریخ</th><th>دکان</th><th>رسید</th><th>پروڈکٹ</th><th>مقدار</th><th>کل</th><th>وصول</th></tr>'+archivedInvoiceRows+'</table></div>':'<div class="mpw-credit-empty">کوئی مکمل ادا شدہ رسید نہیں۔</div>')+
   '</details></details>');
  const invoiceById=Object.fromEntries((allInvoices||[]).map(row=>[Number(row.sale_id),row]));
  $("storeCreditPaymentHistory").innerHTML=(payments||[]).length?
