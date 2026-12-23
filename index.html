@@ -5718,33 +5718,41 @@ function saleStockPreview(){
  const available=Number(r.available_quantity)||0,unit=r.unit==="bottle"?"بوتل":"کارٹن";
  el.textContent="منتخب پروڈکٹ کا باقی اسٹاک: "+available+" "+unit+(qty>available?" — درج مقدار موجودہ اسٹاک سے زیادہ دکھائی دے رہی ہے۔":"");
 }
+let saleStoresCache=[];
 async function salesModule(){
  setTitle("سیل / مال کا اخراج");
- $("moduleBody").innerHTML='<p class="muted">قیمتوں کی سیٹنگز لوڈ ہو رہی ہیں...</p>';
- const {data:settings,error:settingsError}=await db.from("product_settings")
-  .select("product_type,default_rate,is_active").eq("is_active",true);
- if(settingsError){$("moduleBody").textContent="قیمتوں کی سیٹنگز لوڈ نہیں ہوئیں: "+settingsError.message;return;}
- saleSettings=Object.fromEntries((settings||[]).map(p=>[p.product_type,p]));
+ $("moduleBody").innerHTML='<p class="muted">قیمتیں اور دکانوں کے کھاتے لوڈ ہو رہے ہیں...</p>';
+ const [settingsResult,storesResult]=await Promise.all([
+  db.from("product_settings").select("product_type,default_rate,is_active").eq("is_active",true),
+  db.from("business_stores").select("id,store_name,mobile,address,credit_approved,credit_limit,credit_due_days").eq("is_active",true).order("store_name")
+ ]);
+ if(settingsResult.error){$("moduleBody").textContent="قیمتوں کی سیٹنگز لوڈ نہیں ہوئیں: "+settingsResult.error.message;return;}
+ if(storesResult.error){$("moduleBody").textContent="دکانوں کی فہرست لوڈ نہیں ہوئی: "+storesResult.error.message;return;}
+ saleSettings=Object.fromEntries((settingsResult.data||[]).map(p=>[p.product_type,p]));
+ saleStoresCache=storesResult.data||[];
  if(!saleSettings["500ml"]||!saleSettings["1.5L"]||!saleSettings["6L"]){
   $("moduleBody").textContent="ضروری پروڈکٹ قیمتیں موجود یا فعال نہیں؛ سیل روک دی گئی۔";return;
  }
- const default500=Number(saleSettings["500ml"].default_rate);
  $("moduleBody").innerHTML=`
  <label for="saleDate">فروخت کی تاریخ</label><input id="saleDate" type="date" value="${today()}">
  <div id="saleStockSummary" class="muted">آج کا دستیاب تیار اسٹاک لوڈ ہو رہا ہے...</div><div id="saleSelectedStock" class="muted"></div><button class="secondary" onclick="refreshSaleStockSummary()">اسٹاک تازہ کریں</button>
  <label for="saleType">کون سی چیز فروخت ہوئی؟</label><select id="saleType" onchange="salePricePreview(true);saleStockPreview()">
  <option value="500ml">500ml کارٹن</option><option value="1.5L">1.5L کارٹن</option><option value="6L">6L بوتل</option></select>
  <label for="saleCustomerMode">فروخت کس کو ہوئی؟</label>
- <select id="saleCustomerMode" onchange="saleCustomerModeChanged()"><option value="counter">عام فروخت — کسی مخصوص دکان کے کھاتے میں نہیں</option><option value="store">دکان پر فروخت — دکان کا کھاتہ</option></select>
- <div id="saleStoreField" class="hidden"><label for="saleNewStoreName">دکان کا نام *</label><input id="saleNewStoreName" maxlength="120" placeholder="دکان کا نام">
- <label for="saleNewStoreMobile">موبائل نمبر</label><input id="saleNewStoreMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
- <label for="saleNewStoreAddress">پتہ / علاقہ</label><textarea id="saleNewStoreAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea><small class="muted">پہلے سے درج دکان ہو تو وہی نام اور موبائل/پتہ درج کریں؛ اسی کھاتے میں نئی سیل جمع ہو جائے گی۔</small></div>
+ <select id="saleCustomerMode" onchange="saleCustomerModeChanged()"><option value="counter">عام فروخت — دکان کا کھاتہ نہیں</option><option value="store">دکان کا نام لکھیں — کھاتہ خود بنے گا</option></select>
+ <div id="saleStoreField" class="hidden">
+  <label for="saleStoreName">دکان کا نام *</label><input id="saleStoreName" maxlength="120" placeholder="دکان کا نام خود لکھیں" autocomplete="off" oninput="saleStoreNameChanged()">
+  <label for="saleNewStoreMobile">موبائل نمبر (نئی دکان کے لیے اختیاری)</label><input id="saleNewStoreMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
+  <label for="saleNewStoreAddress">پتہ / علاقہ (اختیاری)</label><textarea id="saleNewStoreAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea>
+  <div id="saleStoreCreditStatus" class="stat">دکان کا نام لکھیں؛ پرانی دکان ہو تو اسی کھاتے میں اندراج ہوگا، نئی ہو تو نیا کھاتہ بن جائے گا۔</div>
+  <label for="saleInitialPaid">آج دکاندار نے کتنی رقم دی؟</label><input id="saleInitialPaid" type="number" min="0" step="0.01" value="0" inputmode="decimal" oninput="saleCreditDuePreview()">
+  <label for="saleInitialMethod">وصول شدہ رقم کس ذریعے سے ملی؟</label><select id="saleInitialMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select>
+  <div class="stat" id="saleCreditDuePreview">کل: Rs 0 — وصول: Rs 0 — بقایا: Rs 0</div>
+ </div>
  <label for="saleWorker" id="saleWorkerLabel">سیل کس نے کی؟</label><select id="saleWorker"><option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option></select>
  <label for="saleQty">فروخت کی مقدار (کارٹن / بوتلیں)</label><input id="saleQty" type="number" min="1" step="1" placeholder="مثلاً 5" oninput="salePricePreview(false);saleStockPreview()">
- <label for="saleUnitPrice">فی کارٹن / بوتل قیمت (روپے)</label><input id="saleUnitPrice" type="number" min="280" step="0.01" value="" placeholder="اصل قیمت درج کریں" oninput="salePricePreview(false)">
-
- <label for="salePaymentMethod">رقم کس طرح وصول ہوئی؟</label><select id="salePaymentMethod" onchange="salePaymentModeChanged()"><option value="cash">نقد مکمل وصولی</option><option value="bank">بینک مکمل وصولی</option><option value="jazzcash">JazzCash مکمل وصولی</option><option value="easypaisa">Easypaisa مکمل وصولی</option><option value="other">دیگر مکمل وصولی</option><option value="credit">جزوی وصولی / ادھار</option></select>
- <div id="saleCreditFields" class="card hidden"><label for="saleInitialPaid">آج کتنی رقم وصول ہوئی؟ (صفر بھی ہو سکتی ہے)</label><input id="saleInitialPaid" type="number" min="0" step="0.01" value="0" inputmode="decimal" oninput="saleCreditDuePreview()"><label for="saleInitialMethod">وصول شدہ رقم کا ذریعہ</label><select id="saleInitialMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select><div class="stat" id="saleCreditDuePreview">بقایا: Rs 0</div><p class="muted">باقی رقم خود اسی دکان کے کھاتے میں جمع ہوگی؛ کوئی پیشگی حد یا دن مقرر کرنے کی ضرورت نہیں۔</p></div>
+ <label for="saleUnitPrice">فی کارٹن / بوتل قیمت (روپے)</label><input id="saleUnitPrice" type="number" min="1" step="0.01" value="" placeholder="اصل قیمت درج کریں" oninput="salePricePreview(false)">
+ <div id="saleCounterPayment"><label for="salePaymentMethod">عام فروخت کی وصولی</label><select id="salePaymentMethod"><option value="cash">نقد</option><option value="bank">بینک</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="other">دیگر</option></select></div>
  <div class="stat">فی یونٹ قیمت: <b id="salePrice">—</b></div>
  <div class="stat" id="saleSpecialNote">ہر سیل کی اصل قیمت آپ خود درج کر سکتے ہیں؛ کم از کم Rs.280 فی کارٹن۔</div>
  <div class="total">کل رقم: <span id="saleTotal">Rs. 0</span></div>
@@ -5752,8 +5760,7 @@ async function salesModule(){
  <button onclick="saveSale()">سیل محفوظ کریں</button>
  <button class="secondary" onclick="loadSales()">سیل ریکارڈ تازہ کریں</button>`;
  salePricePreview(true);
- await refreshSaleStockSummary();
- await loadSales();
+ await refreshSaleStockSummary();await loadSales();
  const {data:workers,error:workerError}=await db.from("workers").select("id,full_name,is_owner,work_categories").eq("is_active",true).order("full_name");
  if(workerError){$("moduleMsg").textContent="ورکر فہرست لوڈ نہیں ہوئی: "+workerError.message;return;}
  const eligible=(workers||[]).filter(w=>w.is_owner||(w.work_categories||[]).includes("carton loading/unloading"));
@@ -5761,98 +5768,73 @@ async function salesModule(){
  $("saleWorker").innerHTML=(owner?`<option value="${owner.id}" data-owner="true">مالک نے خود سیل کی</option>`:"")+`<option value="">ورکر مقرر نہیں — بچت شمار نہیں ہوگی</option>`+eligible.filter(w=>!w.is_owner).map(w=>`<option value="${w.id}" data-owner="false">${esc(w.full_name)}</option>`).join("");
  if(owner)$("saleWorker").value=String(owner.id);
 }
+function saleStoreNameChanged(){
+ const name=$("saleStoreName")?.value.trim()||"",store=saleStoresCache.find(s=>s.store_name.trim().toLocaleLowerCase()===name.toLocaleLowerCase());
+ const status=$("saleStoreCreditStatus");if(status)status.textContent=store?"موجودہ دکان کا کھاتہ منتخب ہوگیا؛ فروخت اسی کھاتے میں جمع ہوگی۔":"نئی دکان کا کھاتہ اس فروخت کے ساتھ خود بن جائے گا۔";
+}
 function getSaleCalc(){
- const type=$("saleType").value,qty=Number($("saleQty").value)||0;
- const price=Number($("saleUnitPrice").value)||0;
+ const type=$("saleType").value,qty=Number($("saleQty").value)||0,price=Number($("saleUnitPrice").value)||0;
  return {type,qty,price,total:qty*price,unit:type==="6L"?"bottle":"carton"};
 }
 function saleCustomerModeChanged(){
- const isStore=$("saleCustomerMode").value==="store";$("saleStoreField").classList.toggle("hidden",!isStore);
- if(!isStore&&$("salePaymentMethod").value==="credit"){$("salePaymentMethod").value="cash";$("saleCreditFields").classList.add("hidden");}
-}
-function salePaymentModeChanged(){
- const credit=$("salePaymentMethod").value==="credit";$("saleCreditFields").classList.toggle("hidden",!credit);
- if(credit&&$("saleCustomerMode").value!=="store")msg("ادھار یا جزوی وصولی کے لیے دکان منتخب کریں۔");
- saleCreditDuePreview();
+ const isStore=$("saleCustomerMode").value==="store";$("saleStoreField").classList.toggle("hidden",!isStore);$("saleCounterPayment").classList.toggle("hidden",isStore);
+ if(isStore)saleStoreNameChanged();
 }
 function saleCreditDuePreview(){
  const total=getSaleCalc().total,paid=Number($("saleInitialPaid")?.value)||0;
  $("saleCreditDuePreview").textContent="کل: "+money(total)+" — آج وصول: "+money(paid)+" — باقی ادھار: "+money(total-paid);
 }
-
 function salePricePreview(resetDefault=false){
  const type=$("saleType").value,is6=type==="6L";
  $("saleWorker").classList.toggle("hidden",is6);$("saleWorkerLabel")?.classList.toggle("hidden",is6);
- $("saleUnitPrice").disabled=false;
- $("saleUnitPrice").min=is6?"1":"280";
+ $("saleUnitPrice").disabled=false;$("saleUnitPrice").min=is6?"1":"280";
  if(resetDefault)$("saleUnitPrice").value="";
- const rawPrice=$("saleUnitPrice").value.trim();
- const c=getSaleCalc();
- $("salePrice").textContent=rawPrice===""?"—":money(c.price);
- $("saleTotal").textContent=money(c.total);
+ const rawPrice=$("saleUnitPrice").value.trim(),c=getSaleCalc();
+ $("salePrice").textContent=rawPrice===""?"—":money(c.price);$("saleTotal").textContent=money(c.total);
  if($("saleCreditDuePreview"))saleCreditDuePreview();
- $("saleSpecialNote").textContent=is6
-  ?"6L کی فی بوتل اصل قیمت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔"
-  :"کم از کم Rs.280 فی کارٹن؛ اس سے زیادہ اصل قیمت آپ خود درج کریں۔";
+ $("saleSpecialNote").textContent=is6?"6L کی فی بوتل اصل قیمت ایڈمن خود درج کرے گا؛ کوئی مقررہ کم از کم حد نہیں۔":"کم از کم Rs.280 فی کارٹن؛ اس سے زیادہ اصل قیمت آپ خود درج کریں۔";
  saleStockPreview();
 }
-
 async function saveSale(){
  const c=getSaleCalc(),button=document.querySelector('button[onclick="saveSale()"]');
- if(!Number.isInteger(c.qty)||c.qty<=0){msg("کارٹن یا 6L بوتلوں کی مقدار مکمل عدد میں درج کریں۔");return}
- if((c.type==="6L"&&(!Number.isFinite(c.price)||c.price<=0))||(c.type!=="6L"&&(!Number.isFinite(c.price)||c.price<280))){msg(c.type==="6L"?"6L کی فی بوتل قیمت صفر سے زیادہ درج کریں۔":"500ml اور 1.5L کی قیمت کم از کم 280 روپے فی کارٹن ہونی چاہیے۔");return}
- const saleDate=$("saleDate").value;
- const currentStock=saleStockMap[c.type];
- if(saleDate===today()&&currentStock&&c.qty>Number(currentStock.available_quantity)){
-  const unit=currentStock.unit==="bottle"?"بوتل":"کارٹن";
-  msg("آج اس پروڈکٹ کا دستیاب اسٹاک صرف "+(Number(currentStock.available_quantity)||0)+" "+unit+" ہے۔ پہلے پیداوار درج کریں یا اسٹاک تازہ کریں۔");
-  return;
- }
+ if(!Number.isInteger(c.qty)||c.qty<=0){msg("کارٹن یا 6L بوتلوں کی مقدار مکمل عدد میں درج کریں۔");return;}
+ if((c.type==="6L"&&(!Number.isFinite(c.price)||c.price<=0))||(c.type!=="6L"&&(!Number.isFinite(c.price)||c.price<280))){msg(c.type==="6L"?"6L کی فی بوتل قیمت صفر سے زیادہ درج کریں۔":"500ml اور 1.5L کی قیمت کم از کم 280 روپے فی کارٹن ہونی چاہیے۔");return;}
+ const saleDate=$("saleDate").value,currentStock=saleStockMap[c.type];
+ if(saleDate===today()&&currentStock&&c.qty>Number(currentStock.available_quantity)){const unit=currentStock.unit==="bottle"?"بوتل":"کارٹن";msg("آج اس پروڈکٹ کا دستیاب اسٹاک صرف "+(Number(currentStock.available_quantity)||0)+" "+unit+" ہے۔ پہلے پیداوار درج کریں یا اسٹاک تازہ کریں۔");return;}
  if(!confirmLargeEntry("فروخت کی مقدار",c.qty,100)||!confirmLargeEntry("فروخت کی کل رقم (روپے)",c.total,1000))return;
  if(button)button.disabled=true;
  try{
-  const saleWorkerId=c.type==="6L"?null:(Number($("saleWorker").value)||null);
-  const salePaymentMethod=$("salePaymentMethod").value,customerMode=$("saleCustomerMode").value;
-  let newStore=null;
-  if(customerMode==="store"){
-   const name=$("saleNewStoreName").value.trim(),mobile=$("saleNewStoreMobile").value.trim(),address=$("saleNewStoreAddress").value.trim();
+  const saleWorkerId=c.type==="6L"?null:(Number($("saleWorker").value)||null),isStore=$("saleCustomerMode").value==="store";
+  const salePaymentMethod=isStore?"credit":$("salePaymentMethod").value;
+  let newStore=null,storeId=null,initialPaid=0,initialMethod="cash";
+  if(isStore){
+   const name=$("saleStoreName").value.trim(),mobile=$("saleNewStoreMobile").value.trim(),address=$("saleNewStoreAddress").value.trim();
    if(name.length<2||name.length>120){msg("دکان کا نام کم از کم دو حروف میں درج کریں۔");return;}
    if(mobile.length>30||address.length>300){msg("دکان کا موبائل یا پتہ بہت طویل ہے۔");return;}
-   newStore={name,mobile,address};
-  }else if(salePaymentMethod==="credit"){msg("ادھار یا جزوی وصولی کے لیے دکان کا نام درج کریں۔");return;}
-  const initialPaid=salePaymentMethod==="credit"?(Number($("saleInitialPaid").value)||0):0;
-  const initialMethod=salePaymentMethod==="credit"?$("saleInitialMethod").value:"cash";
-  if(initialPaid<0||initialPaid>c.total){msg("آج وصول ہونے والی رقم صفر یا کل فروخت سے کم/برابر ہونی چاہیے۔");return}
-  const requestSignature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,customerMode,newStore?.name||"",newStore?.mobile||"",newStore?.address||""].join("|");
-  const requestId=mpwPendingRequestId("product-sale",requestSignature);
-  const paymentRequestId=initialPaid>0?mpwPendingRequestId("store-credit-initial-payment",requestId):null;
-  let data,error;
-  if(newStore){
-   const result=await db.rpc("record_product_sale_with_new_store",{
-    p_sale_date:saleDate,p_product_type:c.type,p_quantity:c.qty,p_worker_id:saleWorkerId,
-    p_unit_price:c.price,p_payment_method:salePaymentMethod,p_initial_paid:initialPaid,
-    p_initial_payment_method:initialMethod,p_sale_request_id:requestId,p_payment_request_id:paymentRequestId,
-    p_store_name:newStore.name,p_store_mobile:newStore.mobile||null,p_store_address:newStore.address||null
-   });
-   data=result.data;error=result.error;
-  }else{
-   const result=await db.rpc("record_product_sale_for_store",{
-    p_sale_date:saleDate,p_product_type:c.type,p_quantity:c.qty,p_worker_id:saleWorkerId,
-    p_unit_price:c.price,p_payment_method:salePaymentMethod,p_request_id:requestId,
-    p_store_id:null,p_price_reason:null
-   });
-   data=result.data;error=result.error;
+   const existing=saleStoresCache.find(s=>s.store_name.trim().toLocaleLowerCase()===name.toLocaleLowerCase());
+   if(existing)storeId=Number(existing.id);else newStore={name,mobile,address};
+   initialPaid=Number($("saleInitialPaid").value)||0;initialMethod=$("saleInitialMethod").value;
+   if(!Number.isFinite(initialPaid)||initialPaid<0||initialPaid>c.total){msg("وصول شدہ رقم صفر یا کل فروخت سے کم/برابر ہونی چاہیے۔");return;}
   }
-  if(error)throw error;
-  if(!data||!data.sale_id)throw new Error("ڈیٹابیس سے سیل کی تصدیق موصول نہیں ہوئی۔");
-  mpwClearPendingRequestId("product-sale");
-  if(salePaymentMethod==="credit"&&Number(data.initial_paid)>0)mpwClearPendingRequestId("store-credit-initial-payment");
+  const signature=[saleDate,c.type,c.qty,c.price,saleWorkerId||"",salePaymentMethod,isStore,storeId||"",newStore?.name||"",newStore?.mobile||"",newStore?.address||"",initialPaid,initialMethod].join("|");
+  const requestId=mpwPendingRequestId("product-sale",signature),paymentRequestId=initialPaid>0?mpwPendingRequestId("store-credit-initial-payment",requestId):null;
+  let result;
+  if(newStore){
+   result=await db.rpc("record_product_sale_with_new_store",{p_sale_date:saleDate,p_product_type:c.type,p_quantity:c.qty,p_worker_id:saleWorkerId,p_unit_price:c.price,p_payment_method:"credit",p_initial_paid:initialPaid,p_initial_payment_method:initialMethod,p_sale_request_id:requestId,p_payment_request_id:paymentRequestId,p_store_name:newStore.name,p_store_mobile:newStore.mobile||null,p_store_address:newStore.address||null});
+  }else if(storeId){
+   result=await db.rpc("record_product_sale_with_initial_store_payment",{p_sale_date:saleDate,p_product_type:c.type,p_quantity:c.qty,p_worker_id:saleWorkerId,p_unit_price:c.price,p_credit_store_id:storeId,p_initial_paid:initialPaid,p_initial_payment_method:initialMethod,p_sale_request_id:requestId,p_payment_request_id:paymentRequestId});
+  }else{
+   result=await db.rpc("record_product_sale_for_store",{p_sale_date:saleDate,p_product_type:c.type,p_quantity:c.qty,p_worker_id:saleWorkerId,p_unit_price:c.price,p_payment_method:salePaymentMethod,p_request_id:requestId,p_store_id:null,p_price_reason:null});
+  }
+  if(result.error)throw result.error;
+  const data=result.data;if(!data||!data.sale_id)throw new Error("ڈیٹابیس سے سیل کی تصدیق موصول نہیں ہوئی۔");
+  mpwClearPendingRequestId("product-sale");if(isStore&&initialPaid>0)mpwClearPendingRequestId("store-credit-initial-payment");
   const ownerSelected=$("saleWorker")?.selectedOptions?.[0]?.dataset.owner==="true";
-  msg("سیل محفوظ ہوگئی: "+money(data.total_amount)+(salePaymentMethod==="credit"?"۔ آج وصول: "+money(data.initial_paid||0)+"۔ باقی ادھار: "+money(data.remaining_due||0):"۔ مکمل وصولی درج ہوگئی۔")+(ownerSelected?"۔ مالک کی ممکنہ بچت: "+money(data.owner_saved_labor||0):(data.labor_amount?"۔ ورکر کی واجب الادا مزدوری: "+money(data.labor_amount):"۔ ورکر منتخب نہیں، اس لیے مزدوری درج نہیں ہوئی۔")),true);
-  $("saleQty").value="";if($("saleInitialPaid"))$("saleInitialPaid").value="0";salePricePreview();
-  await refreshSaleStockSummary();await loadSales();await loadTodaySummary();
- }catch(e){msg("سیل محفوظ نہیں ہوئی: "+(e?.message||String(e)))}
- finally{if(button)button.disabled=false}
+  msg("سیل محفوظ ہوگئی: "+money(data.total_amount)+(isStore?"۔ آج وصول: "+money(data.initial_paid||0)+"۔ باقی بقایا: "+money(data.remaining_due||0):"۔ مکمل وصولی درج ہوگئی۔")+(ownerSelected?"۔ مالک کی ممکنہ بچت: "+money(data.owner_saved_labor||0):(data.labor_amount?"۔ ورکر کی واجب الادا مزدوری: "+money(data.labor_amount):"۔ ورکر منتخب نہیں، اس لیے مزدوری درج نہیں ہوئی۔")),true);
+  $("saleQty").value="";if(isStore){$("saleInitialPaid").value="0";$("saleStoreName").value="";$("saleNewStoreMobile").value="";$("saleNewStoreAddress").value="";}
+  salePricePreview();await refreshSaleStockSummary();await loadSales();await loadTodaySummary();
+ }catch(e){msg("سیل محفوظ نہیں ہوئی: "+(e?.message||String(e)));}
+ finally{if(button)button.disabled=false;}
 }
 async function loadSales(){
  const {data,error}=await db.from("product_sales").select("*").order("sale_date",{ascending:false}).limit(100);
