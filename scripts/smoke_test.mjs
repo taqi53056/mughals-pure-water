@@ -2882,7 +2882,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
       .filter(Boolean);
   });
   const moduleViewportFailures = [];
-  for (const width of [320, 360, 390, 430, 768, 1024]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1366, 1440, 1920]) {
     await moduleAuditPage.setViewportSize({ width, height: 844 });
     for (const route of responsiveModuleRoutes) {
       try {
@@ -2901,7 +2901,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
   }
   await moduleAuditPage.evaluate(() => window.__mpwResponsiveModuleRestore?.());
   if (responsiveModuleRoutes.length !== 23 || moduleViewportFailures.length) {
-    failures.push("One or more admin modules fail the 320/360/390/430/768/1024px responsive audit: " +
+    failures.push("One or more admin modules fail the 320/360/390/430/768/1024/1280/1366/1440/1920px responsive audit: " +
       JSON.stringify({ moduleCount: responsiveModuleRoutes.length, viewportCount: 6, checkedRenders: responsiveModuleRoutes.length * 6, failures: moduleViewportFailures }));
   }
 
