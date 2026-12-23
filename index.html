@@ -4896,7 +4896,7 @@ async function loadRawMaterialPurchases(){
  };
  
  const balanceKeys=["bottle_500ml","cap_500ml","bottle_1_5l","cap_1_5l","bottle_6l","cap_6l","carton_500ml","carton_1_5l","tape_bundle","sticker_500ml","sticker_1_5l_6l"];
- const valuationKeys=[...balanceKeys,"sticker","cap_19l"];
+ const valuationKeys=[...balanceKeys,"cap_19l"];
  const valuationRows=valuationKeys.map(k=>{
   const source=relevantRawRows(k);
   const qty=purchased(k);
@@ -4904,7 +4904,7 @@ async function loadRawMaterialPurchases(){
   const average=qty>0?amount/qty:null;
   const remaining=purchased(k)-(k==="cap_19l"?capsUsed:used[k]||0);
   const value=average===null?null:Math.max(0,remaining)*average;
-  const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k==="sticker"||k.startsWith("sticker_")||k.startsWith("cap_")?"اسٹیکر/عدد":"بوتل";
+  const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k.startsWith("sticker_")?"اسٹیکر":k.startsWith("cap_")?"عدد":"بوتل";
   return {key:k,label:rawMaterialLabels[k]||k,qty,amount,average,remaining,value,unit};
  });
  const totalRawStockValue=valuationRows.reduce((n,r)=>n+(r.value||0),0);
