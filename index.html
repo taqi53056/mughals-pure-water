@@ -5721,6 +5721,9 @@ function saleStockPreview(){
  el.textContent="منتخب پروڈکٹ کا باقی اسٹاک: "+available+" "+unit+(qty>available?" — درج مقدار موجودہ اسٹاک سے زیادہ دکھائی دے رہی ہے۔":"");
 }
 let saleStoresCache=[];
+function normalizeSaleStoreName(value){
+ return String(value||"").normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase();
+}
 async function salesModule(){
  setTitle("سیل / مال کا اخراج");
  $("moduleBody").innerHTML='<p class="muted">قیمتیں اور دکانوں کے کھاتے لوڈ ہو رہے ہیں...</p>';
@@ -5771,7 +5774,7 @@ async function salesModule(){
  if(owner)$("saleWorker").value=String(owner.id);
 }
 function saleStoreNameChanged(){
- const name=$("saleStoreName")?.value.trim()||"",store=saleStoresCache.find(s=>s.store_name.trim().toLocaleLowerCase()===name.toLocaleLowerCase());
+ const name=$("saleStoreName")?.value||"",key=normalizeSaleStoreName(name),store=saleStoresCache.find(s=>normalizeSaleStoreName(s.store_name)===key);
  const status=$("saleStoreCreditStatus");if(status)status.textContent=store?"موجودہ دکان کا کھاتہ منتخب ہوگیا؛ فروخت اسی کھاتے میں جمع ہوگی۔":"نئی دکان کا کھاتہ اس فروخت کے ساتھ خود بن جائے گا۔";
 }
 function getSaleCalc(){
@@ -5813,7 +5816,7 @@ async function saveSale(){
    const name=$("saleStoreName").value.trim(),mobile=$("saleNewStoreMobile").value.trim(),address=$("saleNewStoreAddress").value.trim();
    if(name.length<2||name.length>120){msg("دکان کا نام کم از کم دو حروف میں درج کریں۔");return;}
    if(mobile.length>30||address.length>300){msg("دکان کا موبائل یا پتہ بہت طویل ہے۔");return;}
-   const existing=saleStoresCache.find(s=>s.store_name.trim().toLocaleLowerCase()===name.toLocaleLowerCase());
+   const existing=saleStoresCache.find(s=>normalizeSaleStoreName(s.store_name)===normalizeSaleStoreName(name));
    if(existing)storeId=Number(existing.id);else newStore={name,mobile,address};
    initialPaid=Number($("saleInitialPaid").value)||0;initialMethod=$("saleInitialMethod").value;
    if(!Number.isFinite(initialPaid)||initialPaid<0||initialPaid>c.total){msg("وصول شدہ رقم صفر یا کل فروخت سے کم/برابر ہونی چاہیے۔");return;}
