@@ -4918,9 +4918,6 @@ async function loadRawMaterialPurchases(){
   '</table></div>'+
   (shortages.length?'<div class="warning">خام مال کے اسٹاک میں کمی/منفی بیلنس: '+shortages.map(r=>esc(r.label)+" ("+r.remaining.toLocaleString("en-US",{maximumFractionDigits:2})+")").join("، ")+'۔ انٹری اور پیداوار دوبارہ چیک کریں۔</div>':"");
 
-   const unit=k==="tape_bundle"?"بنڈل":k.startsWith("carton_")?"کارٹن":k==="sticker"||k.startsWith("sticker_")?"اسٹیکر":k.startsWith("cap_")?"عدد":"بوتل";
-  return '<div class="stat">'+rawMaterialLabels[k]+'<br><b>'+remaining.toLocaleString("en-US",{maximumFractionDigits:2})+' '+unit+'</b><small>'+(k==="tape_bundle"?"ایک بنڈل = 70 کارٹن":"")+'</small></div>';
- }).join("")+'<div class="stat">19L ڈھکن<br><b>باقی: '+(purchased("cap_19l")-capsUsed)+' عدد</b><small>خریدے: '+purchased("cap_19l")+' — استعمال: '+capsUsed+' (صرف کسٹمر اور بغیر کسٹمر سپلائی کے خراب ڈھکن)</small></div></div>';
  const rawShortageHtml=shortages.length?'<div class="warning"><b>خام مال کی کمی — اندراج چیک کریں:</b> '+shortages.map(r=>esc(r.label)+" ("+r.remaining.toLocaleString("en-US",{maximumFractionDigits:2})+")").join("، ")+'</div>':"";
  $("rawStockBalance").innerHTML=rawThresholdHtml+rawShortageHtml+'<div class="grid mpw-raw-stock-grid">'+balanceKeys.map(k=>{
   const remaining=purchased(k)-used[k];
