@@ -582,6 +582,14 @@ for (const required of [
 if (appSource.includes("1,100 per kg for shared 1.5L/6L stickers") || appSource.includes("مشترکہ 1.5L/6L کے 1,100 اسٹیکر فی کلو") || appSource.includes("30 گرام میں 33 اسٹیکر")) {
   throw new Error("Obsolete shared sticker yield guidance remains in the app.");
 }
+for (const required of [
+  "پروڈکشن میں خام مال کا تاریخ وار استعمال",
+  "19L خراب ڈھکن کا تاریخ وار استعمال",
+  "const counted=(key,row,amount)=>!rawOpeningDate(key)||row.production_date>=rawOpeningDate(key)?amount:0",
+  ".mpw-stock-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}"
+]) {
+  if (!appSource.includes(required)) throw new Error("Raw stock usage history or mobile stock readability regression: " + required);
+}
 const stickerUnitConstraintMigration = await readFile(
   resolve(ROOT, "supabase/migrations/20261113114333_allow_kg_units_for_sticker_purchases.sql"),
   "utf8"
