@@ -174,7 +174,7 @@ for (const required of [
   "async function saveStoreCreditPayment()",
   'if(name==="stores")return storesModule()',
   'id="saleStoreField"',
-  'id="saleNewStoreName"',
+  'id="saleStoreName"',
   'record_product_sale_with_new_store',
   'record_product_sale_for_store',
   'id="returnOriginalSale"',
@@ -290,12 +290,13 @@ if (!appSource.includes('ALLOWED_FINANCE_ENTRY_TYPES=new Set(["capital_in","inve
     !["مزدوری","اجرت","labor","labour","electricity","water","tanker","raw material","loan","interest","machine purchase"].every(term => appSource.includes('"'+term+'"'))) {
   throw new Error("Finance and expense safeguards do not match the approved business rules");
 }
-if (!appSource.includes('<option value="credit">جزوی وصولی / ادھار</option>') ||
+if (!appSource.includes('id="saleInitialPaid"') ||
+    !appSource.includes('id="saleStoreNames"') ||
     !appSource.includes('record_product_sale_with_new_store') ||
     !appSource.includes('async function storeCreditModule()') ||
     !appSource.includes('async function saveStoreCreditPayment()') ||
     !appSource.includes('id="saleCustomerMode"') ||
-    !appSource.includes('id="saleNewStoreName"')) {
+    !appSource.includes('id="saleStoreName"')) {
   throw new Error("Simplified shop-linked credit and partial payment workflow is incomplete");
 }
 const adminHome = appSource.slice(adminHomeStart, adminHomeEnd);
@@ -642,13 +643,14 @@ for (const required of [
     throw new Error("Approved-store credit accounting migration is incomplete: " + required);
   }
 }
-if (!appSource.includes('<option value="credit">جزوی وصولی / ادھار</option>') ||
+if (!appSource.includes('id="saleInitialPaid"') ||
+    !appSource.includes('id="saleStoreNames"') ||
     !appSource.includes("async function storeCreditModule()") ||
     !appSource.includes("async function saveStoreCreditPayment()") ||
     !appSource.includes("record_product_sale_with_new_store") ||
     !appSource.includes("record_store_credit_payment") ||
     !appSource.includes('id="saleCustomerMode"') ||
-    !appSource.includes('id="saleNewStoreName"') ||
+    !appSource.includes('id="saleStoreName"') ||
     !appSource.includes("function saleCustomerModeChanged()") ||
     !appSource.includes('id="saleStoreField"') ||
     !appSource.includes('r.payment_method==="credit"') ||
