@@ -4691,17 +4691,22 @@ async function loadStock(type){
  const {data,error}=await db.from(table).select("*").order("entry_date",{ascending:false}).limit(1000);
  if(error){const target=$(raw?"moduleTable":"finishedStockOverview");if(target)target.textContent="اسٹاک لوڈ نہیں ہوا: "+error.message;return;}
  if(raw){$("moduleTable").innerHTML="<table><tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>یونٹ</th></tr>"+(data||[]).map(r=>"<tr><td>"+esc(r.entry_date)+"</td><td>"+esc(r.product_type)+"</td><td>"+r.cartons+"</td><td>کارٹن</td></tr>").join("")+"</table>";return;}
- const [{data:summary,error:summaryError},{data:adjustments,error:ae},{data:production,error:pre}]=await Promise.all([
+ const [{data:summary,error:summaryError},{data:adjustments,error:ae},{data:production,error:pre},{data:returns,error:re}]=await Promise.all([
   db.rpc("get_finished_stock_summary"),
   db.from("finished_stock_adjustments").select("product_type,quantity,adjustment_type,adjustment_date,reason,loss_amount").order("adjustment_date",{ascending:false}).limit(1000),
-  db.from("production").select("production_date,product_type,quantity").order("production_date",{ascending:false}).limit(500)
+  db.from("production").select("production_date,product_type,quantity").order("production_date",{ascending:false}).limit(500),
+  db.from("product_returns").select("product_type,return_date,quantity,replacement_quantity,reason,defective_status").lte("return_date",today()).order("return_date",{ascending:false}).limit(500)
  ]);
- if(summaryError||ae||pre){$("finishedStockOverview").textContent="اسٹاک کا مکمل حساب لوڈ نہیں ہوا: "+(summaryError||ae||pre).message;return;}
+ if(summaryError||ae||pre||re){$("finishedStockOverview").textContent="اسٹاک کا مکمل حساب لوڈ نہیں ہوا: "+(summaryError||ae||pre||re).message;return;}
  const labels={"500ml":"500 ملی لیٹر","1.5L":"ڈیڑھ لیٹر","6L":"6 لیٹر"};
  const fmt=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
+ const replacementFactor={"500ml":24,"1.5L":12,"6L":1};
+ const replacementsByProduct=new Map(),adjustmentsByProduct=new Map();
+ (returns||[]).forEach(r=>{const factor=replacementFactor[r.product_type]||1;replacementsByProduct.set(r.product_type,(replacementsByProduct.get(r.product_type)||0)+Number(r.replacement_quantity||0)/factor);});
+ (adjustments||[]).forEach(r=>{const signed=Number(r.quantity||0)*(r.adjustment_type==="increase"?1:-1);adjustmentsByProduct.set(r.product_type,(adjustmentsByProduct.get(r.product_type)||0)+signed);});
  const summaries=(summary||[]).map(r=>{
   const unit=r.unit==="bottle"?"بوتل":"کارٹن";
-  return '<article class="mpw-stock-card"><div class="mpw-stock-card-head"><h3>'+esc(labels[r.product_type]||r.product_type)+'</h3><span>'+unit+'</span></div><div class="mpw-stock-available"><strong>'+fmt(r.available_quantity)+'</strong><span>موجودہ باقی اسٹاک</span></div><div class="mpw-stock-breakdown"><div><span>ابتدائی اسٹاک</span><b>'+fmt(r.manual_stock)+'</b></div><div><span>پروڈکشن</span><b>'+fmt(r.production_stock)+'</b></div><div><span>فروخت</span><b>'+fmt(r.sold_quantity)+'</b></div><div><span>درستگی</span><b>'+fmt(r.adjustment_quantity)+'</b></div></div></article>';
+  return '<article class="mpw-stock-card"><div class="mpw-stock-card-head"><h3>'+esc(labels[r.product_type]||r.product_type)+'</h3><span>'+unit+'</span></div><div class="mpw-stock-available"><strong>'+fmt(r.available_quantity)+'</strong><span>موجودہ باقی اسٹاک</span></div><div class="mpw-stock-breakdown"><div><span>ابتدائی اسٹاک</span><b>'+fmt(r.manual_stock)+'</b></div><div><span>پروڈکشن</span><b>'+fmt(r.production_stock)+'</b></div><div><span>فروخت</span><b>'+fmt(r.sold_quantity)+'</b></div><div><span>متبادل مال</span><b>'+fmt(replacementsByProduct.get(r.product_type)||0)+'</b></div><div><span>اسٹاک درستگی</span><b>'+fmt(adjustmentsByProduct.get(r.product_type)||0)+'</b></div></div></article>';
  }).join("");
  const threshold=await stockThresholdAlertHtml("finished",(summary||[]).map(r=>({item_key:r.product_type,label:labels[r.product_type]||r.product_type,quantity:Number(r.available_quantity)||0,unit:r.unit==="bottle"?"بوتل":"کارٹن"})));
  $("finishedStockOverview").innerHTML='<div class="mpw-stock-cards">'+(summaries||'<div class="muted">ابھی کوئی تیار مال کا ریکارڈ موجود نہیں۔</div>')+'</div>'+threshold;
@@ -4709,7 +4714,8 @@ async function loadStock(type){
  const initial=(data||[]).map(r=>'<tr><td>'+esc(r.entry_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.unit==="bottle"?"بوتل":"کارٹن")+'</td></tr>').join("");
  const made=(production||[]).map(r=>'<tr><td>'+esc(r.production_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.product_type==="6L"?"بوتل":"کارٹن")+'</td></tr>').join("");
  const adjusted=(adjustments||[]).map(r=>'<tr><td>'+esc(r.adjustment_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+(r.adjustment_type==="increase"?"اضافہ":"کمی")+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.reason)+'</td><td>'+money(r.loss_amount||0)+'</td></tr>').join("");
- $("moduleTable").innerHTML=makeTable("ابتدائی اسٹاک",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',initial||'<tr><td colspan="4">کوئی ابتدائی اسٹاک درج نہیں۔</td></tr>')+makeTable("پروڈکشن کی تازہ انٹریاں",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',made||'<tr><td colspan="4">ابھی پروڈکشن ریکارڈ موجود نہیں۔</td></tr>')+makeTable("اسٹاک درستگی کی ہسٹری",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>قسم</th><th>مقدار</th><th>وجہ</th><th>نقصان کی لاگت</th></tr>',adjusted||'<tr><td colspan="6">ابھی کوئی درستگی درج نہیں۔</td></tr>');
+ const returned=(returns||[]).map(r=>'<tr><td>'+esc(r.return_date)+'</td><td>'+esc(labels[r.product_type]||r.product_type)+'</td><td>'+fmt(r.quantity)+'</td><td>'+fmt(r.replacement_quantity)+'</td><td>'+esc(r.defective_status==="pending_inspection"?"جانچ باقی":r.defective_status==="returned_to_supplier"?"سپلائر کو واپس":"ضائع شدہ")+'</td><td>'+esc(r.reason||"—")+'</td></tr>').join("");
+ $("moduleTable").innerHTML=makeTable("ابتدائی اسٹاک",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',initial||'<tr><td colspan="4">کوئی ابتدائی اسٹاک درج نہیں۔</td></tr>')+makeTable("پروڈکشن کی تازہ انٹریاں",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>مقدار</th><th>اکائی</th></tr>',made||'<tr><td colspan="4">ابھی پروڈکشن ریکارڈ موجود نہیں۔</td></tr>')+makeTable("متبادل بوتلوں کی ہسٹری",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>واپس مقدار</th><th>متبادل مقدار</th><th>خراب مال کی حالت</th><th>وجہ</th></tr>',returned||'<tr><td colspan="6">ابھی کوئی واپسی یا متبادل بوتل درج نہیں۔</td></tr>')+makeTable("اسٹاک درستگی کی ہسٹری",'<tr><th>تاریخ</th><th>پروڈکٹ</th><th>قسم</th><th>مقدار</th><th>وجہ</th><th>نقصان کی لاگت</th></tr>',adjusted||'<tr><td colspan="6">ابھی کوئی درستگی درج نہیں۔</td></tr>');
 }
 
 
