@@ -2954,7 +2954,7 @@ const undersizedModuleButtons = moduleRenderAudit.results.filter(result => resul
     };
   });
   const customerPortalFailures = [];
-  for (const width of [320, 360, 390, 430, 768, 1024]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1366, 1440, 1920]) {
     await customerResponsivePage.setViewportSize({ width, height: 844 });
     try {
       const result = await customerResponsivePage.evaluate(async () => {
