@@ -5741,7 +5741,7 @@ async function salesModule(){
  <label for="saleCustomerMode">فروخت کس کو ہوئی؟</label>
  <select id="saleCustomerMode" onchange="saleCustomerModeChanged()"><option value="counter">عام فروخت — دکان کا کھاتہ نہیں</option><option value="store">دکان کا نام لکھیں — کھاتہ خود بنے گا</option></select>
  <div id="saleStoreField" class="hidden">
-  <label for="saleStoreName">دکان کا نام *</label><input id="saleStoreName" list="saleStoreNames" maxlength="120" placeholder="دکان کا نام خود لکھیں" autocomplete="off" oninput="saleStoreNameChanged()">
+  <label for="saleStoreName">دکان کا نام *</label><input id="saleStoreName" maxlength="120" placeholder="دکان کا نام خود لکھیں" autocomplete="off" oninput="saleStoreNameChanged()">
   <label for="saleNewStoreMobile">موبائل نمبر (نئی دکان کے لیے اختیاری)</label><input id="saleNewStoreMobile" maxlength="30" inputmode="tel" placeholder="اختیاری">
   <label for="saleNewStoreAddress">پتہ / علاقہ (اختیاری)</label><textarea id="saleNewStoreAddress" maxlength="300" rows="2" placeholder="اختیاری"></textarea>
   <div id="saleStoreCreditStatus" class="stat">دکان کا نام لکھیں؛ پرانی دکان ہو تو اسی کھاتے میں اندراج ہوگا، نئی ہو تو نیا کھاتہ بن جائے گا۔</div>
